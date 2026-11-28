@@ -8,6 +8,16 @@ tags: [New, Releases]
 
 X_ITE follows the [npm version syntax](https://docs.npmjs.com/about-semantic-versioning). Keep this in mind when choosing a version number.
 
+## X_ITE v16.9 Series
+
+**Leipzig, 29th November 2026:** The 16.9 series of X_ITE introduces optimized GPU-based processing of glTF morph targets, bringing improved performance and more efficient handling of morph animations.
+
+This feature is implemented through two new nodes, [MorphTargets](/x_ite/components/rendering/morphtargets/) and [MorphTarget](/x_ite/components/rendering/morphtarget/), which can be added to geometry nodes. They provide a structured way to define morph target data and allow the GPU to process vertex deformations directly, reducing CPU overhead and enabling smoother morph animations.
+
+Additionally, a new [CoordinateInterpolator1D](/x_ite/components/interpolation/coordinateinterpolator1d/) node is introduced, providing interpolation of coordinate values along a single dimension.
+
+With this addition, X_ITE takes another step toward comprehensive support for advanced glTF features.
+
 ## X_ITE v16.8 Series
 
 **Leipzig, 15th November 2026:** The 16.8 series of X_ITE introduces basic support for **KHR_interactivity**, a glTF 2.0 extension that brings interactive behavior directly into 3D assets.
