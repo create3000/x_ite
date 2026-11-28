@@ -275,7 +275,7 @@ print (Browser .getBrowserOption ("TextCompression"));
 | Gravity | Default is gravity of Earth. <small class="blue">non-standard</small> | Float | 9.80665 |
 | LoadUrlObjects | Wether X3DUrlObject nodes should be loaded. <small class="blue">non-standard</small> | Boolean | true |
 | LogarithmicDepthBuffer | Whether to use a logarithmic depth buffer. It may be necessary to use this if dealing with huge differences in scale in a single scene. It is automatically enabled if a GeoViewpoint node is bound. <small class="blue">non-standard</small> | Boolean | false |
-| MaximumFrameRate | Caps the rendering frequency to reduce CPU usage and improve overall browser responsiveness. Animations will run at this controlled maximum FPS instead of the full device refresh rate. A maximum frame rate of 0 means no cap. <small class="blue">non-standard</small> | Float | 0 |
+| MaximumFrameRate | Caps the rendering frequency to reduce CPU usage and improve overall browser responsiveness. Animations will run at this controlled maximum FPS instead of the full device refresh rate. A maximum frame rate of 0 means no cap. <small class="blue">non-standard</small> | Float | 80 |
 | Multisampling | Number of samples used for multisampling. <small class="blue">non-standard</small> | Integer | 4 |
 | Mute | Whether to mute all audio. <small class="blue">non-standard</small> | Boolean | false |
 | Notifications | Whether or not notifications should be displayed. <small class="blue">non-standard</small> | Boolean | true |

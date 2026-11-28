@@ -42,9 +42,10 @@ Object .assign (X3DTimeContext .prototype,
          const
             time          = Date .now () / 1000,
             interval      = time - this [_lastTime],
+            maxFrameRate  = Math .max (this .getBrowserOption ("MaximumFrameRate"), 0) || Infinity,
             viewpointNode = this .getActiveViewpoint ();
 
-         if (checkFrameRate && interval <= 1 / (Math .max (this .getBrowserOption ("MaximumFrameRate"), 0) || Infinity))
+         if (checkFrameRate && interval <= 1 / maxFrameRate)
             return false;
 
          this [_lastTime]         = time;
