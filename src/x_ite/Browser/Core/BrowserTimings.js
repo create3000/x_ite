@@ -145,8 +145,11 @@ Object .assign (Object .setPrototypeOf (BrowserTimings .prototype, X3DBaseNode .
          this .getBrowser () .prepareEvents () .removeInterest ("update", this);
       }
    },
-   set_type__ ()
+   set_type__ (event)
    {
+      event ?.preventDefault ();
+      event ?.stopPropagation ();
+
       const { localStorage, table, button } = this;
 
       if (localStorage .type === "MORE")
