@@ -430,7 +430,7 @@ Object .defineProperties (BrowserOptions,
          new X3DFieldDefinition (X3DConstants .inputOutput, "Gravity",                      new Fields .SFDouble (9.80665)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "LoadUrlObjects",               new Fields .SFBool (true)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "LogarithmicDepthBuffer",       new Fields .SFBool ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput, "MaximumFrameRate",             new Fields .SFDouble (80)),
+         new X3DFieldDefinition (X3DConstants .inputOutput, "MaximumFrameRate",             new Fields .SFDouble ()),
          // A string, which is set to the *reference* field of metadata nodes, when they are created.
          new X3DFieldDefinition (X3DConstants .inputOutput, "Multisampling",                new Fields .SFInt32 (4)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "Mute",                         new Fields .SFBool ()),
