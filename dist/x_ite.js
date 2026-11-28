@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 593
+/***/ 219
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 675
+/***/ 593
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 255
+/***/ 481
 (module) {
 
 /**
@@ -20192,7 +20192,7 @@ Object .defineProperties (BrowserOptions,
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "Gravity",                      new x_ite_Fields .SFDouble (9.80665)),
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "LoadUrlObjects",               new x_ite_Fields .SFBool (true)),
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "LogarithmicDepthBuffer",       new x_ite_Fields .SFBool ()),
-         new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "MaximumFrameRate",             new x_ite_Fields .SFDouble (80)),
+         new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "MaximumFrameRate",             new x_ite_Fields .SFDouble ()),
          // A string, which is set to the *reference* field of metadata nodes, when they are created.
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "Multisampling",                new x_ite_Fields .SFInt32 (4)),
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "Mute",                         new x_ite_Fields .SFBool ()),
@@ -31258,7 +31258,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(255);
+/* provided dependency */ var libtess = __webpack_require__(481);
 
 
 const Triangle3 =
@@ -48558,7 +48558,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(255);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(481);
 
 
 
@@ -73550,7 +73550,7 @@ Object .assign (X3DTimeContext .prototype,
             interval      = time - this [_lastTime],
             viewpointNode = this .getActiveViewpoint ();
 
-         if (checkFrameRate && interval <= 1 / Math .max (this .getBrowserOption ("MaximumFrameRate"), 1))
+         if (checkFrameRate && interval <= 1 / Math .max (this .getBrowserOption ("MaximumFrameRate") || Infinity, 1))
             return false;
 
          this [_lastTime]         = time;
@@ -92858,8 +92858,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(593);
-/* provided dependency */ var APNG = __webpack_require__(675);
+/* provided dependency */ var SuperGif = __webpack_require__(219);
+/* provided dependency */ var APNG = __webpack_require__(593);
 
 
 
@@ -95503,7 +95503,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(255);
+/* provided dependency */ var libtess_libtess = __webpack_require__(481);
 const libtess_default_ = libtess_libtess;
 ;
 
