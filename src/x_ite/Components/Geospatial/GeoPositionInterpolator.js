@@ -46,14 +46,18 @@ Object .assign (Object .setPrototypeOf (GeoPositionInterpolator .prototype, X3DI
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new Fields .SFVec3f ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new Fields .SFVec3f ());
+
+      // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
+      if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
+         this .set_fraction__ ();
    },
    interpolate: (() =>
    {
       const
          keyValue0 = new Vector3 (),
          keyValue1 = new Vector3 (),
-         geovalue  = new Vector3 ();
+         geoValue  = new Vector3 ();
 
       return function (index0, index1, weight)
       {
@@ -62,7 +66,7 @@ Object .assign (Object .setPrototypeOf (GeoPositionInterpolator .prototype, X3DI
 
          const coord = this .geocentric .slerp (keyValue0, keyValue1, weight);
 
-         this ._geovalue_changed = this .getGeoCoord (coord, geovalue);
+         this ._geovalue_changed = this .getGeoCoord (coord, geoValue);
          this ._value_changed    = coord;
       };
    })(),
