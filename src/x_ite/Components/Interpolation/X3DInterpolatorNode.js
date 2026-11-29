@@ -55,18 +55,14 @@ Object .assign (Object .setPrototypeOf (X3DInterpolatorNode .prototype, X3DChild
 
             const index1 = Algorithm .upperBound (key, 0, length, fraction);
 
-            if (index1 !== length)
-            {
-               const
-                  index0 = index1 - 1,
-                  weight = (fraction - key [index0]) / (key [index1] - key [index0]);
+            if (index1 === length)
+               return this .interpolate (length - 2, length - 1, 1);
 
-               this .interpolate (index0, index1, Algorithm .clamp (weight, 0, 1));
-            }
-            else
-            {
-               this .interpolate (length - 2, length - 1, 1);
-            }
+            const
+               index0 = index1 - 1,
+               weight = (fraction - key [index0]) / (key [index1] - key [index0]);
+
+            this .interpolate (index0, index1, Algorithm .clamp (weight, 0, 1));
          }
       }
    },
