@@ -9,7 +9,6 @@ import Matrix4      from "../../../standard/Math/Numbers/Matrix4.js";
 import Box3         from "../../../standard/Math/Geometry/Box3.js";
 import Plane3       from "../../../standard/Math/Geometry/Plane3.js";
 import Algorithm    from "../../../standard/Math/Algorithm.js";
-import DEVELOPMENT  from "../../DEVELOPMENT.js";
 
 // Box normals for bbox / line intersection.
 const boxNormals = [
@@ -385,7 +384,7 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       }
       catch (error)
       {
-         if (DEVELOPMENT)
+         if (!error ?.message ?.includes ("Unreachable"))
             console .error (error);
       }
    },
