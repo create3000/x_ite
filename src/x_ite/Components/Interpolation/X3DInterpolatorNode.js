@@ -33,17 +33,21 @@ Object .assign (Object .setPrototypeOf (X3DInterpolatorNode .prototype, X3DChild
    set_fraction__ ()
    {
       const
-         key      = this ._key,
-         length   = key .length,
+         key      = this ._key .getValue (),
+         length   = this ._key .length,
          fraction = this ._set_fraction .getValue ();
 
       switch (length)
       {
          case 0:
+         {
             // Interpolator nodes containing no keys in the key field shall not produce any events.
             return;
+         }
          case 1:
+         {
             return this .interpolate (0, 0, 0);
+         }
          default:
          {
             if (fraction <= key [0])
@@ -60,7 +64,9 @@ Object .assign (Object .setPrototypeOf (X3DInterpolatorNode .prototype, X3DChild
                this .interpolate (index0, index1, Algorithm .clamp (weight, 0, 1));
             }
             else
+            {
                this .interpolate (length - 2, length - 1, 1);
+            }
          }
       }
    },
