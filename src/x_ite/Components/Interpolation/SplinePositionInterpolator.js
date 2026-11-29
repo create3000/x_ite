@@ -38,10 +38,14 @@ Object .assign (Object .setPrototypeOf (SplinePositionInterpolator .prototype, X
    },
    set_keyVelocity__ ()
    {
-      if (this ._keyVelocity .length)
+      const
+         key         = this ._key,
+         keyVelocity = this ._keyVelocity;
+
+      if (keyVelocity .length)
       {
-         if (this ._keyVelocity .length < this ._key .length)
-            this ._keyVelocity .resize (this ._key .length, new Fields .SFVec3f ());
+         if (keyVelocity .length < key .length)
+            keyVelocity .resize (key .length, new Fields .SFVec3f ());
       }
 
       this .set_normalizeVelocity__ ();

@@ -32,16 +32,20 @@ Object .assign (Object .setPrototypeOf (SplineScalarInterpolator .prototype, X3D
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new Fields .SFFloat ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : 0);
 
       this .set_keyVelocity__ ();
    },
    set_keyVelocity__ ()
    {
-      if (this ._keyVelocity .length)
+      const
+         key         = this ._key,
+         keyVelocity = this ._keyVelocity;
+
+      if (keyVelocity .length)
       {
-         if (this ._keyVelocity .length < this ._key .length)
-            this ._keyVelocity .resize (this ._key .length, new Fields .SFFloat ());
+         if (keyVelocity .length < key .length)
+            keyVelocity .resize (key .length, 0);
       }
 
       this .set_normalizeVelocity__ ();

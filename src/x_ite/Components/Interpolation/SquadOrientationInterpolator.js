@@ -39,9 +39,7 @@ Object .assign (Object .setPrototypeOf (SquadOrientationInterpolator .prototype,
       if (keyValue .length < key .length)
          keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new Fields .SFRotation ());
 
-      this .squad .generate (this ._closed .getValue (),
-                             this ._key,
-                             this ._keyValue);
+      this .squad .generate (this ._closed .getValue (), key, keyValue);
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
