@@ -156,7 +156,7 @@ getMaterialColor (const in vec3 vertex, const in vec3 N, const in vec3 ambientCo
 
          float lightAngle     = max (dot (N, L), 0.0);      // Angle between normal and light ray.
          vec3  diffuseTerm    = diffuseColor * lightAngle;
-         float specularFactor = shininess > 0.0 ? pow (max (dot (N, H), 0.0), shininess * 128.0) : 1.0;
+         float specularFactor = pow (max (dot (N, H), 0.0), shininess * 128.0);
          vec3  specularTerm   = specularColor * specularFactor;
 
          float attenuationFactor     = di ? 1.0 : getAttenuation (c, dL);
