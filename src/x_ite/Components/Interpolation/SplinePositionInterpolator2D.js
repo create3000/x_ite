@@ -32,7 +32,7 @@ Object .assign (Object .setPrototypeOf (SplinePositionInterpolator2D .prototype,
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new Fields .SFVec2f ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new Fields .SFVec2f ());
 
       this .set_keyVelocity__ ();
    },

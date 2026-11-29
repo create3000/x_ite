@@ -37,7 +37,7 @@ Object .assign (Object .setPrototypeOf (SquadOrientationInterpolator .prototype,
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new Fields .SFRotation ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new Fields .SFRotation ());
 
       this .squad .generate (this ._closed .getValue (),
                              this ._key,

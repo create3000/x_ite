@@ -28,7 +28,7 @@ Object .assign (Object .setPrototypeOf (ScalarInterpolator .prototype, X3DInterp
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : 0);
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : 0);
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())

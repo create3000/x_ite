@@ -68,6 +68,35 @@ Object .assign (Object .setPrototypeOf (X3DInterpolatorNode .prototype, X3DChild
    {
       this .set_keyValue__ ();
    },
+   interpolateArray (index0, index1, weight, components)
+   {
+      const keyValue = this ._keyValue .getValue ();
+
+      let size = this ._key .length ? Math .floor (this ._keyValue .length / this ._key .length) : 0;
+
+      this ._value_changed .length = size;
+
+      const value_changed = this ._value_changed .getValue ();
+
+      index0 *= size;
+      index1  = index0 + (this ._key .length > 1 ? size : 0);
+
+      index0 *= components;
+      index1 *= components;
+      size   *= components;
+
+      for (let i0 = 0; i0 < size; i0 += components)
+      {
+         for (let c = 0; c < components; ++ c)
+         {
+            const iN = i0 + c;
+
+            value_changed [iN] = Algorithm .lerp (keyValue [index0 + iN], keyValue [index1 + iN], weight);
+         }
+      }
+
+      this ._value_changed .addEvent ();
+   },
 });
 
 Object .defineProperties (X3DInterpolatorNode, X3DNode .getStaticProperties ("X3DInterpolatorNode", "Interpolation", 1));

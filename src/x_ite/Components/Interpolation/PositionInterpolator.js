@@ -28,7 +28,7 @@ Object .assign (Object .setPrototypeOf (PositionInterpolator .prototype, X3DInte
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new Fields .SFVec3f ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new Fields .SFVec3f ());
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
@@ -40,7 +40,8 @@ Object .assign (Object .setPrototypeOf (PositionInterpolator .prototype, X3DInte
 
       return function (index0, index1, weight)
       {
-         this ._value_changed = keyValue .assign (this ._keyValue [index0] .getValue ()) .lerp (this ._keyValue [index1] .getValue (), weight);
+         this ._value_changed = keyValue .assign (this ._keyValue [index0] .getValue ())
+            .lerp (this ._keyValue [index1] .getValue (), weight);
       };
    })(),
 });

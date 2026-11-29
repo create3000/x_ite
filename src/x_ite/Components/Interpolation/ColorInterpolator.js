@@ -25,10 +25,12 @@ Object .assign (Object .setPrototypeOf (ColorInterpolator .prototype, X3DInterpo
    },
    set_keyValue__ ()
    {
-      const keyValue = this ._keyValue;
+      const
+         key      = this ._key,
+         keyValue = this ._keyValue;
 
-      if (keyValue .length < this ._key .length)
-         this ._keyValue .resize (this ._key .length, keyValue .length ? keyValue [this ._keyValue .length - 1] : new Fields .SFColor ());
+      if (keyValue .length < key .length)
+         this ._keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new Fields .SFColor ());
 
       this .hsv .length = 0;
 
