@@ -87,15 +87,8 @@ Object .assign (Object .setPrototypeOf (X3DInterpolatorNode .prototype, X3DChild
       index1 *= components;
       size   *= components;
 
-      for (let i0 = 0; i0 < size; i0 += components)
-      {
-         for (let c = 0; c < components; ++ c)
-         {
-            const iN = i0 + c;
-
-            value_changed [iN] = Algorithm .lerp (keyValue [index0 + iN], keyValue [index1 + iN], weight);
-         }
-      }
+      for (let i = 0; i < size; ++ i)
+         value_changed [i] = Algorithm .lerp (keyValue [index0 + i], keyValue [index1 + i], weight);
 
       this ._value_changed .addEvent ();
    },
