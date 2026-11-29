@@ -206,7 +206,7 @@ A scale factor of (1 - *stiffness*) is applied around the corresponding axis (X,
 #### Warnings
 
 - -1 sentinel values are not allowed.
-- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with **HAnimJoint** [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 
 ### MFFloat [in, out] **skinCoordWeight** [ ]
 {: #fields-skinCoordWeight }
@@ -215,16 +215,20 @@ Weight deformation values for the corresponding values in the skinCoordIndex fie
 
 #### Warning
 
-- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with **HAnimJoint** [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 
 ### MFNode [in, out] **displacers** [ ] <small>[HAnimDisplacer]</small>
 {: #fields-displacers }
 
 The *displacers* field stores [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) objects for a particular **HAnimJoint** object.
 
+#### Hint
+
+- [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) coordIndex indices modify vertices in the skinCoord node of the ancester [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) node.
+
 #### Warning
 
-- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with **HAnimJoint** [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 
 ### SFBool [in, out] **visible** TRUE
 {: #fields-visible }
@@ -287,7 +291,7 @@ Grouping nodes contain an ordered list of *children* nodes.
 
 - Each grouping node defines a coordinate space for its *children*, relative to the coordinate space of its parent node. Thus transformations accumulate down the scene graph hierarchy.
 - Place any geometry for this **HAnimJoint** in the child [HAnimSegment](/x_ite/components/hanim/hanimsegment/), wrapped within a [Transform](/x_ite/components/grouping/transform/) having the same translation value as the current **HAnimJoint** center value.
-- InputOnly MFNode addChildren field can append new X3DChildNode nodes via a ROUTE connection, duplicate input nodes (i.e. matching DEF, USE values) are ignored.
+- InputOnly MFNode addChildren field can append new *children* nodes via a ROUTE connection, duplicate input nodes (i.e. matching DEF, USE values) are ignored.
 - InputOnly MFNode removeChildren field can remove nodes from the *children* list, unrecognized input nodes (i.e. nonmatching DEF, USE values) are ignored.
 - [X3D Architecture 10.2.1 Grouping and *children* node types](https://www.web3d.org/specifications/X3Dv4/ISO-IEC19775-1v4-IS/Part01/components/grouping.html#GroupingAndChildrenNodes)
 

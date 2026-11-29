@@ -1,7 +1,7 @@
 /* X_ITE v16.9.0 */
 var __webpack_modules__ = ({
 
-/***/ 874
+/***/ 516
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1006,7 +1006,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 616
+/***/ 694
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2002,7 +2002,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 500
+/***/ 654
 (module) {
 
 /**
@@ -19443,8 +19443,11 @@ Object .assign (Object .setPrototypeOf (BrowserTimings .prototype, Base_X3DBaseN
          this .getBrowser () .prepareEvents () .removeInterest ("update", this);
       }
    },
-   set_type__ ()
+   set_type__ (event)
    {
+      event ?.preventDefault ();
+      event ?.stopPropagation ();
+
       const { localStorage, table, button } = this;
 
       if (localStorage .type === "MORE")
@@ -20172,7 +20175,7 @@ Object .defineProperties (BrowserOptions,
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "Gravity",                      new x_ite_Fields .SFDouble (9.80665)),
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "LoadUrlObjects",               new x_ite_Fields .SFBool (true)),
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "LogarithmicDepthBuffer",       new x_ite_Fields .SFBool ()),
-         new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "MaximumFrameRate",             new x_ite_Fields .SFDouble ()),
+         new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "MaximumFrameRate",             new x_ite_Fields .SFDouble (80)),
          // A string, which is set to the *reference* field of metadata nodes, when they are created.
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "Multisampling",                new x_ite_Fields .SFInt32 (4)),
          new Base_X3DFieldDefinition (Base_X3DConstants .inputOutput, "Mute",                         new x_ite_Fields .SFBool ()),
@@ -31238,7 +31241,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(500);
+/* provided dependency */ var libtess = __webpack_require__(654);
 
 
 const Triangle3 =
@@ -39215,17 +39218,21 @@ Object .assign (Object .setPrototypeOf (X3DInterpolatorNode .prototype, Core_X3D
    set_fraction__ ()
    {
       const
-         key      = this ._key,
-         length   = key .length,
+         key      = this ._key .getValue (),
+         length   = this ._key .length,
          fraction = this ._set_fraction .getValue ();
 
       switch (length)
       {
          case 0:
+         {
             // Interpolator nodes containing no keys in the key field shall not produce any events.
             return;
+         }
          case 1:
+         {
             return this .interpolate (0, 0, 0);
+         }
          default:
          {
             if (fraction <= key [0])
@@ -39233,22 +39240,44 @@ Object .assign (Object .setPrototypeOf (X3DInterpolatorNode .prototype, Core_X3D
 
             const index1 = Math_Algorithm .upperBound (key, 0, length, fraction);
 
-            if (index1 !== length)
-            {
-               const
-                  index0 = index1 - 1,
-                  weight = (fraction - key [index0]) / (key [index1] - key [index0]);
+            if (index1 === length)
+               return this .interpolate (length - 2, length - 1, 1);
 
-               this .interpolate (index0, index1, Math_Algorithm .clamp (weight, 0, 1));
-            }
-            else
-               this .interpolate (length - 2, length - 1, 1);
+            const
+               index0 = index1 - 1,
+               weight = (fraction - key [index0]) / (key [index1] - key [index0]);
+
+            this .interpolate (index0, index1, Math_Algorithm .clamp (weight, 0, 1));
          }
       }
    },
    set_key__ ()
    {
       this .set_keyValue__ ();
+   },
+   interpolateArray (index0, index1, weight, components)
+   {
+      const
+         keyLength = this ._key .length,
+         keyValue  = this ._keyValue .getValue ();
+
+      let size = keyLength ? Math .floor (this ._keyValue .length / keyLength) : 0;
+
+      this ._value_changed .length = size;
+
+      const value_changed = this ._value_changed .getValue ();
+
+      index0 *= size;
+      index1  = index0 + (keyLength > 1 ? size : 0);
+
+      index0 *= components;
+      index1 *= components;
+      size   *= components;
+
+      for (let i = 0; i < size; ++ i)
+         value_changed [i] = Math_Algorithm .lerp (keyValue [index0 + i], keyValue [index1 + i], weight);
+
+      this ._value_changed .addEvent ();
    },
 });
 
@@ -39283,8 +39312,12 @@ Object .assign (Object .setPrototypeOf (EaseInEaseOut .prototype, Interpolation_
    },
    set_keyValue__ ()
    {
-      if (this ._easeInEaseOut .length < this ._key .length)
-         this ._easeInEaseOut .resize (this ._key .length, this ._easeInEaseOut .length ? this ._easeInEaseOut [this ._easeInEaseOut .length - 1] : new x_ite_Fields .SFVec2f ());
+      const
+         key           = this ._key,
+         easeInEaseOut = this ._easeInEaseOut;
+
+      if (easeInEaseOut .length < key .length)
+         easeInEaseOut .resize (key .length, easeInEaseOut .length ? easeInEaseOut .at (-1) : new x_ite_Fields .SFVec2f ());
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
@@ -39381,7 +39414,7 @@ Object .assign (Object .setPrototypeOf (PositionInterpolator .prototype, Interpo
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new x_ite_Fields .SFVec3f ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new x_ite_Fields .SFVec3f ());
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
@@ -39393,7 +39426,8 @@ Object .assign (Object .setPrototypeOf (PositionInterpolator .prototype, Interpo
 
       return function (index0, index1, weight)
       {
-         this ._value_changed = keyValue .assign (this ._keyValue [index0] .getValue ()) .lerp (this ._keyValue [index1] .getValue (), weight);
+         this ._value_changed = keyValue .assign (this ._keyValue [index0] .getValue ())
+            .lerp (this ._keyValue [index1] .getValue (), weight);
       };
    })(),
 });
@@ -39454,7 +39488,7 @@ Object .assign (Object .setPrototypeOf (OrientationInterpolator .prototype, Inte
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new x_ite_Fields .SFRotation ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new x_ite_Fields .SFRotation ());
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
@@ -39528,7 +39562,7 @@ Object .assign (Object .setPrototypeOf (ScalarInterpolator .prototype, Interpola
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : 0);
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : 0);
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
@@ -48538,7 +48572,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(500);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(654);
 
 
 
@@ -67254,7 +67288,7 @@ return 1.;
 #if defined(X3D_LIGHTING)
 #include<Lighting>
 #include<Shadow>
-uniform x3d_LightSourceParameters x3d_LightSource[X3D_NUM_LIGHTS];vec3 getMaterialColor(const in vec3 vertex,const in vec3 N,const in vec3 ambientColor,const in vec3 diffuseColor,const in vec3 specularColor,const in float shininess){vec3 V=normalize(-vertex);vec3 finalColor=vec3(0);for(int i=0;i<X3D_NUM_LIGHTS;++i){x3d_LightSourceParameters light=x3d_LightSource[i];vec3 vL=light.location-vertex;float dL=length(light.matrix*vL);if(dL<=light.radius||light.radius<0.){bool di=light.type==x3d_DirectionalLight;vec3 d=light.direction;vec3 c=light.attenuation;vec3 L=di?-d:normalize(vL);vec3 H=normalize(L+V);float lightAngle=max(dot(N,L),0.);vec3 diffuseTerm=diffuseColor*lightAngle;float specularFactor=shininess>0.?pow(max(dot(N,H),0.),shininess*128.):1.;vec3 specularTerm=specularColor*specularFactor;float attenuationFactor=di?1.:getAttenuation(c,dL);float spotFactor=light.type==x3d_SpotLight?getSpotFactor(L,d,light.cutOffAngle,light.beamWidth):1.;float attenuationSpotFactor=attenuationFactor*spotFactor;vec3 ambientTerm=light.ambientIntensity*ambientColor;vec3 diffuseSpecularTerm=light.intensity*(diffuseTerm+specularTerm);
+uniform x3d_LightSourceParameters x3d_LightSource[X3D_NUM_LIGHTS];vec3 getMaterialColor(const in vec3 vertex,const in vec3 N,const in vec3 ambientColor,const in vec3 diffuseColor,const in vec3 specularColor,const in float shininess){vec3 V=normalize(-vertex);vec3 finalColor=vec3(0);for(int i=0;i<X3D_NUM_LIGHTS;++i){x3d_LightSourceParameters light=x3d_LightSource[i];vec3 vL=light.location-vertex;float dL=length(light.matrix*vL);if(dL<=light.radius||light.radius<0.){bool di=light.type==x3d_DirectionalLight;bool si=light.type==x3d_SpotLight;vec3 d=light.direction;vec3 c=light.attenuation;vec3 L=di?-d:normalize(vL);vec3 H=normalize(L+V);float lightAngle=max(dot(N,L),0.);vec3 diffuseTerm=diffuseColor*lightAngle;float specularFactor=pow(max(dot(N,H),0.),shininess*128.);vec3 specularTerm=specularColor*specularFactor;float attenuationFactor=di?1.:getAttenuation(c,dL);float spotFactor=si?getSpotFactor(L,d,light.cutOffAngle,light.beamWidth):1.;float attenuationSpotFactor=attenuationFactor*spotFactor;vec3 ambientTerm=light.ambientIntensity*ambientColor;vec3 diffuseSpecularTerm=light.intensity*(diffuseTerm+specularTerm);
 #if defined(X3D_SHADOWS)
 if(lightAngle>0.)diffuseSpecularTerm=mix(diffuseSpecularTerm,light.shadowColor,getShadowIntensity(i,light));
 #endif
@@ -68100,7 +68134,7 @@ vec4 baseColor=getBaseColor();
 baseColor.rgb*=getTextureProjectorColor();
 #endif
 vec3 color=vec3(0);vec3 v=normalize(-vertex);
-#if defined(X3D_USE_IBL)||defined(X3D_LIGHTING)
+#if defined(X3D_USE_IBL)||defined(X3D_LIGHTING)||defined(X3D_ANISOTROPY_MATERIAL_EXT)||defined(X3D_CLEARCOAT_MATERIAL_EXT)
 NormalInfo normalInfo=getNormalInfo(x3d_Material.normalScale);vec3 n=normalInfo.n;float NdotV=clamp(dot(n,v),0.,1.);
 #if defined(X3D_RETROREFLECTION_MATERIAL_EXT)
 vec3 v_retro=reflect(-v,n);
@@ -73528,9 +73562,10 @@ Object .assign (X3DTimeContext .prototype,
          const
             time          = Date .now () / 1000,
             interval      = time - this [_lastTime],
+            maxFrameRate  = Math .max (this .getBrowserOption ("MaximumFrameRate"), 0) || Infinity,
             viewpointNode = this .getActiveViewpoint ();
 
-         if (checkFrameRate && interval <= 1 / (Math .max (this .getBrowserOption ("MaximumFrameRate"), 0) || Infinity))
+         if (checkFrameRate && interval <= 1 / maxFrameRate)
             return false;
 
          this [_lastTime]         = time;
@@ -81458,10 +81493,12 @@ Object .assign (Object .setPrototypeOf (ColorInterpolator .prototype, Interpolat
    },
    set_keyValue__ ()
    {
-      const keyValue = this ._keyValue;
+      const
+         key      = this ._key,
+         keyValue = this ._keyValue;
 
-      if (keyValue .length < this ._key .length)
-         this ._keyValue .resize (this ._key .length, keyValue .length ? keyValue [this ._keyValue .length - 1] : new x_ite_Fields .SFColor ());
+      if (keyValue .length < key .length)
+         this ._keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new x_ite_Fields .SFColor ());
 
       this .hsv .length = 0;
 
@@ -81513,7 +81550,6 @@ const ColorInterpolator_default_ = ColorInterpolator;
 
 
 
-
 function CoordinateInterpolator (executionContext)
 {
    Interpolation_X3DInterpolatorNode .call (this, executionContext);
@@ -81531,33 +81567,7 @@ Object .assign (Object .setPrototypeOf (CoordinateInterpolator .prototype, Inter
    },
    interpolate (index0, index1, weight)
    {
-      const keyValue = this ._keyValue .getValue ();
-
-      let size = this ._key .length ? Math .floor (this ._keyValue .length / this ._key .length) : 0;
-
-      this ._value_changed .length = size;
-
-      const value_changed = this ._value_changed .getValue ();
-
-      index0 *= size;
-      index1  = index0 + (this ._key .length > 1 ? size : 0);
-
-      index0 *= 3;
-      index1 *= 3;
-      size   *= 3;
-
-      for (let i0 = 0; i0 < size; i0 += 3)
-      {
-         const
-            i1 = i0 + 1,
-            i2 = i0 + 2;
-
-         value_changed [i0] = Math_Algorithm .lerp (keyValue [index0 + i0], keyValue [index1 + i0], weight);
-         value_changed [i1] = Math_Algorithm .lerp (keyValue [index0 + i1], keyValue [index1 + i1], weight);
-         value_changed [i2] = Math_Algorithm .lerp (keyValue [index0 + i2], keyValue [index1 + i2], weight);
-      }
-
-      this ._value_changed .addEvent ();
+      this .interpolateArray (index0, index1, weight, 3);
    },
 });
 
@@ -81589,7 +81599,6 @@ const CoordinateInterpolator_default_ = CoordinateInterpolator;
 
 
 
-
 /**
  * THIS NODE IS STILL EXPERIMENTAL.
  */
@@ -81611,21 +81620,7 @@ Object .assign (Object .setPrototypeOf (CoordinateInterpolator1D .prototype, Int
    },
    interpolate (index0, index1, weight)
    {
-      const keyValue = this ._keyValue .getValue ();
-
-      let size = this ._key .length ? Math .floor (this ._keyValue .length / this ._key .length) : 0;
-
-      this ._value_changed .length = size;
-
-      const value_changed = this ._value_changed .getValue ();
-
-      index0 *= size;
-      index1  = index0 + (this ._key .length > 1 ? size : 0);
-
-      for (let i0 = 0; i0 < size; ++ i0)
-         value_changed [i0] = Math_Algorithm .lerp (keyValue [index0 + i0], keyValue [index1 + i0], weight);
-
-      this ._value_changed .addEvent ();
+      this .interpolateArray (index0, index1, weight, 1);
    },
 });
 
@@ -81657,7 +81652,6 @@ const CoordinateInterpolator1D_default_ = CoordinateInterpolator1D;
 
 
 
-
 function CoordinateInterpolator2D (executionContext)
 {
    Interpolation_X3DInterpolatorNode .call (this, executionContext);
@@ -81675,30 +81669,7 @@ Object .assign (Object .setPrototypeOf (CoordinateInterpolator2D .prototype, Int
    },
    interpolate (index0, index1, weight)
    {
-      const keyValue = this ._keyValue .getValue ();
-
-      let size = this ._key .length ? Math .floor (this ._keyValue .length / this ._key .length) : 0;
-
-      this ._value_changed .length = size;
-
-      const value_changed = this ._value_changed .getValue ();
-
-      index0 *= size;
-      index1  = index0 + (this ._key .length > 1 ? size : 0);
-
-      index0 *= 2;
-      index1 *= 2;
-      size   *= 2;
-
-      for (let i0 = 0; i0 < size; i0 += 2)
-      {
-         const i1 = i0 + 1;
-
-         value_changed [i0] = Math_Algorithm .lerp (keyValue [index0 + i0], keyValue [index1 + i0], weight);
-         value_changed [i1] = Math_Algorithm .lerp (keyValue [index0 + i1], keyValue [index1 + i1], weight);
-      }
-
-      this ._value_changed .addEvent ();
+      this .interpolateArray (index0, index1, weight, 2);
    },
 });
 
@@ -81848,7 +81819,7 @@ Object .assign (Object .setPrototypeOf (PositionInterpolator2D .prototype, Inter
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new x_ite_Fields .SFVec2f ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new x_ite_Fields .SFVec2f ());
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
@@ -81860,7 +81831,8 @@ Object .assign (Object .setPrototypeOf (PositionInterpolator2D .prototype, Inter
 
       return function (index0, index1, weight)
       {
-         this ._value_changed = keyValue .assign (this ._keyValue [index0] .getValue ()) .lerp (this ._keyValue [index1] .getValue (), weight);
+         this ._value_changed = keyValue .assign (this ._keyValue [index0] .getValue ())
+            .lerp (this ._keyValue [index1] .getValue (), weight);
       };
    })(),
 });
@@ -82141,16 +82113,20 @@ Object .assign (Object .setPrototypeOf (SplinePositionInterpolator .prototype, I
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new x_ite_Fields .SFVec3f ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new x_ite_Fields .SFVec3f ());
 
       this .set_keyVelocity__ ();
    },
    set_keyVelocity__ ()
    {
-      if (this ._keyVelocity .length)
+      const
+         key         = this ._key,
+         keyVelocity = this ._keyVelocity;
+
+      if (keyVelocity .length)
       {
-         if (this ._keyVelocity .length < this ._key .length)
-            this ._keyVelocity .resize (this ._key .length, new x_ite_Fields .SFVec3f ());
+         if (keyVelocity .length < key .length)
+            keyVelocity .resize (key .length, new x_ite_Fields .SFVec3f ());
       }
 
       this .set_normalizeVelocity__ ();
@@ -82241,16 +82217,20 @@ Object .assign (Object .setPrototypeOf (SplinePositionInterpolator2D .prototype,
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new x_ite_Fields .SFVec2f ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new x_ite_Fields .SFVec2f ());
 
       this .set_keyVelocity__ ();
    },
    set_keyVelocity__ ()
    {
-      if (this ._keyVelocity .length)
+      const
+         key         = this ._key,
+         keyVelocity = this ._keyVelocity;
+
+      if (keyVelocity .length)
       {
-         if (this ._keyVelocity .length < this ._key .length)
-            this ._keyVelocity .resize (this ._key .length, new x_ite_Fields .SFVec2f ());
+         if (keyVelocity .length < key .length)
+            keyVelocity .resize (key .length, new x_ite_Fields .SFVec2f ());
       }
 
       this .set_normalizeVelocity__ ();
@@ -82379,16 +82359,20 @@ Object .assign (Object .setPrototypeOf (SplineScalarInterpolator .prototype, Int
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new x_ite_Fields .SFFloat ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : 0);
 
       this .set_keyVelocity__ ();
    },
    set_keyVelocity__ ()
    {
-      if (this ._keyVelocity .length)
+      const
+         key         = this ._key,
+         keyVelocity = this ._keyVelocity;
+
+      if (keyVelocity .length)
       {
-         if (this ._keyVelocity .length < this ._key .length)
-            this ._keyVelocity .resize (this ._key .length, new x_ite_Fields .SFFloat ());
+         if (keyVelocity .length < key .length)
+            keyVelocity .resize (key .length, 0);
       }
 
       this .set_normalizeVelocity__ ();
@@ -82546,11 +82530,9 @@ Object .assign (Object .setPrototypeOf (SquadOrientationInterpolator .prototype,
          keyValue = this ._keyValue;
 
       if (keyValue .length < key .length)
-         keyValue .resize (key .length, keyValue .length ? keyValue [keyValue .length - 1] : new x_ite_Fields .SFRotation ());
+         keyValue .resize (key .length, keyValue .length ? keyValue .at (-1) : new x_ite_Fields .SFRotation ());
 
-      this .squad .generate (this ._closed .getValue (),
-                             this ._key,
-                             this ._keyValue);
+      this .squad .generate (this ._closed .getValue (), key, keyValue);
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())
@@ -92838,8 +92820,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(874);
-/* provided dependency */ var APNG = __webpack_require__(616);
+/* provided dependency */ var SuperGif = __webpack_require__(516);
+/* provided dependency */ var APNG = __webpack_require__(694);
 
 
 
@@ -95483,7 +95465,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(500);
+/* provided dependency */ var libtess_libtess = __webpack_require__(654);
 const libtess_default_ = libtess_libtess;
 ;
 

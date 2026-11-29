@@ -114,16 +114,16 @@ The *displacers* field stores [HAnimDisplacer](/x_ite/components/hanim/hanimdisp
 
 #### Warning
 
-- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) **HAnimSegment** and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 
 ### SFNode [in, out] **coord** NULL <small>[X3DCoordinateNode]</small>
 {: #fields-coord }
 
-The *coord* field is used for **HAnimSegment** objects that have deformable meshes and shall contain coordinates referenced from the [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/) for the parent **HAnimSegment** object. The coordinates are given the same name as the HAnim Segment object, but with "_coords" appended to the name (for example, "skull_coords").
+The *coord* field is used for **HAnimSegment** objects that have deformable meshes and shall contain coordinates referenced from the [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/) for the parent **HAnimSegment** object. The coordinates are given the same name as the **HAnimSegment** object, but with "_coords" appended to the name (for example, "l_patella_coords").
 
-#### Warning
+#### Hint
 
-- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) **HAnimSegment** and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- These *coord* values are referenced by accompanying [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) coordIndex indices.
 
 ### SFBool [in, out] **visible** TRUE
 {: #fields-visible }

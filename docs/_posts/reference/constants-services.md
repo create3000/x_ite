@@ -158,6 +158,7 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - CoordinateDamper
 - CoordinateDouble
 - CoordinateInterpolator
+- CoordinateInterpolator1D
 - CoordinateInterpolator2D
 - Cylinder
 - CylinderSensor
@@ -250,6 +251,8 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - MetadataSet
 - MetadataString
 - MicrophoneSource
+- MorphTarget
+- MorphTargets
 - MotorJoint
 - MovieTexture
 - MultiTexture

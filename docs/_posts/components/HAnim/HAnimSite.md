@@ -144,12 +144,20 @@ Input/Output field *meshVertexIndex*.
 ### MFNode [in, out] **displacers** [ ] <small>[HAnimDisplacer]</small>
 {: #fields-displacers }
 
-Input/Output field *displacers*.
+The *displacers* field stores [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) objects for a particular [HAnimJoint](/x_ite/components/hanim/hanimjoint/) object.
+
+#### Warning
+
+- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 
 ### SFNode [in, out] **coord** NULL <small>[Coordinate, CoordinateDouble]</small>
 {: #fields-coord }
 
-Input/Output field *coord*.
+The *coord* field is used for **HAnimSite** objects that have deformable meshes and shall contain coordinates referenced from the mesh in the current object. The coordinates are given the same name as the **HAnimSite** object, but with "_coords" appended to the name (for example, "touchpoint_coords").
+
+#### Hint
+
+- These *coord* values are referenced by accompanying [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) coordIndex indices.
 
 ### SFBool [in, out] **visible** TRUE
 {: #fields-visible }
