@@ -515,7 +515,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    {
       // Normalize array pointers.
       pointer = pointer
-         .replace (/^(\/(?:nodes|meshes)\/\d+\/weights)\/.*$/, "$1");
+         .replace (/^(\/nodes\/\d+\/weights)\/.*$/, "$1");
 
       // Replace this just to find an node.
       const search = pointer
