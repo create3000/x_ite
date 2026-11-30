@@ -56,6 +56,7 @@ function GLTF2Parser (scene)
    this .skeletons             = new Map ();
    this .joints                = new Set ();
    this .animationScripts      = [ ];
+   this .pointersProxies       = [ ];
    this .physicsNodes          = [ ];
 }
 
@@ -182,7 +183,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       this .exportGroup ("Viewpoints",        this .cameras);
       this .exportGroup ("Animations",        glTF .animations);
 
-      this .cleanupAnimationScripts ();
+      this .purgePointerProxies ();
       this .materialVariantsSwitch ();
 
       return scene;
@@ -512,6 +513,9 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    },
    addBehaviorNode (pointer, behaviorNodes)
    {
+      pointer = pointer
+         .replace (/^(\/(?:nodes|meshes)\/\d+\/weights)\/.*$/, "$1");
+
       // Replace this just to find an node.
       const search = pointer
          .replace (/^(\/scenes|\/scenes\/\d+|\/scenes\/\d+\/nodes\/\d+)$/, "$1/metadata")
@@ -2030,6 +2034,7 @@ function eventsProcessed ()
                scene .addRoute (scriptNode, "value_changed", textureTransformNode, "set_matrix");
 
                this .animationScripts .push (scriptNode);
+               this .pointersProxies  .push (scriptNode);
 
                Object .defineProperty (KHR_texture_transform, "pointers", { value: [scriptNode] });
 
@@ -2048,7 +2053,7 @@ function eventsProcessed ()
 
       this .meshes = meshes;
    },
-   meshObject (mesh, skin, weights, EXT_mesh_gpu_instancing)
+   meshObject (mesh, skin, weights, EXT_mesh_gpu_instancing, pointers)
    {
       if (!(mesh instanceof Object))
          return [ ];
@@ -2063,11 +2068,13 @@ function eventsProcessed ()
          for (const primitive of primitives)
             this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
 
+         this .meshPointers (mesh, weights, pointers);
+
          return mesh .meshNodes;
       }
 
       // meshNodes are Shape, InstancedShape, Switch from variants, or GaussianSplats nodes.
-      const meshNodes = this .primitivesArray (mesh .primitives, skin, weights ?? mesh .weights, EXT_mesh_gpu_instancing, mesh .extras);
+      const meshNodes = this .primitivesArray (mesh .primitives, skin, weights ?? mesh .weights, EXT_mesh_gpu_instancing, mesh .extras, mesh .pointers = [ ]);
 
       // Name Shape nodes.
 
@@ -2088,9 +2095,37 @@ function eventsProcessed ()
          }
       }
 
+      this .meshPointers (mesh, weights, pointers);
+
       return mesh .meshNodes = meshNodes;
    },
-   primitivesArray (primitives, skin, weights, EXT_mesh_gpu_instancing, extras)
+   meshPointers (mesh, weights, pointers)
+   {
+      // Check node weights.
+      if (!weights)
+         return;
+
+      if (!mesh .pointers .length)
+         return;
+
+      const
+         scene       = this .getScene (),
+         weightsNode = scene .createNode ("MetadataFloat", false);
+
+      weightsNode ._reference = REFERENCE;
+      weightsNode ._value     = weights;
+      weightsNode .setup ();
+
+      scene .addNamedNode (scene .getUniqueName ("Weights"), weightsNode);
+
+      pointers .push (weightsNode);
+      this .pointersProxies .push (weightsNode);
+
+      // mesh.pointer currently only contains MorphTarget nodes.
+      for (const targetsNode of mesh .pointers)
+         scene .addRoute (weightsNode, "value", targetsNode, "weights");
+   },
+   primitivesArray (primitives, skin, weights, EXT_mesh_gpu_instancing, extras, pointers)
    {
       if (!Array .isArray (primitives))
          return [ ];
@@ -2098,11 +2133,11 @@ function eventsProcessed ()
       const meshNodes = [ ];
 
       for (const primitive of primitives)
-         this .primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, meshNodes);
+         this .primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers, meshNodes);
 
       return meshNodes;
    },
-   primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, meshNodes)
+   primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers, meshNodes)
    {
       if (!(primitive instanceof Object))
          return;
@@ -2118,7 +2153,7 @@ function eventsProcessed ()
       this .primitiveExtensionsObject (primitive .extensions, primitive);
 
       const
-         shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras),
+         shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers),
          variantsNode = this .khrMaterialsVariantsExtension (primitive .extensions ?.KHR_materials_variants, shapeNode);
 
       meshNodes .push (primitive .meshNode = variantsNode ?? shapeNode);
@@ -2514,6 +2549,7 @@ function eventsProcessed ()
             scene .addRoute (scriptNode, "value_changed", viewpointNode, "set_fieldOfView");
 
             this .animationScripts .push (scriptNode);
+            this .pointersProxies  .push (scriptNode);
 
             Object .defineProperty (camera, "pointers", { value: [viewpointNode, scriptNode] });
 
@@ -2720,7 +2756,7 @@ function eventsProcessed ()
 
          const
             EXT_mesh_gpu_instancing = node .extensions ?.EXT_mesh_gpu_instancing,
-            meshNodes               = this .meshObject (this .meshes [node .mesh], skin, node .weights, EXT_mesh_gpu_instancing);
+            meshNodes               = this .meshObject (this .meshes [node .mesh], skin, node .weights, EXT_mesh_gpu_instancing, node .pointers);
 
          if (skin)
          {
@@ -3335,41 +3371,22 @@ function eventsProcessed ()
 
       return this .createInterpolator (timeSensorNode, node, target, sampler .interpolation, input .array, output, timeSensorNode ._cycleInterval .getValue ());
    },
-   cleanupAnimationScripts ()
+   purgePointerProxies ()
    {
-      // It can happen, that some scripts are not used, so let us remove them.
-
-      const
-         scene       = this .getScene (),
-         scriptNodes = Array .from (scene .getNamedNodes (), node => node .getValue ())
-            .filter (node => node .getType () .at (-1) === X3DConstants .Script);
-
-      for (const scriptNode of scriptNodes)
+      for (const node of this .pointersProxies)
       {
-         if (this .behaviorNodes ?.has (scriptNode))
-            continue;
-
-         if (scriptNode .getFields () .every (field => !field .getInputRoutes () .size))
-         {
-            scriptNode .dispose ();
-            continue;
-         }
-
-         if (scriptNode .getFields () .every (field => !field .getOutputRoutes () .size))
-         {
-            scriptNode .dispose ();
-            continue;
-         }
+         if (!node .getCloneCount ())
+            node .dispose ();
       }
    },
-   createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras)
+   createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers)
    {
       const
          scene     = this .getScene (),
          shapeNode = this .meshInstancing (EXT_mesh_gpu_instancing) ?? scene .createNode ("Shape", false);
 
       primitive .appearanceNode ??= this .materialObject (primitive);
-      primitive .geometryNode   ??= this .createGeometry (primitive, weights, skin, extras);
+      primitive .geometryNode   ??= this .createGeometry (primitive, weights, skin, extras, pointers);
 
       shapeNode ._appearance = primitive .appearanceNode;
       shapeNode ._geometry   = primitive .geometryNode;
@@ -3510,54 +3527,54 @@ function eventsProcessed ()
          }
       }
    },
-   createGeometry (primitive, weights, skin, extras)
+   createGeometry (primitive, weights, skin, extras, pointers)
    {
       switch (primitive .mode)
       {
          case 0: // POINTS
          {
-            return this .createPointSet (primitive, weights, skin, extras);
+            return this .createPointSet (primitive, weights, skin, extras, pointers);
          }
          case 1: // LINES
          {
             if (primitive .indices)
-               return this .createIndexedLineSet (primitive, weights, skin, 1, extras);
+               return this .createIndexedLineSet (primitive, weights, skin, 1, extras, pointers);
 
-            return this .createLineSet (primitive, weights, skin, extras);
+            return this .createLineSet (primitive, weights, skin, extras, pointers);
          }
          case 2: // LINE_LOOP
          {
-            return this .createIndexedLineSet (primitive, weights, skin, 2, extras);
+            return this .createIndexedLineSet (primitive, weights, skin, 2, extras, pointers);
          }
          case 3: // LINE_STRIP
          {
-            return this .createIndexedLineSet (primitive, weights, skin, 3, extras);
+            return this .createIndexedLineSet (primitive, weights, skin, 3, extras, pointers);
          }
          default:
          case 4: // TRIANGLES
          {
             if (primitive .indices)
-               return this .createIndexedTriangleSet (primitive, weights, skin, extras);
+               return this .createIndexedTriangleSet (primitive, weights, skin, extras, pointers);
 
-            return this .createTriangleSet (primitive, weights, skin, extras);
+            return this .createTriangleSet (primitive, weights, skin, extras, pointers);
          }
          case 5: // TRIANGLE_STRIP
          {
             if (primitive .indices)
-               return this .createIndexedTriangleStripSet (primitive, weights, skin, extras);
+               return this .createIndexedTriangleStripSet (primitive, weights, skin, extras, pointers);
 
-            return this .createTriangleStripSet (primitive, weights, skin, extras);
+            return this .createTriangleStripSet (primitive, weights, skin, extras, pointers);
          }
          case 6: // TRIANGLE_FAN
          {
             if (primitive .indices)
-               return this .createIndexedTriangleFanSet (primitive, weights, skin, extras);
+               return this .createIndexedTriangleFanSet (primitive, weights, skin, extras, pointers);
 
-            return this .createTriangleFanSet (primitive, weights, skin, extras);
+            return this .createTriangleFanSet (primitive, weights, skin, extras, pointers);
          }
       }
    },
-   createPointSet ({ attributes, targets }, weights, skin, extras)
+   createPointSet ({ attributes, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3568,13 +3585,13 @@ function eventsProcessed ()
       geometryNode ._tangent = this .createTangent (attributes .TANGENT);
       geometryNode ._coord   = this .createCoordinate (attributes .POSITION);
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedLineSet ({ attributes, indices, targets }, weights, skin, mode, extras)
+   createIndexedLineSet ({ attributes, indices, targets }, weights, skin, mode, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3655,13 +3672,13 @@ function eventsProcessed ()
          }
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createLineSet ({ attributes, targets }, weights, skin, extras)
+   createLineSet ({ attributes, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3672,13 +3689,13 @@ function eventsProcessed ()
       geometryNode ._tangent = this .createTangent (attributes .TANGENT);
       geometryNode ._coord   = this .createCoordinate (attributes .POSITION);
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedTriangleSet ({ attributes, indices, material, targets }, weights, skin, extras)
+   createIndexedTriangleSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3693,13 +3710,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createTriangleSet ({ attributes, material, targets }, weights, skin, extras)
+   createTriangleSet ({ attributes, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3713,13 +3730,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedTriangleStripSet ({ attributes, indices, material, targets }, weights, skin, extras)
+   createIndexedTriangleStripSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3734,13 +3751,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createTriangleStripSet ({ attributes, material, targets }, weights, skin, extras)
+   createTriangleStripSet ({ attributes, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3762,13 +3779,13 @@ function eventsProcessed ()
             geometryNode ._stripCount = [coord .point .length];
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedTriangleFanSet ({ attributes, indices, material, targets }, weights, skin, extras)
+   createIndexedTriangleFanSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3783,13 +3800,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createTriangleFanSet ({ attributes, material, targets }, weights, skin, extras)
+   createTriangleFanSet ({ attributes, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -3811,7 +3828,7 @@ function eventsProcessed ()
             geometryNode ._fanCount = [coord .point .length];
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
@@ -3974,13 +3991,13 @@ function eventsProcessed ()
 
       return position .coordinateNode = coordinateNode;
    },
-   targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras)
+   targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers)
    {
-      this .targetsArray (geometryNode, targets, weights, extras);
+      this .targetsArray (geometryNode, targets, weights, extras, pointers);
       this .attributesJointsArray (skin, attributes .JOINTS, attributes .WEIGHTS);
       this .skinGeometry (geometryNode, skin);
    },
-   targetsArray (geometryNode, targets, weights, extras)
+   targetsArray (geometryNode, targets, weights, extras, pointers)
    {
       if (!Array .isArray (targets))
          return;
@@ -4048,6 +4065,8 @@ function eventsProcessed ()
       morphTargetsNode .setup ();
 
       geometryNode ._targets = morphTargetsNode;
+
+      pointers .push (morphTargetsNode);
    },
    attributesJointsArray (skin, joints_n, weights_n)
    {

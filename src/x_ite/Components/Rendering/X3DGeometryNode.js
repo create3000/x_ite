@@ -384,7 +384,7 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       }
       catch (error)
       {
-         if (!error ?.message ?.includes ("Unreachable"))
+         if (!error ?.message ?.match (/unreachable/i))
             console .error (error);
       }
    },

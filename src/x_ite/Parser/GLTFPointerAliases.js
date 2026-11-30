@@ -4,9 +4,9 @@ class GLTFPointerAliases
 
    static addAlias (typeName, field, alias)
    {
-      const key = `${typeName}.${field}`;
+      const key = `${typeName}.${alias}`;
 
-      this .#aliases .set (key, alias);
+      this .#aliases .set (key, field);
    }
 
    static getAlias (path, node)
@@ -46,33 +46,34 @@ class GLTFPointerAliases
    }
 }
 
-GLTFPointerAliases .addAlias ("IndexedTriangleFanSet",        "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("IndexedTriangleSet",           "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("IndexedTriangleStripSet",      "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("IORMaterialExtension",         "ior",            "indexOfRefraction");
-GLTFPointerAliases .addAlias ("IridescenceMaterialExtension", "iridescenceIor", "iridescenceIndexOfRefraction");
-GLTFPointerAliases .addAlias ("OrthoViewpoint",               "zfar",           "farDistance");
-GLTFPointerAliases .addAlias ("OrthoViewpoint",               "znear",          "nearDistance");
-GLTFPointerAliases .addAlias ("PhysicalMaterial",             "emissive",       "emissiveColor");
-GLTFPointerAliases .addAlias ("PhysicalMaterial",             "scale",          "normalScale");
-GLTFPointerAliases .addAlias ("PhysicalMaterial",             "strength",       "occlusionStrength");
-GLTFPointerAliases .addAlias ("PointLight",                   "range",          "radius");
-GLTFPointerAliases .addAlias ("Script",                       "offset",         "translation");
-GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "emissive",       "emissiveColor");
-GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "scale",          "normalScale");
-GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "strength",       "occlusionStrength");
-GLTFPointerAliases .addAlias ("SpotLight",                    "innerConeAngle", "beamWidth");
-GLTFPointerAliases .addAlias ("SpotLight",                    "outerConeAngle", "cutOffAngle");
-GLTFPointerAliases .addAlias ("SpotLight",                    "range",          "radius");
-GLTFPointerAliases .addAlias ("Switch",                       "scene",          "whichChoice");
-GLTFPointerAliases .addAlias ("TriangleFanSet",               "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("TriangleSet",                  "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("TriangleSet",                  "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("TriangleStripSet",             "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("UnlitMaterial",                "baseColor",      "emissiveColor");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "yfov",           "fieldOfView");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "zfar",           "farDistance");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "znear",          "nearDistance");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "znear",          "nearDistance");
+GLTFPointerAliases .addAlias ("IndexedTriangleFanSet",        "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("IndexedTriangleSet",           "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("IndexedTriangleStripSet",      "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("IORMaterialExtension",         "indexOfRefraction",            "ior");
+GLTFPointerAliases .addAlias ("IridescenceMaterialExtension", "iridescenceIndexOfRefraction", "iridescenceIor");
+GLTFPointerAliases .addAlias ("MetadataFloat",                "value",                        "weights");
+GLTFPointerAliases .addAlias ("OrthoViewpoint",               "farDistance",                  "zfar");
+GLTFPointerAliases .addAlias ("OrthoViewpoint",               "nearDistance",                 "znear");
+GLTFPointerAliases .addAlias ("PhysicalMaterial",             "emissiveColor",                "emissive");
+GLTFPointerAliases .addAlias ("PhysicalMaterial",             "normalScale",                  "scale");
+GLTFPointerAliases .addAlias ("PhysicalMaterial",             "occlusionStrength",            "strength");
+GLTFPointerAliases .addAlias ("PointLight",                   "radius",                       "range");
+GLTFPointerAliases .addAlias ("Script",                       "translation",                  "offset");
+GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "emissiveColor",                "emissive");
+GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "normalScale",                  "scale");
+GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "occlusionStrength",            "strength");
+GLTFPointerAliases .addAlias ("SpotLight",                    "beamWidth",                    "innerConeAngle");
+GLTFPointerAliases .addAlias ("SpotLight",                    "cutOffAngle",                  "outerConeAngle");
+GLTFPointerAliases .addAlias ("SpotLight",                    "radius",                       "range");
+GLTFPointerAliases .addAlias ("Switch",                       "whichChoice",                  "scene");
+GLTFPointerAliases .addAlias ("TriangleFanSet",               "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("TriangleSet",                  "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("TriangleSet",                  "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("TriangleStripSet",             "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("UnlitMaterial",                "emissiveColor",                "baseColor");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "farDistance",                  "zfar");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "fieldOfView",                  "yfov");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "nearDistance",                 "znear");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "nearDistance",                 "znear");
 
 export default GLTFPointerAliases;
