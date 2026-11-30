@@ -396,6 +396,11 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             key => key .match (/^\/nodes\/(\d+)/) ?.[1] ?? -1)
          .reduce ((p, c) => Math .max (p, c), -1) + 1;
 
+      const numWeights = Array .from (this .pointers .keys ())
+         .filter (key => /^\/nodes\/\d+\/weights/ .test (key))
+         .map (key => this .pointers .get (key) ._value ?.length ?? 0)
+         .reduce ((p, c) => Math .max (p, c), -1);
+
       const nums = {
          scenes: numScenes,
          cameras: numCameras,
@@ -914,7 +919,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
       );
 
       this .engine .registerJsonPointer (
-         `/nodes/${numNodes}/weights/${1_024}`,
+         `/nodes/${numNodes}/weights/${numWeights}`,
          (pointer) =>
          {
             const weights = this .cache .getOrInsertComputed (pointer, () =>
