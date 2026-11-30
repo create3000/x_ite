@@ -513,6 +513,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    },
    addBehaviorNode (pointer, behaviorNodes)
    {
+      // Normalize array pointers.
       pointer = pointer
          .replace (/^(\/(?:nodes|meshes)\/\d+\/weights)\/.*$/, "$1");
 
