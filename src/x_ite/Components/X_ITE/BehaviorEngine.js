@@ -961,76 +961,77 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
          false
       );
 
+      // // NO NEED TO REGISTER mesh weights pointers.
       // // Register pointers for the mesh weights.
 
-      this .engine .registerJsonPointer (
-         `/meshes/${numMeshes}/weights.length`,
-         (pointer) =>
-         {
-            return this .cache .getOrInsertComputed (pointer, () =>
-            {
-               const
-                  nodeIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
-                  morphTargets = this .pointers .get (`/meshes/${nodeIndex}/weights`);
+      // this .engine .registerJsonPointer (
+      //    `/meshes/${numMeshes}/weights.length`,
+      //    (pointer) =>
+      //    {
+      //       return this .cache .getOrInsertComputed (pointer, () =>
+      //       {
+      //          const
+      //             nodeIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
+      //             morphTargets = this .pointers .get (`/meshes/${nodeIndex}/weights`);
 
-               if (morphTargets)
-                  return [morphTargets ._weights .length];
-            });
-         },
-         Function .prototype,
-         "int",
-         true
-      );
+      //          if (morphTargets)
+      //             return [morphTargets ._weights .length];
+      //       });
+      //    },
+      //    Function .prototype,
+      //    "int",
+      //    true
+      // );
 
-      this .engine .registerJsonPointer (
-         `/meshes/${numMeshes}/weights/${1_024}`,
-         (pointer) =>
-         {
-            const weights = this .cache .getOrInsertComputed (pointer, () =>
-            {
-               const
-                  meshIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
-                  morphTargets = this .pointers .get (`/meshes/${meshIndex}/weights`);
+      // this .engine .registerJsonPointer (
+      //    `/meshes/${numMeshes}/weights/${1_024}`,
+      //    (pointer) =>
+      //    {
+      //       const weights = this .cache .getOrInsertComputed (pointer, () =>
+      //       {
+      //          const
+      //             meshIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
+      //             morphTargets = this .pointers .get (`/meshes/${meshIndex}/weights`);
 
-               return morphTargets ?._weights;
-            });
+      //          return morphTargets ?._weights;
+      //       });
 
-            if (!weights)
-               return;
+      //       if (!weights)
+      //          return;
 
-            const index = +pointer .match (/\/(\d+)$/) [1];
+      //       const index = +pointer .match (/\/(\d+)$/) [1];
 
-            if (index >= weights .length)
-               return;
+      //       if (index >= weights .length)
+      //          return;
 
-            return [weights [index]];
-         },
-         (pointer, value) =>
-         {
-            const weights = this .cache .getOrInsertComputed (pointer, () =>
-            {
-               const
-                  meshIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
-                  morphTargets = this .pointers .get (`/meshes/${meshIndex}/weights`);
+      //       return [weights [index]];
+      //    },
+      //    (pointer, value) =>
+      //    {
+      //       const weights = this .cache .getOrInsertComputed (pointer, () =>
+      //       {
+      //          const
+      //             meshIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
+      //             morphTargets = this .pointers .get (`/meshes/${meshIndex}/weights`);
 
-               return morphTargets ?._weights;
-            });
+      //          return morphTargets ?._weights;
+      //       });
 
-            if (!weights)
-               return;
+      //       if (!weights)
+      //          return;
 
-            const index = +pointer .match (/\/(\d+)$/) [1];
+      //       const index = +pointer .match (/\/(\d+)$/) [1];
 
-            if (index >= weights .length)
-               return;
+      //       if (index >= weights .length)
+      //          return;
 
-            weights [index] = value;
-         },
-         "float",
-         false
-      );
+      //       weights [index] = value;
+      //    },
+      //    "float",
+      //    false
+      // );
 
-      // console .log (this .engine .getPathValue ("/nodes/10/weights.length"));
+      // console .log (this .engine .getPathValue ("/meshes/3/weights/0"));
       // console .log (this .engine .getPathValue ("/nodes/352/weights/0"));
 
       // Register common node pointers.

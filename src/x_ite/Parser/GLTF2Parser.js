@@ -2102,19 +2102,12 @@ function eventsProcessed ()
    },
    meshPointers (mesh, weights, pointers)
    {
-      // Check node weights.
-      if (!weights)
-         return;
-
-      if (!mesh .pointers .length)
-         return;
-
       const
          scene       = this .getScene (),
          weightsNode = scene .createNode ("MetadataFloat", false);
 
-      weightsNode ._reference = REFERENCE;
-      weightsNode ._value     = weights;
+      weightsNode ._name  = "weights";
+      weightsNode ._value = weights ?? mesh .weights ?? [ ];
       weightsNode .setup ();
 
       scene .addNamedNode (scene .getUniqueName ("Weights"), weightsNode);
