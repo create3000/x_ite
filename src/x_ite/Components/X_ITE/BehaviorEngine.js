@@ -399,7 +399,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
       const numWeights = Array .from (this .pointers .keys ())
          .filter (key => /^\/nodes\/\d+\/weights/ .test (key))
          .map (key => this .pointers .get (key) ._value ?.length ?? 0)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+         .reduce ((p, c) => Math .max (p, c), 0);
 
       const nums = {
          scenes: numScenes,
