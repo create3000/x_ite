@@ -894,39 +894,144 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
 
       // // Register pointers for the node weights.
 
-      // this .engine .registerJsonPointer (
-      //    `/nodes/${numNodes}/weights.length`,
-      //    (pointer) =>
-      //    {
-      //       return this .cache .getOrInsertComputed (pointer, () =>
-      //       {
-      //          const
-      //             nodeIndex = +pointer .match (/^\/nodes\/(\d+)\//) [1],
-      //             weights   = this .pointers .get (`/nodes/${nodeIndex}/weights`);
+      this .engine .registerJsonPointer (
+         `/nodes/${numNodes}/weights.length`,
+         (pointer) =>
+         {
+            return this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  nodeIndex         = +pointer .match (/^\/nodes\/(\d+)\//) [1],
+                  metadataFloatNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
 
-      //          return [weights ?._value .length];
-      //       });
-      //    },
-      //    Function .prototype,
-      //    "int",
-      //    true
-      // );
+               if (metadataFloatNode)
+                  return [metadataFloatNode ._value .length];
+            });
+         },
+         Function .prototype,
+         "int",
+         true
+      );
 
-      // this .engine .registerJsonPointer (
-      //    `/nodes/${numNodes}/weights`,
-      //    (pointer) =>
-      //    {
-      //       console .log (pointer)
-      //    },
-      //    (pointer, value) =>
-      //    {
-      //       console .log (pointer)
-      //    },
-      //    "float",
-      //    false
-      // );
+      this .engine .registerJsonPointer (
+         `/nodes/${numNodes}/weights/${1_024}`,
+         (pointer) =>
+         {
+            const weights = this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  nodeIndex         = +pointer .match (/^\/nodes\/(\d+)\//) [1],
+                  metadataFloatNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
 
-      // console .log (this .engine .getPathValue ("/nodes/5/KHR_lights_punctual/light/range"));
+               return metadataFloatNode ?._value;
+            });
+
+            if (!weights)
+               return;
+
+            const index = +pointer .match (/\/(\d+)$/) [1];
+
+            if (index >= weights .length)
+               return;
+
+            return [weights [index]];
+         },
+         (pointer, value) =>
+         {
+            const weights = this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  nodeIndex         = +pointer .match (/^\/nodes\/(\d+)\//) [1],
+                  metadataFloatNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
+
+               return metadataFloatNode ?._value;
+            });
+
+            if (!weights)
+               return;
+
+            const index = +pointer .match (/\/(\d+)$/) [1];
+
+            if (index >= weights .length)
+               return;
+
+            weights [index] = value;
+         },
+         "float",
+         false
+      );
+
+      // // Register pointers for the mesh weights.
+
+      this .engine .registerJsonPointer (
+         `/meshes/${numMeshes}/weights.length`,
+         (pointer) =>
+         {
+            return this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  nodeIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
+                  morphTargets = this .pointers .get (`/meshes/${nodeIndex}/weights`);
+
+               if (morphTargets)
+                  return [morphTargets ._weights .length];
+            });
+         },
+         Function .prototype,
+         "int",
+         true
+      );
+
+      this .engine .registerJsonPointer (
+         `/meshes/${numMeshes}/weights/${1_024}`,
+         (pointer) =>
+         {
+            const weights = this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  meshIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
+                  morphTargets = this .pointers .get (`/meshes/${meshIndex}/weights`);
+
+               return morphTargets ?._weights;
+            });
+
+            if (!weights)
+               return;
+
+            const index = +pointer .match (/\/(\d+)$/) [1];
+
+            if (index >= weights .length)
+               return;
+
+            return [weights [index]];
+         },
+         (pointer, value) =>
+         {
+            const weights = this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  meshIndex    = +pointer .match (/^\/meshes\/(\d+)\//) [1],
+                  morphTargets = this .pointers .get (`/meshes/${meshIndex}/weights`);
+
+               return morphTargets ?._weights;
+            });
+
+            if (!weights)
+               return;
+
+            const index = +pointer .match (/\/(\d+)$/) [1];
+
+            if (index >= weights .length)
+               return;
+
+            weights [index] = value;
+         },
+         "float",
+         false
+      );
+
+      // console .log (this .engine .getPathValue ("/nodes/10/weights.length"));
+      // console .log (this .engine .getPathValue ("/nodes/352/weights/0"));
 
       // Register common node pointers.
 
