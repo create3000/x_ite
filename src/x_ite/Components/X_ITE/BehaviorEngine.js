@@ -372,34 +372,70 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
 
       // Determine number of special pointers.
 
-      const numScenes = Array .from (this .pointers .keys (),
-            key => key .match (/^\/scenes\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+      let
+         numScenes     = -1,
+         numCameras    = -1,
+         numMaterials  = -1,
+         numMeshes     = -1,
+         numPrimitives = -1,
+         numNodes      = -1,
+         numWeights    = 0;
 
-      const numCameras = Array .from (this .pointers .keys (),
-            key => key .match (/^\/cameras\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+      for (const [key, node] of this .pointers)
+      {
+         const indexMatch = key .match (/^\/(scenes|cameras|materials|meshes|nodes)\/(\d+)/);
 
-      const numMaterials = Array .from (this .pointers .keys (),
-            key => key .match (/^\/materials\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+         if (indexMatch)
+         {
+            const index = +indexMatch [2];
 
-      const numMeshes = Array .from (this .pointers .keys (),
-            key => key .match (/^\/meshes\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+            switch (indexMatch [1])
+            {
+               case "scenes":
+               {
+                  numScenes = Math .max (numScenes, index);
+                  break;
+               }
+               case "cameras":
+               {
+                  numCameras = Math .max (numCameras, index);
+                  break;
+               }
+               case "materials":
+               {
+                  numMaterials = Math .max (numMaterials, index);
+                  break;
+               }
+               case "meshes":
+               {
+                  numMeshes = Math .max (numMeshes, index);
 
-      const numPrimitives = Array .from (this .pointers .keys (),
-            key => key .match (/^\/meshes\/\d+\/primitives\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+                  const primitivesMatch = key .match (/^\/meshes\/\d+\/primitives\/(\d+)/);
 
-      const numNodes = Array .from (this .pointers .keys (),
-            key => key .match (/^\/nodes\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+                  if (primitivesMatch)
+                     numPrimitives = Math .max (numPrimitives, +primitivesMatch [1]);
 
-      const numWeights = Array .from (this .pointers .keys ())
-         .filter (key => /^\/nodes\/\d+\/weights/ .test (key))
-         .map (key => this .pointers .get (key) ._value ?.length ?? 0)
-         .reduce ((p, c) => Math .max (p, c), 0);
+                  break;
+               }
+               case "nodes":
+               {
+                  numNodes = Math .max (numNodes, index);
+
+                  if (/^\/nodes\/\d+\/weights/ .test (key))
+                     numWeights = Math .max (numWeights, node ._value ?.length ?? 0);
+
+                  break;
+               }
+            }
+         }
+      }
+
+      ++ numScenes;
+      ++ numCameras;
+      ++ numMaterials;
+      ++ numMeshes;
+      ++ numPrimitives;
+      ++ numNodes;
 
       const nums = {
          scenes: numScenes,
