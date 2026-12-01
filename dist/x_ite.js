@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 516
+/***/ 17
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 694
+/***/ 235
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 654
+/***/ 63
 (module) {
 
 /**
@@ -31261,7 +31261,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(654);
+/* provided dependency */ var libtess = __webpack_require__(63);
 
 
 const Triangle3 =
@@ -35423,7 +35423,6 @@ const MikkTSpace_default_ = new class MikkTSpace
 
 
 
-
 // Box normals for bbox / line intersection.
 const boxNormals = [
    Numbers_Vector3 .Z_AXIS,          // front
@@ -35798,7 +35797,7 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
       }
       catch (error)
       {
-         if (DEVELOPMENT)
+         if (!error ?.message ?.match (/unreachable/i))
             console .error (error);
       }
    },
@@ -40548,9 +40547,9 @@ class GLTFPointerAliases
 
    static addAlias (typeName, field, alias)
    {
-      const key = `${typeName}.${field}`;
+      const key = `${typeName}.${alias}`;
 
-      this .#aliases .set (key, alias);
+      this .#aliases .set (key, field);
    }
 
    static getAlias (path, node)
@@ -40590,34 +40589,35 @@ class GLTFPointerAliases
    }
 }
 
-GLTFPointerAliases .addAlias ("IndexedTriangleFanSet",        "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("IndexedTriangleSet",           "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("IndexedTriangleStripSet",      "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("IORMaterialExtension",         "ior",            "indexOfRefraction");
-GLTFPointerAliases .addAlias ("IridescenceMaterialExtension", "iridescenceIor", "iridescenceIndexOfRefraction");
-GLTFPointerAliases .addAlias ("OrthoViewpoint",               "zfar",           "farDistance");
-GLTFPointerAliases .addAlias ("OrthoViewpoint",               "znear",          "nearDistance");
-GLTFPointerAliases .addAlias ("PhysicalMaterial",             "emissive",       "emissiveColor");
-GLTFPointerAliases .addAlias ("PhysicalMaterial",             "scale",          "normalScale");
-GLTFPointerAliases .addAlias ("PhysicalMaterial",             "strength",       "occlusionStrength");
-GLTFPointerAliases .addAlias ("PointLight",                   "range",          "radius");
-GLTFPointerAliases .addAlias ("Script",                       "offset",         "translation");
-GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "emissive",       "emissiveColor");
-GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "scale",          "normalScale");
-GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "strength",       "occlusionStrength");
-GLTFPointerAliases .addAlias ("SpotLight",                    "innerConeAngle", "beamWidth");
-GLTFPointerAliases .addAlias ("SpotLight",                    "outerConeAngle", "cutOffAngle");
-GLTFPointerAliases .addAlias ("SpotLight",                    "range",          "radius");
-GLTFPointerAliases .addAlias ("Switch",                       "scene",          "whichChoice");
-GLTFPointerAliases .addAlias ("TriangleFanSet",               "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("TriangleSet",                  "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("TriangleSet",                  "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("TriangleStripSet",             "doubleSided",    "solid");
-GLTFPointerAliases .addAlias ("UnlitMaterial",                "baseColor",      "emissiveColor");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "yfov",           "fieldOfView");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "zfar",           "farDistance");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "znear",          "nearDistance");
-GLTFPointerAliases .addAlias ("Viewpoint",                    "znear",          "nearDistance");
+GLTFPointerAliases .addAlias ("IndexedTriangleFanSet",        "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("IndexedTriangleSet",           "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("IndexedTriangleStripSet",      "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("IORMaterialExtension",         "indexOfRefraction",            "ior");
+GLTFPointerAliases .addAlias ("IridescenceMaterialExtension", "iridescenceIndexOfRefraction", "iridescenceIor");
+GLTFPointerAliases .addAlias ("MetadataFloat",                "value",                        "weights");
+GLTFPointerAliases .addAlias ("OrthoViewpoint",               "farDistance",                  "zfar");
+GLTFPointerAliases .addAlias ("OrthoViewpoint",               "nearDistance",                 "znear");
+GLTFPointerAliases .addAlias ("PhysicalMaterial",             "emissiveColor",                "emissive");
+GLTFPointerAliases .addAlias ("PhysicalMaterial",             "normalScale",                  "scale");
+GLTFPointerAliases .addAlias ("PhysicalMaterial",             "occlusionStrength",            "strength");
+GLTFPointerAliases .addAlias ("PointLight",                   "radius",                       "range");
+GLTFPointerAliases .addAlias ("Script",                       "translation",                  "offset");
+GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "emissiveColor",                "emissive");
+GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "normalScale",                  "scale");
+GLTFPointerAliases .addAlias ("SpecularGlossinessMaterial",   "occlusionStrength",            "strength");
+GLTFPointerAliases .addAlias ("SpotLight",                    "beamWidth",                    "innerConeAngle");
+GLTFPointerAliases .addAlias ("SpotLight",                    "cutOffAngle",                  "outerConeAngle");
+GLTFPointerAliases .addAlias ("SpotLight",                    "radius",                       "range");
+GLTFPointerAliases .addAlias ("Switch",                       "whichChoice",                  "scene");
+GLTFPointerAliases .addAlias ("TriangleFanSet",               "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("TriangleSet",                  "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("TriangleSet",                  "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("TriangleStripSet",             "solid",                        "doubleSided");
+GLTFPointerAliases .addAlias ("UnlitMaterial",                "emissiveColor",                "baseColor");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "farDistance",                  "zfar");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "fieldOfView",                  "yfov");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "nearDistance",                 "znear");
+GLTFPointerAliases .addAlias ("Viewpoint",                    "nearDistance",                 "znear");
 
 const GLTFPointerAliases_default_ = GLTFPointerAliases;
 ;
@@ -40682,6 +40682,7 @@ function GLTF2Parser (scene)
    this .skeletons             = new Map ();
    this .joints                = new Set ();
    this .animationScripts      = [ ];
+   this .pointersProxies       = [ ];
    this .physicsNodes          = [ ];
 }
 
@@ -40808,7 +40809,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
       this .exportGroup ("Viewpoints",        this .cameras);
       this .exportGroup ("Animations",        glTF .animations);
 
-      this .cleanupAnimationScripts ();
+      this .purgePointerProxies ();
       this .materialVariantsSwitch ();
 
       return scene;
@@ -41012,6 +41013,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
       this .behaviorEngine = behaviorEngine;
       this .behaviorNodes  = new Set ();
 
+      KHR_interactivity .pointers = [behaviorEngine];
    },
    addBehaviorNodes (glTF, KHR_interactivity)
    {
@@ -41138,12 +41140,17 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
    },
    addBehaviorNode (pointer, behaviorNodes)
    {
+      // Normalize array pointers.
+      pointer = pointer
+         .replace (/^(\/nodes\/\d+\/weights)\/.*$/, "$1");
+
       // Replace this just to find an node.
       const search = pointer
          .replace (/^(\/scenes|\/scenes\/\d+|\/scenes\/\d+\/nodes\/\d+)$/, "$1/metadata")
          .replace (/^(\/nodes\/\d+\/camera|\/cameras\/\d+)$/, "$1/metadata")
          .replace (/^(\/nodes\/\d+)\/(?:matrix|globalMatrix)$/, "$1/translation")
-         .replace (/^(\/meshes\/\d+\/primitives\/\d+\/material|\/materials\/\d+)$/, "$1/transparency");
+         .replace (/^(\/meshes\/\d+\/primitives\/\d+\/material|\/materials\/\d+)$/, "$1/transparency")
+         .replace (/^(\/extensions\/KHR_lights_punctual\/lights\/\d+)$/, "$1/metadata");
 
       const [node, field] = this .getPointer (search);
 
@@ -42656,6 +42663,7 @@ function eventsProcessed ()
                scene .addRoute (scriptNode, "value_changed", textureTransformNode, "set_matrix");
 
                this .animationScripts .push (scriptNode);
+               this .pointersProxies  .push (scriptNode);
 
                Object .defineProperty (KHR_texture_transform, "pointers", { value: [scriptNode] });
 
@@ -42674,7 +42682,7 @@ function eventsProcessed ()
 
       this .meshes = meshes;
    },
-   meshObject (mesh, skin, weights, EXT_mesh_gpu_instancing)
+   meshObject (mesh, skin, weights, EXT_mesh_gpu_instancing, pointers)
    {
       if (!(mesh instanceof Object))
          return [ ];
@@ -42689,11 +42697,13 @@ function eventsProcessed ()
          for (const primitive of primitives)
             this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
 
+         this .meshPointers (mesh, weights, pointers);
+
          return mesh .meshNodes;
       }
 
       // meshNodes are Shape, InstancedShape, Switch from variants, or GaussianSplats nodes.
-      const meshNodes = this .primitivesArray (mesh .primitives, skin, weights ?? mesh .weights, EXT_mesh_gpu_instancing, mesh .extras);
+      const meshNodes = this .primitivesArray (mesh .primitives, skin, weights ?? mesh .weights, EXT_mesh_gpu_instancing, mesh .extras, mesh .pointers = [ ]);
 
       // Name Shape nodes.
 
@@ -42714,9 +42724,30 @@ function eventsProcessed ()
          }
       }
 
+      this .meshPointers (mesh, weights, pointers);
+
       return mesh .meshNodes = meshNodes;
    },
-   primitivesArray (primitives, skin, weights, EXT_mesh_gpu_instancing, extras)
+   meshPointers (mesh, weights, pointers)
+   {
+      const
+         scene       = this .getScene (),
+         weightsNode = scene .createNode ("MetadataFloat", false);
+
+      weightsNode ._name  = "weights";
+      weightsNode ._value = weights ?? mesh .weights ?? [ ];
+      weightsNode .setup ();
+
+      scene .addNamedNode (scene .getUniqueName ("Weights"), weightsNode);
+
+      pointers .push (weightsNode);
+      this .pointersProxies .push (weightsNode);
+
+      // mesh.pointer currently only contains MorphTarget nodes.
+      for (const targetsNode of mesh .pointers)
+         scene .addRoute (weightsNode, "value", targetsNode, "weights");
+   },
+   primitivesArray (primitives, skin, weights, EXT_mesh_gpu_instancing, extras, pointers)
    {
       if (!Array .isArray (primitives))
          return [ ];
@@ -42724,11 +42755,11 @@ function eventsProcessed ()
       const meshNodes = [ ];
 
       for (const primitive of primitives)
-         this .primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, meshNodes);
+         this .primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers, meshNodes);
 
       return meshNodes;
    },
-   primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, meshNodes)
+   primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers, meshNodes)
    {
       if (!(primitive instanceof Object))
          return;
@@ -42744,7 +42775,7 @@ function eventsProcessed ()
       this .primitiveExtensionsObject (primitive .extensions, primitive);
 
       const
-         shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras),
+         shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers),
          variantsNode = this .khrMaterialsVariantsExtension (primitive .extensions ?.KHR_materials_variants, shapeNode);
 
       meshNodes .push (primitive .meshNode = variantsNode ?? shapeNode);
@@ -43140,6 +43171,7 @@ function eventsProcessed ()
             scene .addRoute (scriptNode, "value_changed", viewpointNode, "set_fieldOfView");
 
             this .animationScripts .push (scriptNode);
+            this .pointersProxies  .push (scriptNode);
 
             Object .defineProperty (camera, "pointers", { value: [viewpointNode, scriptNode] });
 
@@ -43346,7 +43378,7 @@ function eventsProcessed ()
 
          const
             EXT_mesh_gpu_instancing = node .extensions ?.EXT_mesh_gpu_instancing,
-            meshNodes               = this .meshObject (this .meshes [node .mesh], skin, node .weights, EXT_mesh_gpu_instancing);
+            meshNodes               = this .meshObject (this .meshes [node .mesh], skin, node .weights, EXT_mesh_gpu_instancing, node .pointers);
 
          if (skin)
          {
@@ -43961,41 +43993,22 @@ function eventsProcessed ()
 
       return this .createInterpolator (timeSensorNode, node, target, sampler .interpolation, input .array, output, timeSensorNode ._cycleInterval .getValue ());
    },
-   cleanupAnimationScripts ()
+   purgePointerProxies ()
    {
-      // It can happen, that some scripts are not used, so let us remove them.
-
-      const
-         scene       = this .getScene (),
-         scriptNodes = Array .from (scene .getNamedNodes (), node => node .getValue ())
-            .filter (node => node .getType () .at (-1) === Base_X3DConstants .Script);
-
-      for (const scriptNode of scriptNodes)
+      for (const node of this .pointersProxies)
       {
-         if (this .behaviorNodes ?.has (scriptNode))
-            continue;
-
-         if (scriptNode .getFields () .every (field => !field .getInputRoutes () .size))
-         {
-            scriptNode .dispose ();
-            continue;
-         }
-
-         if (scriptNode .getFields () .every (field => !field .getOutputRoutes () .size))
-         {
-            scriptNode .dispose ();
-            continue;
-         }
+         if (!node .getCloneCount ())
+            node .dispose ();
       }
    },
-   createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras)
+   createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers)
    {
       const
          scene     = this .getScene (),
          shapeNode = this .meshInstancing (EXT_mesh_gpu_instancing) ?? scene .createNode ("Shape", false);
 
       primitive .appearanceNode ??= this .materialObject (primitive);
-      primitive .geometryNode   ??= this .createGeometry (primitive, weights, skin, extras);
+      primitive .geometryNode   ??= this .createGeometry (primitive, weights, skin, extras, pointers);
 
       shapeNode ._appearance = primitive .appearanceNode;
       shapeNode ._geometry   = primitive .geometryNode;
@@ -44136,54 +44149,54 @@ function eventsProcessed ()
          }
       }
    },
-   createGeometry (primitive, weights, skin, extras)
+   createGeometry (primitive, weights, skin, extras, pointers)
    {
       switch (primitive .mode)
       {
          case 0: // POINTS
          {
-            return this .createPointSet (primitive, weights, skin, extras);
+            return this .createPointSet (primitive, weights, skin, extras, pointers);
          }
          case 1: // LINES
          {
             if (primitive .indices)
-               return this .createIndexedLineSet (primitive, weights, skin, 1, extras);
+               return this .createIndexedLineSet (primitive, weights, skin, 1, extras, pointers);
 
-            return this .createLineSet (primitive, weights, skin, extras);
+            return this .createLineSet (primitive, weights, skin, extras, pointers);
          }
          case 2: // LINE_LOOP
          {
-            return this .createIndexedLineSet (primitive, weights, skin, 2, extras);
+            return this .createIndexedLineSet (primitive, weights, skin, 2, extras, pointers);
          }
          case 3: // LINE_STRIP
          {
-            return this .createIndexedLineSet (primitive, weights, skin, 3, extras);
+            return this .createIndexedLineSet (primitive, weights, skin, 3, extras, pointers);
          }
          default:
          case 4: // TRIANGLES
          {
             if (primitive .indices)
-               return this .createIndexedTriangleSet (primitive, weights, skin, extras);
+               return this .createIndexedTriangleSet (primitive, weights, skin, extras, pointers);
 
-            return this .createTriangleSet (primitive, weights, skin, extras);
+            return this .createTriangleSet (primitive, weights, skin, extras, pointers);
          }
          case 5: // TRIANGLE_STRIP
          {
             if (primitive .indices)
-               return this .createIndexedTriangleStripSet (primitive, weights, skin, extras);
+               return this .createIndexedTriangleStripSet (primitive, weights, skin, extras, pointers);
 
-            return this .createTriangleStripSet (primitive, weights, skin, extras);
+            return this .createTriangleStripSet (primitive, weights, skin, extras, pointers);
          }
          case 6: // TRIANGLE_FAN
          {
             if (primitive .indices)
-               return this .createIndexedTriangleFanSet (primitive, weights, skin, extras);
+               return this .createIndexedTriangleFanSet (primitive, weights, skin, extras, pointers);
 
-            return this .createTriangleFanSet (primitive, weights, skin, extras);
+            return this .createTriangleFanSet (primitive, weights, skin, extras, pointers);
          }
       }
    },
-   createPointSet ({ attributes, targets }, weights, skin, extras)
+   createPointSet ({ attributes, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44194,13 +44207,13 @@ function eventsProcessed ()
       geometryNode ._tangent = this .createTangent (attributes .TANGENT);
       geometryNode ._coord   = this .createCoordinate (attributes .POSITION);
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedLineSet ({ attributes, indices, targets }, weights, skin, mode, extras)
+   createIndexedLineSet ({ attributes, indices, targets }, weights, skin, mode, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44281,13 +44294,13 @@ function eventsProcessed ()
          }
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createLineSet ({ attributes, targets }, weights, skin, extras)
+   createLineSet ({ attributes, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44298,13 +44311,13 @@ function eventsProcessed ()
       geometryNode ._tangent = this .createTangent (attributes .TANGENT);
       geometryNode ._coord   = this .createCoordinate (attributes .POSITION);
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedTriangleSet ({ attributes, indices, material, targets }, weights, skin, extras)
+   createIndexedTriangleSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44319,13 +44332,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createTriangleSet ({ attributes, material, targets }, weights, skin, extras)
+   createTriangleSet ({ attributes, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44339,13 +44352,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedTriangleStripSet ({ attributes, indices, material, targets }, weights, skin, extras)
+   createIndexedTriangleStripSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44360,13 +44373,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createTriangleStripSet ({ attributes, material, targets }, weights, skin, extras)
+   createTriangleStripSet ({ attributes, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44388,13 +44401,13 @@ function eventsProcessed ()
             geometryNode ._stripCount = [coord .point .length];
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createIndexedTriangleFanSet ({ attributes, indices, material, targets }, weights, skin, extras)
+   createIndexedTriangleFanSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44409,13 +44422,13 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
       return geometryNode;
    },
-   createTriangleFanSet ({ attributes, material, targets }, weights, skin, extras)
+   createTriangleFanSet ({ attributes, material, targets }, weights, skin, extras, pointers)
    {
       const
          scene        = this .getScene (),
@@ -44437,7 +44450,7 @@ function eventsProcessed ()
             geometryNode ._fanCount = [coord .point .length];
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras);
+      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
 
       geometryNode .setup ();
 
@@ -44600,13 +44613,13 @@ function eventsProcessed ()
 
       return position .coordinateNode = coordinateNode;
    },
-   targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras)
+   targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers)
    {
-      this .targetsArray (geometryNode, targets, weights, extras);
+      this .targetsArray (geometryNode, targets, weights, extras, pointers);
       this .attributesJointsArray (skin, attributes .JOINTS, attributes .WEIGHTS);
       this .skinGeometry (geometryNode, skin);
    },
-   targetsArray (geometryNode, targets, weights, extras)
+   targetsArray (geometryNode, targets, weights, extras, pointers)
    {
       if (!Array .isArray (targets))
          return;
@@ -44674,6 +44687,8 @@ function eventsProcessed ()
       morphTargetsNode .setup ();
 
       geometryNode ._targets = morphTargetsNode;
+
+      pointers .push (morphTargetsNode);
    },
    attributesJointsArray (skin, joints_n, weights_n)
    {
@@ -48592,7 +48607,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(654);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(63);
 
 
 
@@ -92840,8 +92855,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(516);
-/* provided dependency */ var APNG = __webpack_require__(694);
+/* provided dependency */ var SuperGif = __webpack_require__(17);
+/* provided dependency */ var APNG = __webpack_require__(235);
 
 
 
@@ -95485,7 +95500,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(654);
+/* provided dependency */ var libtess_libtess = __webpack_require__(63);
 const libtess_default_ = libtess_libtess;
 ;
 

@@ -18174,29 +18174,70 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, (external_X_I
 
       // Determine number of special pointers.
 
-      const numScenes = Array .from (this .pointers .keys (),
-            key => key .match (/^\/scenes\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+      let
+         numScenes     = -1,
+         numCameras    = -1,
+         numMaterials  = -1,
+         numMeshes     = -1,
+         numPrimitives = -1,
+         numNodes      = -1,
+         numWeights    = 0;
 
-      const numCameras = Array .from (this .pointers .keys (),
-            key => key .match (/^\/cameras\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+      for (const [key, node] of this .pointers)
+      {
+         const indexMatch = key .match (/^\/(scenes|cameras|materials|meshes|nodes)\/(\d+)/);
 
-      const numMaterials = Array .from (this .pointers .keys (),
-            key => key .match (/^\/materials\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+         if (indexMatch)
+         {
+            const index = +indexMatch [2];
 
-      const numMeshes = Array .from (this .pointers .keys (),
-            key => key .match (/^\/meshes\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+            switch (indexMatch [1])
+            {
+               case "scenes":
+               {
+                  numScenes = Math .max (numScenes, index);
+                  break;
+               }
+               case "cameras":
+               {
+                  numCameras = Math .max (numCameras, index);
+                  break;
+               }
+               case "materials":
+               {
+                  numMaterials = Math .max (numMaterials, index);
+                  break;
+               }
+               case "meshes":
+               {
+                  numMeshes = Math .max (numMeshes, index);
 
-      const numPrimitives = Array .from (this .pointers .keys (),
-            key => key .match (/^\/meshes\/\d+\/primitives\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+                  const primitivesMatch = key .match (/^\/meshes\/\d+\/primitives\/(\d+)/);
 
-      const numNodes = Array .from (this .pointers .keys (),
-            key => key .match (/^\/nodes\/(\d+)/) ?.[1] ?? -1)
-         .reduce ((p, c) => Math .max (p, c), -1) + 1;
+                  if (primitivesMatch)
+                     numPrimitives = Math .max (numPrimitives, +primitivesMatch [1]);
+
+                  break;
+               }
+               case "nodes":
+               {
+                  numNodes = Math .max (numNodes, index);
+
+                  if (/^\/nodes\/\d+\/weights$/ .test (key))
+                     numWeights = Math .max (numWeights, node ._value ?.length ?? 0);
+
+                  break;
+               }
+            }
+         }
+      }
+
+      ++ numScenes;
+      ++ numCameras;
+      ++ numMaterials;
+      ++ numMeshes;
+      ++ numPrimitives;
+      ++ numNodes;
 
       const nums = {
          scenes: numScenes,
@@ -18696,39 +18737,75 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, (external_X_I
 
       // // Register pointers for the node weights.
 
-      // this .engine .registerJsonPointer (
-      //    `/nodes/${numNodes}/weights.length`,
-      //    (pointer) =>
-      //    {
-      //       return this .cache .getOrInsertComputed (pointer, () =>
-      //       {
-      //          const
-      //             nodeIndex = +pointer .match (/^\/nodes\/(\d+)\//) [1],
-      //             weights   = this .pointers .get (`/nodes/${nodeIndex}/weights`);
+      this .engine .registerJsonPointer (
+         `/nodes/${numNodes}/weights.length`,
+         (pointer) =>
+         {
+            return this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  nodeIndex         = +pointer .match (/^\/nodes\/(\d+)\//) [1],
+                  metadataFloatNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
 
-      //          return [weights ?._value .length];
-      //       });
-      //    },
-      //    Function .prototype,
-      //    "int",
-      //    true
-      // );
+               if (metadataFloatNode)
+                  return [metadataFloatNode ._value .length];
+            });
+         },
+         Function .prototype,
+         "int",
+         true
+      );
 
-      // this .engine .registerJsonPointer (
-      //    `/nodes/${numNodes}/weights`,
-      //    (pointer) =>
-      //    {
-      //       console .log (pointer)
-      //    },
-      //    (pointer, value) =>
-      //    {
-      //       console .log (pointer)
-      //    },
-      //    "float",
-      //    false
-      // );
+      this .engine .registerJsonPointer (
+         `/nodes/${numNodes}/weights/${numWeights}`,
+         (pointer) =>
+         {
+            const weights = this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  nodeIndex         = +pointer .match (/^\/nodes\/(\d+)\//) [1],
+                  metadataFloatNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
 
-      // console .log (this .engine .getPathValue ("/nodes/5/KHR_lights_punctual/light/range"));
+               return metadataFloatNode ?._value;
+            });
+
+            if (!weights)
+               return;
+
+            const index = +pointer .match (/\/(\d+)$/) [1];
+
+            if (index >= weights .length)
+               return;
+
+            return [weights [index]];
+         },
+         (pointer, value) =>
+         {
+            const weights = this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  nodeIndex         = +pointer .match (/^\/nodes\/(\d+)\//) [1],
+                  metadataFloatNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
+
+               return metadataFloatNode ?._value;
+            });
+
+            if (!weights)
+               return;
+
+            const index = +pointer .match (/\/(\d+)$/) [1];
+
+            if (index >= weights .length)
+               return;
+
+            weights [index] = value;
+         },
+         "float",
+         false
+      );
+
+      // console .log (this .engine .getPathValue ("/meshes/3/weights/0"));
+      // console .log (this .engine .getPathValue ("/nodes/352/weights/0"));
 
       // Register common node pointers.
 
@@ -18763,6 +18840,8 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, (external_X_I
 
       if (!type)
          return;
+
+      const writable = field .isWritable ();
 
       this .engine .registerJsonPointer (
          pointer,
@@ -18804,7 +18883,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, (external_X_I
                   return [... field];
             }
          } : Function .prototype,
-         field .isWritable () ? (pointer, value) =>
+         writable ? (pointer, value) =>
          {
             const [node, field, flags] = this .cache
                .getOrInsertComputed (pointer, () => this .getFieldFromPointer (pointer));
@@ -18889,7 +18968,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, (external_X_I
             }
          } : Function .prototype,
          type,
-         !field .isWritable () // read-only
+         !writable // read-only
       );
    },
    getFieldFromPointer (pointer)
