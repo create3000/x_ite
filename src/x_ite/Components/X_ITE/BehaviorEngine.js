@@ -421,7 +421,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
                {
                   numNodes = Math .max (numNodes, index);
 
-                  if (/^\/nodes\/\d+\/weights/ .test (key))
+                  if (/^\/nodes\/\d+\/weights$/ .test (key))
                      numWeights = Math .max (numWeights, node ._value ?.length ?? 0);
 
                   break;
