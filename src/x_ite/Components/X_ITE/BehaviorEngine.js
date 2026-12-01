@@ -977,8 +977,8 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             return this .cache .getOrInsertComputed (pointer, () =>
             {
                const
-                  nodeIndex   = +pointer .match (/^\/nodes\/(\d+)\//) [1],
-                  weightsNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
+                  nodePointer = pointer .match (/^\/nodes\/\d+\/weights/) [0],
+                  weightsNode = this .pointers .get (nodePointer);
 
                if (weightsNode)
                   return [weightsNode ._value .length];
@@ -996,8 +996,8 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             const weights = this .cache .getOrInsertComputed (pointer, () =>
             {
                const
-                  nodeIndex   = +pointer .match (/^\/nodes\/(\d+)\//) [1],
-                  weightsNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
+                  nodePointer = pointer .match (/^\/nodes\/\d+\/weights/) [0],
+                  weightsNode = this .pointers .get (nodePointer);
 
                return weightsNode ?._value;
             });
@@ -1005,7 +1005,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             if (!weights)
                return;
 
-            const index = +pointer .match (/\/(\d+)$/) [1];
+            const index = +pointer .match (/\d+$/) [0];
 
             if (index >= weights .length)
                return;
@@ -1017,8 +1017,8 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             const weights = this .cache .getOrInsertComputed (pointer, () =>
             {
                const
-                  nodeIndex   = +pointer .match (/^\/nodes\/(\d+)\//) [1],
-                  weightsNode = this .pointers .get (`/nodes/${nodeIndex}/weights`);
+                  nodePointer = pointer .match (/^\/nodes\/\d+\/weights/) [0],
+                  weightsNode = this .pointers .get (nodePointer);
 
                return weightsNode ?._value;
             });
@@ -1026,7 +1026,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             if (!weights)
                return;
 
-            const index = +pointer .match (/\/(\d+)$/) [1];
+            const index = +pointer .match (/\d+$/) [0];
 
             if (index >= weights .length)
                return;
@@ -1037,7 +1037,30 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
          false
       );
 
-      // // Register pointers for the skin joints.
+      // Register pointers for the skin skeleton.
+
+      this .engine .registerJsonPointer (
+         `/skins/${numSkins}/skeleton`,
+         (pointer) =>
+         {
+            return this .cache .getOrInsertComputed (pointer, () =>
+            {
+               const
+                  skeletonNode = this .pointers .get (pointer),
+                  nodeIndex    = skeletonNode ?._value [0];
+
+               if (nodeIndex === undefined)
+                  return [undefined];
+
+               return [`/nodes/${nodeIndex}`];
+            });
+         },
+         Function .prototype,
+         "ref",
+         true
+      );
+
+      // Register pointers for the skin joints.
 
       this .engine .registerJsonPointer (
          `/skins/${numSkins}/joints.length`,
@@ -1046,8 +1069,8 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             return this .cache .getOrInsertComputed (pointer, () =>
             {
                const
-                  skinIndex  = +pointer .match (/^\/skins\/(\d+)\//) [1],
-                  jointsNode = this .pointers .get (`/skins/${skinIndex}/joints`);
+                  skinIndex  = pointer .match (/^(\/skins\/\d+\/joints)/) [1],
+                  jointsNode = this .pointers .get (skinIndex);
 
                if (jointsNode)
                   return [jointsNode ._value .length];
@@ -1065,9 +1088,9 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             return this .cache .getOrInsertComputed (pointer, () =>
             {
                const
-                  skinIndex  = pointer .match (/^\/skins\/(\d+)\/joints\/(\d+)/),
-                  jointsNode = this .pointers .get (`/skins/${skinIndex [1]}/joints`),
-                  nodeIndex  = jointsNode ._value [skinIndex [2]];
+                  skinIndex  = pointer .match (/^(\/skins\/(\d+)\/joints)\/(\d+)/),
+                  jointsNode = this .pointers .get (skinIndex [1]),
+                  nodeIndex  = jointsNode ?._value [skinIndex [2]];
 
                if (nodeIndex === undefined)
                   return [undefined];
@@ -1094,6 +1117,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
 
       pointers .delete (`/nodes/${numNodes}/matrix`);
       pointers .delete (`/nodes/${numNodes}/globalMatrix`);
+      pointers .delete (`/skins/${numSkins}/skeleton`);
 
       for (const [pointer, node] of pointers)
          this .registerJsonPointer (pointer, node);

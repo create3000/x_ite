@@ -550,7 +550,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       if (!(node && field))
       {
          // if (DEVELOPMENT)
-            console .warn (`No node found for pointer '${pointer}'.`);
+            // console .warn (`No node found for pointer '${pointer}'.`);
 
          return;
       }
@@ -2923,17 +2923,26 @@ function eventsProcessed ()
          return;
 
       const
-         scene      = this .getScene (),
-         jointsNode = scene .createNode ("MetadataInteger", false),
-         skeleton   = skin .skeleton;
+         scene        = this .getScene (),
+         skeletonNode = scene .createNode ("MetadataInteger", false),
+         jointsNode   = scene .createNode ("MetadataInteger", false),
+         skeleton     = skin .skeleton;
 
-      // Create a MetadataInteger for KHR_interactivity.
+      // Create a MetadataInteger for KHR_interactivity pointers.
+
+      skeletonNode ._name  = "skeleton";
+      skeletonNode ._value = [skin .skeleton ?? -1];
+      skeletonNode .setup ();
+
+      scene .addNamedNode (scene .getUniqueName ("Skeleton"), skeletonNode);
 
       jointsNode ._name  = "joints";
       jointsNode ._value = Array .isArray (skin .joints) ? skin .joints : [ ];
       jointsNode .setup ();
 
       scene .addNamedNode (scene .getUniqueName ("Joints"), jointsNode);
+
+      skin .pointers = [skeletonNode, jointsNode];
 
       // Prepare skin.
 
@@ -2959,8 +2968,6 @@ function eventsProcessed ()
       skin .humanoidNode = scene .createNode ("HAnimHumanoid", false);
 
       skin .childNode ._children .push (skin .humanoidNode);
-
-      skin .pointers = [jointsNode];
    },
    jointsArray (joints, add)
    {
@@ -4604,9 +4611,9 @@ function eventsProcessed ()
    })(),
    getPointer (pointer = "")
    {
-      const path = pointer .split ("/") .filter (p => p);
-
-      path .pop ();
+      const
+         path = pointer .split ("/") .filter (p => p),
+         name = path .pop ();
 
       let glTF = this .input;
 
@@ -4614,6 +4621,7 @@ function eventsProcessed ()
          glTF = glTF ?.[property];
 
       return glTF ?.pointers
+         ?.filter (node => node .getType () .includes (X3DConstants .X3DMetadataObject) ? node ._name .equals (name) : true)
          ?.map (node => [node, $.try (() => node ?.getField (GLTFPointerAliases .getAlias (pointer, node)))])
          ?.find (([, field]) => field)
          ?? [ ];

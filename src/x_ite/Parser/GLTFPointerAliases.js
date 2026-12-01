@@ -53,6 +53,7 @@ GLTFPointerAliases .addAlias ("IORMaterialExtension",         "indexOfRefraction
 GLTFPointerAliases .addAlias ("IridescenceMaterialExtension", "iridescenceIndexOfRefraction", "iridescenceIor");
 GLTFPointerAliases .addAlias ("MetadataFloat",                "value",                        "weights");
 GLTFPointerAliases .addAlias ("MetadataInteger",              "value",                        "joints");
+GLTFPointerAliases .addAlias ("MetadataInteger",              "value",                        "skeleton");
 GLTFPointerAliases .addAlias ("OrthoViewpoint",               "farDistance",                  "zfar");
 GLTFPointerAliases .addAlias ("OrthoViewpoint",               "nearDistance",                 "znear");
 GLTFPointerAliases .addAlias ("PhysicalMaterial",             "emissiveColor",                "emissive");
