@@ -1039,7 +1039,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
       if (!type)
          return;
 
-      const writable = field .isWritable () && this .isWritable (node);
+      const writable = field .isWritable ();
 
       this .engine .registerJsonPointer (
          pointer,
@@ -1168,21 +1168,6 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
          type,
          !writable // read-only
       );
-   },
-   isWritable (node)
-   {
-      const type = node .getType ();
-
-      for (let t = type .length - 1; t >= 0; -- t)
-      {
-         switch (type [t])
-         {
-            case X3DConstants .X3DLightNode:
-               return false;
-         }
-      }
-
-      return true;
    },
    getFieldFromPointer (pointer)
    {
