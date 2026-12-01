@@ -1002,8 +1002,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
          false
       );
 
-      // console .log (this .engine .getPathValue ("/meshes/3/weights/0"));
-      // console .log (this .engine .getPathValue ("/nodes/352/weights/0"));
+      // console .log (this .engine .getPathValue ("/nodes/12/weights.length"));
 
       // Register common node pointers.
 
