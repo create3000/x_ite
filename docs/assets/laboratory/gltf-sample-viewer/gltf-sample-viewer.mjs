@@ -388,6 +388,9 @@ class SampleViewer
       if (!scenes)
          return;
 
+      if (scenes .children .length <= 1)
+         return;
+
       $("#scenes") .empty ();
       $("<b></b>") .text ("Scenes") .appendTo ($("#scenes"));
 
