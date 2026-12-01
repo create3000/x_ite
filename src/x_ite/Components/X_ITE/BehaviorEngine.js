@@ -1039,6 +1039,8 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
       if (!type)
          return;
 
+      const writable = field .isWritable () && this .isWritable (node);
+
       this .engine .registerJsonPointer (
          pointer,
          field .isReadable () ? (pointer) =>
@@ -1079,7 +1081,7 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
                   return [... field];
             }
          } : Function .prototype,
-         field .isWritable () ? (pointer, value) =>
+         writable ? (pointer, value) =>
          {
             const [node, field, flags] = this .cache
                .getOrInsertComputed (pointer, () => this .getFieldFromPointer (pointer));
@@ -1164,8 +1166,23 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             }
          } : Function .prototype,
          type,
-         !field .isWritable () // read-only
+         !writable // read-only
       );
+   },
+   isWritable (node)
+   {
+      const type = node .getType ();
+
+      for (let t = type .length - 1; t >= 0; -- t)
+      {
+         switch (type [t])
+         {
+            case X3DConstants .X3DLightNode:
+               return false;
+         }
+      }
+
+      return true;
    },
    getFieldFromPointer (pointer)
    {
