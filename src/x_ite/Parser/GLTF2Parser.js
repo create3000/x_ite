@@ -144,8 +144,12 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       if (glTF .skins)
          scene .updateComponent (browser .getComponent ("HAnim"));
 
-      if (glTF .animations)
-         scene .updateComponent (browser .getComponent ("EventUtilities", 1));
+      if (glTF .asset .version >= 2.1)
+      {
+         // Animation channel `visible` uses a BooleanSequencer.
+         if (glTF .animations)
+            scene .updateComponent (browser .getComponent ("EventUtilities", 1));
+      }
 
       // Parse root objects.
 
@@ -3622,8 +3626,7 @@ function eventsProcessed ()
 
             if (indices)
             {
-               for (const i of indices .array)
-                  coordIndex .push (i);
+               coordIndex .setValue (indices .array);
 
                if (coordIndex .length)
                   coordIndex .push (coordIndex [0], -1);
@@ -3649,8 +3652,7 @@ function eventsProcessed ()
 
             if (indices)
             {
-               for (const i of indices .array)
-                  coordIndex .push (i);
+               coordIndex .setValue (indices .array);
 
                if (coordIndex .length)
                   coordIndex .push (-1);
