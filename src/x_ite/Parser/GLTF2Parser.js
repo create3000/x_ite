@@ -2923,26 +2923,31 @@ function eventsProcessed ()
          return;
 
       const
-         scene        = this .getScene (),
-         skeletonNode = scene .createNode ("MetadataInteger", false),
-         jointsNode   = scene .createNode ("MetadataInteger", false),
-         skeleton     = skin .skeleton;
+         scene    = this .getScene (),
+         skeleton = skin .skeleton;
 
-      // Create a MetadataInteger for KHR_interactivity pointers.
+      if (this .behavior)
+      {
+         const
+            skeletonNode = scene .createNode ("MetadataInteger", false),
+            jointsNode   = scene .createNode ("MetadataInteger", false);
 
-      skeletonNode ._name  = "skeleton";
-      skeletonNode ._value = [skin .skeleton ?? -1];
-      skeletonNode .setup ();
+         // Create a MetadataInteger for KHR_interactivity pointers.
 
-      scene .addNamedNode (scene .getUniqueName ("Skeleton"), skeletonNode);
+         skeletonNode ._name  = "skeleton";
+         skeletonNode ._value = [skeleton ?? -1];
+         skeletonNode .setup ();
 
-      jointsNode ._name  = "joints";
-      jointsNode ._value = Array .isArray (skin .joints) ? skin .joints : [ ];
-      jointsNode .setup ();
+         scene .addNamedNode (scene .getUniqueName ("Skeleton"), skeletonNode);
 
-      scene .addNamedNode (scene .getUniqueName ("Joints"), jointsNode);
+         jointsNode ._name  = "joints";
+         jointsNode ._value = Array .isArray (skin .joints) ? skin .joints : [ ];
+         jointsNode .setup ();
 
-      skin .pointers = [skeletonNode, jointsNode];
+         scene .addNamedNode (scene .getUniqueName ("Joints"), jointsNode);
+
+         skin .pointers = [skeletonNode, jointsNode];
+      }
 
       // Prepare skin.
 
