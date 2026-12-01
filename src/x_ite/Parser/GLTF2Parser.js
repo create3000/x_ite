@@ -144,6 +144,9 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       if (glTF .skins)
          scene .updateComponent (browser .getComponent ("HAnim"));
 
+      if (glTF .animations)
+         scene .updateComponent (browser .getComponent ("EventUtilities", 1));
+
       // Parse root objects.
 
       this .assetObject (glTF .asset, glTF .extensions);
