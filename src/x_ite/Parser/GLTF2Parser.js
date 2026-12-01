@@ -3367,7 +3367,7 @@ function eventsProcessed ()
       {
          const index = channels .findLastIndex (node => node .getFields ()
             .some (field => Array .from (field .getOutputRoutes ())
-            .some (route => route .getDestinationNode () === scriptNode)));
+               .some (route => route .getDestinationNode () === scriptNode)));
 
          channels .splice (index + 1, 0, scriptNode);
       }
@@ -4394,37 +4394,10 @@ function eventsProcessed ()
          case "weights":
          {
             const
-               scene      = this .getScene (),
-               node       = this .nodes [target .node],
-               mesh       = this .meshes [node .mesh],
-               primitives = mesh ?.primitives;
+               [node, field]    = this .getPointer (`/nodes/${target .node}/weights`),
+               interpolatorNode = this .createAnimationPointerInterpolator (timeSensorNode, node, field, interpolation, times, keyValues, cycleInterval);
 
-            if (!Array .isArray (primitives))
-               return [ ];
-
-            let interpolatorNode;
-
-            for (const { meshNode } of primitives)
-            {
-               const
-                  geometryNode = meshNode ._geometry .getValue (),
-                  targetsNode  = geometryNode ?._targets .getValue ();
-
-               if (!targetsNode)
-                  continue;
-
-               if (interpolatorNode)
-               {
-                  scene .addRoute (timeSensorNode, "fraction_changed", interpolatorNode, "set_fraction");
-                  scene .addRoute (interpolatorNode, "value_changed", targetsNode, "weights");
-               }
-               else
-               {
-                  interpolatorNode = this .createAnimationPointerInterpolator (timeSensorNode, targetsNode, targetsNode ._weights, interpolation, times, keyValues, cycleInterval, targetsNode ._weights .length);
-               }
-            }
-
-            return [interpolatorNode];
+            return [interpolatorNode, node];
          }
          default:
          {
@@ -4442,7 +4415,7 @@ function eventsProcessed ()
          [X3DConstants .SFVec3f, { typeName: "PositionInterpolator",   components: 3 }],
       ]);
 
-      return function (timeSensorNode, node, field, interpolation, times, keyValues, cycleInterval, components)
+      return function (timeSensorNode, node, field, interpolation, times, keyValues, cycleInterval)
       {
          if (!(node && field))
             return [ ];
@@ -4598,7 +4571,7 @@ function eventsProcessed ()
             }
             case X3DConstants .MFFloat:
             {
-               const interpolatorNode = this .createNamedInterpolator ("CoordinateInterpolator1D", components, interpolation, times, keyValues .array, cycleInterval);
+               const interpolatorNode = this .createNamedInterpolator ("CoordinateInterpolator1D", 1, interpolation, times, keyValues .array, cycleInterval);
 
                scene .addNamedNode (scene .getUniqueName (`${$.toUpperCaseFirst (field .getName ())}Interpolator`), interpolatorNode);
 
