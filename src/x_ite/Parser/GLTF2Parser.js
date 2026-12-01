@@ -387,6 +387,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       this .behaviorEngine = behaviorEngine;
       this .behaviorNodes  = new Set ();
 
+      KHR_interactivity .pointers = [behaviorEngine];
    },
    addBehaviorNodes (glTF, KHR_interactivity)
    {
