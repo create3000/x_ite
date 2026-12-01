@@ -4340,6 +4340,7 @@ function eventsProcessed ()
          case "translation":
          case "rotation":
          case "scale":
+         case "visible":
          {
             const field = node .getField (target .path);
 
