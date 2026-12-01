@@ -465,6 +465,16 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          }
       }
 
+      // Add skin pointers.
+
+      if (Array .isArray (glTF .skins))
+      {
+         const numSkins = glTF .skins .length;
+
+         for (let s = 0; s < numSkins; ++ s)
+            pointers .add (`/skins/${s}/joints`);
+      }
+
       // Add all nodes matrix pointer if KHR_node_hoverability and KHR_node_selectability.
 
       if (this .extensions .has ("KHR_node_hoverability") || this .extensions .has ("KHR_node_selectability"))
@@ -523,7 +533,8 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    {
       // Normalize array pointers.
       pointer = pointer
-         .replace (/^(\/nodes\/\d+\/weights)\/.*$/, "$1")
+         .replace (/^(\/nodes\/\d+\/weights)\/\d+$/, "$1")
+         .replace (/^(\/skins\/\d+\/joints)\/\d+$/, "$1")
          .replace (/\.length$/, "");
 
       // Replace this just to find an node.
@@ -539,7 +550,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       if (!(node && field))
       {
          // if (DEVELOPMENT)
-            // console .warn (`No node found for pointer '${pointer}'.`);
+            console .warn (`No node found for pointer '${pointer}'.`);
 
          return;
       }
@@ -582,13 +593,16 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
                   break;
 
                const
-                  nodeIndex = +nodeIndexMatch [1],
-                  mesh      = this .nodes [nodeIndex] .mesh;
+                  nodeIndex      = +nodeIndexMatch [1],
+                  { mesh, skin } = this .nodes [nodeIndex];
 
                node .setMetaData ("Interactivity/node", REFERENCE, new Fields .SFInt32 (nodeIndex));
 
                if (mesh !== undefined)
                   node .setMetaData (`Interactivity/mesh`, REFERENCE, new Fields .SFInt32 (mesh));
+
+               if (skin !== undefined)
+                  node .setMetaData (`Interactivity/skin`, REFERENCE, new Fields .SFInt32 (skin));
 
                break;
             }
@@ -2909,8 +2923,19 @@ function eventsProcessed ()
          return;
 
       const
-         scene    = this .getScene (),
-         skeleton = skin .skeleton;
+         scene      = this .getScene (),
+         jointsNode = scene .createNode ("MetadataInteger", false),
+         skeleton   = skin .skeleton;
+
+      // Create a MetadataInteger for KHR_interactivity.
+
+      jointsNode ._name  = "joints";
+      jointsNode ._value = Array .isArray (skin .joints) ? skin .joints : [ ];
+      jointsNode .setup ();
+
+      scene .addNamedNode (scene .getUniqueName ("Joints"), jointsNode);
+
+      // Prepare skin.
 
       skin .joints              = this .jointsArray (skin .joints, nodes .some (node => node .skin === index));
       skin .skeleton            = skeleton !== undefined ? [skeleton] : this .skeleton (skin .joints);
@@ -2934,6 +2959,8 @@ function eventsProcessed ()
       skin .humanoidNode = scene .createNode ("HAnimHumanoid", false);
 
       skin .childNode ._children .push (skin .humanoidNode);
+
+      skin .pointers = [jointsNode];
    },
    jointsArray (joints, add)
    {
