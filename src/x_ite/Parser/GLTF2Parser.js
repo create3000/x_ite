@@ -151,6 +151,8 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
             scene .updateComponent (browser .getComponent ("EventUtilities", 1));
       }
 
+      this .mainObject (glTF);
+
       // Parse root objects.
 
       this .assetObject (glTF .asset, glTF .extensions);
@@ -194,6 +196,35 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       this .materialVariantsSwitch ();
 
       return scene;
+   },
+   mainObject (glTF)
+   {
+      const
+         browser = this .getBrowser (),
+         scene   = this .getScene ();
+
+      if (Array .isArray (glTF .materials))
+      {
+         for (const material of glTF .materials)
+         {
+            // glTF 2.1: Promoted Extension Functionality
+            // https://github.com/KhronosGroup/glTF/issues/2592
+
+            if (material ?.extensions ?.KHR_materials_emissive_strength === undefined)
+               continue;
+
+            if (material ?.emissiveStrength === undefined)
+               continue;
+
+            material .extensions ??= { };
+
+            material .extensions .KHR_materials_emissive_strength = {
+               emissiveStrength: material .emissiveStrength,
+            };
+
+            scene .updateComponent (browser .getComponent ("X_ITE, 1"));
+         }
+      }
    },
    assetObject (asset, extensions)
    {
@@ -1412,16 +1443,6 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
 
       materialNode ._emissiveTexture        = this .textureInfo    (material .emissiveTexture);
       materialNode ._emissiveTextureMapping = this .textureMapping (material .emissiveTexture);
-
-      // glTF 2.1: Promoted Extension Functionality
-      // https://github.com/KhronosGroup/glTF/issues/2592
-      if (material .emissiveStrength !== undefined && !material .extensions ?.KHR_materials_emissive_strength)
-      {
-         material .extensions ??= { };
-         material .extensions .KHR_materials_emissive_strength = {
-            emissiveStrength: material .emissiveStrength,
-         };
-      }
 
       this .occlusionTextureInfo (material .occlusionTexture, materialNode);
       this .normalTextureInfo    (material .normalTexture,    materialNode);
