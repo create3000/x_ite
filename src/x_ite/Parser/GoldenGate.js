@@ -47,6 +47,8 @@ class GoldenGate extends X3DParser
 
    parseIntoScene (x3dSyntax, resolve, reject)
    {
+      const scene = this .getScene ();
+
       for (const Parser of GoldenGate .#parsers)
       {
          try
@@ -56,10 +58,10 @@ class GoldenGate extends X3DParser
             if (Array .isArray (input) ? input .some (i => i === undefined) : input === undefined)
                continue;
 
-            if (!Parser .isValid (input))
+            if (!Parser .isValid (input, scene))
                continue;
 
-            const parser = new Parser (this .getScene ());
+            const parser = new Parser (scene);
 
             parser .setInput (input);
             parser .pushExecutionContext (this .getExecutionContext ());
