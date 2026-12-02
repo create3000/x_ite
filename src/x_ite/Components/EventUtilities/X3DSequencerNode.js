@@ -20,27 +20,29 @@ Object .assign (Object .setPrototypeOf (X3DSequencerNode .prototype, X3DChildNod
 
       this ._set_fraction .addInterest ("set_fraction__", this);
       this ._previous     .addInterest ("set_previous__", this);
-      this ._next         .addInterest ("set_next__", this);
-      this ._key          .addInterest ("set_index__", this);
+      this ._next         .addInterest ("set_next__",     this);
+      this ._key          .addInterest ("set_index__",    this);
    },
    set_fraction__ ()
    {
       const
          fraction = this ._set_fraction .getValue (),
-         key      = this ._key,
-         length   = key .length;
+         key      = this ._key .getValue (),
+         length   = this ._key .length;
 
       if (length === 0)
          return;
 
-      let i = 0;
+      let i;
 
       if (length === 1 || fraction <= key [0])
+      {
          i = 0;
-
+      }
       else if (fraction >= key [length - 1])
+      {
          i = this .getSize () - 1;
-
+      }
       else
       {
          const index = Algorithm .upperBound (key, 0, length, fraction);
@@ -48,13 +50,13 @@ Object .assign (Object .setPrototypeOf (X3DSequencerNode .prototype, X3DChildNod
          i = index - 1;
       }
 
-      if (i !== this .index)
-      {
-         if (i < this .getSize ())
-         {
-            this .sequence (this .index = i);
-         }
-      }
+      if (i === this .index)
+         return;
+
+      if (i >= this .getSize ())
+         return;
+
+      this .sequence (this .index = i);
    },
    set_previous__ ()
    {
@@ -62,7 +64,6 @@ Object .assign (Object .setPrototypeOf (X3DSequencerNode .prototype, X3DChildNod
       {
          if (this .index <= 0)
             this .index = this .getSize () - 1;
-
          else
             -- this .index;
 
@@ -76,7 +77,6 @@ Object .assign (Object .setPrototypeOf (X3DSequencerNode .prototype, X3DChildNod
       {
          if (this .index >= this .getSize () - 1)
             this .index = 0;
-
          else
             ++ this .index;
 
