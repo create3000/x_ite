@@ -281,7 +281,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       const
          browser    = this .getBrowser (),
          scene      = this .getScene (),
-         components = [ ];
+         components = new Set ();
 
       for (const extension of extensions)
       {
@@ -294,7 +294,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          {
             case "EXT_lights_image_based":
             {
-               components .push (browser .getComponent ("CubeMapTexturing"));
+               components .add ("CubeMapTexturing");
                break;
             }
             // https://github.com/KhronosGroup/glTF/pull/1956
@@ -320,13 +320,13 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
             case "KHR_node_hoverability":
             case "KHR_node_selectability":
             {
-               components .push (browser .getComponent ("X_ITE"));
+               components .add ("X_ITE");
                break;
             }
             case "KHR_animation_pointer":
             {
-               components .push (browser .getComponent ("EventUtilities"));
-               components .push (browser .getComponent ("Scripting"));
+               components .add ("EventUtilities");
+               components .add ("Scripting");
                break;
             }
             case "KHR_draco_mesh_compression":
@@ -336,13 +336,13 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
             }
             case "KHR_gaussian_splatting":
             {
-               components .push (browser .getComponent ("GaussianSplats"));
+               components .add ("GaussianSplats");
                break;
             }
             case "KHR_interactivity":
             {
-               components .push (browser .getComponent ("X_ITE"));
-               components .push (browser .getComponent ("Scripting"));
+               components .add ("X_ITE");
+               components .add ("Scripting");
                break;
             }
             case "KHR_meshopt_compression":
@@ -354,14 +354,14 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
             }
             case "KHR_texture_transform":
             {
-               components .push (browser .getComponent ("Texturing3D"));
+               components .add ("Texturing3D");
                break;
             }
          }
       }
 
       for (const component of components)
-         scene .updateComponent (component);
+         scene .updateComponent (browser .getComponent (component));
    },
    getLibrary (file)
    {
