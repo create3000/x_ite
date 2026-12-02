@@ -4408,12 +4408,12 @@ function eventsProcessed ()
    createAnimationPointerInterpolator: (() =>
    {
       const interpolators = new Map ([
-         [X3DConstants .SFBool,  { typeName: "BooleanSequencer" }],
-         [X3DConstants .SFInt32, { typeName: "IntegerSequencer" }],
-         [X3DConstants .SFFloat, { typeName: "ScalarInterpolator",       components: 1 }],
-         [X3DConstants .SFVec2f, { typeName: "PositionInterpolator2D",   components: 2 }],
-         [X3DConstants .SFVec3f, { typeName: "PositionInterpolator",     components: 3 }],
-         [X3DConstants .MFFloat, { typeName: "CoordinateInterpolator1D", components: 1 }],
+         [X3DConstants .SFBool,  { typeName: "BooleanSequencer",         linear: true }],
+         [X3DConstants .SFInt32, { typeName: "IntegerSequencer",         linear: true }],
+         [X3DConstants .SFFloat, { typeName: "ScalarInterpolator",       linear: false }],
+         [X3DConstants .SFVec2f, { typeName: "PositionInterpolator2D",   linear: false }],
+         [X3DConstants .SFVec3f, { typeName: "PositionInterpolator",     linear: false }],
+         [X3DConstants .MFFloat, { typeName: "CoordinateInterpolator1D", linear: false }],
       ]);
 
       return function (timeSensorNode, node, field, interpolation, times, keyValues, cycleInterval)
@@ -4559,12 +4559,12 @@ function eventsProcessed ()
             case X3DConstants .MFFloat:
             {
                const
-                  { typeName, components} = interpolators .get (field .getType ()),
-                  metadata                = node .getType () .includes (X3DConstants .X3DMetadataObject),
-                  firstName               = $.toUpperCaseFirst (metadata ? node ._name .getValue () : field .getName ()),
-                  secondName              = typeName .replace (/^.*?(Sequencer|Interpolator).*$/, "$1");
+                  { typeName, linear } = interpolators .get (field .getType ()),
+                  metadata             = node .getType () .includes (X3DConstants .X3DMetadataObject),
+                  firstName            = $.toUpperCaseFirst (metadata ? node ._name .getValue () : field .getName ()),
+                  secondName           = typeName .replace (/^.*?(Sequencer|Interpolator).*$/, "$1");
 
-               const interpolatorNode = this .createNamedInterpolator (typeName, components ? interpolation : "LINEAR", times, keyValues .array, cycleInterval);
+               const interpolatorNode = this .createNamedInterpolator (typeName, linear ? "LINEAR" : interpolation, times, keyValues .array, cycleInterval);
 
                scene .addNamedNode (scene .getUniqueName (firstName + secondName), interpolatorNode);
 
