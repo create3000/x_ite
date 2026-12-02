@@ -4664,18 +4664,18 @@ function eventsProcessed ()
 
             const
                length  = Math .floor (times .at (-1) * SAMPLES_PER_SECOND),
-               samples = Array .from ({ length: length }, (_, i) => i / (length - 1) * times .at (-1));
+               samples = Array .from ({ length }, (_, i) => i / (length - 1) * times .at (-1));
 
             for (const t of samples)
             {
-               key      .push (t / cycleInterval);
-               keyValue .push (this .cubicSplineInterpolation (t, times, keyValues, components));
+               key .push (t / cycleInterval);
+               this .cubicSplineInterpolation (t, times, keyValues, components, keyValue);
             }
 
             // Finish
 
             interpolatorNode ._key      = key;
-            interpolatorNode ._keyValue = keyValue .flat ();
+            interpolatorNode ._keyValue = keyValue;
 
             interpolatorNode .setup ();
 
@@ -4751,7 +4751,9 @@ function eventsProcessed ()
          {
             interpolatorNode ._key = times .map (t => t / cycleInterval);
 
-            for (let i = 0, length = keyValues .length; i < length; i += 4)
+            const numKeyValues = keyValues .length;
+
+            for (let i = 0; i < numKeyValues; i += 4)
             {
                const quaternion = new Quaternion (
                   keyValues [i],
@@ -4771,29 +4773,29 @@ function eventsProcessed ()
          case "CUBICSPLINE":
          {
             const
-               length  = Math .floor (times .at (-1) * SAMPLES_PER_SECOND),
-               samples = Array .from ({ length: length }, (_, i) => i / (length - 1) * times .at (-1));
+               length      = Math .floor (times .at (-1) * SAMPLES_PER_SECOND),
+               samples     = Array .from ({ length }, (_, i) => i / (length - 1) * times .at (-1)),
+               quaternions = [ ];
 
             for (const t of samples)
             {
-               const
-                  quaternions    = this .cubicSplineInterpolation (t, times, keyValues, 4),
-                  numQuaternions = quaternions .length;
-
                interpolatorNode ._key .push (t / cycleInterval);
+               this .cubicSplineInterpolation (t, times, keyValues, 4, quaternions);
+            }
 
-               for (let q = 0; q < numQuaternions; q += 4)
-               {
-                  const quaternion = new Quaternion (
-                     quaternions [q],
-                     quaternions [q + 1],
-                     quaternions [q + 2],
-                     quaternions [q + 3],
-                  )
-                  .normalize ();
+            const numQuaternions = quaternions .length;
 
-                  interpolatorNode ._keyValue .push (Rotation4 .fromQuaternion (quaternion));
-               }
+            for (let q = 0; q < numQuaternions; q += 4)
+            {
+               const quaternion = new Quaternion (
+                  quaternions [q],
+                  quaternions [q + 1],
+                  quaternions [q + 2],
+                  quaternions [q + 3],
+               )
+               .normalize ();
+
+               interpolatorNode ._keyValue .push (Rotation4 .fromQuaternion (quaternion));
             }
 
             interpolatorNode .setup ();
@@ -4802,20 +4804,19 @@ function eventsProcessed ()
          }
       }
    },
-   cubicSplineInterpolation (time, times, values, components)
+   cubicSplineInterpolation (time, times, values, components, result)
    {
       const
          index1     = Algorithm .clamp (Algorithm .upperBound (times, 0, times .length, time), 1, times .length - 1),
          index0     = index1 - 1,
          index1_3_1 = (index1 * 3 + 1) * components,
-         index1_3_0 = (index1 * 3)     * components,
+         index1_3_0 = (index1 * 3 + 0) * components,
          index0_3_1 = (index0 * 3 + 1) * components,
          index0_3_2 = (index0 * 3 + 2) * components,
          td         = times [index1] - times [index0],
          t1         = (time - times [index0]) / td,
          t2         = t1 * t1,
-         t3         = t2 * t1,
-         result     = [ ];
+         t3         = t2 * t1;
 
       for (let c = 0; c < components; ++ c)
       {
@@ -4832,8 +4833,6 @@ function eventsProcessed ()
 
          result .push (v0 + b0 + v1 + a1);
       }
-
-      return result;
    },
    vectorValue (array, vector)
    {
