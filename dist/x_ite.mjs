@@ -1,7 +1,7 @@
 /* X_ITE v16.9.0 */
 var __webpack_modules__ = ({
 
-/***/ 17
+/***/ 744
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1006,7 +1006,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 235
+/***/ 850
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2002,7 +2002,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 63
+/***/ 722
 (module) {
 
 /**
@@ -31241,7 +31241,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(63);
+/* provided dependency */ var libtess = __webpack_require__(722);
 
 
 const Triangle3 =
@@ -40575,6 +40575,8 @@ GLTFPointerAliases .addAlias ("IndexedTriangleStripSet",      "solid",          
 GLTFPointerAliases .addAlias ("IORMaterialExtension",         "indexOfRefraction",            "ior");
 GLTFPointerAliases .addAlias ("IridescenceMaterialExtension", "iridescenceIndexOfRefraction", "iridescenceIor");
 GLTFPointerAliases .addAlias ("MetadataFloat",                "value",                        "weights");
+GLTFPointerAliases .addAlias ("MetadataInteger",              "value",                        "joints");
+GLTFPointerAliases .addAlias ("MetadataInteger",              "value",                        "skeleton");
 GLTFPointerAliases .addAlias ("OrthoViewpoint",               "farDistance",                  "zfar");
 GLTFPointerAliases .addAlias ("OrthoViewpoint",               "nearDistance",                 "znear");
 GLTFPointerAliases .addAlias ("PhysicalMaterial",             "emissiveColor",                "emissive");
@@ -40749,6 +40751,13 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
 
       if (glTF .skins)
          scene .updateComponent (browser .getComponent ("HAnim"));
+
+      if (glTF .asset .version >= 2.1)
+      {
+         // Animation channel `visible` uses a BooleanSequencer.
+         if (glTF .animations)
+            scene .updateComponent (browser .getComponent ("EventUtilities", 1));
+      }
 
       // Parse root objects.
 
@@ -41064,6 +41073,16 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
          }
       }
 
+      // Add skin pointers.
+
+      if (Array .isArray (glTF .skins))
+      {
+         const numSkins = glTF .skins .length;
+
+         for (let s = 0; s < numSkins; ++ s)
+            pointers .add (`/skins/${s}/joints`);
+      }
+
       // Add all nodes matrix pointer if KHR_node_hoverability and KHR_node_selectability.
 
       if (this .extensions .has ("KHR_node_hoverability") || this .extensions .has ("KHR_node_selectability"))
@@ -41122,7 +41141,9 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
    {
       // Normalize array pointers.
       pointer = pointer
-         .replace (/^(\/nodes\/\d+\/weights)\/.*$/, "$1");
+         .replace (/^(\/nodes\/\d+\/weights)\/.*$/, "$1")
+         .replace (/^(\/skins\/\d+\/joints)\/.*$/, "$1")
+         .replace (/\.length$/, "");
 
       // Replace this just to find an node.
       const search = pointer
@@ -41180,13 +41201,16 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
                   break;
 
                const
-                  nodeIndex = +nodeIndexMatch [1],
-                  mesh      = this .nodes [nodeIndex] .mesh;
+                  nodeIndex      = +nodeIndexMatch [1],
+                  { mesh, skin } = this .nodes [nodeIndex];
 
                node .setMetaData ("Interactivity/node", REFERENCE, new x_ite_Fields .SFInt32 (nodeIndex));
 
                if (mesh !== undefined)
                   node .setMetaData (`Interactivity/mesh`, REFERENCE, new x_ite_Fields .SFInt32 (mesh));
+
+               if (skin !== undefined)
+                  node .setMetaData (`Interactivity/skin`, REFERENCE, new x_ite_Fields .SFInt32 (skin));
 
                break;
             }
@@ -43510,6 +43534,31 @@ function eventsProcessed ()
          scene    = this .getScene (),
          skeleton = skin .skeleton;
 
+      if (this .behavior)
+      {
+         const
+            skeletonNode = scene .createNode ("MetadataInteger", false),
+            jointsNode   = scene .createNode ("MetadataInteger", false);
+
+         // Create a MetadataInteger for KHR_interactivity pointers.
+
+         skeletonNode ._name  = "skeleton";
+         skeletonNode ._value = [skeleton ?? -1];
+         skeletonNode .setup ();
+
+         scene .addNamedNode (scene .getUniqueName ("Skeleton"), skeletonNode);
+
+         jointsNode ._name  = "joints";
+         jointsNode ._value = Array .isArray (skin .joints) ? skin .joints : [ ];
+         jointsNode .setup ();
+
+         scene .addNamedNode (scene .getUniqueName ("Joints"), jointsNode);
+
+         skin .pointers = [skeletonNode, jointsNode];
+      }
+
+      // Prepare skin.
+
       skin .joints              = this .jointsArray (skin .joints, nodes .some (node => node .skin === index));
       skin .skeleton            = skeleton !== undefined ? [skeleton] : this .skeleton (skin .joints);
       skin .inverseBindMatrices = this .inverseBindMatricesAccessors (this .accessors [skin .inverseBindMatrices]);
@@ -43926,7 +43975,7 @@ function eventsProcessed ()
       {
          const index = channels .findLastIndex (node => node .getFields ()
             .some (field => Array .from (field .getOutputRoutes ())
-            .some (route => route .getDestinationNode () === scriptNode)));
+               .some (route => route .getDestinationNode () === scriptNode)));
 
          channels .splice (index + 1, 0, scriptNode);
       }
@@ -44224,8 +44273,7 @@ function eventsProcessed ()
 
             if (indices)
             {
-               for (const i of indices .array)
-                  coordIndex .push (i);
+               coordIndex .setValue (indices .array);
 
                if (coordIndex .length)
                   coordIndex .push (coordIndex [0], -1);
@@ -44251,8 +44299,7 @@ function eventsProcessed ()
 
             if (indices)
             {
-               for (const i of indices .array)
-                  coordIndex .push (i);
+               coordIndex .setValue (indices .array);
 
                if (coordIndex .length)
                   coordIndex .push (-1);
@@ -44946,6 +44993,7 @@ function eventsProcessed ()
          case "translation":
          case "rotation":
          case "scale":
+         case "visible":
          {
             const field = node .getField (target .path);
 
@@ -44954,37 +45002,10 @@ function eventsProcessed ()
          case "weights":
          {
             const
-               scene      = this .getScene (),
-               node       = this .nodes [target .node],
-               mesh       = this .meshes [node .mesh],
-               primitives = mesh ?.primitives;
+               [node, field]    = this .getPointer (`/nodes/${target .node}/weights`),
+               interpolatorNode = this .createAnimationPointerInterpolator (timeSensorNode, node, field, interpolation, times, keyValues, cycleInterval);
 
-            if (!Array .isArray (primitives))
-               return [ ];
-
-            let interpolatorNode;
-
-            for (const { meshNode } of primitives)
-            {
-               const
-                  geometryNode = meshNode ._geometry .getValue (),
-                  targetsNode  = geometryNode ?._targets .getValue ();
-
-               if (!targetsNode)
-                  continue;
-
-               if (interpolatorNode)
-               {
-                  scene .addRoute (timeSensorNode, "fraction_changed", interpolatorNode, "set_fraction");
-                  scene .addRoute (interpolatorNode, "value_changed", targetsNode, "weights");
-               }
-               else
-               {
-                  interpolatorNode = this .createAnimationPointerInterpolator (timeSensorNode, targetsNode, targetsNode ._weights, interpolation, times, keyValues, cycleInterval, targetsNode ._weights .length);
-               }
-            }
-
-            return [interpolatorNode];
+            return [interpolatorNode, node];
          }
          default:
          {
@@ -44995,14 +45016,15 @@ function eventsProcessed ()
    createAnimationPointerInterpolator: (() =>
    {
       const interpolators = new Map ([
-         [Base_X3DConstants .SFBool,  { typeName: "BooleanSequencer" }],
-         [Base_X3DConstants .SFInt32, { typeName: "IntegerSequencer" }],
-         [Base_X3DConstants .SFFloat, { typeName: "ScalarInterpolator",     components: 1 }],
-         [Base_X3DConstants .SFVec2f, { typeName: "PositionInterpolator2D", components: 2 }],
-         [Base_X3DConstants .SFVec3f, { typeName: "PositionInterpolator",   components: 3 }],
+         [Base_X3DConstants .SFBool,  { typeName: "BooleanSequencer",         linear: true }],
+         [Base_X3DConstants .SFInt32, { typeName: "IntegerSequencer",         linear: true }],
+         [Base_X3DConstants .SFFloat, { typeName: "ScalarInterpolator",       linear: false }],
+         [Base_X3DConstants .SFVec2f, { typeName: "PositionInterpolator2D",   linear: false }],
+         [Base_X3DConstants .SFVec3f, { typeName: "PositionInterpolator",     linear: false }],
+         [Base_X3DConstants .MFFloat, { typeName: "CoordinateInterpolator1D", linear: false }],
       ]);
 
-      return function (timeSensorNode, node, field, interpolation, times, keyValues, cycleInterval, components)
+      return function (timeSensorNode, node, field, interpolation, times, keyValues, cycleInterval)
       {
          if (!(node && field))
             return [ ];
@@ -45037,7 +45059,7 @@ function eventsProcessed ()
                   }
                }
 
-               const interpolatorNode = this .createNamedInterpolator ("ColorInterpolator", 3, interpolation, times, colors, cycleInterval);
+               const interpolatorNode = this .createNamedInterpolator ("ColorInterpolator", interpolation, times, colors, cycleInterval);
 
                scene .addNamedNode (scene .getUniqueName (`${helper.toUpperCaseFirst (field .getName ())}Interpolator`), interpolatorNode);
 
@@ -45049,7 +45071,7 @@ function eventsProcessed ()
                // These are currently the only two affected fields, which are SFColor but pointer is Color4.
                if (/^(?:baseColor|emissiveColor)$/ .test (field .getName ()) && transparencies)
                {
-                  const interpolatorNode = this .createNamedInterpolator ("ScalarInterpolator", 1, interpolation, times, transparencies, cycleInterval);
+                  const interpolatorNode = this .createNamedInterpolator ("ScalarInterpolator", interpolation, times, transparencies, cycleInterval);
 
                   scene .addNamedNode (scene .getUniqueName ("TransparencyInterpolator"), interpolatorNode);
 
@@ -45099,7 +45121,7 @@ function eventsProcessed ()
 
                // ColorInterpolator
 
-               const interpolatorNode = this .createNamedInterpolator ("ColorInterpolator", 3, interpolation, times, colors, cycleInterval);
+               const interpolatorNode = this .createNamedInterpolator ("ColorInterpolator", interpolation, times, colors, cycleInterval);
 
                scene .addNamedNode (scene .getUniqueName (`${helper.toUpperCaseFirst (field .getName ())}Interpolator`), interpolatorNode);
 
@@ -45112,7 +45134,7 @@ function eventsProcessed ()
 
                if (transparencies)
                {
-                  const interpolatorNode = this .createNamedInterpolator ("ScalarInterpolator", 1, interpolation, times, transparencies, cycleInterval);
+                  const interpolatorNode = this .createNamedInterpolator ("ScalarInterpolator", interpolation, times, transparencies, cycleInterval);
 
                   scene .addNamedNode (scene .getUniqueName ("AlphaInterpolator"), interpolatorNode);
 
@@ -45142,25 +45164,17 @@ function eventsProcessed ()
             case Base_X3DConstants .SFFloat:
             case Base_X3DConstants .SFVec2f:
             case Base_X3DConstants .SFVec3f:
-            {
-               const
-                  { typeName, components} = interpolators .get (field .getType ()),
-                  suffix                  = typeName .replace (/^.*?(Sequencer|Interpolator).*?$/, "$1");
-
-               const interpolatorNode = this .createNamedInterpolator (typeName, components, components ? interpolation : "LINEAR", times, keyValues .array, cycleInterval);
-
-               scene .addNamedNode (scene .getUniqueName (helper.toUpperCaseFirst (field .getName ()) + suffix), interpolatorNode);
-
-               scene .addRoute (timeSensorNode, "fraction_changed", interpolatorNode, "set_fraction");
-               scene .addRoute (interpolatorNode, "value_changed", node, field .getName ());
-
-               return interpolatorNode;
-            }
             case Base_X3DConstants .MFFloat:
             {
-               const interpolatorNode = this .createNamedInterpolator ("CoordinateInterpolator1D", components, interpolation, times, keyValues .array, cycleInterval);
+               const
+                  { typeName, linear } = interpolators .get (field .getType ()),
+                  metadata             = node .getType () .includes (Base_X3DConstants .X3DMetadataObject),
+                  firstName            = helper.toUpperCaseFirst (metadata ? node ._name .getValue () : field .getName ()),
+                  secondName           = typeName .replace (/^.*?(Sequencer|Interpolator).*$/, "$1");
 
-               scene .addNamedNode (scene .getUniqueName (`${helper.toUpperCaseFirst (field .getName ())}Interpolator`), interpolatorNode);
+               const interpolatorNode = this .createNamedInterpolator (typeName, linear ? "LINEAR" : interpolation, times, keyValues .array, cycleInterval);
+
+               scene .addNamedNode (scene .getUniqueName (firstName + secondName), interpolatorNode);
 
                scene .addRoute (timeSensorNode, "fraction_changed", interpolatorNode, "set_fraction");
                scene .addRoute (interpolatorNode, "value_changed", node, field .getName ());
@@ -45176,9 +45190,9 @@ function eventsProcessed ()
    })(),
    getPointer (pointer = "")
    {
-      const path = pointer .split ("/") .filter (p => p);
-
-      path .pop ();
+      const
+         path = pointer .split ("/") .filter (p => p),
+         name = path .pop ();
 
       let glTF = this .input;
 
@@ -45186,11 +45200,12 @@ function eventsProcessed ()
          glTF = glTF ?.[property];
 
       return glTF ?.pointers
+         ?.filter (node => node .getType () .includes (Base_X3DConstants .X3DMetadataObject) ? node ._name .equals (name) : true)
          ?.map (node => [node, helper.try (() => node ?.getField (Parser_GLTFPointerAliases .getAlias (pointer, node)))])
          ?.find (([, field]) => field)
          ?? [ ];
    },
-   createNamedInterpolator (typeName, components, interpolation, times, keyValues, cycleInterval)
+   createNamedInterpolator (typeName, interpolation, times, keyValues, cycleInterval)
    {
       const
          scene            = this .getScene (),
@@ -45201,24 +45216,29 @@ function eventsProcessed ()
          case "STEP":
          {
             const
-               key      = [ ],
-               keyValue = [ ];
+               components = keyValues .length / times .length,
+               key        = [ ],
+               keyValue   = [ ];
 
             // Key
 
             key .push (times [0] / cycleInterval);
 
-            for (let i = 1, length = times .length; i < length; ++ i)
+            const numKeys = times .length;
+
+            for (let i = 1; i < numKeys; ++ i)
                key .push (times [i] / cycleInterval, times [i] / cycleInterval);
 
             // KeyValue
 
-            const components2 = components * 2;
-
             for (let c = 0; c < components; ++ c)
                keyValue .push (keyValues [c]);
 
-            for (let i = 0, length = keyValues .length - components; i < length; i += components)
+            const
+               numKeyValues = keyValues .length - components,
+               components2  = components * 2;
+
+            for (let i = 0; i < numKeyValues; i += components)
             {
                for (let c = 0; c < components2; ++ c)
                   keyValue .push (keyValues [i + c]);
@@ -45246,30 +45266,24 @@ function eventsProcessed ()
          case "CUBICSPLINE":
          {
             const
-               key      = [ ],
-               keyValue = [ ],
-               vectors  = [ ],
-               Vector   = [Numbers_Vector2, Numbers_Vector2, Numbers_Vector3] [components - 1];
-
-            for (let i = 0, length = keyValues .length; i < length; i += components)
-            {
-               vectors .push (new Vector (... keyValues .subarray (i, i + components)));
-            }
+               components = keyValues .length / (times .length * 3),
+               key        = [ ],
+               keyValue   = [ ];
 
             const
                length  = Math .floor (times .at (-1) * SAMPLES_PER_SECOND),
-               samples = Array .from ({ length: length }, (_, i) => i / (length - 1) * times .at (-1));
+               samples = Array .from ({ length }, (_, i) => i / (length - 1) * times .at (-1));
 
             for (const t of samples)
             {
-               key      .push (t / cycleInterval);
-               keyValue .push (... this .cubicSplineVector (t, times, vectors));
+               key .push (t / cycleInterval);
+               this .cubicSplineInterpolation (t, times, keyValues, components, keyValue);
             }
 
             // Finish
 
             interpolatorNode ._key      = key;
-            interpolatorNode ._keyValue = components === 1 ? keyValue .filter ((_, i) => i % 2 < 1) : keyValue;
+            interpolatorNode ._keyValue = keyValue;
 
             interpolatorNode .setup ();
 
@@ -45291,26 +45305,47 @@ function eventsProcessed ()
 
             interpolatorNode ._key .push (times [0] / cycleInterval);
 
-            for (let i = 1, length = times .length; i < length; ++ i)
+            const numKeys = times .length;
+
+            for (let i = 1; i < numKeys; ++ i)
                interpolatorNode ._key .push (times [i] / cycleInterval, times [i] / cycleInterval);
 
             // KeyValue
 
-            interpolatorNode ._keyValue .push (Numbers_Rotation4 .fromQuaternion (new Numbers_Quaternion (keyValues [0],
-                                                                                          keyValues [1],
-                                                                                          keyValues [2],
-                                                                                          keyValues [3])));
+            const quaternion0 = new Numbers_Quaternion (
+               keyValues [0],
+               keyValues [1],
+               keyValues [2],
+               keyValues [3],
+            )
+            .normalize ();
 
-            for (let i = 0, length = keyValues .length - 4; i < length; i += 4)
+            interpolatorNode ._keyValue .push (Numbers_Rotation4 .fromQuaternion (quaternion0));
+
+            const numKeyValues = keyValues .length - 4;
+
+            for (let i = 0; i < numKeyValues; i += 4)
             {
-               interpolatorNode ._keyValue .push (Numbers_Rotation4 .fromQuaternion (new Numbers_Quaternion (keyValues [i + 0],
-                                                                                             keyValues [i + 1],
-                                                                                             keyValues [i + 2],
-                                                                                             keyValues [i + 3])),
-                                                  Numbers_Rotation4 .fromQuaternion (new Numbers_Quaternion (keyValues [i + 4],
-                                                                                             keyValues [i + 5],
-                                                                                             keyValues [i + 6],
-                                                                                             keyValues [i + 7])));
+               const quaternion1 = new Numbers_Quaternion (
+                  keyValues [i],
+                  keyValues [i + 1],
+                  keyValues [i + 2],
+                  keyValues [i + 3],
+               )
+               .normalize ();
+
+               const quaternion2 = new Numbers_Quaternion (
+                  keyValues [i + 4],
+                  keyValues [i + 5],
+                  keyValues [i + 6],
+                  keyValues [i + 7],
+               )
+               .normalize ();
+
+               interpolatorNode ._keyValue .push (
+                  Numbers_Rotation4 .fromQuaternion (quaternion1),
+                  Numbers_Rotation4 .fromQuaternion (quaternion2),
+               );
             }
 
             // Finish
@@ -45324,12 +45359,19 @@ function eventsProcessed ()
          {
             interpolatorNode ._key = times .map (t => t / cycleInterval);
 
-            for (let i = 0, length = keyValues .length; i < length; i += 4)
+            const numKeyValues = keyValues .length;
+
+            for (let i = 0; i < numKeyValues; i += 4)
             {
-               interpolatorNode ._keyValue .push (Numbers_Rotation4 .fromQuaternion (new Numbers_Quaternion (keyValues [i + 0],
-                                                                                             keyValues [i + 1],
-                                                                                             keyValues [i + 2],
-                                                                                             keyValues [i + 3])));
+               const quaternion = new Numbers_Quaternion (
+                  keyValues [i],
+                  keyValues [i + 1],
+                  keyValues [i + 2],
+                  keyValues [i + 3],
+               )
+               .normalize ();
+
+               interpolatorNode ._keyValue .push (Numbers_Rotation4 .fromQuaternion (quaternion));
             }
 
             interpolatorNode .setup ();
@@ -45338,26 +45380,30 @@ function eventsProcessed ()
          }
          case "CUBICSPLINE":
          {
-            const quaternions = [ ];
-
-            for (let i = 0, length = keyValues .length; i < length; i += 4)
-            {
-               quaternions .push (new Numbers_Quaternion (keyValues [i + 0],
-                                                  keyValues [i + 1],
-                                                  keyValues [i + 2],
-                                                  keyValues [i + 3]));
-            }
-
             const
-               length  = Math .floor (times .at (-1) * SAMPLES_PER_SECOND),
-               samples = Array .from ({ length: length }, (_, i) => i / (length - 1) * times .at (-1));
+               length      = Math .floor (times .at (-1) * SAMPLES_PER_SECOND),
+               samples     = Array .from ({ length }, (_, i) => i / (length - 1) * times .at (-1)),
+               quaternions = [ ];
 
             for (const t of samples)
             {
-               const q = this .cubicSplineVector (t, times, quaternions) .normalize ();
+               interpolatorNode ._key .push (t / cycleInterval);
+               this .cubicSplineInterpolation (t, times, keyValues, 4, quaternions);
+            }
 
-               interpolatorNode ._key      .push (t / cycleInterval);
-               interpolatorNode ._keyValue .push (Numbers_Rotation4 .fromQuaternion (q));
+            const numQuaternions = quaternions .length;
+
+            for (let q = 0; q < numQuaternions; q += 4)
+            {
+               const quaternion = new Numbers_Quaternion (
+                  quaternions [q],
+                  quaternions [q + 1],
+                  quaternions [q + 2],
+                  quaternions [q + 3],
+               )
+               .normalize ();
+
+               interpolatorNode ._keyValue .push (Numbers_Rotation4 .fromQuaternion (quaternion));
             }
 
             interpolatorNode .setup ();
@@ -45366,49 +45412,35 @@ function eventsProcessed ()
          }
       }
    },
-   cubicSplineVector (time, times, values)
+   cubicSplineInterpolation (time, times, values, components, result)
    {
       const
-         index1 = Math_Algorithm .clamp (Math_Algorithm .upperBound (times, 0, times .length, time), 1, times .length - 1),
-         index0 = index1 - 1,
-         td     = times [index1] - times [index0],
-         t1     = (time - times [index0]) / td,
-         t2     = t1 * t1,
-         t3     = t2 * t1,
-         v0     = values [index0 * 3 + 1] .copy (),
-         b0     = values [index0 * 3 + 2] .copy (),
-         v1     = values [index1 * 3 + 1] .copy (),
-         a1     = values [index1 * 3 + 0] .copy ();
+         index1     = Math_Algorithm .clamp (Math_Algorithm .upperBound (times, 0, times .length, time), 1, times .length - 1),
+         index0     = index1 - 1,
+         index1_3_1 = (index1 * 3 + 1) * components,
+         index1_3_0 = (index1 * 3 + 0) * components,
+         index0_3_1 = (index0 * 3 + 1) * components,
+         index0_3_2 = (index0 * 3 + 2) * components,
+         td         = times [index1] - times [index0],
+         t1         = (time - times [index0]) / td,
+         t2         = t1 * t1,
+         t3         = t2 * t1;
 
-      v0 .multiply (2 * t3 - 3 * t2 + 1);
-      b0 .multiply (td * (t3 - 2 * t2 + t1));
-      v1 .multiply (-2 * t3 + 3 * t2);
-      a1 .multiply (td * (t3 - t2));
+      for (let c = 0; c < components; ++ c)
+      {
+         let
+            v0 = values [index0_3_1 + c],
+            b0 = values [index0_3_2 + c],
+            v1 = values [index1_3_1 + c],
+            a1 = values [index1_3_0 + c];
 
-      return v0 .add (b0) .add (v1) .add (a1);
-   },
-   cubicSplineScalarArray (time, times, values, length, i)
-   {
-      const
-         index1 = Math_Algorithm .clamp (Math_Algorithm .upperBound (times, 0, times .length, time), 1, times .length - 1),
-         index0 = index1 - 1,
-         td     = times [index1] - times [index0],
-         t1     = (time - times [index0]) / td,
-         t2     = t1 * t1,
-         t3     = t2 * t1;
+         v0 *= 2 * t3 - 3 * t2 + 1;
+         b0 *= td * (t3 - 2 * t2 + t1);
+         v1 *= -2 * t3 + 3 * t2;
+         a1 *= td * (t3 - t2);
 
-      let
-         v0 = values [(index0 + 1) * length + i],
-         b0 = values [(index0 + 2) * length + i],
-         v1 = values [(index1 + 1) * length + i],
-         a1 = values [(index1 + 0) * length + i];
-
-      v0 *= 2 * t3 - 3 * t2 + 1;
-      b0 *= td * (t3 - 2 * t2 + t1);
-      v1 *= -2 * t3 + 3 * t2;
-      a1 *= td * (t3 - t2);
-
-      return v0 + b0 + v1 + a1;
+         result .push (v0 + b0 + v1 + a1);
+      }
    },
    vectorValue (array, vector)
    {
@@ -48587,7 +48619,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(63);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(722);
 
 
 
@@ -92835,8 +92867,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(17);
-/* provided dependency */ var APNG = __webpack_require__(235);
+/* provided dependency */ var SuperGif = __webpack_require__(744);
+/* provided dependency */ var APNG = __webpack_require__(850);
 
 
 
@@ -95480,7 +95512,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(63);
+/* provided dependency */ var libtess_libtess = __webpack_require__(722);
 const libtess_default_ = libtess_libtess;
 ;
 
