@@ -363,18 +363,23 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       for (const component of components)
          scene .updateComponent (browser .getComponent (component));
    },
-   getLibrary (file)
+   getLibrary: (() =>
    {
-      return this .constructor [file] ??= (async () =>
-      {
-         const
-            response = await fetch (URLs .getLibraryURL (file)),
-            text     = await response .text (),
-            library  = await new Function (text) ();
+      const libraries = new Map ();
 
-         return library;
-      })();
-   },
+      return function (file)
+      {
+         return libraries .getOrInsertComputed (file, async () =>
+         {
+            const
+               response = await fetch (URLs .getLibraryURL (file)),
+               text     = await response .text (),
+               library  = await new Function (text) ();
+
+            return library;
+         });
+      };
+   })(),
    extensionsObject (glTF, extensions)
    {
       if (!(extensions instanceof Object))
