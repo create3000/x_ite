@@ -218,7 +218,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
 
       scene .setEncoding ("SVG");
       scene .setProfile (browser .getProfile ("Interchange"));
-      scene .updateComponent (browser .getComponent ("Geometry2D", 2));
+      scene .updateComponent (browser .getComponent ("Geometry2D"));
 
       await browser .loadComponents (scene);
 
