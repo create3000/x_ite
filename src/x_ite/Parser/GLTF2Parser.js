@@ -141,20 +141,9 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       scene .setEncoding ("GLTF");
       scene .setProfile (browser .getProfile ("Interchange"));
 
-      if (glTF .skins)
-         scene .updateComponent (browser .getComponent ("HAnim"));
-
-      if (glTF .asset .version >= 2.1)
-      {
-         // Animation channel `visible` uses a BooleanSequencer.
-         if (glTF .animations)
-            scene .updateComponent (browser .getComponent ("EventUtilities"));
-      }
-
-      this .mainObject (glTF);
-
       // Parse root objects.
 
+      this .mainObject (glTF);
       this .assetObject (glTF .asset, glTF .extensions);
       await this .extensionsArray (glTF .extensionsRequired, this .extensions);
       await this .extensionsArray (glTF .extensionsUsed, this .extensions);
@@ -203,6 +192,9 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          browser = this .getBrowser (),
          scene   = this .getScene ();
 
+      if (glTF .skins)
+         scene .updateComponent (browser .getComponent ("HAnim"));
+
       if (Array .isArray (glTF .materials))
       {
          for (const material of glTF .materials)
@@ -222,8 +214,15 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
                emissiveStrength: material .emissiveStrength,
             };
 
-            scene .updateComponent (browser .getComponent ("X_ITE, 1"));
+            scene .updateComponent (browser .getComponent ("X_ITE"));
          }
+      }
+
+      if (glTF .asset .version >= 2.1)
+      {
+         // Animation channel `visible` uses a BooleanSequencer.
+         if (glTF .animations)
+            scene .updateComponent (browser .getComponent ("EventUtilities"));
       }
    },
    assetObject (asset, extensions)
@@ -329,11 +328,6 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
                components .add ("Scripting");
                break;
             }
-            case "KHR_draco_mesh_compression":
-            {
-               this .draco ??= await this .getLibrary ("draco_decoder_gltf.js");
-               break;
-            }
             case "KHR_gaussian_splatting":
             {
                components .add ("GaussianSplats");
@@ -345,16 +339,21 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
                components .add ("Scripting");
                break;
             }
+            case "KHR_texture_transform":
+            {
+               components .add ("Texturing3D");
+               break;
+            }
+            case "KHR_draco_mesh_compression":
+            {
+               this .draco ??= await this .getLibrary ("draco_decoder_gltf.js");
+               break;
+            }
             case "KHR_meshopt_compression":
             case "EXT_meshopt_compression":
             {
                this .MeshoptDecoder ??= await this .getLibrary ("meshopt_decoder.js");
                await this .MeshoptDecoder .ready;
-               break;
-            }
-            case "KHR_texture_transform":
-            {
-               components .add ("Texturing3D");
                break;
             }
          }
