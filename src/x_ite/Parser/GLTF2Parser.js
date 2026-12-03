@@ -141,8 +141,8 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
 
       this .mainObject (glTF, components);
       this .assetObject (glTF .asset, glTF .extensions);
-      await this .extensionsArray (glTF .extensionsRequired, this .extensions);
-      await this .extensionsArray (glTF .extensionsUsed, this .extensions);
+      await this .extensionsArray (glTF .extensionsRequired, this .extensions, components);
+      await this .extensionsArray (glTF .extensionsUsed,     this .extensions, components);
 
       // Load profile and components.
 
