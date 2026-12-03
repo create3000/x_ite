@@ -202,10 +202,10 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
             // glTF 2.1: Promoted Extension Functionality
             // https://github.com/KhronosGroup/glTF/issues/2592
 
-            if (material ?.extensions ?.KHR_materials_emissive_strength === undefined)
+            if (material ?.emissiveStrength === undefined)
                continue;
 
-            if (material ?.emissiveStrength === undefined)
+            if (material ?.extensions ?.KHR_materials_emissive_strength !== undefined)
                continue;
 
             material .extensions ??= { };
