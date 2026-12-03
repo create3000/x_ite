@@ -205,7 +205,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
             if (material ?.emissiveStrength === undefined)
                continue;
 
-            if (material ?.extensions ?.KHR_materials_emissive_strength !== undefined)
+            if (material ?.extensions ?.KHR_materials_emissive_strength)
                continue;
 
             material .extensions ??= { };
