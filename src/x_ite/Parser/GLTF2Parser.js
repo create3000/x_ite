@@ -275,7 +275,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          }
       }
    },
-   async extensionsArray (extensions, set, components)
+   async extensionsArray (extensions, extensionSet, components)
    {
       if (!Array .isArray (extensions))
          return;
@@ -287,7 +287,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          if (!GLTFExtensions .has (extension))
             console .warn (`glTF extension'${extension}' is not supported by ${browser .name} and is being ignored.`);
 
-         set .add (extension);
+         extensionSet .add (extension);
 
          switch (extension)
          {
