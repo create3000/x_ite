@@ -195,6 +195,12 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    },
    mainObject (glTF, components)
    {
+      if (glTF .skins)
+         components .add ("HAnim");
+
+      if (glTF .asset .version < 2.1)
+         return;
+
       if (Array .isArray (glTF .materials))
       {
          for (const material of glTF .materials)
@@ -218,15 +224,9 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          }
       }
 
-      if (glTF .skins)
-         components .add ("HAnim");
-
-      if (glTF .asset .version >= 2.1)
-      {
-         // Animation channel `visible` uses a BooleanSequencer.
-         if (glTF .animations)
-            components .add ("EventUtilities");
-      }
+      // Animation channel `visible` uses a BooleanSequencer.
+      if (glTF .animations)
+         components .add ("EventUtilities");
    },
    assetObject (asset, extensions)
    {
