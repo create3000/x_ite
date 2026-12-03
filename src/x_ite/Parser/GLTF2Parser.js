@@ -133,21 +133,28 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          return;
 
       const
-         browser = this .getBrowser (),
-         scene   = this .getScene ();
+         browser    = this .getBrowser (),
+         scene      = this .getScene (),
+         components = new Set ();
 
-      // Set profile and components.
+      // Get components and extensions.
+
+      this .mainObject (glTF, components);
+      this .assetObject (glTF .asset, glTF .extensions);
+      await this .extensionsArray (glTF .extensionsRequired, this .extensions);
+      await this .extensionsArray (glTF .extensionsUsed, this .extensions);
+
+      // Load profile and components.
 
       scene .setEncoding ("GLTF");
       scene .setProfile (browser .getProfile ("Interchange"));
 
-      // Parse root objects.
+      for (const component of components)
+         scene .updateComponent (browser .getComponent (component));
 
-      this .mainObject (glTF);
-      this .assetObject (glTF .asset, glTF .extensions);
-      await this .extensionsArray (glTF .extensionsRequired, this .extensions);
-      await this .extensionsArray (glTF .extensionsUsed, this .extensions);
       await browser .loadComponents (scene);
+
+      // Create scene nodes.
 
       this .extensionsObject (glTF, glTF .extensions);
 
@@ -186,15 +193,8 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
 
       return scene;
    },
-   mainObject (glTF)
+   mainObject (glTF, components)
    {
-      const
-         browser = this .getBrowser (),
-         scene   = this .getScene ();
-
-      if (glTF .skins)
-         scene .updateComponent (browser .getComponent ("HAnim"));
-
       if (Array .isArray (glTF .materials))
       {
          for (const material of glTF .materials)
@@ -214,15 +214,18 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
                emissiveStrength: material .emissiveStrength,
             };
 
-            scene .updateComponent (browser .getComponent ("X_ITE"));
+            components .add ("X_ITE");
          }
       }
+
+      if (glTF .skins)
+         components .add ("HAnim");
 
       if (glTF .asset .version >= 2.1)
       {
          // Animation channel `visible` uses a BooleanSequencer.
          if (glTF .animations)
-            scene .updateComponent (browser .getComponent ("EventUtilities"));
+            components .add ("EventUtilities");
       }
    },
    assetObject (asset, extensions)
@@ -272,20 +275,17 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
          }
       }
    },
-   async extensionsArray (extensions, set)
+   async extensionsArray (extensions, set, components)
    {
       if (!Array .isArray (extensions))
          return;
 
-      const
-         browser    = this .getBrowser (),
-         scene      = this .getScene (),
-         components = new Set ();
+      const browser = this .getBrowser ();
 
       for (const extension of extensions)
       {
          if (!GLTFExtensions .has (extension))
-            console .warn (`glTF extension'${extension}' is not supported by ${browser .name}. It will be ignored.`);
+            console .warn (`glTF extension'${extension}' is not supported by ${browser .name} and is being ignored.`);
 
          set .add (extension);
 
@@ -358,9 +358,6 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
             }
          }
       }
-
-      for (const component of components)
-         scene .updateComponent (browser .getComponent (component));
    },
    getLibrary: (() =>
    {
