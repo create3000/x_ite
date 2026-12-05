@@ -2116,7 +2116,7 @@ function eventsProcessed ()
 
       this .nodePointers (weights ?? mesh .weights, targetNodes, pointers);
 
-      return mesh .meshNodes = meshNodes;
+      return meshNodes;
    },
    nodePointers (weights, targetNodes, pointers)
    {
