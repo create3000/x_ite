@@ -12,6 +12,10 @@ uniform mat4 x3d_ModelViewMatrix;
 
 // Attributes
 
+#if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
+   in uint x3d_CoordIndex;
+#endif
+
 #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
    in vec3 x3d_LineStipple;
 #endif
@@ -85,6 +89,7 @@ out vec3 vertex;
 // Main
 
 #include <Utils>
+#include <Morph>
 #include <Skin>
 #include <Instancing>
 #include <PointSize>
@@ -100,14 +105,27 @@ main ()
       vec3 tNormal  = x3d_Normal;
       vec3 tTangent = x3d_Tangent .xyz;
 
-      tVertex = getInstanceVertex (getSkinVertex (tVertex, tNormal, tTangent));
-      tNormal = getInstanceNormal (getSkinNormal (tNormal));
+      tNormal = getTargetNormal (tNormal);
 
       #if defined (X3D_TANGENTS)
-         tTangent = getInstanceNormal (getSkinTangent (tTangent));
+         tTangent = getTargetTangent (tTangent);
+      #endif
+
+      tVertex = getTargetVertex (tVertex);
+      tVertex = getSkinVertex (tVertex, tNormal, tTangent);
+      tVertex = getInstanceVertex (tVertex);
+
+      tNormal = getSkinNormal (tNormal);
+      tNormal = getInstanceNormal (tNormal);
+
+      #if defined (X3D_TANGENTS)
+         tTangent = getSkinTangent (tTangent);
+         tTangent = getInstanceNormal (tTangent);
       #endif
    #else
-      tVertex = getInstanceVertex (getSkinVertex (tVertex, vec3 (0.0), vec3 (0.0)));
+      tVertex = getTargetVertex (tVertex);
+      tVertex = getSkinVertex (tVertex, vec3 (0.0), vec3 (0.0));
+      tVertex = getInstanceVertex (tVertex);
    #endif
 
    #if defined (X3D_TEXTURE) || defined (X3D_MATERIAL_TEXTURES)
@@ -139,7 +157,7 @@ main ()
    #endif
 
    #if defined (X3D_COLOR_MATERIAL)
-      color = x3d_Color;
+      color = clamp (getTargetColor (x3d_Color), vec4 (0.0), vec4 (1.0));
    #endif
 
    #if !defined (X3D_GEOMETRY_0D) && !defined (X3D_GEOMETRY_1D)
@@ -147,7 +165,8 @@ main ()
          ${Array .from ({ length: maxTexCoords }, (_, i) => /* glsl */ `
 
          #if X3D_NUM_TEXTURE_COORDINATES > ${i}
-            texCoord${i} = getInstanceTexCoord (x3d_TexCoord${i}, gl_VertexID % 6);
+            texCoord${i} = getTargetTexCoord${i} (x3d_TexCoord${i});
+            texCoord${i} = getInstanceTexCoord (texCoord${i}, gl_VertexID % 6);
          #endif
 
          `) .join ("\n")}

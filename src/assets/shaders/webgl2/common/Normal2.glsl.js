@@ -33,7 +33,7 @@ struct NormalInfo
 };
 
 #if defined (X3D_NORMAL_TEXTURE)
-uniform x3d_NormalTextureParameters x3d_NormalTexture;
+   uniform x3d_NormalTextureParameters x3d_NormalTexture;
 #endif
 
 NormalInfo

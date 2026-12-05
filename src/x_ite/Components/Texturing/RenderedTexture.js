@@ -29,8 +29,8 @@ function RenderedTexture (executionContext)
    // Private properties
 
    this .groupNode          = new Group (executionContext);
-   this .lastUpdate         = -1;
    this .dependentRenderers = new WeakMap ();
+   this .lastUpdate         = -1;
 }
 
 Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2DNode .prototype),
@@ -43,12 +43,11 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
       this ._singleFrame .addInterest ("set_singleFrame__", this);
       this ._width       .addInterest ("set_dimensions__",  this);
       this ._height      .addInterest ("set_dimensions__",  this);
-      this ._depthMap    .addInterest ("set_depthMap__",    this);
+      this ._depthMap    .addInterest ("set_dimensions__",  this);
       this ._children    .addInterest ("set_children__",    this);
 
       this .set_singleFrame__ ();
       this .set_dimensions__ ();
-      this .set_depthMap__ ();
       this .set_children__ ();
 
       this .groupNode .setup ();
@@ -71,51 +70,60 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
    },
    set_singleFrame__ ()
    {
-      this .update = true;
+      this .checkUpdate = false;
    },
    set_dimensions__ ()
    {
-      const browser = this .getBrowser ();
-
-      // Create framebuffer.
-
       const
-         width  = Math .max (this ._width .getValue (), 0),
-         height = Math .max (this ._height .getValue (), 0);
+         width   = this ._width  .getValue (),
+         height  = this ._height .getValue ();
 
       // const components = this ._colorDepth .getValue ();
+
+      // Dispose old framebuffer.
+
+      this .frameBuffer ?.dispose ();
+
+      // Create framebuffer.
 
       if (width > 0 && height > 0)
       {
          // Properties
 
-         this .viewport    = new Vector4 (0, 0, width, height);
-         this .frameBuffer = new TextureBuffer ({ browser, width, height });
+         const
+            browser = this .getBrowser (),
+            float   = this ._depthMap .getValue ();
 
+         this .viewport    = new Vector4 (0, 0, width, height);
+         this .frameBuffer = new TextureBuffer ({ browser, width, height, float });
+
+         this .setFloat (float);
          this .setTextureData (width, height, false, false, null);
       }
       else
       {
          this .frameBuffer = null;
 
-         this .setWidth (0);
-         this .setHeight (0);
+         this .setFloat (false);
+         this .clearTexture ();
       }
-   },
-   set_depthMap__ ()
-   {
-      this .type = this ._depthMap .getValue () ? TraverseType .DEPTH : TraverseType .DISPLAY;
+
+      this .traverseType = this ._depthMap .getValue () ? TraverseType .DEPTH : TraverseType .DISPLAY;
+      this .checkUpdate  = false;
    },
    set_children__ ()
    {
-      this .backgroundNode = null;
-      this .fogNode        = null;
-      this .viewpointNode  = null;
+      this .fogNode            = null;
+      this .navigationInfoNode = null;
+      this .backgroundNode     = null;
+      this .viewpointNode      = null;
 
       this .groupNode ._children .length = 0;
 
       for (const child of this ._children)
          this .setChild (child);
+
+      this .checkUpdate = false;
    },
    setChild (child)
    {
@@ -130,24 +138,29 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
       {
          switch (type [t])
          {
-            case X3DConstants .X3DBackgroundNode:
-            {
-               this .backgroundNode = childNode;
-               break;
-            }
             case X3DConstants .Fog:
             {
                this .fogNode = childNode;
                break;
             }
-            case X3DConstants .X3DViewpointNode:
+            case X3DConstants .NavigationInfo:
             {
-               this .viewpointNode = childNode;
+               this .navigationInfoNode = childNode;
+               break;
+            }
+            case X3DConstants .X3DBackgroundNode:
+            {
+               this .backgroundNode = childNode;
                break;
             }
             case X3DConstants .X3DChildNode:
             {
                this .groupNode ._children .push (childNode);
+               break;
+            }
+            case X3DConstants .X3DViewpointNode:
+            {
+               this .viewpointNode = childNode;
                break;
             }
             default:
@@ -167,13 +180,17 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
       if (!this .frameBuffer)
          return;
 
-      if (!this .update)
-         return;
+      if (this .checkUpdate)
+      {
+         if (this ._singleFrame .getValue ())
+            return;
 
-      if (Date .now () - this .lastUpdate < this ._updateInterval .getValue () * 1000)
-         return;
+         if (Date .now () - this .lastUpdate < this ._updateInterval .getValue () * 1000)
+            return;
+      }
 
-      this .lastUpdate = Date .now ();
+      this .lastUpdate  = Date .now ();
+      this .checkUpdate = true;
 
       renderObject .getRenderedTextures () .add (this);
    },
@@ -189,8 +206,9 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
          {
             const dependentRenderer = new DependentRenderer (this .getExecutionContext (), renderObject);
 
-            this .dependentRenderers .set (renderObject, dependentRenderer);
             dependentRenderer .setDepthClearColor (1, 1, 1, 1);
+
+            this .dependentRenderers .set (renderObject, dependentRenderer);
          }
 
          // Prepare.
@@ -201,13 +219,13 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
             browser            = this .getBrowser (),
             gl                 = browser .getContext (),
             dependentRenderer  = this .dependentRenderers .get (renderObject),
-            layer              = renderObject .getLayer (),
             viewport           = this .viewport,
-            navigationInfoNode = dependentRenderer .getNavigationInfo (),
+            navigationInfoNode = this .navigationInfoNode ?? dependentRenderer .getNavigationInfo (),
+            depthMap           = this ._depthMap .getValue (),
+            headlight          = !depthMap && navigationInfoNode ._headlight .getValue (),
+            headlightContainer = browser .getHeadlight (),
             viewpointNode      = this .viewpointNode ?? dependentRenderer .getViewpoint (),
             projectionMatrix   = viewpointNode .getProjectionMatrix (dependentRenderer, viewport),
-            headlight          = navigationInfoNode ._headlight .getValue (),
-            headlightContainer = browser .getHeadlight (),
             width              = this .getWidth (),
             height             = this .getHeight ();
 
@@ -226,7 +244,7 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
          gl .clearColor (0, 0, 0, 0);
          gl .clear (gl .COLOR_BUFFER_BIT);
 
-         dependentRenderer .getViewVolumes ()      .push (viewVolume .set (projectionMatrix, viewport, viewport));
+         dependentRenderer .getViewVolumes ()      .push (viewVolume .set (projectionMatrix, viewport));
          dependentRenderer .getProjectionMatrix () .push (projectionMatrix);
 
          dependentRenderer .getCameraSpaceMatrix () .push (viewpointNode .getCameraSpaceMatrix ());
@@ -246,9 +264,9 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
          }
 
          if (this .groupNode ._children .length)
-            dependentRenderer .render (this .type, this .groupNode .traverse, this .groupNode);
+            dependentRenderer .render (this .traverseType, this .groupNode .traverse, this .groupNode);
          else
-            layer .traverse (this .type, dependentRenderer);
+            renderObject .getLayer () .traverse (this .traverseType, dependentRenderer);
 
          if (headlight)
             headlightContainer .modelViewMatrix .pop ();
@@ -268,9 +286,6 @@ Object .assign (Object .setPrototypeOf (RenderedTexture .prototype, X3DTexture2D
          // Finish.
 
          this .updateTextureParameters ();
-
-         if (this ._singleFrame .getValue ())
-            this .update = false;
       };
    })(),
    dispose ()

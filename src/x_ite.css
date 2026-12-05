@@ -4,13 +4,15 @@
 
 @charset "utf-8";
 
+/* Fonts */
+
 /*
 @font-face {
   font-family: X_ITE PT Sans;
   font-style: normal;
   font-weight: 400;
   src: url(assets/fonts/PT_Sans/PTSans-Regular.woff2);
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -18,7 +20,7 @@
   font-style: normal;
   font-weight: 700;
   src: url(assets/fonts/PT_Sans/PTSans-Bold.woff2);
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -26,7 +28,7 @@
   font-style: italic;
   font-weight: 400;
   src: url(assets/fonts/PT_Sans/PTSans-Italic.woff2);
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -34,13 +36,16 @@
   font-style: italic;
   font-weight: 700;
   src: url(assets/fonts/PT_Sans/PTSans-BoldItalic.woff2);
-  font-display: block;
+  font-display: swap;
 }
 */
+
+/* Variables */
 
 :host,
 X3DCanvas {
   --red: #d71f1f;
+  --orange: #ff9230;
   --orange-filter:
     brightness(0)
     saturate(100%)
@@ -53,14 +58,16 @@ X3DCanvas {
   --text-color: white;
   --text-color-dark: white;
   --text-shadow-color: black;
-  --link-color: rgb(255, 146, 48);
-  --logo-opacity: 0.6;
-  --progress-color: rgba(255, 255, 255, 0.5);
-  --color1: rgb(35, 37, 40);
-  --color2: rgb(13, 16, 21);
+  --link-color: var(--orange);
+  --progress-background: rgb(255, 255, 255);
+  --splash-screen-background: rgb(15, 15, 15);
+  --splash-screen-image: url(assets/images/background-dark.svg);
   --gradient: linear-gradient(to bottom, rgba(35, 37, 40, 0.553) 0%, rgba(13, 16, 21, 0.831) 100%);
   --border: 4px solid rgba(43, 45, 47, 0.675);
-  --tint-color: rgba(0, 0, 0, 0.38196601);
+  --button-border: 1px solid rgb(255, 255, 255, 0.1);
+  --tint-color: rgba(50, 50, 50, 0.44);
+  --tint-hover-color: rgba(64, 64, 64, 0.44);
+  --table-tint-color: rgba(255, 255, 255, 0.083);
   --icon-filter: none;
 }
 
@@ -80,13 +87,15 @@ X3DCanvas {
     --text-color: black;
     --text-shadow-color: white;
     --link-color: var(--red);
-    --logo-opacity: 0.8;
-    --progress-color: rgba(0, 0, 0, 0.6);
-    --color1: rgb(247, 247, 252);
-    --color2: rgb(222, 221, 226);
+    --progress-background: rgb(0, 0, 0);
+    --splash-screen-background: rgb(252, 252, 252);
+    --splash-screen-image: url(assets/images/background-light.svg);
     --gradient: linear-gradient(to bottom, rgba(247, 247, 252, 0.642) 0%, rgba(222, 221, 226, 0.6) 100%);
     --border: 4px solid rgba(229, 229, 234, 0.66);
-    --tint-color: rgba(255, 255, 255, 0.38196601);
+    --button-border: 1px solid rgba(255, 255, 255, 0.49);
+    --tint-color: rgba(255, 255, 255, 0.37);
+    --tint-hover-color: rgba(255, 255, 255, 0.46);
+    --table-tint-color: var(--tint-color);
     --icon-filter: invert(100%);
   }
 }
@@ -106,33 +115,29 @@ X3DCanvas[theme=light] {
   --text-color: black;
   --text-shadow-color: white;
   --link-color: var(--red);
-  --logo-opacity: 0.8;
-  --progress-color: rgba(0, 0, 0, 0.6);
-  --color1: rgb(247, 247, 252);
-  --color2: rgb(222, 221, 226);
+  --progress-background: rgb(0, 0, 0);
+  --splash-screen-background: rgb(252, 252, 252);
+  --splash-screen-image: url(assets/images/background-light.svg);
   --gradient: linear-gradient(to bottom, rgba(247, 247, 252, 0.642) 0%, rgba(222, 221, 226, 0.6) 100%);
   --border: 4px solid rgba(229, 229, 234, 0.66);
-  --tint-color: rgba(255, 255, 255, 0.38196601);
+  --button-border: 1px solid rgba(255, 255, 255, 0.49);
+  --tint-color: rgba(255, 255, 255, 0.37);
+  --tint-hover-color: rgba(255, 255, 255, 0.46);
+  --table-tint-color: var(--tint-color);
   --icon-filter: invert(100%);
 }
 
+/* Host Element */
+
 :host,
 X3DCanvas {
+  all: initial;
   display: inline-block;
   overflow: hidden;
-  outline: none;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
   width: 300px;
   height: 150px;
   -webkit-user-select: none;
   user-select: none;
-}
-
-:host([hidden]) {
-  display: none;
 }
 
 :host(.x_ite-fullscreen),
@@ -145,55 +150,55 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   display: none;
 }
 
+/* Revert all styles */
+
+.x_ite-private-browser,
+.x_ite-private-browser *,
+.x_ite-private-menu,
+.x_ite-private-menu * {
+  all: revert;
+}
+
+/* Elements */
+
 .x_ite-private-browser {
   overflow: hidden;
   position: relative;
   outline: none;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  width: 100%;
   height: 100%;
   -webkit-user-select: none;
   user-select: none;
 }
 
 .x_ite-private-surface {
-  outline: none;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
   height: 100%;
 }
 
 .x_ite-private-canvas {
-  display: block;
-  outline: none;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
   width: 100%;
   height: 100%;
 }
 
+/* Notification */
+
 .x_ite-private-notification {
+  visibility: hidden;
   position: absolute;
   top: 20px;
-  right: -4px;
+  right: 0px;
+  width: 0px;
   backdrop-filter: blur(8px);
   background: var(--gradient);
   background-clip: padding-box;
   border: var(--border);
-  border-radius: 5px;
-  padding: 5px 5px 3px 5px;
+  border-right: none;
+  border-top-left-radius: 16px;
+  border-bottom-left-radius: 16px;
+  padding: 5px 0px 3px 7px;
   color: var(--text-color);
   font-family: X_ITE PT Sans, sans-serif;
   font-size: 10pt;
-  letter-spacing: unset;
-  line-height: 1;
+  line-height: 1.1;
   white-space: pre;
   pointer-events: none;
 }
@@ -202,22 +207,24 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   display: inline-block;
   position: relative;
   top: -1px;
-  padding: 0 24px 2px 20px;
+  padding: 0 16px 2px 22px;
   background: url(assets/images/logo.svg) no-repeat top -1px left 0px;
   background-size: 17px 17px;
 }
 
+/* Timings */
+
 .x_ite-private-browser-timings {
   position: absolute;
-  bottom: -4px;
-  left: -4px;
+  bottom: 0px;
+  left: 0px;
   backdrop-filter: blur(8px);
   background: var(--gradient);
   background-clip: padding-box;
   border-top: var(--border);
   border-right: var(--border);
-  border-radius: 5px;
-  padding: 7px 15px 14px 14px;
+  border-top-right-radius: 12px;
+  padding: 8px 12px 10px 12px;
   color: var(--text-color);
   font-family: X_ITE PT Sans, sans-serif;
   font-size: 9pt;
@@ -227,18 +234,9 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 
 .x_ite-private-browser-timings :is(table, thead, tbody, tfoot, tr, th, td) {
   box-sizing: border-box;
-  outline: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  background: none;
   color: var(--text-color);
   font-size: inherit;
-  font-weight: normal;
-  font-style: normal;
-  letter-spacing: unset;
-  line-height: 1;
+  line-height: 1.1;
   text-align: left;
 }
 
@@ -253,7 +251,7 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 
 .x_ite-private-browser-timings thead th {
   padding-top: 3px;
-  background: url(assets/images/schedule.svg) no-repeat -1px -1px;
+  background: url(assets/images/schedule.svg) no-repeat -1px 1px;
   background-size: 17px 17px;
   padding-left: 20px;
   padding-bottom: 5px;
@@ -292,22 +290,28 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 
 .x_ite-private-browser-timings button {
   box-sizing: border-box;
-  border: 0;
+  border: var(--button-border);
   border-radius: 10px;
   width: 100%;
   height: 14pt;
+  margin-top: 2px;
   padding: 0;
   background: var(--tint-color);
   color: var(--text-color);
   font-family: X_ITE PT Sans, sans-serif;
   font-style: italic;
   font-size: 9pt;
-  letter-spacing: unset;
   line-height: 1.1;
   text-align: center;
   pointer-events: all;
   cursor: pointer;
 }
+
+.x_ite-private-browser-timings button:hover {
+  background-color: var(--tint-hover-color);
+}
+
+/* World Info */
 
 .x_ite-private-world-info-overlay {
   position: absolute;
@@ -329,7 +333,7 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 }
 
 .x_ite-private-world-info .x_ite-private-world-info-buttons {
-  border-bottom: 4px solid var(--tint-color);
+  border-bottom: 4px solid var(--table-tint-color);
   margin-bottom: 12pt;
 }
 
@@ -342,7 +346,7 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 }
 
 .x_ite-private-world-info button:hover {
-  background-color: var(--tint-color);
+  background-color: var(--table-tint-color);
 }
 
 .x_ite-private-world-info button.active {
@@ -351,33 +355,24 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 
 .x_ite-private-world-info :is(.x_ite-private-world-info-top, .x_ite-private-world-info-title, .x_ite-private-world-info-info, p) {
   box-sizing: border-box;
-  outline: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  background: none;
-  color: var(--text-color);
   font-family: X_ITE PT Sans, sans-serif;
-  font-size: inherit;
-  font-weight: inherit;
   font-style: normal;
-  letter-spacing: unset;
   line-height: 1.3;
   text-align: left;
+  color: var(--text-color);
 }
 
 .x_ite-private-world-info .x_ite-private-world-info-top {
+  margin: 0.3em 0;
   font-weight: bold;
   font-style: italic;
   font-size: 9pt;
-  margin: 0.3em 0;
 }
 
 .x_ite-private-world-info .x_ite-private-world-info-title {
   margin: 0.3em 0;
   font-weight: bold;
-  font-size: 21pt;
+  font-size: 16pt;
   overflow-wrap: break-word;
   word-break: break-word;
 }
@@ -385,7 +380,7 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 .x_ite-private-world-info .x_ite-private-world-info-info,
 .x_ite-private-world-info .x_ite-private-world-info-info p {
   margin: 0.5em 0 0.5em 0;
-  font-size: 14pt;
+  font-size: 11pt;
   overflow-wrap: break-word;
   word-break: break-word;
 }
@@ -398,20 +393,21 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 }
 
 .x_ite-private-world-info tr:nth-child(odd) {
-  background-color: var(--tint-color);
-}
-
-.x_ite-private-world-info td:first-child {
-  min-width: 60px;
+  background-color: var(--table-tint-color);
 }
 
 .x_ite-private-world-info td {
   padding: 4pt;
   vertical-align: top;
-  font-size: 12pt;
+  font-family: X_ITE PT Sans, sans-serif;
+  font-size: 10pt;
   color: var(--text-color);
   overflow-wrap: break-word;
   word-break: break-word;
+}
+
+.x_ite-private-world-info td:first-child {
+  min-width: 70px;
 }
 
 .x_ite-private-world-info a {
@@ -428,14 +424,15 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 
 .x_ite-private-menu.context-menu-list,
 .x_ite-private-menu .context-menu-list {
+  display: none;
   overscroll-behavior: none;
   box-sizing: border-box;
   min-width: 120px;
   margin: 0;
   margin-left: 1px;
   border: 4px solid transparent;
-  border-radius: 5px;
-  padding: 5px 10px 4px 9px;
+  border-radius: 12px;
+  padding: 5px 10px 6px 9px;
   color: var(--text-color);
   font-family: X_ITE PT Sans, sans-serif;
   font-size: 10pt;
@@ -451,7 +448,6 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 }
 
 .x_ite-private-menu .context-menu-list {
-  display: none;
   position: absolute;
   top: -13px;
 }
@@ -463,8 +459,9 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   min-width: 120px;
   margin: 0;
   margin-left: 1px;
+  outline: none;
   border: var(--border);
-  border-radius: 5px;
+  border-radius: 12px;
   padding: 5px 10px 9px 9px;
   background: var(--gradient);
   backdrop-filter: blur(8px);
@@ -474,11 +471,11 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 .x_ite-private-menu .context-menu-item {
   cursor: pointer;
   position: relative;
-  border-radius: 5px;
+  border-radius: 12px;
   margin: 0;
+  padding: 0px 2px;
   font-size: 10pt;
   line-height: 1;
-  letter-spacing: unset;
   text-align: left;
 }
 
@@ -523,7 +520,7 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   content: "";
   position: absolute;
   display: block;
-  right: 0;
+  right: 4px;
   top: 8px;
   margin-right: 2px;
   /* CSS triangle */
@@ -550,7 +547,6 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   width: 100%;
   font-size: 10pt;
   font-weight: normal;
-  letter-spacing: unset;
   line-height: 1;
 }
 
@@ -567,12 +563,10 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 .x_ite-private-menu label > * {
   vertical-align: top;
   font-size: 10pt;
-  letter-spacing: unset;
   line-height: 1;
 }
 
 .x_ite-private-menu input {
-  all: revert;
   cursor: pointer;
   appearance: none;
 }
@@ -580,15 +574,14 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 /* position checkboxes and radios like icons */
 .x_ite-private-menu input[type=checkbox],
 .x_ite-private-menu input[type=radio] {
-  display: inline;
+  display: inline-block;
+  position: absolute;
+  top: 3px;
   width: 17px;
   height: 17px;
   margin: 0;
   margin-left: -22px;
   padding: 0;
-  display: inline-block;
-  position: absolute;
-  top: 3px;
   background: url(assets/images/radio_button_unchecked.svg) no-repeat left 0px top 0px;
   background-size: 17px 17px;
   filter: var(--icon-filter);
@@ -631,7 +624,7 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   filter: var(--icon-filter);
 }
 
-.x_ite-private-menu .context-menu-icon.x_ite-private-icon-logo > span {
+.x_ite-private-menu .x_ite-private-icon-logo > span {
   background-image: url(assets/images/logo.svg);
   background-position: 2px 4px;
   filter: none;
@@ -718,28 +711,32 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   background-image: url(assets/images/info.svg);
 }
 
-/* Spinner */
+/* Splash Screen and Spinner */
 
 .x_ite-private-splash-screen {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, var(--color1) 0%, var(--color2) 100%);
+  background: var(--splash-screen-image) var(--splash-screen-background);
+  background-position: calc(50% - 30px) calc(50% + 58px);
 }
 
 .x_ite-private-spinner {
-  --size: 160px;
-  --center-x: calc(458 / 1024 * var(--size));
-  --center-y: calc(539 / 1024 * var(--size));
+  --offset-x: 100px;
+  --offset-y: -48px;
+  --size: 32px;
+  --padding: 8px;
+  --center-x: calc(458 / 1024 * var(--size) + var(--padding));
+  --center-y: calc(539 / 1024 * var(--size) + var(--padding));
   position: absolute;
-  top: calc(50% - (var(--size) / 2) + calc(var(--size) / 2 - var(--center-y)));
-  left: calc(50% - (var(--size) / 2) + calc(var(--size) / 2 - var(--center-x)));
+  top: calc(50% - (var(--size) / 2) + calc(var(--size) / 2 - var(--center-y)) + var(--offset-y));
+  left: calc(50% - (var(--size) / 2) + calc(var(--size) / 2 - var(--center-x)) + var(--offset-x));
   width: var(--size);
   height: var(--size);
-  background: url(assets/images/logo.svg) no-repeat;
+  padding: var(--padding);
+  background: url(assets/images/logo.svg) no-repeat center;
   background-size: var(--size) var(--size);
-  opacity: var(--logo-opacity);
-  animation: x_ite-spinner-animation 32s linear infinite;
+  animation: x_ite-spinner-animation 8s linear infinite;
   transform-origin: var(--center-x) var(--center-y);
 }
 
@@ -753,12 +750,12 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
   position: absolute;
   top: calc(50% - 28pt - 11pt);
   left: calc(50% - 100px);
-  width: 200px;
+  width: 195px;
 }
 
 .x_ite-private-x_ite {
   color: var(--text-color);
-  font-size: 28pt;
+  font-size: 32pt;
   text-align: center;
   text-shadow: 1px 1px 0 var(--text-shadow-color);
   font-family: X_ITE PT Sans, sans-serif;
@@ -778,79 +775,118 @@ X3DCanvas > :not(.x_ite-private-browser, .x_ite-private-menu) {
 }
 
 .x_ite-private-progressbar {
+  overflow: hidden;
   margin: 8px;
-  border-left: 2px solid var(--progress-color);
-  border-right: 2px solid var(--progress-color);
-  padding: 0 2px;
-  text-align: left;
+  border-radius: 4px;
+  background: var(--progress-background);
+  height: 8px;
 }
 
 .x_ite-private-progressbar div {
   width: 0%;
-  height: 6px;
-  background: var(--progress-color);
+  height: 100%;
+  background: var(--red);
 }
 
-/* No Sound Button */
+/* Button Bar [No Sound, WebXR] */
 
 .x_ite-private-buttons {
   display: flex;
-  gap: 8px;
+  gap: 16px;
+  justify-content: center; /* Zentriert horizontal (Hauptachse) */
+  align-items: center;     /* Zentriert vertikal (Querachse) */
   position: absolute;
-  right: 10px;
+  padding: 0px 24px 0px 16px;
+  border: var(--border);
+  border-radius: 32px;
+  right: -16px;
   bottom: 10px;
-  height: 18px;
+  background: var(--gradient);
+  background-clip: padding-box;
+}
+
+.x_ite-private-buttons:is(:empty, :not(:has(:not(.x_ite-private-hidden)))) {
+  display: none;
+  opacity: 0;
 }
 
 .x_ite-private-button {
-  align-self: center;
-  background: no-repeat;
+  background-repeat: no-repeat;
   cursor: pointer;
-  transition: transform .2s ease-in-out;
+  width: 30px;
+  height: 30px;
+  background-size: 30px 30px;
+  filter: var(--icon-filter);
 }
 
 .x_ite-private-button:hover {
-  transform: scale(1.2);
+  scale: 1.2;
 }
 
 .x_ite-private-no-sound-button {
   order: 1;
-  width: 32px;
-  height: 32px;
   background-image: url(assets/images/no_sound.svg);
-  background-size: 32px 32px;
 }
-
-/* WebXR */
 
 .x_ite-private-xr-button {
   order: 2;
-  width: 32px;
-  height: 18px;
-  background-image: url(assets/images/xr.svg);
+  background-image: url(assets/images/head_mounted_device.svg);
 }
 
 /* Animations */
 
-.x_ite-private-hidden {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.x_ite-private-fade-out-splash-screen {
-  visibility: hidden;
-  opacity: 0;
-  transition: visibility 0s 200ms, opacity 200ms ease-in-out;
-}
-
-.x_ite-private-fade-in-300 {
-  visibility: visible;
+.x_ite-private-fade {
   opacity: 1;
-  transition: opacity 300ms ease-in-out;
+  transition: display 300ms allow-discrete, opacity 300ms ease-in-out;
 }
 
-.x_ite-private-fade-out-300 {
-  visibility: hidden;
+@starting-style {
+  .x_ite-private-fade {
+    opacity: 0;
+  }
+}
+
+.x_ite-private-hidden {
+  display: none;
   opacity: 0;
-  transition: visibility 0s 300ms, opacity 300ms ease-in-out;
+}
+
+.x_ite-private-splash-screen.x_ite-private-fade {
+  transition: none;
+}
+
+.x_ite-private-splash-screen.x_ite-private-hidden {
+  transition: display 200ms allow-discrete, opacity 200ms ease-in-out;
+}
+
+.x_ite-private-button.x_ite-private-fade {
+  transition: display 0s 300ms allow-discrete, opacity 300ms ease-in-out, scale 200ms ease-in-out;
+}
+
+/* Firefox specific animation rules, see:
+ * https://bugzilla.mozilla.org/show_bug.cgi?id=1882408
+ */
+
+@-moz-document url-prefix() {
+  .x_ite-private-fade {
+    transition: visibility 300ms, opacity 300ms ease-in-out;
+  }
+
+  .x_ite-private-hidden {
+    display: block;
+    visibility: hidden;
+    transition: visibility 0s 300ms, opacity 300ms ease-in-out;
+  }
+
+  .x_ite-private-splash-screen.x_ite-private-hidden {
+    transition: visibility 0s 200ms, opacity 200ms ease-in-out;
+  }
+
+  .x_ite-private-button.x_ite-private-fade {
+    transition: visibility 0s 300ms, opacity 300ms ease-in-out, scale 200ms ease-in-out;
+  }
+
+  .x_ite-private-button.x_ite-private-hidden {
+    display: none;
+  }
 }

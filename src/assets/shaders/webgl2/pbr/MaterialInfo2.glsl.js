@@ -8,22 +8,24 @@ export default () => /* glsl */ `
 struct MaterialInfo
 {
    float ior;
-   float perceptualRoughness;      // roughness value, as authored by the model creator (input to shader)
-   vec3 f0_dielectric;             // full reflectance color (n incidence angle)
+   float perceptualRoughness; // roughness value, as authored by the model creator (input to shader)
+   vec3 f0_dielectric; // full reflectance color (n incidence angle)
 
-   float alphaRoughness;           // roughness mapped to a more linear change in the roughness (proposed by [2])
+   float alphaRoughness; // roughness mapped to a more linear change in the roughness (proposed by [2])
 
    float fresnel_w;
 
-   vec3 f90;                       // reflectance color at grazing angle
+   vec3 f90; // reflectance color at grazing angle
    vec3 f90_dielectric;
    float metallic;
 
    vec3 baseColor;
 
+   // KHR_materials_sheen
    float sheenRoughnessFactor;
    vec3 sheenColorFactor;
 
+   // KHR_materials_clearcoat
    vec3 clearcoatF0;
    vec3 clearcoatF90;
    float clearcoatFactor;
@@ -33,8 +35,10 @@ struct MaterialInfo
    // KHR_materials_specular
    float specularWeight; // product of specularFactor and specularTexture.a
 
+   // KHR_materials_transmission
    float transmissionFactor;
 
+   // KHR_materials_volume
    float thickness;
    vec3 attenuationColor;
    float attenuationDistance;
@@ -44,6 +48,7 @@ struct MaterialInfo
    float iridescenceIor;
    float iridescenceThickness;
 
+   // KHR_materials_diffuse_transmission
    float diffuseTransmissionFactor;
    vec3 diffuseTransmissionColorFactor;
 
@@ -55,8 +60,13 @@ struct MaterialInfo
    // KHR_materials_dispersion
    float dispersion;
 
-   // KHR_materials_volume_scatter
+   // KHR_materials_scatter
+   float scatterStrength;
    vec3 multiscatterColor;
+   float scatterAnisotropy;
+
+   // KHR_materials_retroreflection
+   float retroreflectionFactor;
 };
 
 #if defined (X3D_MATERIAL_METALLIC_ROUGHNESS)
@@ -226,28 +236,36 @@ getDiffuseTransmissionInfo (in MaterialInfo info)
 }
 #endif
 
-#if defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
+#if defined (X3D_SCATTER_MATERIAL_EXT)
 
 ${MaterialTextures .texture ("x3d_ScatterStrengthTextureEXT", "a", "linear")}
 ${MaterialTextures .texture ("x3d_MultiscatterColorTextureEXT", "rgb", "linear")}
 
 uniform float x3d_ScatterStrengthEXT;
-uniform vec3 x3d_MultiscatterColorEXT;
+uniform vec3  x3d_MultiscatterColorEXT;
+uniform float x3d_ScatterAnisotropyEXT;
 
 MaterialInfo
-getVolumeScatterInfo (in MaterialInfo info)
+getScatterInfo (in MaterialInfo info)
 {
-   // TODO: use scatter.
-   float scatterStrength = x3d_ScatterStrengthEXT;
+   info .scatterStrength   = x3d_ScatterStrengthEXT;
+   info .multiscatterColor = x3d_MultiscatterColorEXT;
+   info .scatterAnisotropy = x3d_ScatterAnisotropyEXT;
 
    #if defined (X3D_SCATTER_STRENGTH_TEXTURE_EXT)
-      scatterStrength *= getScatterStrengthTextureEXT ();
+      info .scatterStrength *= getScatterStrengthTextureEXT ();
    #endif
-
-   info .multiscatterColor = x3d_MultiscatterColorEXT;
 
    #if defined (X3D_MULTISCATTER_COLOR_TEXTURE_EXT)
       info .multiscatterColor *= getMultiscatterColorTextureEXT ();
+   #endif
+
+   #if !defined (X3D_VOLUME_MATERIAL_EXT)
+      // Thin-walled mode has no interior volume. Force the transmission ray to
+      // zero length so KHR_materials_transmission samples the background directly.
+      info .thickness           = 0.0;
+      info .attenuationColor    = vec3 (1.0);
+      info .attenuationDistance = 0.0;
    #endif
 
    return info;
@@ -447,6 +465,27 @@ getAnisotropyInfo (in MaterialInfo info, const in NormalInfo normalInfo)
    info .anisotropicT       = mat3 (normalInfo .t, normalInfo .b, normalInfo .n) * normalize (vec3 (direction, 0.0));
    info .anisotropicB       = cross (normalInfo .ng, info .anisotropicT);
    info .anisotropyStrength = clamp (x3d_AnisotropyEXT .z * strengthFactor, 0.0, 1.0);
+
+   return info;
+}
+#endif
+
+#if defined (X3D_RETROREFLECTION_MATERIAL_EXT)
+
+${MaterialTextures .texture ("x3d_RetroreflectionTextureEXT", "r")}
+
+uniform float x3d_RetroreflectionEXT;
+
+MaterialInfo
+getRetroreflectionInfo (in MaterialInfo info)
+{
+   float retroreflectionFactor = x3d_RetroreflectionEXT;
+
+   #if defined (X3D_RETROREFLECTION_TEXTURE_EXT)
+      retroreflectionFactor *= getRetroreflectionTextureEXT ();
+   #endif
+
+   info .retroreflectionFactor = retroreflectionFactor;
 
    return info;
 }

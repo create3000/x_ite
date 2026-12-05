@@ -42,7 +42,7 @@ Object .assign (X3DTextContext .prototype,
 
       if (!promise)
       {
-         promise = new Promise ((resolve, reject) =>
+         promise = new Promise (resolve =>
          {
             new FileLoader (node, { dataAsString: false }) .loadDocument ([fileURL], async data =>
             {
@@ -69,7 +69,7 @@ Object .assign (X3DTextContext .prototype,
                }
                else
                {
-                  throw new Error (`${node .getTypeName ()}: no suitable file type handler found.`);
+                  throw new Error (`${node .getTypeName ()}: No suitable file handler found.`);
                }
             });
          });

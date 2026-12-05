@@ -53,7 +53,7 @@ EOT
 
 sub tests
 {
-   my @files = sort { "\U$a" cmp "\U$b" } grep !m|/\.|, `find /Volumes/Home/Projekte/Library/Tests -type f -name "*.x3d" -o -name "*.x3dz" -o -name "*.x3dj" -o -name "*.x3djz" -o -name "*.x3dv" -o -name "*.x3dvz" -o -name "*.wrl" -o -name "*.ply"`;
+   my @files = sort { "\U$a" cmp "\U$b" } grep !m|/\.|, `find ../Library/Tests -type f -name "*.x3d" -o -name "*.x3dz" -o -name "*.x3dj" -o -name "*.x3djz" -o -name "*.x3dv" -o -name "*.x3dvz" -o -name "*.wrl" -o -name "*.ply"`;
 
    chomp @files;
 
@@ -66,7 +66,7 @@ sub tests
    {
       next unless $file =~ /Components/;
 
-      $file =~ s|/Volumes/Home/Projekte/Library/Tests/Components/||;
+      $file =~ s|\.\./Library/Tests/Components/||;
       $file =~ m|^([^/]+)|;
 
       if ($component ne $1)
@@ -87,9 +87,13 @@ EOT
 }
 
 sub menu {
-   my @files = sort `find -L src/tests -type f -name "*.x3d" -o -name "*.x3dz" -o -name "*.x3dv" -o -name "*.x3dvz" -o -name "*.x3dj" -o -name "*.x3djz" -o -name "*.gltf" -o -name "*.glb" -o -name "*.obj" -o -name "*.stl" -o -name "*.ply" -o -name "*.svg"`;
+   my @files = `find -L src/tests -type f -name "*.x3d" -o -name "*.x3dz" -o -name "*.x3dv" -o -name "*.x3dvz" -o -name "*.x3dj" -o -name "*.x3djz" -o -name "*.gltf" -o -name "*.glb" -o -name "*.obj" -o -name "*.stl" -o -name "*.ply" -o -name "*.svg"`;
 
    chomp @files;
+
+   push @files, "src/tests/does-not-exist.x3d";
+
+   @files = sort @files;
 
    open FILE, ">", "src/tests/menu.js";
 

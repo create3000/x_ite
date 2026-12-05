@@ -13,7 +13,7 @@ tags: [VolumeMaterialExtension, X_ITE]
 
 ## Overview
 
-**VolumeMaterialExtension** is an extension for the [PhysicalMaterial](../../shape/physicalmaterial/) and [SpecularGlossinessMaterial](../specularglossinessmaterial/) nodes. For this node to have an effect, add an [EnvironmentLight](../../lighting/environmentlight) node.
+**VolumeMaterialExtension** is an extension for the [PhysicalMaterial](../../shape/physicalmaterial/) node. For this node to have an effect, add an [EnvironmentLight](../../lighting/environmentlight) node.
 
 The **VolumeMaterialExtension** node belongs to the [X_ITE](/x_ite/components/overview/#x_ite) component and requires at least support level **1,** its default container field is *extensions.* It is available from X3D version 4.0 or higher.
 
@@ -36,7 +36,7 @@ The **VolumeMaterialExtension** node belongs to the [X_ITE](/x_ite/components/ov
 | SFFloat | [in, out] | [thickness](#fields-thickness) | 0 |
 | SFString | [in, out] | [thicknessTextureMapping](#fields-thicknessTextureMapping) | "" |
 | SFNode | [in, out] | [thicknessTexture](#fields-thicknessTexture) | NULL |
-| SFFloat | [in, out] | [attenuationDistance](#fields-attenuationDistance) | 1000000 |
+| SFFloat | [in, out] | [attenuationDistance](#fields-attenuationDistance) | 0 |
 | SFColor | [in, out] | [attenuationColor](#fields-attenuationColor) | 1 1 1 |
 {: .fields }
 
@@ -64,10 +64,10 @@ Input/Output field *thicknessTextureMapping*.
 
 A texture that defines the thickness, stored in the green (G) channel. This will be multiplied by thicknessFactor.
 
-### SFFloat [in, out] **attenuationDistance** 1000000 <small>(0,∞)</small>
+### SFFloat [in, out] **attenuationDistance** 0 <small>(0,∞)</small>
 {: #fields-attenuationDistance }
 
-Density of the medium given as the average distance that light travels in the medium before interacting with a particle. The value is given in world space.
+Density of the medium given as the average distance that light travels in the medium before interacting with a particle. The value is given in world space. A value of `0` means infinite distance.
 
 ### SFColor [in, out] **attenuationColor** 1 1 1 <small>[0,1]</small>
 {: #fields-attenuationColor }

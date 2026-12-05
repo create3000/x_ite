@@ -1,4 +1,3 @@
-import ToneMapping2 from "../../../assets/shaders/webgl2/pbr/ToneMapping2.glsl.js";
 import Distribution from "./Distribution.js";
 
 export default /* glsl */ `#version 300 es
@@ -9,11 +8,11 @@ precision highp float;
 precision highp int;
 precision highp samplerCube;
 
-${ToneMapping2 ()}
+#include <ToneMapping>
 
 ${Object .entries (Distribution) .map (([name, value]) => `#define X3D_${name} ${value}`) .join ("\n")}
 
-const float M_PI = 3.1415926535897932384626433832795;
+const float M_PI = 3.141592653589793;
 
 uniform samplerCube x3d_TextureEXT;
 uniform int         x3d_TextureSizeEXT;
@@ -328,7 +327,7 @@ filterColor (const in vec3 N)
       }
    }
 
-   if(weight != 0.0f)
+   if(weight != 0.0)
       color /= weight;
    else
       color /= float (x3d_SampleCountEXT);

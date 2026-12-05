@@ -23,9 +23,13 @@ import SFNodeCache          from "../Fields/SFNodeCache.js";
 import Features             from "../Features.js";
 import Algorithm            from "../../standard/Math/Algorithm.js";
 import _                    from "../../locale/gettext.js";
-import DEVELOPMENT          from "../DEVELOPMENT.js";
 
 import "../Components.js";
+
+/* eslint no-undef: "off"
+   --------
+   no-undef: node `global` variable is used here for use in node projects.
+ */
 
 const
    _DOMIntegration      = Symbol (),
@@ -42,11 +46,6 @@ const
 
 function X3DBrowser (element)
 {
-   element = $(element);
-
-   if (element .prop ("browser"))
-      throw new Error ("Couldn't create browser, element has already a browser.");
-
    X3DBrowserContext .call (this, element);
 
    this .addType (X3DConstants .X3DBrowser);
@@ -75,7 +74,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
    {
       X3DBrowserContext .prototype .initialize .call (this);
 
-      this .getCanvas () .on ("webglcontextlost", event =>
+      this .getCanvas () .addEventListener ("webglcontextlost", () =>
       {
          this .callBrowserCallbacks (X3DConstants .CONNECTION_ERROR);
       });
@@ -84,8 +83,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
 
       scene .setup ();
 
-      this .replaceWorld (scene)
-         .catch (DEVELOPMENT ? error => console .error (error) : Function .prototype);
+      this .replaceWorld (scene) .catch (Function .prototype);
 
       this [_DOMIntegration] = new DOMIntegration (this);
 
@@ -140,7 +138,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
    },
    getDescription ()
    {
-      return this .getNotification () ._string .getValue ()
+      return this .getNotification () ._string .getValue ();
    },
    setDescription (value)
    {
@@ -157,7 +155,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
       if (profile)
          return profile;
 
-      throw Error (`Profile '${name}' is not supported.`);
+      throw new Error (`Profile '${name}' is not supported.`);
    },
    addSupportedProfile: function (profile)
    {
@@ -201,7 +199,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
             component .dependencies);
       }
 
-      throw Error (`Component '${name}' at level '${level}' is not supported.`);
+      throw new Error (`Component '${name}' at level '${level}' is not supported.`);
    },
    addSupportedComponent (component)
    {
@@ -279,7 +277,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
                component .push (arg);
 
             else if (typeof arg === "string")
-               component .push (this .getComponent (arg))
+               component .push (this .getComponent (arg));
          }
 
          // Load array of component names.
@@ -382,7 +380,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
       {
          this [_fileLoader] ?.abort ();
 
-         this [_reject] ?.("Replacing world aborted.");
+         this [_reject] ?.(new Error ("Replacing world aborted."));
          this [_reject] = reject;
 
          this .setBrowserLoading (true);
@@ -456,11 +454,13 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
          return;
 
       loadCount .removeInterest ("checkLoadCount", this);
+
       this .setBrowserLoading (false);
       this .initialized () .set (this .getCurrentTime ());
       this .initialized () .processInterests ();
       this .callBrowserCallbacks (X3DConstants .INITIALIZED_EVENT);
       this .callBrowserEventHandler ("initialized load");
+
       resolve ();
    },
    createVrmlFromString (vrmlSyntax)
@@ -581,7 +581,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
             {
                reject (new Error ("Couldn't load X3D file."));
             }
-         })
+         });
       });
    },
    loadURL (url, parameter = new Fields .MFString ())
@@ -610,7 +610,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
             else
             {
                if (!this .getBrowserOption ("SplashScreen"))
-                  this .getCanvas () .show ();
+                  this .getCanvas () .style .display = "block";
 
                if (scene)
                {
@@ -626,9 +626,9 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
 
                   setTimeout (() =>
                   {
-                     this .getSplashScreen ()
-                        .find (".x_ite-private-spinner-text")
-                        .text (_ ("Failed loading world."));
+                     const spinnerText = this .getSplashScreen () .querySelector (".x_ite-private-spinner-text");
+
+                     spinnerText .textContent = _("Failed loading world.");
                   });
 
                   reject (new Error ("Couldn't load X3D file."));
@@ -667,11 +667,11 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
          }
       });
    },
-   addBrowserListener (callback, object)
+   addBrowserListener (/* callback, object */)
    {
       // The string describes the name of the callback function to be called within the current ECMAScript context.
    },
-   removeBrowserListener (callback)
+   removeBrowserListener (/* callback */)
    {
       // The string describes the name of the callback function to be called within the current ECMAScript context.
    },
@@ -728,7 +728,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
       if (arguments .length === 1)
          return this [_browserCallbacks] .get (event);
       else
-         return new Map ([... this [_browserCallbacks]] .flatMap (([event, map]) => [... map]));
+         return new Map ([... this [_browserCallbacks]] .flatMap (([, map]) => [... map]));
    },
    callBrowserCallbacks (event)
    {
@@ -744,7 +744,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
 
       const parser = new XMLParser (scene);
 
-      parser .setInput (dom)
+      parser .setInput (dom);
 
       await new Promise (parser .parseIntoScene .bind (parser));
 
@@ -799,7 +799,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
       layerNode      = X3DCast (X3DConstants .X3DLayerNode, layerNode) ?? this .getActiveLayer ();
       transitionTime = +transitionTime;
 
-      layerNode ?.viewAll (transitionTime, 1, this .getBrowserOption ("StraightenHorizon"));
+      layerNode ?.viewAll ({ transitionTime, straighten: this .getBrowserOption ("StraightenHorizon") });
    },
    firstViewpoint (layerNode)
    {
@@ -868,10 +868,10 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
       viewpointNode = X3DCast (X3DConstants .X3DViewpointNode, viewpointNode);
 
       if (!layerNode)
-         throw new Error ("Browser.bindViewpoint: layerNode must be of type X3DLayerNode.")
+         throw new Error ("Browser.bindViewpoint: layerNode must be of type X3DLayerNode.");
 
       if (!viewpointNode)
-         throw new Error ("Browser.bindViewpoint: viewpointNode must be of type X3DViewpointNode.")
+         throw new Error ("Browser.bindViewpoint: viewpointNode must be of type X3DViewpointNode.");
 
       viewpointNode .setVRMLTransition (true);
 
@@ -923,6 +923,14 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
          normal: null,
       };
    },
+   isContextLost ()
+   {
+      return this .getContext () .isContextLost ();
+   },
+   loseContext ()
+   {
+      this .getContext () .getExtension ("WEBGL_lose_context") .loseContext ();
+   },
    beginUpdate ()
    {
       this .setLive (true);
@@ -936,21 +944,21 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
    },
    print (... args)
    {
-      const string = args .map (String) .join (" ");
+      const string = args .join (" ");
 
       console .log (string);
 
       for (const element of this [_console])
-         element .append (document .createTextNode (string));
+         element .append (string);
    },
    println (... args)
    {
-      const string = args .map (String) .join (" ");
+      const string = args .join (" ");
 
       console .log (string);
 
       for (const element of this [_console])
-         element .append (document .createTextNode (`${string}\n`));
+         element .append (`${string}\n`);
    },
    toVRMLStream (generator)
    {
@@ -963,10 +971,6 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
    toJSONStream (generator)
    {
       this .currentScene .toJSONStream (generator);
-   },
-   loseContext ()
-   {
-      this .getContext () .getExtension ("WEBGL_lose_context") .loseContext ();
    },
    dispose ()
    {
@@ -1101,10 +1105,7 @@ Object .defineProperties (X3DBrowser .prototype,
    },
    element:
    {
-      get ()
-      {
-         return this .getElement () [0];
-      },
+      get: X3DBrowser .prototype .getElement,
       enumerable: true,
    },
 });

@@ -42,7 +42,7 @@ The X3DConstants object defines values that can be useful for scripting. See als
 
 <x3d-script-area name="X3D External Browser Example: X3DConstants" style="height: 630px">
 <pre>
-const canvas  = X3D .createBrowser ();
+const canvas  = document .createElement ("x3d-canvas");
 const browser = canvas .browser;
 const node    = browser .currentScene .createNode ("DirectionalLight");
 const types   = node .getNodeType () .reverse (); // Get node type array.
@@ -92,27 +92,9 @@ console .log (length);
 
 ### Functions
 
-#### **noConflict** (): X3D
-
-In X_ITE's case, the `X3D` function object is the main entry function. If you need to use another JavaScript library alongside X_ITE, return control of the `X3D` function object back to the other library with a call to `X3D .noConflict ()`. Old references of `X3D` function object are saved during X_ITE initialization; `X3D .noConflict ()` simply restores them. The return value is the `X3D` function object itself.
-
-If for some reason two versions of X_ITE are loaded (which is not recommended), calling `X3D .noConflict ()` from the second version will return the globally scoped `X3D` object to those of the first version.
-
-```html
-<script defer src="other_lib.js"></script>
-<script defer src="x_ite.js"></script>
-<script>
-const X_ITE_X3D = X3D .noConflict ();
-// Code that uses other library's X3D can follow here.
-</script>
-```
-
->**Tip:** If you use the ES6 module version with `import` then you will no longer need this function.
-{: .prompt-tip }
-
 The following services can be used to establish a session and obtain the X3DBrowser object.
 
-#### **getBrowser** (*selector: string*): X3DBrowser
+#### **getBrowser** (*selector?: string*): X3DBrowser
 
 The *selector* argument must be a string containing a valid CSS selector expression to match elements against. If no selector was given, »x3d-canvas« is used as selector string. The return value is the appropriate X3DBrowser object.
 
@@ -142,16 +124,34 @@ for (const canvas of canvases)
 Creates a new x3d-canvas DOM element, initializes it and returns it. Throws an exception if the browser object cannot be created. This function is exactly the same as `document .createElement ("x3d-canvas")`.
 
 ```js
-function addBrowser (parent)
+function addBrowser (parentElement)
 {
    // Create a new x3d-canvas element.
    const canvas = X3D .createBrowser ();
 
    canvas .setAttribute ("src", "/my/world.x3d");
 
-   parent .appendChild (canvas);
+   parentElement .append (canvas);
 }
 ```
+
+#### **noConflict** (): X3D
+
+In X_ITE's case, the `X3D` function object is the main entry function. If you need to use another JavaScript library alongside X_ITE, return control of the `X3D` function object back to the other library with a call to `X3D .noConflict ()`. Old references of `X3D` function object are saved during X_ITE initialization; `X3D .noConflict ()` simply restores them. The return value is the `X3D` function object itself.
+
+If for some reason two versions of X_ITE are loaded (which is not recommended), calling `X3D .noConflict ()` from the second version will return the globally scoped `X3D` object to those of the first version.
+
+```html
+<script defer src="other_lib.js"></script>
+<script defer src="x_ite.js"></script>
+<script>
+const X_ITE_X3D = X3D .noConflict ();
+// Code that uses other library's X3D can follow here.
+</script>
+```
+
+>**Tip:** If you use the ES6 module version with `import` then you will no longer need this function.
+{: .prompt-tip }
 
 ## X3DCanvasElement
 
@@ -182,7 +182,7 @@ The X3DCanvasElement defines several attributes [that are documented here](/x_it
 
 #### **browser**: X3DBrowser
 
-A reference to the [X3DBrowser](/x_ite/reference/browser-services/#browser-object) object that is associated with this element. This property is read-only.
+A reference to the [X3DBrowser](/x_ite/reference/browser-services/#x3dbrowser-object) object that is associated with this element. This property is read-only.
 
 ### Methods
 

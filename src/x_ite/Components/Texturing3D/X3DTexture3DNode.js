@@ -2,20 +2,17 @@ import X3DNode              from "../Core/X3DNode.js";
 import X3DSingleTextureNode from "../Texturing/X3DSingleTextureNode.js";
 import X3DConstants         from "../../Base/X3DConstants.js";
 
-const defaultData = new Uint8Array ([ 255, 255, 255, 255 ]);
-
 function X3DTexture3DNode (executionContext)
 {
    X3DSingleTextureNode .call (this, executionContext);
 
    this .addType (X3DConstants .X3DTexture3DNode);
 
+   // Private properties
+
    const gl = this .getBrowser () .getContext ();
 
    this .target = gl .TEXTURE_3D;
-   this .width  = 0;
-   this .height = 0;
-   this .depth  = 0;
 }
 
 Object .assign (Object .setPrototypeOf (X3DTexture3DNode .prototype, X3DSingleTextureNode .prototype),
@@ -28,10 +25,7 @@ Object .assign (Object .setPrototypeOf (X3DTexture3DNode .prototype, X3DSingleTe
       this ._repeatT .addInterest ("updateTextureParameters", this);
       this ._repeatR .addInterest ("updateTextureParameters", this);
 
-      const gl = this .getBrowser () .getContext ();
-
-      gl .bindTexture (gl .TEXTURE_3D, this .getTexture ());
-      gl .texImage3D  (gl .TEXTURE_3D, 0, gl .RGBA, 1, 1, 1, 0, gl .RGBA, gl .UNSIGNED_BYTE, defaultData);
+      this .clearTexture ();
    },
    getTarget ()
    {
@@ -65,12 +59,17 @@ Object .assign (Object .setPrototypeOf (X3DTexture3DNode .prototype, X3DSingleTe
    {
       this .depth = value;
    },
-   clearTexture ()
+   clearTexture: (() =>
    {
-      const gl = this .getBrowser () .getContext ();
+      const defaultData = new Uint8Array ([ 255, 255, 255, 255 ]);
 
-      this .setTextureData (1, 1, 1, false, gl .RGBA, defaultData);
-   },
+      return function ()
+      {
+         const gl = this .getBrowser () .getContext ();
+
+         this .setTextureData (1, 1, 1, false, gl .RGBA, defaultData);
+      };
+   })(),
    setTextureData (width, height, depth, transparent, format, data)
    {
       this .width  = width;
@@ -81,7 +80,7 @@ Object .assign (Object .setPrototypeOf (X3DTexture3DNode .prototype, X3DSingleTe
          gl  = this .getBrowser () .getContext (),
          max = gl .getParameter (gl .MAX_3D_TEXTURE_SIZE);
 
-      if (width > max || height > max || depth > max)
+      if (max && (width > max || height > max || depth > max))
       {
          throw new Error (`At least one dimension (${width} × ${height} × ${depth}) is greater than the maximum texture size (${max} px).`);
       }

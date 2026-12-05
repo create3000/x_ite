@@ -28,6 +28,7 @@ Object .assign (Object .setPrototypeOf (X3DComposedGeometryNode .prototype, X3DG
       this ._normal   .addInterest ("set_normal__",   this);
       this ._tangent  .addInterest ("set_tangent__",  this);
       this ._coord    .addInterest ("set_coord__",    this);
+      this ._targets  .addInterest ("set_targets__",  this);
 
       this .set_attrib__ ();
       this .set_fogCoord__ ();
@@ -36,6 +37,7 @@ Object .assign (Object .setPrototypeOf (X3DComposedGeometryNode .prototype, X3DG
       this .set_tangent__ ();
       this .set_normal__ ();
       this .set_coord__ ();
+      this .set_targets__ ();
    },
    checkVertexCount (numVertices, multiplier)
    {
@@ -113,11 +115,8 @@ Object .assign (Object .setPrototypeOf (X3DComposedGeometryNode .prototype, X3DG
             attribNodes [a] .addValue (index, attribArrays [a]);
 
          fogCoordNode ?.addDepth (index, fogDepthArray);
-
          colorNode ?.addColor (colorPerVertex ? index : face, colorArray);
-
          texCoordNode ?.addPoint (index, multiTexCoordArray);
-
          tangentNode ?.addVector (normalPerVertex ? index : face, tangentArray);
          normalNode  ?.addVector (normalPerVertex ? index : face, normalArray);
 

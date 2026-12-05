@@ -2,8 +2,6 @@ import X3DNode              from "../Core/X3DNode.js";
 import X3DSingleTextureNode from "./X3DSingleTextureNode.js";
 import X3DConstants         from "../../Base/X3DConstants.js";
 
-const defaultData = new Uint8Array ([ 255, 255, 255, 255 ]);
-
 function X3DTexture2DNode (executionContext)
 {
    X3DSingleTextureNode .call (this, executionContext);
@@ -15,8 +13,8 @@ function X3DTexture2DNode (executionContext)
    const gl = this .getBrowser () .getContext ();
 
    this .target = gl .TEXTURE_2D;
-   this .width  = 0;
-   this .height = 0;
+
+   this .setFloat (false);
 }
 
 Object .assign (Object .setPrototypeOf (X3DTexture2DNode .prototype, X3DSingleTextureNode .prototype),
@@ -28,10 +26,7 @@ Object .assign (Object .setPrototypeOf (X3DTexture2DNode .prototype, X3DSingleTe
       this ._repeatS .addInterest ("updateTextureParameters", this);
       this ._repeatT .addInterest ("updateTextureParameters", this);
 
-      const gl = this .getBrowser () .getContext ();
-
-      gl .bindTexture (gl .TEXTURE_2D, this .getTexture ());
-      gl .texImage2D  (gl .TEXTURE_2D, 0, gl .RGBA, 1, 1, 0, gl .RGBA, gl .UNSIGNED_BYTE, defaultData);
+      this .clearTexture ();
    },
    getTarget ()
    {
@@ -41,22 +36,34 @@ Object .assign (Object .setPrototypeOf (X3DTexture2DNode .prototype, X3DSingleTe
    {
       return this .width;
    },
-   setWidth (value)
+   setWidth (width)
    {
-      this .width = value;
+      this .width = width;
    },
    getHeight ()
    {
       return this .height;
    },
-   setHeight (value)
+   setHeight (height)
    {
-      this .height = value;
+      this .height = height;
    },
-   clearTexture ()
+   setFloat (float)
    {
-      this .setTextureData (1, 1, false, false, defaultData);
+      const gl = this .getBrowser () .getContext ();
+
+      this .internalFormat = float ? gl .RGBA32F : gl .RGBA;
+      this .type           = float ? gl .FLOAT : gl .UNSIGNED_BYTE;
    },
+   clearTexture: (() =>
+   {
+      const defaultData = new Uint8Array ([ 255, 255, 255, 255 ]);
+
+      return function ()
+      {
+         this .setTextureData (1, 1, false, false, defaultData);
+      };
+   })(),
    getTextureData (texture = this .getTexture (), width = this .getWidth (), height = this .getHeight ())
    {
       const
@@ -80,14 +87,14 @@ Object .assign (Object .setPrototypeOf (X3DTexture2DNode .prototype, X3DSingleTe
          gl  = this .getBrowser () .getContext (),
          max = gl .getParameter (gl .MAX_TEXTURE_SIZE);
 
-      if (width > max || height > max)
+      if (max && (width > max || height > max))
       {
          throw new Error (`At least one dimension (${width} × ${height}) is greater than the maximum texture size (${max} px).`);
       }
 
       gl .bindTexture (gl .TEXTURE_2D, this .getTexture ());
       gl .pixelStorei (gl .UNPACK_COLORSPACE_CONVERSION_WEBGL, colorSpaceConversion ? gl .BROWSER_DEFAULT_WEBGL : gl .NONE);
-      gl .texImage2D  (gl .TEXTURE_2D, 0, gl .RGBA, width, height, 0, gl .RGBA, gl .UNSIGNED_BYTE, data);
+      gl .texImage2D  (gl .TEXTURE_2D, 0, this .internalFormat, width, height, 0, gl .RGBA, this .type, data);
       gl .pixelStorei (gl .UNPACK_COLORSPACE_CONVERSION_WEBGL, gl .BROWSER_DEFAULT_WEBGL);
 
       this .setTransparent (transparent);
@@ -99,7 +106,7 @@ Object .assign (Object .setPrototypeOf (X3DTexture2DNode .prototype, X3DSingleTe
       const gl = this .getBrowser () .getContext ();
 
       gl .bindTexture (gl .TEXTURE_2D, this .getTexture ());
-      gl .texSubImage2D (gl .TEXTURE_2D, 0, 0, 0, gl .RGBA, gl .UNSIGNED_BYTE, data);
+      gl .texSubImage2D (gl .TEXTURE_2D, 0, 0, 0, gl .RGBA, this .type, data);
 
       if (this .texturePropertiesNode ._generateMipMaps .getValue ())
          gl .generateMipmap (gl .TEXTURE_2D);

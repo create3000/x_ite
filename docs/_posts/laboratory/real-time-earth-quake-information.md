@@ -1,9 +1,10 @@
 ---
 title: Real Time Earth Quake Information
 date: 2023-02-21
-layout: wide
+layout: app
 categories: [Laboratory]
 tags: [Real Time, Earth Quake, Laboratory]
+jquery: true
 ---
 <style>
 /* Paragraph */
@@ -20,7 +21,7 @@ p {
   box-sizing: border-box;
   height: 100%;
   border-top: 1px solid var(--main-border-color);
-  height: calc(100vh - 128px - 3.8rem);
+  height: calc(100dvh - 128px - 3.8rem);
 }
 
 .viewer-row {

@@ -3,20 +3,19 @@ import ScreenLine        from "../Rendering/ScreenLine.js";
 import OrientationChaser from "../../Components/Followers/OrientationChaser.js";
 import Vector3           from "../../../standard/Math/Numbers/Vector3.js";
 import Rotation4         from "../../../standard/Math/Numbers/Rotation4.js";
-
-void (typeof jquery_mousewheel); // import plugin
-
-const macOS = /Mac OS X/i .test (navigator .userAgent)
+import $                 from "../../../lib/helper.js";
 
 const
+   SLOW_SCROLL            = /Mac OS X|OculusBrowser/i .test (navigator .userAgent),
    SPEED_FACTOR           = 0.007,
    SHIFT_SPEED_FACTOR     = 4 * SPEED_FACTOR,
    ROTATION_SPEED_FACTOR  = 1.4,
    ROTATION_LIMIT         = 40,
    PAN_SPEED_FACTOR       = SPEED_FACTOR,
    PAN_SHIFT_SPEED_FACTOR = 1.4 * PAN_SPEED_FACTOR,
-   ROLL_ANGLE             = macOS ? Math .PI / 512 : Math .PI / 32,
-   ROTATE_TIME            = 0.3;
+   ROLL_ANGLE             = SLOW_SCROLL ? Math .PI / 512 : Math .PI / 32,
+   ROTATE_TIME            = 0.3,
+   CRITICAL_ANGLE         = 0.99;
 
 const
    MOVE = 0,
@@ -33,7 +32,6 @@ function X3DFlyViewer (executionContext, navigationInfo)
    this .toVector          = new Vector3 ();
    this .direction         = new Vector3 ();
    this .startTime         = 0;
-   this .event             = null;
    this .lookAround        = false;
    this .orientationChaser = new OrientationChaser (executionContext);
    this .rubberBand        = new ScreenLine (browser, 1, 1, 0.4);
@@ -47,45 +45,40 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
       const
          browser = this .getBrowser (),
-         element = browser .getSurface ();
+         surface = browser .getSurface ();
 
       // Bind pointing device events.
 
-      element .on ("mousedown.X3DFlyViewer",  this .mousedown  .bind (this));
-      element .on ("mouseup.X3DFlyViewer",    this .mouseup    .bind (this));
-      element .on ("mousewheel.X3DFlyViewer", this .mousewheel .bind (this));
+      $.on (this, surface, "mousedown", event => this .mousedown (event));
+      $.on (this, surface, "mouseup",   event => this .mouseup   (event));
+      $.on (this, surface, "wheel",     event => this .wheel     (event));
 
-      element .on ("touchstart.X3DFlyViewer", this .touchstart .bind (this));
-      element .on ("touchend.X3DFlyViewer",   this .touchend   .bind (this));
-
-      browser ._controlKey .addInterest ("set_controlKey__", this);
+      $.on (this, surface, "touchstart", event => this .touchstart (event));
+      $.on (this, surface, "touchend",   event => this .touchend   (event));
 
       // Setup look around chaser.
 
       this .orientationChaser ._duration = ROTATE_TIME;
       this .orientationChaser .setup ();
    },
-   set_controlKey__ ()
-   {
-      if (this .event && this .event .button === 0)
-      {
-         this .button = -1;
-         this .mousedown (this .event);
-      }
-   },
    mousedown (event)
    {
       if (this .button >= 0)
          return;
 
-      this .event = event;
+      const browser = this .getBrowser ();
 
-      const { x, y } = this .getBrowser () .getPointerFromEvent (event);
+      const { x, y } = browser .getPointerFromEvent (event);
 
       if (!this .isPointerInRectangle (x, y))
          return;
 
-      switch (this .getButton (event .button))
+      this .controlKey = browser .getControlKey () || browser .getCommandKey ();
+      this .altKey     = browser .getAltKey ();
+
+      const button = this .getButton (event .button, this .altKey);
+
+      switch (button)
       {
          case 0:
          {
@@ -95,18 +88,18 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             // Start walk or fly.
 
-            this .button = event .button;
+            this .button = button;
 
-            $(document) .on ("mouseup.X3DFlyViewer"   + this .getId (), this .mouseup   .bind (this));
-            $(document) .on ("mousemove.X3DFlyViewer" + this .getId (), this .mousemove .bind (this));
-            $(document) .on ("touchend.X3DFlyViewer"  + this .getId (), this .touchend  .bind (this));
-            $(document) .on ("touchmove.X3DFlyViewer" + this .getId (), this .touchmove .bind (this));
+            $.on (this, document, "mouseup",   event => this .mouseup   (event));
+            $.on (this, document, "mousemove", event => this .mousemove (event));
+            $.on (this, document, "touchend",  event => this .touchend  (event));
+            $.on (this, document, "touchmove", event => this .touchmove (event));
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            this .getBrowser () .setCursor ("MOVE");
+            browser .setCursor ("MOVE");
 
-            if (this .getBrowser () .getControlKey () || this .getBrowser () .getCommandKey () || this .lookAround)
+            if (this .controlKey || this .lookAround)
             {
                // Look around.
 
@@ -122,8 +115,8 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
                this .getFlyDirection (this .fromVector, this .toVector, this .direction);
                this .addFly ();
 
-               if (this .getBrowser () .getBrowserOption ("Rubberband"))
-                  this .getBrowser () .finishedEvents () .addInterest ("display", this, MOVE);
+               if (browser .getBrowserOption ("Rubberband"))
+                  browser .displayFinishEvents () .addInterest ("display", this, MOVE);
             }
 
             this ._isActive = true;
@@ -137,14 +130,14 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             // Start pan.
 
-            this .button = event .button;
+            this .button = button;
 
-            $(document) .on ("mouseup.X3DFlyViewer"   + this .getId (), this .mouseup   .bind (this));
-            $(document) .on ("mousemove.X3DFlyViewer" + this .getId (), this .mousemove .bind (this));
+            $.on (this, document, "mouseup",   event => this .mouseup   (event));
+            $.on (this, document, "mousemove", event => this .mousemove (event));
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            this .getBrowser () .setCursor ("MOVE");
+            browser .setCursor ("MOVE");
 
             this .fromVector .set (x, y, 0);
             this .toVector   .assign (this .fromVector);
@@ -152,8 +145,8 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             this .addPan ();
 
-            if (this .getBrowser () .getBrowserOption ("Rubberband"))
-               this .getBrowser () .finishedEvents () .addInterest ("display", this, PAN);
+            if (browser .getBrowserOption ("Rubberband"))
+               browser .displayFinishEvents () .addInterest ("display", this, PAN);
 
             this ._isActive = true;
             break;
@@ -162,7 +155,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
    },
    mouseup (event)
    {
-      if (event .button !== this .button)
+      const button = this .getButton (event .button, this .altKey);
+
+      if (button !== this .button)
          return;
 
       // Stop event propagation.
@@ -171,12 +166,11 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
       // Disable all.
 
-      this .event  = null;
-      this .button = -1;
-
       this .direction .set (0);
 
-      $(document) .off (".X3DFlyViewer" + this .getId ());
+      this .button = -1;
+
+      $.off (this, document);
 
       this .disconnect ();
       this .getBrowser () .setCursor ("DEFAULT");
@@ -185,15 +179,18 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
    },
    mousemove (event)
    {
-      const browser = this .getBrowser ();
+      const
+         browser = this .getBrowser (),
+         button  = this .getButton (this .button, this .altKey);
+
+      if (button !== this .button)
+         return;
 
       browser .addBrowserEvent ();
 
-      this .event = event;
+      const { x, y } = browser .getPointerFromEvent (event);
 
-      const { x, y } = this .getBrowser () .getPointerFromEvent (event);
-
-      switch (this .getButton (this .button))
+      switch (button)
       {
          case 0:
          {
@@ -201,7 +198,7 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             event .preventDefault ();
 
-            if (browser .getControlKey () || browser .getCommandKey () || this .lookAround)
+            if (this .controlKey || this .lookAround)
             {
                // Look around
 
@@ -236,7 +233,7 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
          }
       }
    },
-   mousewheel (event)
+   wheel (event)
    {
       const { x, y } = this .getBrowser () .getPointerFromEvent (event);
 
@@ -253,15 +250,17 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
       viewpoint .transitionStop ();
 
-      if (event .deltaY > 0)
+      if (event .deltaY < 0)
          this .addRoll (-ROLL_ANGLE);
 
-      else if (event .deltaY < 0)
+      else if (event .deltaY > 0)
          this .addRoll (ROLL_ANGLE);
    },
    touchstart (event)
    {
-      const touches = event .originalEvent .touches;
+      event = this .getBrowser () .copyEvent (event);
+
+      const touches = event .touches;
 
       switch (touches .length)
       {
@@ -285,14 +284,15 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
             // Start look around (button 0).
 
             this .lookAround = true;
-            event .button    = 0;
-            event .pageX     = (touches [0] .pageX + touches [1] .pageX) / 2;
-            event .pageY     = (touches [0] .pageY + touches [1] .pageY) / 2;
+
+            event .button = 0;
+            event .pageX  = (touches [0] .pageX + touches [1] .pageX) / 2;
+            event .pageY  = (touches [0] .pageY + touches [1] .pageY) / 2;
 
             this .mousedown (event);
             break;
          }
-         case 3:
+         default:
          {
             // End look around (button 0).
 
@@ -303,22 +303,20 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
    },
    touchend (event)
    {
-      switch (this .button)
-      {
-         case 0:
-         {
-            // End move or look around (button 0).
-            this .lookAround = false;
-            event .button    = 0;
+      event = this .getBrowser () .copyEvent (event);
 
-            this .mouseup (event);
-            break;
-         }
-      }
+      // End move or look around (button 0).
+
+      this .lookAround = false;
+      event .button    = 0;
+
+      this .mouseup (event);
    },
    touchmove (event)
    {
-      const touches = event .originalEvent .touches;
+      event = this .getBrowser () .copyEvent (event);
+
+      const touches = event .touches;
 
       switch (touches .length)
       {
@@ -349,12 +347,13 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
    fly: (() =>
    {
       const
-         upVector           = new Vector3 (),
-         direction          = new Vector3 (),
-         axis               = new Vector3 (),
-         userOrientation    = new Rotation4 (),
-         orientationOffset  = new Rotation4 (),
-         rubberBandRotation = new Rotation4 ();
+         upVector               = new Vector3 (),
+         direction              = new Vector3 (),
+         axis                   = new Vector3 (),
+         currentUserOrientation = new Rotation4 (),
+         userOrientation        = new Rotation4 (),
+         orientationOffset      = new Rotation4 (),
+         rubberBandRotation     = new Rotation4 ();
 
       return function ()
       {
@@ -399,7 +398,7 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
          userOrientation
             .assign (Rotation4 .IDENTITY)
             .slerp (rubberBandRotation, weight)
-            .multRight (viewpoint .getUserOrientation ());
+            .multRight (viewpoint .getUserOrientation (currentUserOrientation));
 
          // Straighten horizon of userOrientation.
 
@@ -423,8 +422,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
    pan: (() =>
    {
       const
-         direction = new Vector3 (),
-         axis      = new Vector3 ();
+         userOrientation = new Rotation4 (),
+         direction       = new Vector3 (),
+         axis            = new Vector3 ();
 
       return function ()
       {
@@ -445,7 +445,7 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
          speedFactor *= dt;
 
          const
-            orientation = viewpoint .getUserOrientation () .multRight (Rotation4 .fromVectors (viewpoint .getUserOrientation () .multVecRot (axis .assign (Vector3 .Y_AXIS)), upVector)),
+            orientation = viewpoint .getUserOrientation (userOrientation) .multRight (Rotation4 .fromVectors (viewpoint .getUserOrientation (userOrientation) .multVecRot (axis .assign (Vector3 .Y_AXIS)), upVector)),
             translation = orientation .multVecRot (direction .multiply (speedFactor)),
             constrained = this .getActiveLayer () .constrainTranslation (translation);
 
@@ -465,8 +465,10 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
       if (this .startTime)
          return;
 
-      this .getBrowser () .prepareEvents () .addInterest ("fly", this);
-      this .getBrowser () .addBrowserEvent ();
+      const browser = this .getBrowser ();
+
+      browser .prepareEvents () .addInterest ("fly", this);
+      browser .addBrowserEvent ();
 
       this .startTime = Date .now ();
    },
@@ -475,9 +477,11 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
       if (this .startTime)
          return;
 
+      const browser = this .getBrowser ();
+
       this .disconnect ();
-      this .getBrowser () .prepareEvents () .addInterest ("pan", this);
-      this .getBrowser () .addBrowserEvent ();
+      browser .prepareEvents () .addInterest ("pan", this);
+      browser .addBrowserEvent ();
 
       this .startTime = Date .now ();
    },
@@ -522,7 +526,8 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
    {
       const
          userOrientation   = new Rotation4 (),
-         orientationOffset = new Rotation4 ();
+         orientationOffset = new Rotation4 (),
+         upVector          = new Vector3 ();
 
       return function (fromVector, toVector)
       {
@@ -538,6 +543,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
             if (this .getStraightenHorizon ())
                viewpoint .straightenHorizon (userOrientation);
 
+            if (Math .abs (viewpoint .getUpVector () .dot (userOrientation .multVecRot (upVector .set (0, 0, 1)))) > CRITICAL_ANGLE)
+               return;
+
             orientationOffset .assign (viewpoint .getOrientation ()) .inverse () .multRight (userOrientation);
 
             this .orientationChaser ._set_destination = orientationOffset;
@@ -550,6 +558,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             if (this .getStraightenHorizon ())
                viewpoint .straightenHorizon (userOrientation);
+
+            if (Math .abs (viewpoint .getUpVector () .dot (userOrientation .multVecRot (upVector .set (0, 0, 1)))) > CRITICAL_ANGLE)
+               return;
 
             orientationOffset .assign (viewpoint .getOrientation ()) .inverse () .multRight (userOrientation);
 
@@ -601,9 +612,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
       browser .addBrowserEvent ();
 
-      browser .prepareEvents ()  .removeInterest ("fly", this);
-      browser .prepareEvents ()  .removeInterest ("pan", this);
-      browser .finishedEvents () .removeInterest ("display", this);
+      browser .prepareEvents ()    .removeInterest ("fly",     this);
+      browser .prepareEvents ()    .removeInterest ("pan",     this);
+      browser .displayFinishEvents () .removeInterest ("display", this);
 
       this .orientationChaser ._value_changed .removeInterest ("set_orientationOffset__", this);
 
@@ -614,9 +625,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
       this .rubberBand .dispose ();
 
       this .disconnect ();
-      this .getBrowser () ._controlKey .removeInterest ("set_controlKey__", this);
-      this .getBrowser () .getSurface () .off (".X3DFlyViewer");
-      $(document) .off (".X3DFlyViewer" + this .getId ());
+
+      $.off (this, this .getBrowser () .getSurface ());
+      $.off (this, document);
    },
 });
 

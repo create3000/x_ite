@@ -44,6 +44,8 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
    {
       X3DNode .prototype .initialize .call (this);
 
+      this .getLive () .addInterest ("set_live__", this);
+
       this .realize ();
    },
    realize ()
@@ -61,11 +63,16 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
 
       // Copy proto.
 
-      this .importExternProtos  (proto .getBody () .externprotos);
-      this .importProtos        (proto .getBody () .protos);
-      this .copyRootNodes       (proto .getBody () .rootNodes);
-      this .importImportedNodes (proto .getBody () .importedNodes);
-      this .copyRoutes          (proto .getBody () .routes);
+      this .set_live__ ();
+
+      const protoBody = proto .getBody ();
+
+      this .addExternProtos   (protoBody .externprotos);
+      this .addProtos         (protoBody .protos);
+      this .copyNamedNodes    (protoBody .namedNodes);
+      this .copyImportedNodes (protoBody .importedNodes);
+      this .copyRootNodes     (protoBody .rootNodes);
+      this .copyRoutes        (protoBody .routes);
 
       // Propagate events.
 
@@ -74,6 +81,10 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
       this [_body] .setup ();
 
       X3DChildObject .prototype .addEvent .call (this);
+   },
+   set_live__ ()
+   {
+      this [_body] ?.setLive (this .isLive ());
    },
    set_rootNodes__ ()
    {
@@ -171,7 +182,7 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
       for (const fieldDefinition of this [_protoNode] .getFieldDefinitions ())
          this .addPredefinedField (fieldDefinition);
 
-      // Reuse old fields, and therefor routes.
+      // Reuse old fields, and therefore routes.
 
       for (const protoField of this [_protoFields])
       {
@@ -277,7 +288,7 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
 
       const oldProtoNode = this [_protoNode];
 
-      oldProtoNode ._name_changed .removeFieldInterest (this ._typeName_changed);
+      oldProtoNode .name_changed .removeFieldInterest (this .typeName_changed);
       oldProtoNode ._updateInstances .removeInterest ("construct", this);
       oldProtoNode ._updateInstances .removeInterest ("update",    this);
 
@@ -287,7 +298,7 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
       this [_fieldDefinitions] = protoNode .getFieldDefinitions ();
       this [_protoFields]      = Array .from (protoNode .getUserDefinedFields ());
 
-      protoNode ._name_changed .addFieldInterest (this ._typeName_changed);
+      protoNode .name_changed .addFieldInterest (this .typeName_changed);
 
       construct ? this .construct () : this .update ();
    },
@@ -321,19 +332,24 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
 
       return X3DNode .prototype .isDefaultValue .call (this, field);
    },
-   importExternProtos (externprotos1)
+   addExternProtos (externprotos1)
    {
       const externprotos2 = this [_body] .externprotos;
 
       for (const externproto of externprotos1)
          externprotos2 .add (externproto .getName (), externproto);
    },
-   importProtos (protos1)
+   addProtos (protos1)
    {
       const protos2 = this [_body] .protos;
 
       for (const proto of protos1)
          protos2 .add (proto .getName (), proto);
+   },
+   copyNamedNodes (namedNodes)
+   {
+      for (const node of namedNodes)
+         node .copy (this);
    },
    copyRootNodes (rootNodes1)
    {
@@ -342,15 +358,17 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
       for (const node of rootNodes1 .getValue ())
          rootNodes2 .push (node .copy (this));
    },
-   importImportedNodes (importedNodes)
+   copyImportedNodes (importedNodes)
    {
+      const body = this [_body];
+
       for (const importedNode of importedNodes)
       {
          try
          {
-            const inlineNode = this [_body] .getNamedNode (importedNode .getInlineNode () .getName ());
+            const inlineNode = body .getNamedNode (importedNode .getInlineNode () .getName ());
 
-            this [_body] .addImportedNode (inlineNode, importedNode .getExportedName (), importedNode .getImportedName ());
+            body .addImportedNode (inlineNode, importedNode .getExportedName (), importedNode .getImportedName ());
          }
          catch (error)
          {
@@ -360,19 +378,17 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
    },
    copyRoutes (routes)
    {
+      const body = this [_body];
+
       for (const route of routes)
       {
          try
          {
-            const sourceNode = route .getSourceNode () instanceof X3DNode
-               ? this [_body] .getLocalNode (route .getSourceNode () .getName ())
-               : this [_body] .getLocalNode (route .getSourceNode () .getImportedName ());
+            const
+               sourceNode      = body .getLocalNode (route .getSourceNode () .getName ()),
+               destinationNode = body .getLocalNode (route .getDestinationNode () .getName ());
 
-            const destinationNode = route .getDestinationNode () instanceof X3DNode
-               ? this [_body] .getLocalNode (route .getDestinationNode () .getName ())
-               : this [_body] .getLocalNode (route .getDestinationNode () .getImportedName ());
-
-            this [_body] .addRoute (sourceNode, route .sourceField, destinationNode, route .destinationField);
+            body .addRoute (sourceNode, route .sourceField, destinationNode, route .destinationField);
          }
          catch (error)
          {
@@ -714,7 +730,7 @@ Object .assign (Object .setPrototypeOf (X3DPrototypeInstance .prototype, X3DNode
    {
       const protoNode = this [_protoNode];
 
-      protoNode ._name_changed .removeFieldInterest (this ._typeName_changed);
+      protoNode .name_changed .removeFieldInterest (this .typeName_changed);
       protoNode ._updateInstances .removeInterest ("construct", this);
       protoNode ._updateInstances .removeInterest ("update",    this);
 

@@ -110,7 +110,7 @@ declare namespace X3D
       /**
        * Returns a list of all field type classes that are supported by this browser. This property is read-only.
        */
-      readonly fieldTypes: FieldTypesArray;
+      readonly supportedFields: SupportedFieldsArray;
       /**
        * A String value which can be read and written, containing the URL against which relative URLs are resolved. By default, this is the address of the web page itself. Although this feature is rarely needed, it can be useful when loading a `data:` or `blob:` URL with `Browser.loadURL`, or when using `Browser.createX3DFromString`. The value of *baseURL* will only be used with the external browser.
        */
@@ -272,6 +272,10 @@ declare namespace X3D
        * Loses the WebGL context.
        */
       loseContext (): void;
+      /**
+       * Returns a Promise that resolves when the next frame has been rendered. This can be used to synchronize with the rendering loop.
+       */
+      nextFrame (): Promise <void>;
 
       /**
        * Start processing events.
@@ -392,6 +396,7 @@ declare namespace X3D
       Shading:	                     ShadingTypes,
       MotionBlur:                   boolean,
       // Additional options:
+      AudioIntensity:               number,
       AlwaysUpdateGeometries:       boolean,
       AutoUpdate:                   boolean,
       Cache:                        boolean,
@@ -399,12 +404,12 @@ declare namespace X3D
       ContentScale:                 number,
       ContextMenu:                  boolean,
       Debug:                        boolean,
+      DisplayColorSpace:            "SRGB" | "DISPLAY_P3",
       Exposure:                     number,
       Gravity:                      number,
       LoadUrlObjects:               boolean,
       LogarithmicDepthBuffer:       boolean,
       MaximumFrameRate:             number,
-      MetadataReference:            string,
       Multisampling:                number,
       Mute:                         boolean,
       Notifications:                boolean,
@@ -436,6 +441,7 @@ declare namespace X3D
       MaxSamples:             number,
       Multisampling:          number,
       PixelsPerPoint:         number,
+      SoundDestinations:      number,
       XRSession:              boolean,
    };
 
@@ -565,11 +571,11 @@ declare namespace X3D
       /**
        * Adds *node* to the list of root nodes. If the node already exists, the function silently returns.
        */
-      addRootNode (node: SFNode): void;
+      addRootNode (node: SFNode | null): void;
       /**
-       * Removes *node* from the list of root nodes.
+       * Removes all occurrences of *node* from the list of root nodes.
        */
-      removeRootNode (node: SFNode): void;
+      removeRootNode (node: SFNode | null): void;
       /**
        * Returns a reference to the node with the exported name *exportedName.* If no exported node *exportedName* is found an exception is thrown.
        */
@@ -782,9 +788,9 @@ declare namespace X3D
    }
 
    /**
-    * FieldTypesArray is an object that represents an array of classes derived from X3DField. This is a read-only object. Individual elements of the array can be referenced using the standard C-style dereferencing operator (e.g. *FieldTypesArray*[*index*], where *index* is an integer-valued expression with 0\<=*index*\<length and length is the number of elements in the array).
+    * SupportedFieldsArray is an object that represents an array of classes derived from X3DField. This is a read-only object. Individual elements of the array can be referenced using the standard C-style dereferencing operator (e.g. *SupportedFieldsArray*[*index*], where *index* is an integer-valued expression with 0\<=*index*\<length and length is the number of elements in the array).
     */
-   class FieldTypesArray extends X3DInfoArray <X3DField> { }
+   class SupportedFieldsArray extends X3DInfoArray <X3DField> { }
 
    /**
     * ProfileInfoArray is an object that represents an array of ProfileInfo objects. This is a read-only object. Individual elements of the array can be referenced using the standard C-style dereferencing operator (e.g. *profileInfoArrayName*[*index*], where *index* is an integer-valued expression with 0\<=*index*\<length and length is the number of elements in the array).
@@ -897,6 +903,10 @@ declare namespace X3D
        * A string of the imported name. This property is read-only.
        */
       readonly importedName: string;
+      /**
+       * The SFNode object of the instance node. This node can be added to the scene graph. This property is read-only.
+       */
+      readonly instance: SFNode;
       /**
        * An optional simple DESCRIPTION of intended purpose for the node provided via IMPORT.
        */
@@ -1081,30 +1091,34 @@ declare namespace X3D
    {
       [Symbol .iterator](): IterableIterator <T>;
       readonly [index: number]: T;
+      /**
+       * An integer containing the number of elements in the array.
+       */
       readonly length: number;
 
       at (index: number): T;
       entries (): IterableIterator <[number, T]>;
-      every (predicate: ArrayTest <T>): boolean;
-      fill (val: T, start?: number, end?: number): this;
-      filter (predicate: ArrayTest <T>): this;
-      find (test: ArrayTest <T>): T | undefined;
-      findIndex (test: ArrayTest <T>): number;
-      findLast (test: ArrayTest <T>): T | undefined;
-      findLastIndex (test: ArrayTest <T>): number;
-      forEach (action: ArrayAction <T>): void;
-      includes (needle: T): boolean;
-      indexOf (needle: T): number;
+      every (callbackFn: ArrayTest <T>, thisArg?: any): boolean;
+      filter (callbackFn: ArrayTest <T>, thisArg?: any): this;
+      find (callbackFn: ArrayTest <T>, thisArg?: any): T | undefined;
+      findIndex (callbackFn: ArrayTest <T>, thisArg?: any): number;
+      findLast (callbackFn: ArrayTest <T>, thisArg?: any): T | undefined;
+      findLastIndex (callbackFn: ArrayTest <T>, thisArg?: any): number;
+      flat (): T [];
+      flatMap <U> (callbackFn: (element: any, index: number, array: this) => U | U [], thisArg?: any): U [];
+      forEach (callbackFn: ArrayAction <T>, thisArg?: any): void;
+      includes (searchElement: T, fromIndex?: number): boolean;
+      indexOf (searchElement: T, fromIndex?: number): number;
       join (separator?: string): string;
       keys (): number [];
-      lastIndexOf (needle: T): number;
-      map <U> (f: (element: T, i: number, array: this) => U): this;
-      reduce <U> (f: ArrayReducer <T, U>, initial?: U): U;
-      reduceRight <U> (f: ArrayReducer <T, U>, initial?: U): U;
+      lastIndexOf (searchElement: T, fromIndex?: number): number;
+      map <U> (callbackFn: (element: T, index: number, array: this) => U, thisArg?: any): this;
+      reduce <U> (callbackFn: ArrayReducer <T, U>, initialValue?: U): U;
+      reduceRight <U> (callbackFn: ArrayReducer <T, U>, initialValue?: U): U;
       slice (start?: number, end?: number): this;
-      some (predicate: ArrayTest <T>): boolean;
+      some (callbackFn: ArrayTest <T>, thisArg?: any): boolean;
       toReversed (): this;
-      toSorted (comparator?: (a: T, b: T) => number): this;
+      toSorted (compareFn?: (a: T, b: T) => number): this;
       toSpliced (start: number, deleteCount: number, ... items: T []): this;
       values (): IterableIterator <T>;
       with (index: number, value: T): this;
@@ -1255,6 +1269,7 @@ declare namespace X3D
       readonly CoordinateDamper: number;
       readonly CoordinateDouble: number;
       readonly CoordinateInterpolator: number;
+      readonly CoordinateInterpolator1D: number;
       readonly CoordinateInterpolator2D: number;
       readonly Cylinder: number;
       readonly CylinderSensor: number;
@@ -1346,6 +1361,8 @@ declare namespace X3D
       readonly MetadataSet: number;
       readonly MetadataString: number;
       readonly MicrophoneSource: number;
+      readonly MorphTarget: number;
+      readonly MorphTargets: number;
       readonly MotorJoint: number;
       readonly MovieTexture: number;
       readonly MultiTexture: number;
@@ -1406,6 +1423,7 @@ declare namespace X3D
       readonly ScalarChaser: number;
       readonly ScalarDamper: number;
       readonly ScalarInterpolator: number;
+      readonly ScatterMaterialExtension: number;
       readonly ScreenFontStyle: number;
       readonly ScreenGroup: number;
       readonly Script: number;
@@ -1474,7 +1492,6 @@ declare namespace X3D
       readonly VolumeEmitter: number;
       readonly VolumeMaterialExtension: number;
       readonly VolumePickSensor: number;
-      readonly VolumeScatterMaterialExtension: number;
       readonly WaveShaper: number;
       readonly WindPhysicsModel: number;
       readonly WorldInfo: number;
@@ -1701,7 +1718,7 @@ declare namespace X3D
    }
 
    /**
-    * The SFColor object corresponds to an X3D SFColor field. All properties are accessed using the syntax *sfColorObjectName.\<property\>*, where *sfColorObjectName* is an instance of a SFColor object. All methods are invoked using the syntax *sfColorObjectName.method (\<argument-list\>)*, where *sfColorObjectName* is an instance of a SFColor object.
+    * The SFColor object corresponds to an X3D SFColor field. All properties are accessed using the syntax *sfColorObjectName.\<property\>*, where *sfColorObjectName* is an instance of an SFColor object. All methods are invoked using the syntax *sfColorObjectName.method (\<argument-list\>)*, where *sfColorObjectName* is an instance of an SFColor object.
     */
    class SFColor extends X3DField
    {
@@ -1712,13 +1729,13 @@ declare namespace X3D
       static readonly WHITE: SFColor;
 
       /**
-       * Creates a SFColor object from a HSV color value; *h* is the hue, *s* is the saturation, *v* is the value and a is the alpha component of the HSV color.
+       * Creates an SFColor object from a HSV color value; *h* is the hue, *s* is the saturation, *v* is the value and a is the alpha component of the HSV color.
        *
        * The saturation, and value component must be in the range 0–1, and the hue component must be in the range 0–2π.
        */
       static fromHSV (h: number, s: number, v: number): SFColor;
       /**
-       * Creates a SFColor object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
+       * Creates an SFColor object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
        */
       static fromString (value: string): SFColor;
 
@@ -1758,11 +1775,11 @@ declare namespace X3D
        */
       setHSV (h: number, s: number, v: number): void;
       /**
-       * Returns a SFColor object whose value is converted to sRGB color space.
+       * Returns an SFColor object whose value is converted to sRGB color space.
        */
       linearToSRGB (): SFColor;
       /**
-       * Returns a SFColor object whose value is converted to linear color space.
+       * Returns an SFColor object whose value is converted to linear color space.
        */
       sRGBToLinear (): SFColor;
       /**
@@ -1772,7 +1789,7 @@ declare namespace X3D
    }
 
    /**
-    * The SFColorRGBA object corresponds to an X3D SFColorRGBA field. All properties are accessed using the syntax *sfColorRGBAObjectName.\<property\>*, where *sfColorRGBAObjectName* is an instance of a SFColorRGBA object. All methods are invoked using the syntax *sfColorRGBAObjectName.method (\<argument-list\>)*, where *sfColorRGBAObjectName* is an instance of a SFColorRGBA object.
+    * The SFColorRGBA object corresponds to an X3D SFColorRGBA field. All properties are accessed using the syntax *sfColorRGBAObjectName.\<property\>*, where *sfColorRGBAObjectName* is an instance of an SFColorRGBA object. All methods are invoked using the syntax *sfColorRGBAObjectName.method (\<argument-list\>)*, where *sfColorRGBAObjectName* is an instance of an SFColorRGBA object.
     */
    class SFColorRGBA extends X3DField
    {
@@ -1784,13 +1801,13 @@ declare namespace X3D
       static readonly WHITE: SFColor;
 
       /**
-       * Creates a SFColorRGBA object from a HSV color value; *h* is the hue, *s* is the saturation, *v* is the value and *a* is the alpha component of the HSVA color.
+       * Creates an SFColorRGBA object from a HSV color value; *h* is the hue, *s* is the saturation, *v* is the value and *a* is the alpha component of the HSVA color.
        *
        * The saturation, and value component must be in the range 0–1, and the hue component must be in the range 0–2π.
        */
       static fromHSVA (h: number, s: number, v: number, a: number): SFColorRGBA;
       /**
-       * Creates a SFColorRGBA object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
+       * Creates an SFColorRGBA object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
        */
       static fromString (value: string): SFColorRGBA;
 
@@ -1834,11 +1851,11 @@ declare namespace X3D
        */
       setHSVA (h: number, s: number, v: number, a: number): void;
       /**
-       * Returns a SFColorRGBA object whose value is converted to sRGB color space.
+       * Returns an SFColorRGBA object whose value is converted to sRGB color space.
        */
       linearToSRGB (): SFColorRGBA;
       /**
-       * Returns a SFColorRGBA object whose value is converted to linear color space.
+       * Returns an SFColorRGBA object whose value is converted to linear color space.
        */
       sRGBToLinear (): SFColorRGBA;
       /**
@@ -1890,8 +1907,8 @@ declare namespace X3D
       /**
        * @param width is the width in pixels of the image.
        * @param height is the height in pixels of the image.
-       * @param components are the number of components of the image (0-4).
-       * @param array is a MFInt32 array with pixel data.
+       * @param components are the number of components of the image [0-4].
+       * @param array is an optional MFInt32 array with pixel data.
        */
       constructor (width: number, height: number, components: number, array?: MFInt32);
 
@@ -1912,7 +1929,7 @@ declare namespace X3D
        */
       height: number;
       /**
-       * Number of components.
+       * Number of components in the range [0-4].
        */
       comp: number;
       /**
@@ -1957,13 +1974,13 @@ declare namespace X3D
       [index: number]: number;
 
       /**
-       * Sets the SFMatrix3d/f to the passed values. *translation* is an SFVec2d/f object, *rotation* is a Number, *scaleFactor* is a SFVec2d/f object, *scaleOrientation* is a Number and *center* is a SFVec2d/f object.
+       * Sets the SFMatrix3d/f to the passed values. *translation* is an SFVec2d/f object, *rotation* is a Number, *scaleFactor* is an SFVec2d/f object, *scaleOrientation* is a Number and *center* is an SFVec2d/f object.
        *
        * Any of the rightmost parameters can be omitted, or any parameter can be `null`. In other words, the method can take from 0 to 5 parameters. For example, you can specify 0 parameters (resulting in a identity matrix), 1 parameter (a translation), 2 parameters (a translation and a rotation), 3 parameters (a translation, rotation and a scaleFactor), etc. Any unspecified parameter is set to its default as specified in the **Transform** node section of the X3D specification.
        */
       setTransform (translation: SFVec2, rotation: number, scaleFactor: SFVec2, scaleOrientation: number, center: SFVec2): void;
       /**
-       * Decomposes the SFMatrix3d/f and returns the components in the passed *translation*, *rotation*, and *scaleFactor* objects*. rotation* is a SFVec3d/f, where x and y are the complex value of the rotation and z is the rotation angle in radians. The other types of the parameters are the same as in **setTransform**.
+       * Decomposes the SFMatrix3d/f and returns the components in the passed *translation*, *rotation*, and *scaleFactor* objects*. rotation* is an SFVec3d/f, where x and y are the complex value of the rotation and z is the rotation angle in radians. The other types of the parameters are the same as in **setTransform**.
        *
        * Any of the rightmost parameters can be omitted, or any parameter can be `null`. In other words, the method can take from 0 to 5 parameters. For example, you can specify 0 parameters (resulting in a identity matrix), 1 parameter (a translation), 2 parameters (a translation and a rotation), 3 parameters (a translation, rotation and a scaleFactor), etc. Any unspecified parameter is set to its default as specified in the **Transform** node section of the X3D specification.
        *
@@ -1975,63 +1992,63 @@ declare namespace X3D
        */
       determinant (): number;
       /**
-       * Returns a SFMatrix whose value is the inverse of this object.
+       * Returns an SFMatrix whose value is the inverse of this object.
        */
       inverse (): this;
       /**
-       * Returns a SFMatrix3d/f whose value is the transpose of this object.
+       * Returns an SFMatrix3d/f whose value is the transpose of this object.
        */
       transpose (): this;
       /**
-       * Returns a SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the left.
+       * Returns an SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the left.
        */
       multLeft (matrix: this): this;
       /**
-       * Returns a SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the right.
+       * Returns an SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the right.
        */
       multRight (matrix: this): this;
       /**
-       * Returns a SFVec2d/f whose value is the object multiplied by the passed row vector.
+       * Returns an SFVec2d/f whose value is the object multiplied by the passed row vector.
        */
       multVecMatrix <T extends SFVec2d | SFVec2f> (row: T): T;
       /**
-       * Returns a SFVec3d/f whose value is the object multiplied by the passed row vector.
+       * Returns an SFVec3d/f whose value is the object multiplied by the passed row vector.
        */
       multVecMatrix <T extends SFVec3d | SFVec3f> (row: T): T;
       /**
-       * Returns a SFVec2d/f whose value is the object multiplied by the passed column vector.
+       * Returns an SFVec2d/f whose value is the object multiplied by the passed column vector.
        */
       multMatrixVec <T extends SFVec2d | SFVec2f> (col: T): T;
       /**
-       * Returns a SFVec3d/f whose value is the object multiplied by the passed column vector.
+       * Returns an SFVec3d/f whose value is the object multiplied by the passed column vector.
        */
       multMatrixVec <T extends SFVec3d | SFVec3f> (col: T): T;
       /**
-       * Returns a SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed row vector.
+       * Returns an SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed row vector.
        */
       multDirMatrix <T extends SFVec2d | SFVec2f> (row: T): T;
       /**
-       * Returns a SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed column vector.
+       * Returns an SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed column vector.
        */
       multMatrixDir <T extends SFVec2d | SFVec2f> (col: T): T;
       /**
-       * Returns a SFMatrix3d/f whose value is the object translated by the passed *translation* on the left.
+       * Returns an SFMatrix3d/f whose value is the object translated by the passed *translation* on the left.
        */
       translate <T extends SFVec2d | SFVec2f> (translation: T): this;
       /**
-       * Returns a SFMatrix3d/f whose value is the object rotated by the passed *rotation* (in radians) on the left.
+       * Returns an SFMatrix3d/f whose value is the object rotated by the passed *rotation* (in radians) on the left.
        */
       rotate (rotation: number): this;
       /**
-       * Returns a SFMatrix3d/f whose value is the object scaled by the passed *scale* on the left.
+       * Returns an SFMatrix3d/f whose value is the object scaled by the passed *scale* on the left.
        */
       scale <T extends SFVec2d | SFVec2f> (scale: T): this;
       /**
-       * Returns a SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
+       * Returns an SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
        */
       skewX (angle: number): this;
       /**
-       * Returns a SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
+       * Returns an SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
        */
       skewY (angle: number): this;
    }
@@ -2081,7 +2098,7 @@ declare namespace X3D
       [index: number]: number;
 
       /**
-       * Sets the SFMatrix4d/f to the passed values. *translation* is an SFVec3d/f object, *rotation* is a SFRotation object, *scaleFactor* is a SFVec3d/f object, *scaleOrientation* is a SFRotation object and *center* is a SFVec3d/f object.
+       * Sets the SFMatrix4d/f to the passed values. *translation* is an SFVec3d/f object, *rotation* is an SFRotation object, *scaleFactor* is an SFVec3d/f object, *scaleOrientation* is an SFRotation object and *center* is an SFVec3d/f object.
        *
        * Any of the rightmost parameters can be omitted. In other words, the method can take from 0 to 5 parameters. For example, you can specify 0 parameters (resulting in a identity matrix), 1 parameter (a translation), 2 parameters (a translation and a rotation), 3 parameters (a translation, rotation and a scaleFactor), etc. Any unspecified parameter is set to its default as specified in the **Transform** node section of the X3D specification.
        */
@@ -2099,55 +2116,55 @@ declare namespace X3D
        */
       determinant (): number;
       /**
-       * Returns a SFMatrix whose value is the inverse of this object.
+       * Returns an SFMatrix whose value is the inverse of this object.
        */
       inverse (): this;
       /**
-       * Returns a SFMatrix4d/f whose value is the transpose of this object.
+       * Returns an SFMatrix4d/f whose value is the transpose of this object.
        */
       transpose (): this;
       /**
-       * Returns a SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the left.
+       * Returns an SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the left.
        */
       multLeft (matrix: this): this;
       /**
-       * Returns a SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the right.
+       * Returns an SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the right.
        */
       multRight (matrix: this): this;
       /**
-       * Returns a SFVec3d/f whose value is the object multiplied by the passed row vector.
+       * Returns an SFVec3d/f whose value is the object multiplied by the passed row vector.
        */
       multVecMatrix <T extends SFVec4d | SFVec4f> (row: T): T;
       /**
-       * Returns a SFVec4d/f whose value is the object multiplied by the passed row vector.
+       * Returns an SFVec4d/f whose value is the object multiplied by the passed row vector.
        */
       multVecMatrix <T extends SFVec3d | SFVec3f> (row: T): T;
       /**
-       * Returns a SFVec3d/f whose value is the object multiplied by the passed column vector.
+       * Returns an SFVec3d/f whose value is the object multiplied by the passed column vector.
        */
       multMatrixVec <T extends SFVec4d | SFVec4f> (col: T): T;
       /**
-       * Returns a SFVec4d/f whose value is the object multiplied by the passed column vector.
+       * Returns an SFVec4d/f whose value is the object multiplied by the passed column vector.
        */
       multMatrixVec <T extends SFVec3d | SFVec3f> (col: T): T;
       /**
-       * Returns a SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed row vector.
+       * Returns an SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed row vector.
        */
       multDirMatrix <T extends SFVec3d | SFVec3f> (row: T): T;
       /**
-       * Returns a SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed column vector.
+       * Returns an SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed column vector.
        */
       multMatrixDir <T extends SFVec3d | SFVec3f> (col: T): T;
       /**
-       * Returns a SFMatrix4d/f whose value is the object translated by the passed *translation* on the left.
+       * Returns an SFMatrix4d/f whose value is the object translated by the passed *translation* on the left.
        */
       translate <T extends SFVec3d | SFVec3f> (translation: T): this;
       /**
-       * Returns a SFMatrix4d/f whose value is the object rotated by the passed *rotation* on the left.
+       * Returns an SFMatrix4d/f whose value is the object rotated by the passed *rotation* on the left.
        */
       rotate (rotation: SFRotation): this;
       /**
-       * Returns a SFMatrix4d/f whose value is the object scaled by the passed *scale* on the left.
+       * Returns an SFMatrix4d/f whose value is the object scaled by the passed *scale* on the left.
        */
       scale <T extends SFVec3d | SFVec3f> (scale: T): this;
    }
@@ -2203,10 +2220,6 @@ declare namespace X3D
        */
       getFieldDefinitions (): FieldDefinitionArray;
       /**
-       * @deprecated Returns the corresponding X3DField object associated with *name*. Use sfnode.{fieldName} syntax.
-       */
-      getField (name: string): X3DField;
-      /**
        * Returns the node name.
        */
       getNodeName (): string;
@@ -2243,19 +2256,19 @@ declare namespace X3D
        */
       setNodeUserData (key: any, value: any): void;
       /**
-       * Returns the X3D VRML-encoded string that, if parsed as the value of a SFNode field, produce this node.
+       * Returns the X3D VRML-encoded string that, if parsed as the value of an SFNode field, produce this node.
        *
        * For options see `X3DScene.toVRMLString`.
        */
       toVRMLString (options?: ToStringOptions): string;
       /**
-       * Returns the X3D XML-encoded string that, if parsed as the value of a SFNode field, produce this node.
+       * Returns the X3D XML-encoded string that, if parsed as the value of an SFNode field, produce this node.
        *
        * For options see `X3DScene.toVRMLString`.
        */
       toXMLString (options?: ToStringOptions): string;
       /**
-       * Returns the X3D JSON-encoded string that, if parsed as the value of a SFNode field, produce this node.
+       * Returns the X3D JSON-encoded string that, if parsed as the value of an SFNode field, produce this node.
        *
        * For options see `X3DScene.toVRMLString`.
        */
@@ -2278,6 +2291,7 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "SFQuaternion";
+      static readonly ZERO: SFQuaternion;
       static readonly IDENTITY: SFQuaternion;
 
       /**
@@ -2296,15 +2310,15 @@ declare namespace X3D
       constructor (x: number, y: number, z: number, w: number);
 
       /**
-       * Returns the first value of the imaginary part of the quaternion.
+       * Returns the first value of the imaginary parts of the quaternion.
        */
       x: number;
       /**
-       * Returns the second value of the imaginary part of the quaternion.
+       * Returns the second value of the imaginary parts of the quaternion.
        */
       y: number;
       /**
-       * Returns the third value of the imaginary part of the quaternion.
+       * Returns the third value of the imaginary parts of the quaternion.
        */
       z: number;
       /**
@@ -2312,17 +2326,38 @@ declare namespace X3D
        */
       w: number;
 
+      /**
+       * Returns the first value of the imaginary parts of the quaternion.
+       */
+      i: number;
+      /**
+       * Returns the second value of the imaginary parts of the quaternion.
+       */
+      j: number;
+      /**
+       * Returns the third value of the imaginary parts of the quaternion.
+       */
+      k: number;
+      /**
+       * A number corresponding to the real part of the quaternion.
+       */
+      real: number;
+
       [Symbol .iterator](): IterableIterator <number>;
       [index: number]: number;
 
       /**
        * Returns an SFQuaternion whose value is the passed SFQuaternion added, componentwise, to the object.
        */
-      add (other: this): this;
+      add (other: SFQuaternion): SFQuaternion;
+      /**
+       * Returns an SFQuaternion whose value is the componentwise negation of the imaginary parts of the object.
+       */
+      conjugate (): SFQuaternion;
       /**
        * Returns an SFQuaternion whose value is the object divided by the passed numeric value.
        */
-      divide (denominator: number): this;
+      divide (denominator: number): SFQuaternion;
       /**
        * Returns the rotation matrix as an SFMatrix3f object.
        */
@@ -2332,7 +2367,7 @@ declare namespace X3D
        */
       dot (quaternion: SFQuaternion): number;
       /**
-       * Returns the underlying quaternion as Array with the four values [x, y, z, w].
+       *  Returns an SFQuaternion object whose value is the inverse of this object's quaternion.
        */
       inverse (): SFQuaternion;
       /**
@@ -2342,19 +2377,27 @@ declare namespace X3D
       /**
        * Returns an SFQuaternion whose value is the object multiplied by the passed numeric value.
        */
-      multiply (factor: number): this;
+      multiply (factor: number): SFQuaternion;
       /**
-       * Returns an SFQuaternion whose value is the object multiplied by the passed SFQuaternion.
+       * Returns an SFQuaternion whose value is the object multiplied by the passed *quaternion* on the left.
        */
-      multQuat (quaternion: SFQuaternion): SFQuaternion;
+      multLeft (quaternion: SFQuaternion): SFQuaternion;
       /**
-       * Returns a SFVec3d/f whose value is the SFVec3d/f *vec* multiplied by the matrix corresponding to this object's rotation.
+       * Returns an SFVec3d/f whose value is the *vector* multiplied by the object to the left.
        */
-      multVec <T extends SFVec3d | SFVec3f> (vector: T): T;
+      multQuatVec <T extends SFVec3d | SFVec3f> (vector: T): T;
+      /**
+       * Returns an SFQuaternion whose value is the object multiplied by the passed *quaternion* on the right.
+       */
+      multRight (quaternion: SFQuaternion): SFQuaternion;
+      /**
+       * Returns an SFVec3d/f whose value is the object multiplied by the passed quaternion to the right.
+       */
+      multVecQuat <T extends SFVec3d | SFVec3f> (vector: T): T;
       /**
        * Returns an SFQuaternion whose value is the componentwise negation of the object.
        */
-      negate (): this;
+      negate (): SFQuaternion;
       /**
        * Returns an SFQuaternion object converted to unit length.
        */
@@ -2364,13 +2407,13 @@ declare namespace X3D
        */
       setMatrix (matrix: SFMatrix3d | SFMatrix3f): void;
       /**
-       * Returns a SFQuaternion whose value is the spherical linear interpolation between this object's quaternion and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's quaternion. For *t* = 1, the value is *destination*.
+       * Returns an SFQuaternion whose value is the spherical linear interpolation between this object's quaternion and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's quaternion. For *t* = 1, the value is *destination*.
        */
       slerp (destination: SFQuaternion, t: number): SFQuaternion;
       /**
        * Returns an SFQuaternion whose value is the passed SFQuaternion subtracted, componentwise, from the object.
        */
-      subtract (other: this): this;
+      subtract (other: SFQuaternion): SFQuaternion;
    }
 
    /**
@@ -2387,9 +2430,9 @@ declare namespace X3D
        */
       static fromMatrix (matrix: SFMatrix3d | SFMatrix3f): SFRotation;
       /**
-       * `x`, `y`, `z`, `w` is a quaternion whose value is converted into an SFRotation object.
+       * *quaternion* is an SFQuaternion object whose value is converted into an SFRotation object.
        */
-      static fromQuaternion (x: number, y: number, z: number, w: number): SFRotation;
+      static fromQuaternion (quaternion: SFQuaternion): SFRotation;
 
       /**
        * A new rotation initialized with the identity rotation is created and returned.
@@ -2401,7 +2444,7 @@ declare namespace X3D
        */
       constructor (x: number, y: number, z: number, angle: number);
       /**
-       * *axis* is a SFVec3d/f object whose value is the axis of rotation.
+       * *axis* is an SFVec3d/f object whose value is the axis of rotation.
        * *angle* is the scalar angle of the rotation (in radians).
        */
       constructor (axis: SFVec3d | SFVec3f, angle: number);
@@ -2439,11 +2482,11 @@ declare namespace X3D
        */
       getMatrix (): SFMatrix3f;
       /**
-       * Returns the underlying quaternion as Array with the four values [x, y, z, w].
+       * Returns the rotation as an SFQuaternion object.
        */
-      getQuaternion (): number [];
+      getQuaternion (): SFQuaternion;
       /**
-       * Returns a SFRotation object whose value is the inverse of this object's rotation.
+       * Returns an SFRotation object whose value is the inverse of this object's rotation.
        */
       inverse (): SFRotation;
       /**
@@ -2451,11 +2494,11 @@ declare namespace X3D
        */
       multiply (rotation: SFRotation): SFRotation;
       /**
-       * Returns a SFVec3d/f whose value is the SFVec3d/f *vec* multiplied by the matrix corresponding to this object's rotation.
+       * Returns an SFVec3d/f whose value is the SFVec3d/f *vector* multiplied by the matrix corresponding to this object's rotation.
        */
       multVec <T extends SFVec3d | SFVec3f> (vector: T): T;
       /**
-       * Set the axis of rotation to the vector passed in *vec*.
+       * Set the axis of rotation to the vector passed in *axis*.
        */
       setAxis (axis: SFVec3d | SFVec3f): void;
       /**
@@ -2463,11 +2506,11 @@ declare namespace X3D
        */
       setMatrix (matrix: SFMatrix3d | SFMatrix3f): void;
       /**
-       * Set the value of this rotation to the quaternion passed in *x, y, z, w*.
+       * Set the value of this rotation to the quaternion passed in *quaternion*.
        */
-      setQuaternion (x: number, y: number, z: number, w: number): void;
+      setQuaternion (quaternion: SFQuaternion): void;
       /**
-       * Returns a SFRotation whose value is the spherical linear interpolation between this object's rotation and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's rotation. For *t* = 1, the value is *destination*.
+       * Returns an SFRotation whose value is the spherical linear interpolation between this object's rotation and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's rotation. For *t* = 1, the value is *destination*.
        */
       slerp (destination: SFRotation, t: number): SFRotation;
       /**
@@ -2516,7 +2559,7 @@ declare namespace X3D
        */
       constructor ();
       /**
-       * Constructs a SFVec2d/f from *x* and *y*, where *x* and *y* are scalar expressions.
+       * Constructs an SFVec2d/f from *x* and *y*, where *x* and *y* are scalar expressions.
        */
       constructor (x: number, y: number);
 
@@ -2569,7 +2612,7 @@ declare namespace X3D
        */
       length (): number;
       /**
-       * Returns a SFVec2d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
+       * Returns an SFVec2d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
        */
       lerp (destination: this, t: number): this;
       /**
@@ -2650,7 +2693,7 @@ declare namespace X3D
        */
       constructor ();
       /**
-       * Constructs a SFVec3d/f from *x*, *y* and *z*, where *x*, *y* and *z* are scalar expressions.
+       * Constructs an SFVec3d/f from *x*, *y* and *z*, where *x*, *y* and *z* are scalar expressions.
        */
       constructor (x: number, y: number, z: number);
 
@@ -2711,7 +2754,7 @@ declare namespace X3D
        */
       length (): number;
       /**
-       * Returns a SFVec3d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
+       * Returns an SFVec3d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
        */
       lerp (destination: this, t: number): this;
       /**
@@ -2796,7 +2839,7 @@ declare namespace X3D
        */
       constructor ();
       /**
-       * Constructs a SFVec4d/f from *x*, *y*, *z* and *w*, where *x*, *y*, *z* and *w* are scalar expressions.
+       * Constructs an SFVec4d/f from *x*, *y*, *z* and *w*, where *x*, *y*, *z* and *w* are scalar expressions.
        */
       constructor (x: number, y: number, z: number, w: number);
 
@@ -2857,7 +2900,7 @@ declare namespace X3D
        */
       length (): number;
       /**
-       * Returns a SFVec4d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
+       * Returns an SFVec4d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
        */
       lerp (destination: this, t: number): this;
       /**
@@ -2954,42 +2997,45 @@ declare namespace X3D
       length: number;
 
       at (index: number): T;
+      concat (... arrays: this []): this;
       entries (): IterableIterator <[number, T]>;
-      every (predicate: ArrayTest <T>): boolean;
-      fill (val: T, start?: number, end?: number): this;
-      filter (predicate: ArrayTest <T>): this;
-      find (test: ArrayTest <T>): T | undefined;
-      findIndex (test: ArrayTest <T>): number;
-      findLast (test: ArrayTest <T>): T | undefined;
-      findLastIndex (test: ArrayTest <T>): number;
-      forEach (action: ArrayAction <T>): void;
-      includes (needle: T): boolean;
-      indexOf (needle: T): number;
+      every (callbackFn: ArrayTest <T>, thisArg?: any): boolean;
+      fill (value: T, start?: number, end?: number): this;
+      filter (callbackFn: ArrayTest <T>, thisArg?: any): this;
+      find (callbackFn: ArrayTest <T>, thisArg?: any): T | undefined;
+      findIndex (callbackFn: ArrayTest <T>, thisArg?: any): number;
+      findLast (callbackFn: ArrayTest <T>, thisArg?: any): T | undefined;
+      findLastIndex (callbackFn: ArrayTest <T>, thisArg?: any): number;
+      flat (): T [];
+      flatMap <U> (callbackFn: (element: any, index: number, array: this) => U | U [], thisArg?: any): U [];
+      forEach (callbackFn: ArrayAction <T>, thisArg?: any): void;
+      includes (searchElement: T, fromIndex?: number): boolean;
+      indexOf (searchElement: T, fromIndex?: number): number;
       join (separator?: string): string;
       keys (): number [];
-      lastIndexOf (needle: T): number;
-      map <U> (f: (element: T, i: number, array: this) => U): this;
+      lastIndexOf (searchElement: T, fromIndex?: number): number;
+      map <U> (callbackFn: (element: T, index: number, array: this) => U, thisArg?: any): this;
       pop (): T;
       push (... elements: T []): number;
-      reduce <U> (f: ArrayReducer <T, U>, initial?: U): U;
-      reduceRight <U> (f: ArrayReducer <T, U>, initial?: U): U;
+      reduce <U> (callbackFn: ArrayReducer <T, U>, initialValue?: U): U;
+      reduceRight <U> (callbackFn: ArrayReducer <T, U>, initialValue?: U): U;
       reverse (): this;
       shift (): T;
       slice (start?: number, end?: number): this;
-      some (predicate: ArrayTest <T>): boolean;
-      sort (comparator?: (a: T, b: T) => number): this;
+      some (callbackFn: ArrayTest <T>, thisArg?: any): boolean;
+      sort (compareFn?: (a: T, b: T) => number): this;
       splice (start: number, deleteCount: number, ... items: T []): this;
       toReversed (): this;
-      toSorted (comparator?: (a: T, b: T) => number): this;
+      toSorted (compareFn?: (a: T, b: T) => number): this;
       toSpliced (start: number, deleteCount: number, ... items: T []): this;
       unshift (... elements: T []): number;
       values (): IterableIterator <T>;
       with (index: number, value: T): this;
    }
 
-   type ArrayTest <T> = (element: T, i: number, array: X3DArrayField <T>) => boolean;
-   type ArrayAction <T> = (element: T, i: number, array: X3DArrayField <T>) => void;
-   type ArrayReducer <T, U> = (accum: U, current: T, i: number, array: X3DArrayField <T>) => U;
+   type ArrayTest <T> = (element: T, index: number, array: X3DArrayField <T>) => boolean;
+   type ArrayAction <T> = (element: T, index: number, array: X3DArrayField <T>) => void;
+   type ArrayReducer <T, U> = (accumulator: U, currentValue: T, currentIndex: number, array: X3DArrayField <T>) => U;
 
    /**
     * The MFBool object corresponds to an X3D MFBool field. It is used to store a one-dimensional array of SFBool objects. Individual elements of the array can be referenced using the standard C-style dereferencing operator (e.g. *mfBoolObjectName*[*index*], where *index* is an integer-valued expression with 0<=*index*<length and length is the number of elements in the array). Assigning to an element with *index* > length results in the array being dynamically expanded to contain length elements. All elements not explicitly initialized are set to `false`.
@@ -2998,6 +3044,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFBool";
+
+      /**
+       * Returns a new `MFBool` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<boolean> | ArrayLike<boolean>): MFBool;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => boolean, thisArg?: any): MFBool;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: boolean []): MFBool;
    }
 
    /**
@@ -3007,6 +3065,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFColor";
+
+      /**
+       * Returns a new `MFColor` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFColor> | ArrayLike<SFColor>): MFColor;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFColor, thisArg?: any): MFColor;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFColor;
    }
 
    /**
@@ -3016,6 +3086,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFColorRGBA";
+
+      /**
+       * Returns a new `MFColorRGBA` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFColorRGBA> | ArrayLike<SFColorRGBA>): MFColorRGBA;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFColorRGBA, thisArg?: any): MFColorRGBA;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFColorRGBA;
    }
 
    /**
@@ -3025,6 +3107,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFDouble";
+
+      /**
+       * Returns a new `MFDouble` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<number> | ArrayLike<number>): MFDouble;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => number, thisArg?: any): MFDouble;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFDouble;
    }
 
    /**
@@ -3034,6 +3128,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFFloat";
+
+      /**
+       * Returns a new `MFFloat` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<number> | ArrayLike<number>): MFFloat;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => number, thisArg?: any): MFFloat;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFFloat;
    }
 
    /**
@@ -3043,6 +3149,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFImage";
+
+      /**
+       * Returns a new `MFImage` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFImage> | ArrayLike<SFImage>): MFImage;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFImage, thisArg?: any): MFImage;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFImage;
    }
 
    /**
@@ -3052,6 +3170,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFInt32";
+
+      /**
+       * Returns a new `MFInt32` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<number> | ArrayLike<number>): MFInt32;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => number, thisArg?: any): MFInt32;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFInt32;
    }
 
    /**
@@ -3061,6 +3191,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFMatrix3d";
+
+      /**
+       * Returns a new `MFMatrix3d` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFMatrix3d> | ArrayLike<SFMatrix3d>): MFMatrix3d;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFMatrix3d, thisArg?: any): MFMatrix3d;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFMatrix3d;
    }
 
    /**
@@ -3070,6 +3212,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFMatrix3f";
+
+      /**
+       * Returns a new `MFMatrix3f` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFMatrix3f> | ArrayLike<SFMatrix3f>): MFMatrix3f;
+      static from (items: Iterable<SFMatrix3f> | ArrayLike<SFMatrix3f>, mapFn: (element: SFMatrix3f, index: number) => SFMatrix3f, thisArg?: any): MFMatrix3f;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFMatrix3f;
    }
 
    /**
@@ -3079,6 +3233,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFMatrix4d";
+
+      /**
+       * Returns a new `MFMatrix4d` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFMatrix4d> | ArrayLike<SFMatrix4d>): MFMatrix4d;
+      static from (items: Iterable<SFMatrix4d> | ArrayLike<SFMatrix4d>, mapFn: (element: SFMatrix4d, index: number) => SFMatrix4d, thisArg?: any): MFMatrix4d;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFMatrix4d;
    }
 
    /**
@@ -3088,6 +3254,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFMatrix4f";
+
+      /**
+       * Returns a new `MFMatrix4f` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFMatrix4f> | ArrayLike<SFMatrix4f>): MFMatrix4f;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFMatrix4f, thisArg?: any): MFMatrix4f;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFMatrix4f;
    }
 
    /**
@@ -3097,6 +3275,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFNode";
+
+      /**
+       * Returns a new `MFNode` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFNode | null> | ArrayLike<SFNode | null>): MFNode;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFNode | null, thisArg?: any): MFNode;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: (SFNode | null) []): MFNode;
    }
 
    /**
@@ -3106,6 +3296,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFQuaternion";
+
+      /**
+       * Returns a new `MFQuaternion` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFQuaternion> | ArrayLike<SFQuaternion>): MFQuaternion;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFQuaternion, thisArg?: any): MFQuaternion;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFQuaternion;
    }
 
    /**
@@ -3115,6 +3317,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFRotation";
+
+      /**
+       * Returns a new `MFRotation` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFRotation> | ArrayLike<SFRotation>): MFRotation;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFRotation, thisArg?: any): MFRotation;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFRotation;
    }
 
    /**
@@ -3124,6 +3338,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFString";
+
+      /**
+       * Returns a new `MFString` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<string> | ArrayLike<string>): MFString;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => string, thisArg?: any): MFString;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: string []): MFString;
    }
 
    /**
@@ -3133,6 +3359,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFTime";
+
+      /**
+       * Returns a new `MFTime` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<number> | ArrayLike<number>): MFTime;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => number, thisArg?: any): MFTime;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFTime;
    }
 
    /**
@@ -3142,6 +3380,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFVec2d";
+
+      /**
+       * Returns a new `MFVec2d` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFVec2d> | ArrayLike<SFVec2d>): MFVec2d;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFVec2d, thisArg?: any): MFVec2d;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFVec2d;
    }
 
    /**
@@ -3151,6 +3401,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFVec2f";
+
+      /**
+       * Returns a new `MFVec2f` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFVec2f> | ArrayLike<SFVec2f>): MFVec2f;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFVec2f, thisArg?: any): MFVec2f;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFVec2f;
    }
 
    /**
@@ -3160,6 +3422,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFVec3d";
+
+      /**
+       * Returns a new `MFVec3d` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFVec3d> | ArrayLike<SFVec3d>): MFVec3d;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFVec3d, thisArg?: any): MFVec3d;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFVec3d;
    }
 
    /**
@@ -3169,6 +3443,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFVec3f";
+
+      /**
+       * Returns a new `MFVec3f` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFVec3f> | ArrayLike<SFVec3f>): MFVec3f;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFVec3f, thisArg?: any): MFVec3f;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFVec3f;
    }
 
    /**
@@ -3178,6 +3464,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFVec4d";
+
+      /**
+       * Returns a new `MFVec4d` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFVec4d> | ArrayLike<SFVec4d>): MFVec4d;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFVec4d, thisArg?: any): MFVec4d;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFVec4d;
    }
 
    /**
@@ -3187,6 +3485,18 @@ declare namespace X3D
    {
       static readonly type: number;
       static readonly typeName: "MFVec4f";
+
+      /**
+       * Returns a new `MFVec4f` field initialized with the values from the specified iterable.
+       * @param items An iterable or array-like object to convert to an array.
+       */
+      static from (items: Iterable<SFVec4f> | ArrayLike<SFVec4f>): MFVec4f;
+      static from (items: Iterable<any> | ArrayLike<any>, mapFn: (element: any, index: number) => SFVec4f, thisArg?: any): MFVec4f;
+      /**
+       * Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+       * @param values A flat array of values.
+       */
+      static fromArray (values: number []): MFVec4f;
    }
 
    /**
@@ -6537,6 +6847,23 @@ declare namespace X3D
       readonly value_changed: MFVec3f;
    }
 
+   /** CoordinateInterpolator1D generates a series of MFFloat values. */
+   interface CoordinateInterpolator1DProxy extends SFNode
+   {
+      /**
+       * Output values for linear interpolation, each corresponding to an input-fraction value in the key array.
+       *
+       * This field is of access type 'inputOutput' and type MFFloat.
+       */
+      keyValue: MFFloat;
+      /**
+       * Linearly interpolated output value determined by current key time and corresponding keyValue pair.
+       *
+       * This field is of access type 'outputOnly' and type MFFloat.
+       */
+      readonly value_changed: MFFloat;
+   }
+
    /** CoordinateInterpolator2D generates a series of SFVec2f or MFVec2f 2-tuple float values. */
    interface CoordinateInterpolator2DProxy extends X3DInterpolatorNodeProxy
    {
@@ -8834,7 +9161,7 @@ declare namespace X3D
        */
       metadata: X3DMetadataObjectProxy | null;
       /**
-       * The opacity of a Gaussian splat is defined by the opacities field.
+       * The opacities field defines the opacity of each individual Gaussian splat.
        *
        * This field is of access type 'inputOutput' and type MFFloat.
        */
@@ -9890,11 +10217,11 @@ declare namespace X3D
       visible: boolean;
    }
 
-   /** HAnimDisplacer nodes alter the shape of coordinate-based geometry within parent HAnimJoint or HAnimSegment nodes. */
+   /** HAnimDisplacer nodes alter the shape of coordinate-based geometry within HAnim nodes. */
    interface HAnimDisplacerProxy extends X3DGeometricPropertyNodeProxy
    {
       /**
-       * Defines index values into the parent HAnimSegment or HAnimBody/HAnimHumanoid coordinate array for the mesh of vertices affected by this HAnimDisplacer.
+       * Defines index values into the parent HAnimJoint or ancestor HAnimHumanoid coordinate array for the mesh of vertices affected by this HAnimDisplacer.
        *
        * This field is of access type 'inputOutput' and type MFInt32.
        */
@@ -9971,6 +10298,12 @@ declare namespace X3D
        */
       description: string;
       /**
+       * Contains zero or more HAnimDisplacer nodes that can animate the HAnimHumanoid skinCoord field.
+       *
+       * This field is of access type 'inputOutput' and type MFNode.
+       */
+      displacers: MFNode <HAnimDisplacerProxy>;
+      /**
        * Contains metadata keyword=value pairs, where approved keyword terms are humanoidVersion authorName authorEmail copyright creationDate usageRestrictions age gender height and weight.
        *
        * This field is of access type 'inputOutput' and type MFString.
@@ -9995,7 +10328,7 @@ declare namespace X3D
        */
       jointBindingScales: MFVec3f;
       /**
-       * The joints field contains a list of USE references for all HAnimJoint node instances found within the preceding skeleton hierarchy.
+       * (Deprecated) The joints field contains a list of USE references for all HAnimJoint node instances found within the preceding skeleton hierarchy.
        *
        * This field is of access type 'inputOutput' and type MFNode.
        */
@@ -10049,13 +10382,13 @@ declare namespace X3D
        */
       scaleOrientation: SFRotation;
       /**
-       * The segments field contains a list of USE references for all HAnimSegment node instances found within the preceding skeleton hierarchy.
+       * (Deprecated) The segments field contains a list of USE references for all HAnimSegment node instances found within the preceding skeleton hierarchy.
        *
        * This field is of access type 'inputOutput' and type MFNode.
        */
       segments: MFNode <HAnimSegmentProxy>;
       /**
-       * sites field contains a list of USE references for all HAnimSite node instances found within the preceding skeleton hierarchy.
+       * (Deprecated) sites field contains a list of USE references for all HAnimSite node instances found within the preceding skeleton hierarchy.
        *
        * This field is of access type 'inputOutput' and type MFNode.
        */
@@ -10109,7 +10442,7 @@ declare namespace X3D
        */
       translation: SFVec3f;
       /**
-       * HAnimHumanoid version, where allowed value is 2.
+       * HAnimHumanoid version is required, where allowed value is 2.
        *
        * This field is of access type 'inputOutput' and type SFString.
        */
@@ -10129,12 +10462,12 @@ declare namespace X3D
    }
 
    /** HAnimJoint node can represent each joint in a body. */
-   interface HAnimJointProxy extends X3DChildNodeProxy, X3DBoundedObjectProxy
+   interface HAnimJointProxy extends X3DGroupingNodeProxy, X3DBoundedObjectProxy
    {
       /**
        * This field is of access type 'inputOnly' and type MFNode.
        */
-      addChildren: MFNode <HAnimJointProxy | HAnimSegmentProxy>;
+      addChildren: MFNode <X3DChildNodeProxy>;
       /**
        * Bounding box center accompanies bboxSize and provides an optional hint for bounding box position offset from origin of local coordinate system.
        *
@@ -10164,7 +10497,7 @@ declare namespace X3D
        *
        * This field is of access type 'inputOutput' and type MFNode.
        */
-      children: MFNode <HAnimJointProxy | HAnimSegmentProxy>;
+      children: MFNode <X3DChildNodeProxy>;
       /**
        * Author-provided prose that describes intended purpose of this node.
        *
@@ -10204,7 +10537,7 @@ declare namespace X3D
       /**
        * This field is of access type 'inputOnly' and type MFNode.
        */
-      removeChildren: MFNode <HAnimJointProxy | HAnimSegmentProxy>;
+      removeChildren: MFNode <X3DChildNodeProxy>;
       /**
        * Orientation of children relative to local coordinate system.
        *
@@ -10592,11 +10925,23 @@ declare namespace X3D
        */
       children: MFNode <X3DChildNodeProxy>;
       /**
+       * the coord field is used for HAnimSite objects that have deformable meshes and shall contain coordinates referenced from the mesh in the current object.
+       *
+       * This field is of access type 'inputOutput' and type SFNode.
+       */
+      coord: X3DCoordinateNodeProxy | null;
+      /**
        * Author-provided prose that describes intended purpose of this node.
        *
        * This field is of access type 'inputOutput' and type SFString.
        */
       description: string;
+      /**
+       * the displacers field stores HAnimDisplacer objects for a particular HAnimJoint object.
+       *
+       * This field is of access type 'inputOutput' and type MFNode.
+       */
+      displacers: MFNode <HAnimDisplacerProxy>;
       /**
        * Information about this node can be contained in a MetadataBoolean, MetadataDouble, MetadataFloat, MetadataInteger, MetadataString or MetadataSet node.
        *
@@ -10711,6 +11056,12 @@ declare namespace X3D
        * This field is of access type 'outputOnly' and type SFInt32.
        */
       readonly colorDepth: number;
+      /**
+       * If true, the texture is converted to the color space of the display.
+       *
+       * This field is of access type 'inputOutput' and type SFBool.
+       */
+      colorSpaceConversion: boolean;
       /**
        * Author-provided prose that describes intended purpose of the url asset.
        *
@@ -12535,7 +12886,7 @@ declare namespace X3D
       trackCurrentView: boolean;
    }
 
-   /** LoadSensor generates events as watchList child nodes are either loaded or fail to load. */
+   /** LoadSensor generates events as children (watchList in X3Dv3) child nodes are either loaded or fail to load. */
    interface LoadSensorProxy extends X3DNetworkSensorNodeProxy
    {
       /**
@@ -12563,7 +12914,7 @@ declare namespace X3D
        */
       readonly isActive: boolean;
       /**
-       * Notify when all watchList child nodes are loaded, or at least one has failed.
+       * Notify when all children/watchList child nodes are loaded, or at least one has failed.
        *
        * This field is of access type 'outputOnly' and type SFBool.
        */
@@ -13035,7 +13386,7 @@ declare namespace X3D
        */
       reference: string;
       /**
-       * The value field provides a list of X3DMetadataObject nodes whose meaning is determined by the name field.
+       * The value field provides a list of X3DMetadataObject nodes whose meaning is each determined by their respective name field.
        *
        * This field is of access type 'inputOutput' and type MFNode.
        */
@@ -13146,6 +13497,40 @@ declare namespace X3D
        * This field is of access type 'inputOutput' and type SFTime.
        */
       stopTime: number;
+   }
+
+   /** MorphTarget holds displacement information for morphing. */
+   interface MorphTargetProxy extends X3DNodeProxy
+   {
+      /**
+       * A description of the morph target.
+       *
+       * This field is of access type 'inputOutput' and type SFString.
+       */
+      description: string;
+      /**
+       * Holds a set of displacement nodes.
+       *
+       * This field is of access type 'inputOutput' and type MFNode.
+       */
+      displacements: MFNode <SFNode>;
+   }
+
+   /** MorphTargets holds a set of morph target nodes. */
+   interface MorphTargetsProxy extends X3DGeometricPropertyNodeProxy
+   {
+      /**
+       * Holds a set of MorphTarget nodes.
+       *
+       * This field is of access type 'inputOutput' and type MFNode.
+       */
+      targets: MFNode <SFNode>;
+      /**
+       * Defines the weights for each morph target.
+       *
+       * This field is of access type 'inputOutput' and type MFFloat.
+       */
+      weights: MFFloat;
    }
 
    /** MotorJoint drives relative angular velocities between body1 and body2 within a common reference frame. */
@@ -13490,11 +13875,11 @@ declare namespace X3D
        */
       description: string;
       /**
-       * function operators COMPLEMENT or ALPHAREPLICATE can be applied after the mode blending operation.
+       * function operators COMPLEMENT or ALPHA_REPLICATE can be applied after the mode blending operation.
        *
        * This field is of access type 'inputOutput' and type MFString.
        */
-      function: MFString <"COMPLEMENT" | "ALPHAREPLICATE" | "">;
+      function: MFString <"COMPLEMENT" | "ALPHA_REPLICATE" | "">;
       /**
        * Information about this node can be contained in a MetadataBoolean, MetadataDouble, MetadataFloat, MetadataInteger, MetadataString or MetadataSet node.
        *
@@ -13506,7 +13891,7 @@ declare namespace X3D
        *
        * This field is of access type 'inputOutput' and type MFString.
        */
-      mode: MFString <"ADD" | "ADDSIGNED" | "ADDSIGNED2X" | "ADDSMOOTH" | "BLENDCURRENTALPHA" | "BLENDDIFFUSEALPHA" | "BLENDFACTORALPHA" | "BLENDTEXTUREALPHA" | "DOTPRODUCT3" | "MODULATE" | "MODULATE2X" | "MODULATE4X" | "MODULATEALPHA_ADDCOLOR" | "MODULATEINVALPHA_ADDCOLOR" | "MODULATEINVCOLOR_ADDALPHA" | "OFF" | "REPLACE" | "SELECTARG1" | "SELECTARG2" | "SUBTRACT">;
+      mode: MFString <"ADD" | "ADD_SIGNED" | "ADD_SIGNED_2X" | "ADD_SMOOTH" | "BLEND_CURRENT_ALPHA" | "BLEND_DIFFUSE_ALPHA" | "BLEND_FACTOR_ALPHA" | "BLEND_TEXTURE_ALPHA" | "DOT_PRODUCT_3" | "MODULATE" | "MODULATE_2X" | "MODULATE_4X" | "MODULATE_ALPHA_ADD_COLOR" | "MODULATE_INV_ALPHA_ADD_COLOR" | "MODULATE_INV_COLOR_ADD_ALPHA" | "OFF" | "REPLACE" | "SELECT_ARG1" | "SELECT_ARG2" | "SUBTRACT">;
       /**
        * source field determines whether each image source is treated as DIFFUSE, SPECULAR or a multiplicative FACTOR.
        *
@@ -17062,6 +17447,59 @@ declare namespace X3D
       readonly value_changed: number;
    }
 
+   /** ScatterMaterialExtension is an extension for the PhysicalMaterial and SpecularGlossinessMaterial nodes. For this node to have an effect, add an EnvironmentLight node. */
+   interface ScatterMaterialExtensionProxy extends X3DMaterialExtensionNodeProxy
+   {
+      /**
+       * Information about this node can be contained in a MetadataBoolean, MetadataDouble, MetadataFloat, MetadataInteger, MetadataString or MetadataSet node.
+       *
+       * This field is of access type 'inputOutput' and type SFNode.
+       */
+      metadata: X3DMetadataObjectProxy | null;
+      /**
+       * The multi-scatter color. In volumetric mode, this is the multi-scatter albedo. In thin-walled mode, this is a surface tint applied to transmitted light..
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      multiscatterColor: SFColor;
+      /**
+       * A texture that defines the multi-scatter color, stored in the RGB channels and encoded in sRGB. This will be multiplied by the multiscatterColor.
+       *
+       * This field is of access type 'inputOutput' and type SFNode.
+       */
+      multiscatterColorTexture: X3DSingleTextureNodeProxy | null;
+      /**
+       * Input/Output field multiscatterColorTextureMapping.
+       *
+       * This field is of access type 'inputOutput' and type SFString.
+       */
+      multiscatterColorTextureMapping: string;
+      /**
+       * The anisotropy of scatter events. Range is [-1, 1]. Positive values represent forward scattering; negative values represent backward scattering.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      scatterAnisotropy: number;
+      /**
+       * The strength of the scattering effect. Range is [0, 1]. At 0, scattering is disabled; at 1, scattering is fully applied.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      scatterStrength: number;
+      /**
+       * A texture that defines the per-texel scatter strength, stored in the alpha (A) channel. Will be multiplied by scatterStrength.
+       *
+       * This field is of access type 'inputOutput' and type SFNode.
+       */
+      scatterStrengthTexture: X3DSingleTextureNodeProxy | null;
+      /**
+       * Input/Output field multiscatterColorTextureMapping.
+       *
+       * This field is of access type 'inputOutput' and type SFString.
+       */
+      scatterStrengthTextureMapping: string;
+   }
+
    /** ScreenFontStyle is an X3DFontStyleNode defines the size, family, justification, and other styles used within a screen layout. */
    interface ScreenFontStyleProxy extends X3DFontStyleNodeProxy
    {
@@ -19456,7 +19894,7 @@ declare namespace X3D
        *
        * This field is of access type 'inputOutput' and type SFString.
        */
-      mode: "SPHERE" | "CAMERASPACENORMAL" | "CAMERASPACEPOSITION" | "CAMERASPACEREFLECTIONVECTOR" | "SPHERE-LOCAL" | "COORD" | "COORD-EYE" | "NOISE" | "NOISE-EYE" | "SPHERE-REFLECT" | "SPHERE-REFLECT-LOCAL";
+      mode: "SPHERE" | "CAMERA_SPACE_NORMAL" | "CAMERA_SPACE_POSITION" | "CAMERA_SPACE_REFLECTION_VECTOR" | "SPHERE_LOCAL" | "COORD" | "COORD_EYE" | "NOISE" | "NOISE_EYE" | "SPHERE_REFLECT" | "SPHERE_REFLECT_LOCAL";
       /**
        * parameter array contains scale and translation (x y z) values for Perlin NOISE mode, parameter[0] contains index of refraction for SPHERE-REFLECT mode, parameter[0] contains index of refraction and parameter[1 to 3] contains the eye point in local coordinates for SPHERE-REFLECT-LOCAL mode.
        *
@@ -21544,59 +21982,6 @@ declare namespace X3D
       sortOrder: "ANY" | "CLOSEST" | "ALL" | "ALL_SORTED";
    }
 
-   /** VolumeScatterMaterialExtension is an extension for the PhysicalMaterial and SpecularGlossinessMaterial nodes. For this node to have an effect, add an EnvironmentLight node. */
-   interface VolumeScatterMaterialExtensionProxy extends X3DMaterialExtensionNodeProxy
-   {
-      /**
-       * Information about this node can be contained in a MetadataBoolean, MetadataDouble, MetadataFloat, MetadataInteger, MetadataString or MetadataSet node.
-       *
-       * This field is of access type 'inputOutput' and type SFNode.
-       */
-      metadata: X3DMetadataObjectProxy | null;
-      /**
-       * The multi-scatter color. In volumetric mode, this is the multi-scatter albedo. In thin-walled mode, this is a surface tint applied to transmitted light..
-       *
-       * This field is of access type 'inputOutput' and type SFColor.
-       */
-      multiscatterColor: SFColor;
-      /**
-       * A texture that defines the multi-scatter color, stored in the RGB channels and encoded in sRGB. This will be multiplied by the multiscatterColor.
-       *
-       * This field is of access type 'inputOutput' and type SFNode.
-       */
-      multiscatterColorTexture: X3DSingleTextureNodeProxy | null;
-      /**
-       * Input/Output field multiscatterColorTextureMapping.
-       *
-       * This field is of access type 'inputOutput' and type SFString.
-       */
-      multiscatterColorTextureMapping: string;
-      /**
-       * The anisotropy of scatter events. Range is [-1, 1]. Positive values represent forward scattering; negative values represent backward scattering.
-       *
-       * This field is of access type 'inputOutput' and type SFFloat.
-       */
-      scatterAnisotropy: number;
-      /**
-       * The strength of the scattering effect. Range is [0, 1]. At 0, scattering is disabled; at 1, scattering is fully applied.
-       *
-       * This field is of access type 'inputOutput' and type SFFloat.
-       */
-      scatterStrength: number;
-      /**
-       * A texture that defines the per-texel scatter strength, stored in the alpha (A) channel. Will be multiplied by scatterStrength.
-       *
-       * This field is of access type 'inputOutput' and type SFNode.
-       */
-      scatterStrengthTexture: X3DSingleTextureNodeProxy | null;
-      /**
-       * Input/Output field multiscatterColorTextureMapping.
-       *
-       * This field is of access type 'inputOutput' and type SFString.
-       */
-      scatterStrengthTextureMapping: string;
-   }
-
    /** WaveShaper node represents a nonlinear distorter that applies a wave-shaping distortion curve to the signal. */
    interface WaveShaperProxy extends X3DSoundProcessingNodeProxy
    {
@@ -23596,6 +23981,7 @@ declare namespace X3D
       CoordinateDamper: CoordinateDamperProxy,
       CoordinateDouble: CoordinateDoubleProxy,
       CoordinateInterpolator: CoordinateInterpolatorProxy,
+      CoordinateInterpolator1D: CoordinateInterpolator1DProxy,
       CoordinateInterpolator2D: CoordinateInterpolator2DProxy,
       Cylinder: CylinderProxy,
       CylinderSensor: CylinderSensorProxy,
@@ -23687,6 +24073,8 @@ declare namespace X3D
       MetadataSet: MetadataSetProxy,
       MetadataString: MetadataStringProxy,
       MicrophoneSource: MicrophoneSourceProxy,
+      MorphTarget: MorphTargetProxy,
+      MorphTargets: MorphTargetsProxy,
       MotorJoint: MotorJointProxy,
       MovieTexture: MovieTextureProxy,
       MultiTexture: MultiTextureProxy,
@@ -23747,6 +24135,7 @@ declare namespace X3D
       ScalarChaser: ScalarChaserProxy,
       ScalarDamper: ScalarDamperProxy,
       ScalarInterpolator: ScalarInterpolatorProxy,
+      ScatterMaterialExtension: ScatterMaterialExtensionProxy,
       ScreenFontStyle: ScreenFontStyleProxy,
       ScreenGroup: ScreenGroupProxy,
       Script: ScriptProxy,
@@ -23815,7 +24204,6 @@ declare namespace X3D
       VolumeEmitter: VolumeEmitterProxy,
       VolumeMaterialExtension: VolumeMaterialExtensionProxy,
       VolumePickSensor: VolumePickSensorProxy,
-      VolumeScatterMaterialExtension: VolumeScatterMaterialExtensionProxy,
       WaveShaper: WaveShaperProxy,
       WindPhysicsModel: WindPhysicsModelProxy,
       WorldInfo: WorldInfoProxy,

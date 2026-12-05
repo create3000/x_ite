@@ -12,7 +12,7 @@ function copy_files ()
    systemSync (`rsync -q -r -x -c -v -t --progress --delete src/assets/images   dist/assets/`);
    systemSync (`rsync -q -r -x -c -v -t --progress --delete src/assets/lib      dist/assets/`);
    systemSync (`rsync -q -r -x -c -v -t --progress --delete src/assets/linetype dist/assets/`);
-   systemSync (`npm run ts`);
+   systemSync (`npm run ts -- ${process .argv .includes ("--release") ? "--download" : ""}`);
    systemSync (`cp src/x_ite.d.ts dist/`);
    systemSync (`cp src/X3DUOM.xml dist/`);
    systemSync (`cp src/example.html dist/`);
@@ -53,7 +53,7 @@ function main ()
    // Output package sizes:
 
    const online = sh (`curl -H "Accept-Encoding: br" -s "https://cdn.jsdelivr.net/npm/x_ite@latest/dist/x_ite.min.js" | wc -c | tr -d ' '`) .trim ();
-   const local  = sh (`brotli -4 dist/x_ite.min.mjs --stdout | wc -c | tr -d ' '`) .trim ();
+   const local  = sh (`brotli -q 11 dist/x_ite.min.mjs --stdout | wc -c | tr -d ' '`) .trim ();
    const min    = sh (`cat dist/x_ite.min.js | wc -c | tr -d ' '`) .trim ();
 
    console .log (`Online: ${online .toLocaleString ("en")} bytes`);

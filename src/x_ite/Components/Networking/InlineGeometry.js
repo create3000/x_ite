@@ -14,6 +14,10 @@ import FileLoader           from "../../InputOutput/FileLoader.js";
  * THIS NODE IS STILL EXPERIMENTAL.
  */
 
+const
+   _cache = Symbol .for ("X_ITE.cache"),
+   _lock  = Symbol ();
+
 function InlineGeometry (executionContext)
 {
    X3DLineGeometryNode .call (this, executionContext);
@@ -30,51 +34,71 @@ Object .assign (Object .setPrototypeOf (InlineGeometry .prototype, X3DGeometryNo
       X3DGeometryNode .prototype .initialize .call (this);
       X3DUrlObject    .prototype .initialize .call (this);
 
+      this .getLive () .addInterest ("set_live__", this);
+
       this ._solid  .addInterest ("set_solid__",  this);
       this ._smooth .addInterest ("set_smooth__", this);
 
       this .requestImmediateLoad () .catch (Function .prototype);
    },
+   set_live__ ()
+   {
+      this .scene ?.setLive (this .isLive ());
+   },
    set_solid__ ()
    {
-      if (!this .geometryNode)
+      const { geometryNode } = this;
+
+      if (!geometryNode)
          return;
 
-      if (this .geometryNode .getGeometryType () < 2)
+      if (geometryNode .getGeometryType () < 2)
          return;
 
-      this .geometryNode ._solid = this ._solid;
+      geometryNode ._solid = this ._solid;
    },
    set_smooth__ ()
    {
-      if (!this .geometryNode)
+      const { geometryNode } = this;
+
+      if (!geometryNode)
          return;
 
-      if (this .geometryNode .getGeometryType () < 2)
+      if (geometryNode .getGeometryType () < 3)
+         return;
+
+      if (geometryNode ._normal ?.getValue ())
          return;
 
       const smooth = this ._smooth .getValue ();
 
-      if (this .geometryNode ._creaseAngle)
+      if (geometryNode ._creaseAngle)
       {
          const creaseAngle = smooth ? Math .PI : 0;
 
-         if (this .geometryNode ._creaseAngle .equals (creaseAngle))
+         if (geometryNode ._creaseAngle .equals (creaseAngle))
             return;
 
-         this .geometryNode ._creaseAngle = creaseAngle;
+         geometryNode ._creaseAngle = creaseAngle;
       }
-      else if (this .geometryNode ._normal && !this .geometryNode ._normal .getValue ())
+
+      if (geometryNode ._normalPerVertex)
       {
-         if (this .geometryNode ._normalPerVertex .equals (smooth))
+         if (geometryNode ._normalPerVertex .equals (smooth))
             return;
 
-         this .geometryNode ._normalPerVertex = smooth;
+         geometryNode ._normalPerVertex = smooth;
       }
+   },
+   unlockGeometry ()
+   {
+      if (this .geometryNode)
+         this .geometryNode [_lock] = false;
    },
    unloadData ()
    {
       this .fileLoader ?.abort ();
+      this .unlockGeometry ();
       this .setInternalScene (null);
    },
    loadData ()
@@ -83,6 +107,8 @@ Object .assign (Object .setPrototypeOf (InlineGeometry .prototype, X3DGeometryNo
 
       this .fileLoader ?.abort ();
 
+      this .unlockGeometry ();
+
       this .fileLoader = new FileLoader (this, { cacheScene: cache })
          .createX3DFromURL (this ._url, null, this .setInternalScene .bind (this));
    },
@@ -90,7 +116,7 @@ Object .assign (Object .setPrototypeOf (InlineGeometry .prototype, X3DGeometryNo
    {
       // Remove old scene.
 
-      if (!this .scene ?.cache)
+      if (!this .scene ?.[_cache])
          this .scene ?.dispose ();
 
       // Set new scene.
@@ -101,7 +127,8 @@ Object .assign (Object .setPrototypeOf (InlineGeometry .prototype, X3DGeometryNo
       {
          const
             browser = this .getBrowser (),
-            hash    = new URL (scene .getWorldURL ()) .hash .substring (1);
+            fileURL = new URL (scene .getWorldURL ()),
+            hash    = fileURL .protocol !== "data:" ? fileURL .hash .substring (1) : "";
 
          this .geometryNode = hash
             ? X3DCast (X3DConstants .X3DGeometryNode, scene .getNamedNode (hash))
@@ -110,9 +137,23 @@ Object .assign (Object .setPrototypeOf (InlineGeometry .prototype, X3DGeometryNo
          if (!this .geometryNode)
             throw new Error ("No X3DGeometryNode found.");
 
-         this .scene .setExecutionContext (scene .cache ? browser .getDefaultScene () : this .getExecutionContext ());
+         if (this .geometryNode [_lock])
+         {
+            this .geometryNode = this .geometryNode .copy ();
+
+            this .geometryNode .setup ();
+
+            // TODO: add routes.
+         }
+         else
+         {
+            this .geometryNode [_lock] = true;
+         }
+
+         this .scene .setExecutionContext (scene [_cache] ? browser .getDefaultScene () : this .getExecutionContext ());
          this .scene .setLive (true);
 
+         this .set_live__ ();
          this .set_solid__ ();
          this .set_smooth__ ();
 
@@ -145,7 +186,7 @@ Object .assign (Object .setPrototypeOf (InlineGeometry .prototype, X3DGeometryNo
    {
       for (const node of nodes)
       {
-         const geometryNode = this .getGeometryFromNode (node ?.getValue ())
+         const geometryNode = this .getGeometryFromNode (node ?.getValue ());
 
          if (geometryNode)
             return geometryNode;
@@ -190,6 +231,8 @@ Object .assign (Object .setPrototypeOf (InlineGeometry .prototype, X3DGeometryNo
    { },
    dispose ()
    {
+      this .unlockGeometry ();
+
       X3DUrlObject    .prototype .dispose .call (this);
       X3DGeometryNode .prototype .dispose .call (this);
    },

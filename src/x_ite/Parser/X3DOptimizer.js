@@ -20,6 +20,11 @@ Object .assign (X3DOptimizer .prototype,
    optimizeInterpolators: false,
    optimizeSceneGraph (nodes)
    {
+      this .preserveParent = new Set ([
+         X3DConstants .HAnimHumanoid,
+         X3DConstants .X3DViewpointNode,
+      ]);
+
       const removedNodes = [ ];
 
       nodes .setValue (this .optimizeNodes (null, nodes, true, removedNodes, new Set ()));
@@ -66,8 +71,11 @@ Object .assign (X3DOptimizer .prototype,
 
             if (this .removeEmptyGroups)
             {
-               if (node .children .length === 0)
-                  return [ ];
+               if (!node .metadata)
+               {
+                  if (node .children .length === 0)
+                     return [ ];
+               }
             }
 
             break;
@@ -122,10 +130,14 @@ Object .assign (X3DOptimizer .prototype,
          }
       }
 
+
       if (!combine)
          return node;
 
       if (!this .combineGroupingNodes)
+         return node;
+
+      if (node .metadata)
          return node;
 
       if (node .getValue () .hasRoutes ())
@@ -133,6 +145,12 @@ Object .assign (X3DOptimizer .prototype,
 
       if (node .getNodeTypeName () === "Transform")
       {
+         if (parent ?.getNodeTypeName () === "HAnimJoint")
+         {
+            if (node .children .some (child => child ?.getNodeType () .some (type => this .preserveParent .has (type))))
+               return node;
+         }
+
          node = this .combineSingleChild (node, removedNodes);
 
          if (!node .translation ?.getValue () .equals (Vector3 .ZERO))
@@ -146,6 +164,12 @@ Object .assign (X3DOptimizer .prototype,
       }
 
       if (!node .getNodeType () .includes (X3DConstants .X3DGroupingNode))
+         return node;
+
+      if (node .children .some (child => child ?.getNodeType () .includes (X3DConstants .X3DPointingDeviceSensorNode)))
+         return node;
+
+      if (!node .visible)
          return node;
 
       const children = Array .from (node .children);
@@ -227,9 +251,6 @@ Object .assign (X3DOptimizer .prototype,
       if (node .children .length !== 1)
          return node;
 
-      if (!node .visible)
-         return node;
-
       const child = node .children [0];
 
       if (child .getValue () .getCloneCount () > 1)
@@ -242,16 +263,27 @@ Object .assign (X3DOptimizer .prototype,
       {
          case "Transform":
          case "HAnimHumanoid":
+         {
+            if (child .visible !== node .visible)
+               return node;
+
             return this .combineTransform (node, child, removedNodes);
+         }
          case "DirectionalLight":
          case "PointLight":
          case "SpotLight":
+         {
             return this .combineLight (node, child, removedNodes);
+         }
          case "Viewpoint":
          case "OrthoViewpoint":
+         {
             return this .combineViewpoint (node, child, removedNodes);
+         }
          default:
+         {
             return node;
+         }
       }
    },
    combineTransform (node, child, removedNodes)
@@ -279,7 +311,6 @@ Object .assign (X3DOptimizer .prototype,
                                  child .center .getValue ());
 
       nodeMatrix .multLeft (childMatrix);
-
       nodeMatrix .getTransform (translation, rotation, scale, scaleOrientation, child .center .getValue ());
 
       child .translation      = translation;

@@ -98,10 +98,6 @@ const Algorithm =
       n = (n & 0x33333333) + ((n >>> 2) & 0x33333333);
       return ((n + (n >>> 4) & 0xF0F0F0F) * 0x1010101) >>> 24;
    },
-   cmp (lhs, rhs)
-   {
-      return lhs > rhs ? 1 : lhs < rhs ? -1 : 0;
-   },
    less (lhs, rhs)
    {
       return lhs < rhs;
@@ -114,19 +110,17 @@ const Algorithm =
    {
       // https://en.cppreference.com/w/cpp/algorithm/lower_bound
 
-      let
-         index = 0,
-         step  = 0,
-         count = last - first;
+      let count = last - first;
 
       while (count > 0)
       {
-         step  = count >>> 1;
-         index = first + step;
+         const
+            step  = count >>> 1,
+            index = first + step;
 
          if (comp (array [index], value))
          {
-            first  = ++ index;
+            first  = index + 1;
             count -= step + 1;
          }
          else
@@ -141,15 +135,13 @@ const Algorithm =
    {
       // https://en.cppreference.com/w/cpp/algorithm/upper_bound
 
-      let
-         index = 0,
-         step  = 0,
-         count = last - first;
+      let count = last - first;
 
       while (count > 0)
       {
-         step  = count >>> 1;
-         index = first + step;
+         const
+            step  = count >>> 1,
+            index = first + step;
 
          if (comp (value, array [index]))
          {
@@ -157,7 +149,7 @@ const Algorithm =
          }
          else
          {
-            first  = ++ index;
+            first  = index + 1;
             count -= step + 1;
          }
       }

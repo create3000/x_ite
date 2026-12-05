@@ -4,6 +4,8 @@ date: 2026-05-30
 nav: components-GaussianSplats
 categories: [components, GaussianSplats]
 tags: [GaussianSplats, GaussianSplats]
+redirect_from:
+  - /components/x-ite/gaussiansplats/
 ---
 <style>
 .post h3 {
@@ -58,8 +60,8 @@ The **GaussianSplats** node belongs to the [GaussianSplats](/x_ite/components/ov
 | MFVec3f | [in, out] | [sphericalHarmonicsDegree3Coef4](#fields-sphericalHarmonicsDegree3Coef4) | [ ] |
 | MFVec3f | [in, out] | [sphericalHarmonicsDegree3Coef5](#fields-sphericalHarmonicsDegree3Coef5) | [ ] |
 | MFVec3f | [in, out] | [sphericalHarmonicsDegree3Coef6](#fields-sphericalHarmonicsDegree3Coef6) | [ ] |
-| SFBool | [in, out] | [pointerEvents](#fields-pointerEvents) | TRUE |
-| SFBool | [in, out] | [castShadow](#fields-castShadow) | TRUE |
+| SFBool | [in, out] | [pointerEvents](#fields-pointerEvents) | FALSE |
+| SFBool | [in, out] | [castShadow](#fields-castShadow) | FALSE |
 | SFBool | [in, out] | [visible](#fields-visible) | TRUE |
 | SFBool | [in, out] | [bboxDisplay](#fields-bboxDisplay) | FALSE |
 | SFVec3f | [ ] | [bboxSize](#fields-bboxSize) | -1 -1 -1 |
@@ -245,12 +247,12 @@ Spherical harmonics data.
 
 - To use higher degrees of spherical harmonics the lower degrees MUST be defined.
 
-### SFBool [in, out] **pointerEvents** TRUE <small class="blue">non-standard</small>
+### SFBool [in, out] **pointerEvents** FALSE
 {: #fields-pointerEvents }
 
 Indicates whether this **GaussianSplats** node is a target for pointer events, if FALSE then it is ignored during pointer picking.
 
-### SFBool [in, out] **castShadow** TRUE
+### SFBool [in, out] **castShadow** FALSE
 {: #fields-castShadow }
 
 *castShadow* defines whether this **GaussianSplats** node casts shadows as produced by lighting nodes.

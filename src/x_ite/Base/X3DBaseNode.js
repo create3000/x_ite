@@ -44,12 +44,6 @@ function X3DBaseNode (executionContext, browser = executionContext .getBrowser (
 
    for (const fieldDefinition of this [_fieldDefinitions])
       this .addPredefinedField (fieldDefinition);
-
-   // Create events.
-
-   this .addChildObjects (X3DConstants .outputOnly, "name_changed",     new Fields .SFTime (),
-                          X3DConstants .outputOnly, "typeName_changed", new Fields .SFTime (),
-                          X3DConstants .outputOnly, "parents_changed",  new Fields .SFTime ());
 }
 
 Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .prototype),
@@ -57,9 +51,9 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
    [_fieldDefinitions]: new FieldDefinitionArray ([ ]),
    setName (value)
    {
-      X3DChildObject .prototype .setName .call (this, value)
+      X3DChildObject .prototype .setName .call (this, value);
 
-      this ._name_changed = Date .now () / 1000;
+      this ._name_changed ?.setValue (Date .now () / 1000);
    },
    getBrowser ()
    {
@@ -150,33 +144,30 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
       ///  Sets the own live state of this node.  Setting the live state to false
       ///  temporarily disables this node completely.
 
-      this [_live] = !!value .valueOf ();
+      value = !! value .valueOf ();
+
+      if (this [_live] === value)
+         return;
+
+      this [_live] = value;
 
       this [_set_live__] ();
    },
-   getLive: (() =>
+   getLive ()
    {
-      function getLive ()
+      ///  Returns the live event of this node.
+
+      if (!this ._live)
       {
-         return this ._live;
-      }
-
-      return function ()
-      {
-         ///  Returns the live event of this node.
-
-         // Change function.
-
-         Object .defineProperty (this, "getLive", { value: getLive });
-
          // Add isLive event.
 
-         this .addChildObjects (X3DConstants .outputOnly, "live", new Fields .SFBool (this .checkLiveState ()));
+         this .addChildObject (X3DConstants .outputOnly, "live", new Fields .SFBool (this .checkLiveState ()));
 
          // Event processing is done manually and immediately, so:
+
          this ._live .removeParent (this);
 
-         // Connect to execution context.
+         // Connect interests.
 
          if (this .getOuterNode ?.())
             this .getOuterNode () .getLive () .addInterest (_set_live__, this);
@@ -186,12 +177,12 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
 
          else if (!this [_executionContext] && this !== this [_browser])
             this [_browser] .getLive () .addInterest (_set_live__, this);
+      }
 
-         // Return field.
+      // Return field.
 
-         return this ._live;
-      };
-   })(),
+      return this ._live;
+   },
    checkLiveState ()
    {
       ///  Determines the live state of this node.
@@ -207,29 +198,22 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
 
       return this [_live];
    },
-   [_set_live__] ()
+   [_set_live__] (event)
    {
       const live = this ._live;
 
       if (!live)
          return;
 
-      if (this .checkLiveState ())
-      {
-         if (live .getValue ())
-            return;
+      const state = this .checkLiveState ();
 
-         live .set (true);
-         live .processEvent ();
-      }
-      else
-      {
-         if (live .getValue ())
-         {
-            live .set (false);
-            live .processEvent ();
-         }
-      }
+      if (event && live .equals (state))
+         return;
+
+      // Get informed when `isLive ()` and `getLive().getValue()` change.
+
+      live .set (state);
+      live .processEvent ();
    },
    addChildObjects (... args /* accessType, name, field, ... */)
    {
@@ -243,26 +227,36 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
       this [_childObjects] .push (field);
 
       field .setPrivate (true);
-      field .setTainted (true);
+      field .setTainted (!this [_initialized]);
       field .addParent (this);
       field .setName (name);
       field .setAccessType (accessType);
 
-      Object .defineProperty (this, `_${name}`,
+      const propertyName = `_${name}`;
+
+      Object .defineProperty (this, propertyName,
       {
          get () { return field; },
          set (value) { field .setValue (value); },
+         configurable: true,
       });
+
+      return this [propertyName];
    },
    getFieldDefinition (name)
    {
-      return this [_fieldDefinitions] .get (name);
+      const fieldDefinition = this [_fieldDefinitions] .get (name);
+
+      if (fieldDefinition)
+         return fieldDefinition;
+
+      throw new Error (`Unknown field '${name}' in node class ${this .getTypeName ()}.`);
    },
    getFieldDefinitions ()
    {
       return this [_fieldDefinitions];
    },
-   getField (name, _throw = true)
+   getField (name)
    {
       const field = getFieldFromArray (this [_userDefinedFields], name)
          ?? getFieldFromArray (this [_predefinedFields], name);
@@ -270,8 +264,7 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
       if (field)
          return field;
 
-      if (_throw)
-         throw new Error (`Unknown field '${name}' in node class ${this .getTypeName ()}.`);
+      throw new Error (`Unknown field '${name}' in node class ${this .getTypeName ()}.`);
    },
    getFields ()
    {
@@ -536,7 +529,7 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
          this [_executionContext] ._bbox_changed       = time;
       }
 
-      this ._parents_changed = time;
+      this ._parents_changed ?.setValue (time);
    },
    dispose ()
    {
@@ -559,20 +552,25 @@ Object .assign (Object .setPrototypeOf (X3DBaseNode .prototype, X3DChildObject .
    },
 });
 
-const getFieldFromArray = (() =>
+function getFieldFromArray (array, name)
 {
-   const
-      set_field     = /^set_(.*?)$/,
-      field_changed = /^(.*?)_changed$/;
+   const field = array .get (name);
 
-   return function (array, name)
+   if (field)
+      return field;
+
+   const match = name .match (/^set_(.*?)$/);
+
+   if (match)
    {
-      const field = array .get (name);
+      const field = array .get (match [1]);
 
-      if (field)
+      if (field ?.getAccessType () === X3DConstants .inputOutput)
          return field;
-
-      const match = name .match (set_field);
+   }
+   else
+   {
+      const match = name .match (/^(.*?)_changed$/);
 
       if (match)
       {
@@ -581,20 +579,8 @@ const getFieldFromArray = (() =>
          if (field ?.getAccessType () === X3DConstants .inputOutput)
             return field;
       }
-      else
-      {
-         const match = name .match (field_changed);
-
-         if (match)
-         {
-            const field = array .get (match [1]);
-
-            if (field ?.getAccessType () === X3DConstants .inputOutput)
-               return field;
-         }
-      }
-   };
-})();
+   }
+}
 
 for (const key of Object .keys (X3DBaseNode .prototype))
    Object .defineProperty (X3DBaseNode .prototype, key, { enumerable: false });
@@ -603,15 +589,27 @@ Object .defineProperties (X3DBaseNode .prototype,
 {
    name_changed:
    {
-      get () { return this ._name_changed; },
+      get ()
+      {
+         return this ._name_changed
+            ?? this .addChildObject (X3DConstants .outputOnly, "name_changed", new Fields .SFTime ());
+      },
    },
    typeName_changed:
    {
-      get () { return this ._typeName_changed; },
+      get ()
+      {
+         return this ._typeName_changed
+            ?? this .addChildObject (X3DConstants .outputOnly, "typeName_changed", new Fields .SFTime ());
+      },
    },
    parents_changed:
    {
-      get () { return this ._parents_changed; },
+      get ()
+      {
+         return this ._parents_changed
+            ?? this .addChildObject (X3DConstants .outputOnly, "parents_changed", new Fields .SFTime ());
+      },
    },
 });
 

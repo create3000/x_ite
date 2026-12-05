@@ -1,12 +1,15 @@
-import Namespace                   from "./Namespace.js"
+import Namespace                   from "./Namespace.js";
 import X3DBaseNode                 from "./Base/X3DBaseNode.js";
 import X3DFieldDefinition          from "./Base/X3DFieldDefinition.js";
 import FieldDefinitionArray        from "./Base/FieldDefinitionArray.js";
 import X3DField                    from "./Base/X3DField.js";
 import X3DArrayField               from "./Base/X3DArrayField.js";
 import Fields                      from "./Fields.js";
+import SFNodeCache                 from "./Fields/SFNodeCache.js";
 import Legacy                      from "./Browser/Legacy.js";
 import X3DBrowser                  from "./Browser/X3DBrowser.js";
+import X3DNode                     from "./Components/Core/X3DNode.js";
+import X3DImportedNodeInstance     from "./Components/Core/X3DImportedNodeInstance.js";
 import ComponentInfo               from "./Configuration/ComponentInfo.js";
 import ComponentInfoArray          from "./Configuration/ComponentInfoArray.js";
 import ProfileInfo                 from "./Configuration/ProfileInfo.js";
@@ -30,12 +33,12 @@ import X3DProtoDeclarationNode     from "./Prototype/X3DProtoDeclarationNode.js"
 import RouteArray                  from "./Routing/RouteArray.js";
 import X3DRoute                    from "./Routing/X3DRoute.js";
 import X3DConstants                from "./Base/X3DConstants.js";
+import X3DCanvasElement            from "./X3DCanvasElement.js";
 
 import "./SUPPORTED_VERSIONS.js";
 import "./Features.js";
 import "./X3DCanvasElement.js";
 import "../standard/Math/Algorithms/QuickSort.js";
-import "../lib/jquery.js";
 import "../lib/libtess.js";
 
 let promise; // Declare return value of X3D function.
@@ -50,23 +53,28 @@ const X3D = Object .assign (function (onfulfilled, onrejected)
 {
    promise ??= new Promise ((resolve, reject) =>
    {
-      $(() =>
+      const ready = () =>
       {
          try
          {
-            Legacy .elements ($("X3DCanvas"), X3DBrowser);
+            Legacy .elements (document .querySelectorAll ("X3DCanvas"), X3DBrowser);
 
-            if (Array .from ($("x3d-canvas")) .every (canvas => canvas .browser))
+            if (Array .from (document .querySelectorAll ("x3d-canvas")) .every (canvas => canvas .browser))
                resolve ();
             else
                throw new Error ("Couldn't create browser.");
          }
          catch (error)
          {
-            Legacy .error ($("X3DCanvas"), error);
+            Legacy .error (document .querySelectorAll ("X3DCanvas"), error);
             reject (error);
          }
-      });
+      };
+
+      if (document .readyState === "complete")
+         ready ();
+      else
+         document .addEventListener ("DOMContentLoaded", ready, { once: true });
    });
 
    return promise .then (onfulfilled) .catch (onrejected);
@@ -99,6 +107,8 @@ Namespace, Namespace .Fields,
    X3DRoute,
 
    X3DBaseNode,                 // non-standard
+   X3DNode,
+   X3DImportedNodeInstance,
 
    X3DFieldDefinition,
    FieldDefinitionArray,
@@ -107,6 +117,7 @@ Namespace, Namespace .Fields,
    X3DArrayField,
 
    ... Fields,
+   SFNodeCache,
 },
 {
    /**
@@ -114,12 +125,12 @@ Namespace, Namespace .Fields,
    */
    require (path)
    {
-      return Namespace [path .match (/([^\/]{1,256})$/) ?.[1]];
+      return Namespace [path .match (/([^/]{1,256})$/) ?.[1]];
    },
    noConflict: (() =>
    {
       const
-         _had = window .hasOwnProperty ("X3D"),
+         _had = "X3D" in window,
          _X3D = window .X3D;
 
       return function ()
@@ -137,7 +148,14 @@ Namespace, Namespace .Fields,
    })(),
    getBrowser (element)
    {
-      return $(element || "x3d-canvas, X3DCanvas") .filter ("x3d-canvas, X3DCanvas") .prop ("browser");
+      if (!element)
+         return document .querySelector ("x3d-canvas, X3DCanvas") ?.browser;
+
+      if (element instanceof X3DCanvasElement)
+         return element .browser;
+
+      return Array .from (document .querySelectorAll (String (element)))
+         .find (element => /^(?:x3d-canvas|X3DCanvas)$/i .test (element .nodeName)) ?.browser;
    },
    createBrowser (... args)
    {

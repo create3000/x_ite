@@ -2,6 +2,7 @@ import "https://cdn.jsdelivr.net/npm/x_ite-sog-parser@latest/dist/x_ite-sog-pars
 import "https://cdn.jsdelivr.net/npm/x_ite-spz-parser@latest/dist/x_ite-spz-parser-4.min.js";
 import "https://cdn.jsdelivr.net/npm/x_ite-spz-parser@latest/dist/x_ite-spz-parser-123.min.js";
 import "https://cdn.jsdelivr.net/npm/x_ite-off-parser@latest/dist/x_ite-off-parser.min.js";
+import "https://cdn.jsdelivr.net/npm/x_ite-vrml1-parser@latest/dist/x_ite-vrml1-parser.min.js";
 
 const MONACO_VERSION = $(`script[src*="monaco-editor"]`) .attr ("src") .match (/\/monaco-editor(@?.*?)\//) [1];
 
@@ -23,6 +24,12 @@ class Playground
 
    async setup ()
    {
+      // Console
+
+      this .redirectConsoleMessages ();
+
+      console .info (X3D .getBrowser () .getWelcomeMessage ());
+
       // Handle color scheme changes.
       // Must be done at first.
 
@@ -61,7 +68,7 @@ class Playground
 
       const
          searchParams = new URL (location) .searchParams,
-         url          = searchParams .get ("url") ?? "/x_ite/assets/playground/playground.x3d";
+         url          = searchParams .get ("url") ?? new URL ("playground.x3d", import .meta .url);
 
       if (searchParams .get ("play") === "false")
          browser .endUpdate ();
@@ -80,31 +87,36 @@ class Playground
 
       // Handle url parameter.
 
+      browser .addBrowserCallback (this, X3D .X3DConstants .INITIALIZED_EVENT, () =>
+      {
+         browser .removeBrowserCallback (this, X3D .X3DConstants .INITIALIZED_EVENT);
+
+         browser .baseURL = browser .getWorldURL ();
+
+         const encoding = { XML: "XML", JSON: "JSON", VRML: "VRML" } [browser .currentScene .encoding] ?? "XML";
+
+         this .updateLanguage (encoding);
+
+         model .setValue (browser .currentScene [`to${encoding}String`] ());
+      });
+
       browser .baseURL = url;
 
       await browser .loadURL (new X3D .MFString (url)) .catch (Function .prototype);
 
-      const encoding = { XML: "XML", JSON: "JSON", VRML: "VRML" } [browser .currentScene .encoding] ?? "XML";
-
-      this .updateLanguage (encoding);
-
-      model .setValue (browser .currentScene [`to${encoding}String`] ());
       model .onDidChangeContent (event => this .onDidChangeContent (event));
 
       // Keyboard shortcuts.
 
       $("#editor") .on ("keydown", event => this .onKeyDown (event));
-
-      // Console
-
-      this .redirectConsoleMessages ();
-
-      console .info (X3D .getBrowser () .getWelcomeMessage ());
    }
 
    changeColorScheme ()
    {
-      const darkMode = (window .matchMedia ?.("(prefers-color-scheme: dark)") .matches || $("html") .attr ("data-mode") === "dark") && ($("html") .attr ("data-mode") !== "light");
+      const html = document .querySelector ("html");
+
+      const darkMode = (window .matchMedia ?.("(prefers-color-scheme: dark)") .matches
+         || html .getAttribute ("data-bs-theme") === "dark") && (html .getAttribute ("data-bs-theme") !== "light");
 
       monaco .editor .setTheme (darkMode ? "vs-dark" : "vs-light");
    }
@@ -168,11 +180,12 @@ class Playground
    async applyChanges ()
    {
       const
-         browser         = this .browser,
-         editor          = this .editor,
-         activeViewpoint = browser .getActiveViewpoint (),
-         text            = editor .getValue (),
-         url             = encodeURI (`data:,${text}`);
+         browser              = this .browser,
+         editor               = this .editor,
+         activeViewpoint      = browser .getActiveViewpoint (),
+         activeNavigationInfo = browser .getActiveNavigationInfo (),
+         text                 = editor .getValue (),
+         url                  = encodeURI (`data:,${text}`);
 
       $("#refresh-button") .addClass ("selected");
 
@@ -182,8 +195,8 @@ class Playground
          userOrientation      = activeViewpoint ?.getUserOrientation () .copy (),
          userCenterOfRotation = activeViewpoint ?.getUserCenterOfRotation () .copy (),
          fieldOfViewScale     = activeViewpoint ?.getFieldOfViewScale (),
-         nearDistance         = activeViewpoint ?.getNearDistance (),
-         farDistance          = activeViewpoint ?.getFarDistance ();
+         nearDistance         = activeViewpoint ?.getNearDistance (activeNavigationInfo),
+         farDistance          = activeViewpoint ?.getFarDistance (activeNavigationInfo);
 
       try
       {
@@ -342,7 +355,7 @@ class Playground
       $("<span></span>") .addClass ("dot") .appendTo (toolbar);
 
       this .fullSizeButton = $("<button></button>")
-         .attr ("title", "View browser in full size.")
+         .attr ("title", "Maximize browser.")
          .addClass ("material-symbols-outlined")
          .text ("fullscreen")
          .on ("click", () =>
@@ -727,7 +740,8 @@ class Playground
             "PROFILE", "COMPONENT", "UNIT", "META", "EXTERNPROTO", "PROTO", "IS", "DEF", "USE", "ROUTE", "TO", "IMPORT", "EXPORT", "AS", "DESCRIPTION",
          ],
          profiles: Array .from (browser .supportedProfiles, ({name}) => name),
-         components: Array .from (browser .supportedComponents, ({name}) => name) .filter (name => !name .match (/^(WebXR|X_ITE)$/)),
+         components: Array .from (browser .supportedComponents, ({name}) => name)
+            .filter (name => !name .match (/^(WebXR|X_ITE)$/)),
          nodes: Array .from (browser .concreteNodes, ({typeName}) => typeName),
          accessTypes: [
             // X3D
@@ -735,10 +749,8 @@ class Playground
             // VRML
             "field", "eventIn", "eventOut", "exposedField",
          ],
-         // fieldTypes: Array .from (browser .fieldTypes, ({typeName}) => typeName),
-         fieldTypes: [
-            "SFBool", "SFColor", "SFColorRGBA", "SFDouble", "SFFloat", "SFImage", "SFInt32", "SFMatrix3d", "SFMatrix3f", "SFMatrix4d", "SFMatrix4f", "SFNode", "SFRotation", "SFString", "SFTime", "SFVec2d", "SFVec2f", "SFVec3d", "SFVec3f", "SFVec4d", "SFVec4f", "MFBool", "MFColor", "MFColorRGBA", "MFDouble", "MFFloat", "MFImage", "MFInt32", "MFMatrix3d", "MFMatrix3f", "MFMatrix4d", "MFMatrix4f", "MFNode", "MFRotation", "MFString", "MFVec2d", "MFVec2f", "MFVec3d", "MFVec3f", "MFVec4d", "MFVec4f",
-         ],
+         fieldTypes: Array .from (browser .fieldTypes, ({typeName}) => typeName)
+            .filter (typeName => typeName .match (/^[SM]F/)), // Filter legacy VrmlMatrix type.
          id: /[^\x30-\x39\x00-\x20\x22\x23\x27\x2b\x2c\x2d\x2e\x5b\x5c\x5d\x7b\x7d\x7f]{1}[^\x00-\x20\x22\x23\x27\x2c\x2e\x5b\x5c\x5d\x7b\x7d\x7f]*/,
          escapes: /\\(?:[abfnrtv\\"'`]|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
          tokenizer: {

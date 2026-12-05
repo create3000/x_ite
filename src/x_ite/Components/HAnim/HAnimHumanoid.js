@@ -6,6 +6,7 @@ import X3DChildNode         from "../Core/X3DChildNode.js";
 import Group                from "../Grouping/Group.js";
 import Transform            from "../Grouping/Transform.js";
 import X3DBoundedObject     from "../Grouping/X3DBoundedObject.js";
+import HAnimJoint           from "./HAnimJoint.js";
 import TraverseType         from "../../Rendering/TraverseType.js";
 import X3DConstants         from "../../Base/X3DConstants.js";
 import X3DCast              from "../../Base/X3DCast.js";
@@ -22,6 +23,8 @@ ShaderRegistry .addIncludeFile ("Skin", Skin2);
 /**
  * HAnimHumanoid
  */
+
+const _hAnimNodes = Symbol .for ("X_ITE.HAnim.hAnimNodes");
 
 function HAnimHumanoid (executionContext)
 {
@@ -50,7 +53,7 @@ function HAnimHumanoid (executionContext)
 
    // Private properties
 
-   this .skeletonNode         = new Group (executionContext);
+   this .skeletonNode         = new HAnimJoint (executionContext);
    this .viewpointsNode       = new Group (executionContext);
    this .skinNode             = new Skin (executionContext, this);
    this .transformNode        = new Transform (executionContext);
@@ -75,16 +78,18 @@ Object .assign (Object .setPrototypeOf (HAnimHumanoid .prototype, X3DChildNode .
 
       // Groups
 
-      this .skeletonNode   .addAllowedTypes (X3DConstants .HAnimJoint, X3DConstants .HAnimSite);
-      this .viewpointsNode .addAllowedTypes (X3DConstants .HAnimSite);
+      this .skeletonNode   .setAllowedTypes ([X3DConstants .HAnimJoint, X3DConstants .HAnimSite]);
+      this .viewpointsNode .setAllowedTypes ([X3DConstants .HAnimSite]);
 
+      this ._displacers .addFieldInterest (this .skeletonNode   ._displacers);
       this ._skeleton   .addFieldInterest (this .skeletonNode   ._children);
       this ._viewpoints .addFieldInterest (this .viewpointsNode ._children);
       this ._skin       .addFieldInterest (this .skinNode       ._children);
 
-      this .skeletonNode   ._children = this ._skeleton;
-      this .viewpointsNode ._children = this ._viewpoints;
-      this .skinNode       ._children = this ._skin;
+      this .skeletonNode   ._displacers = this ._displacers;
+      this .skeletonNode   ._children   = this ._skeleton;
+      this .viewpointsNode ._children   = this ._viewpoints;
+      this .skinNode       ._children   = this ._skin;
 
       this .skeletonNode   .setPrivate (true);
       this .viewpointsNode .setPrivate (true);
@@ -196,6 +201,10 @@ Object .assign (Object .setPrototypeOf (HAnimHumanoid .prototype, X3DChildNode .
    getHAnimKey ()
    {
       return this .humanoidKey;
+   },
+   getSkinCoord ()
+   {
+      return this .skinCoordNode;
    },
    set_humanoidKey__ ()
    {
@@ -333,6 +342,9 @@ Object .assign (Object .setPrototypeOf (HAnimHumanoid .prototype, X3DChildNode .
       jointNodes           .length = 0;
       jointBindingMatrices .length = 0;
 
+      jointNodes           .push (this .skeletonNode);
+      jointBindingMatrices .push (Matrix4 .IDENTITY);
+
       for (const [i, node] of this ._joints .entries ())
       {
          const jointNode = X3DCast (X3DConstants .HAnimJoint, node);
@@ -383,19 +395,19 @@ Object .assign (Object .setPrototypeOf (HAnimHumanoid .prototype, X3DChildNode .
          joints  = Array .from ({ length }, () => [ ]),
          weights = Array .from ({ length }, () => [ ]);
 
-      for (const [joint, jointNode] of this .jointNodes .entries ())
+      for (const [jointIndex, jointNode] of this .jointNodes .entries ())
       {
          const skinCoordWeight = jointNode ._skinCoordWeight .getValue ();
 
-         for (const [i, index] of jointNode ._skinCoordIndex .entries ())
+         for (const [i, coordIndex] of jointNode ._skinCoordIndex .entries ())
          {
             const weight = skinCoordWeight [i];
 
-            if (weight === 0)
+            if (!weight)
                continue;
 
-            joints  [index] ?.push (joint);
-            weights [index] ?.push (weight);
+            joints  [coordIndex] ?.push (jointIndex);
+            weights [coordIndex] ?.push (weight);
          }
       }
 
@@ -439,7 +451,7 @@ Object .assign (Object .setPrototypeOf (HAnimHumanoid .prototype, X3DChildNode .
 
       this .displacementWeights .length = 0;
 
-      for (const [joint, jointNode] of this .jointNodes .entries ())
+      for (const [jointIndex, jointNode] of this .jointNodes .entries ())
       {
          for (const { _weight, _coordIndex, _displacements } of jointNode .getDisplacers ())
          {
@@ -450,7 +462,7 @@ Object .assign (Object .setPrototypeOf (HAnimHumanoid .prototype, X3DChildNode .
             this .displacementWeights .push (_weight, 0, 0, 0);
 
             for (const [i, index] of _coordIndex .entries ())
-               displacements [index] ?.push (... _displacements [i], joint, displacer, 0, 0, 0);
+               displacements [index] ?.push (... _displacements [i], jointIndex, displacer, 0, 0, 0);
 
             ++ displacer;
          }
@@ -653,6 +665,7 @@ Object .defineProperties (HAnimHumanoid,
          new X3DFieldDefinition (X3DConstants .inputOutput,    "segments",              new Fields .MFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "sites",                 new Fields .MFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "viewpoints",            new Fields .MFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "displacers",            new Fields .MFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "children",              new Fields .MFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "motionsEnabled",        new Fields .MFBool ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "motions",               new Fields .MFNode ()),
@@ -679,11 +692,15 @@ class Skin extends Group
 
    traverse (type, renderObject)
    {
-      renderObject .getHAnimNode () .push (this .#humanoidNode);
+      const
+         coordNode  = this .#humanoidNode .getSkinCoord (),
+         hAnimNodes = coordNode [_hAnimNodes] ??= [ ];
+
+      hAnimNodes .push (this .#humanoidNode);
 
       super .traverse (type, renderObject);
 
-      renderObject .getHAnimNode () .pop ();
+      hAnimNodes .pop ();
    }
 }
 

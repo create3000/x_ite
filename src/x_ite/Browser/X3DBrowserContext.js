@@ -19,8 +19,8 @@ import X3DSoundContext                from "./Sound/X3DSoundContext.js";
 import X3DTexturingContext            from "./Texturing/X3DTexturingContext.js";
 import X3DTimeContext                 from "./Time/X3DTimeContext.js";
 import X3DRoutingContext              from "../Routing/X3DRoutingContext.js";
-import AbstractNodes                  from "../Configuration/AbstractNodes.js"
-import ConcreteNodes                  from "../Configuration/ConcreteNodes.js"
+import AbstractNodes                  from "../Configuration/AbstractNodes.js";
+import ConcreteNodes                  from "../Configuration/ConcreteNodes.js";
 import X3DWorld                       from "../Execution/X3DWorld.js";
 import TraverseType                   from "../Rendering/TraverseType.js";
 import StopWatch                      from "../../standard/Time/StopWatch.js";
@@ -72,15 +72,16 @@ function X3DBrowserContext (element)
    for (const browserContext of browserContexts)
       browserContext .call (this, element);
 
-   this .addChildObjects (X3DConstants .outputOnly, "initialized",    new Fields .SFTime (),
-                          X3DConstants .outputOnly, "shutdown",       new Fields .SFTime (),
-                          X3DConstants .outputOnly, "prepareEvents",  new Fields .SFTime (),
-                          X3DConstants .outputOnly, "timeEvents",     new Fields .SFTime (),
-                          X3DConstants .outputOnly, "cameraEvents",   new Fields .SFTime (),
-                          X3DConstants .outputOnly, "sensorEvents",   new Fields .SFTime (),
-                          X3DConstants .outputOnly, "displayEvents",  new Fields .SFTime (),
-                          X3DConstants .outputOnly, "finishedEvents", new Fields .SFTime (),
-                          X3DConstants .outputOnly, "endEvents",      new Fields .SFTime ());
+   this .addChildObjects (X3DConstants .outputOnly, "initialized",          new Fields .SFTime (),
+                          X3DConstants .outputOnly, "shutdown",             new Fields .SFTime (),
+                          X3DConstants .outputOnly, "prepareEvents",        new Fields .SFTime (),
+                          X3DConstants .outputOnly, "timePrepareEvents",    new Fields .SFTime (),
+                          X3DConstants .outputOnly, "timeEvents",           new Fields .SFTime (),
+                          X3DConstants .outputOnly, "cameraEvents",         new Fields .SFTime (),
+                          X3DConstants .outputOnly, "sensorEvents",         new Fields .SFTime (),
+                          X3DConstants .outputOnly, "displayEvents",        new Fields .SFTime (),
+                          X3DConstants .outputOnly, "displayFinishEvents",  new Fields .SFTime (),
+                          X3DConstants .outputOnly, "finishEvents",         new Fields .SFTime ());
 
    this [_tainted]        = false;
    this [_previousTime]   = 0;
@@ -114,6 +115,10 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
    {
       return this ._prepareEvents;
    },
+   timePrepareEvents ()
+   {
+      return this ._timePrepareEvents;
+   },
    timeEvents ()
    {
       return this ._timeEvents;
@@ -130,13 +135,13 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
    {
       return this ._displayEvents;
    },
-   finishedEvents ()
+   displayFinishEvents ()
    {
-      return this ._finishedEvents;
+      return this ._displayFinishEvents;
    },
-   endEvents ()
+   finishEvents ()
    {
-      return this ._endEvents;
+      return this ._finishEvents;
    },
    getBrowser ()
    {
@@ -182,13 +187,13 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
       {
          const key = Symbol ();
 
-         this .addBrowserEvent ();
-
-         this ._endEvents .addFieldCallback (key, () =>
+         this ._finishEvents .addFieldCallback (key, () =>
          {
-            this ._endEvents .removeFieldCallback (key);
+            this ._finishEvents .removeFieldCallback (key);
             resolve ();
          });
+
+         this .addBrowserEvent ();
       });
    },
    [_traverse] (now, frame)
@@ -197,7 +202,9 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
 
       this [_tainted] = false;
 
-      if (!this .advanceTime ())
+      // If now is negative, don't check framerate.
+      // Now can be negative when reshape is called.
+      if (!this .advanceTime (now >= 0))
       {
          this .addBrowserEvent ();
          return;
@@ -215,6 +222,9 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
       // Prepare and Time Events
 
       this .addTaintedField (this ._prepareEvents);
+      this [_processEvents] ();
+
+      this .addTaintedField (this ._timePrepareEvents);
       this [_processEvents] ();
 
       this .addTaintedField (this ._timeEvents);
@@ -245,7 +255,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
 
       // Display
 
-      this [_displayTime] .start ()
+      this [_displayTime] .start ();
       this .addTaintedField (this ._displayEvents);
       this [_processEvents] ();
 
@@ -254,7 +264,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
 
       this [_world] .traverse (TraverseType .DISPLAY);
 
-      this .addTaintedField (this ._finishedEvents);
+      this .addTaintedField (this ._displayFinishEvents);
       this [_processEvents] ();
 
       for (const frameBuffer of this .getFramebuffers ())
@@ -262,7 +272,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
 
       this [_displayTime] .stop ();
 
-      this .addTaintedField (this ._endEvents);
+      this .addTaintedField (this ._finishEvents);
       this [_processEvents] ();
 
       // Finish
@@ -294,7 +304,8 @@ Object .assign (Object .setPrototypeOf (X3DBrowserContext .prototype, X3DBaseNod
    {
       browsers .delete (this);
 
-      this [_tainted] = true;
+      this [_tainted]        = true;
+      this [_renderCallback] = Function .prototype;
 
       this .getSession () .cancelAnimationFrame (this [_animFrame]);
 
@@ -329,7 +340,7 @@ Object .assign (X3DBrowserContext,
          browserContexts .push (browserContext);
 
          const keys = Object .keys (browserContext .prototype)
-            .filter (k => !k .match (/^(?:initialize|dispose)$/))
+            .filter (k => !/^(?:initialize|dispose)$/ .test (k))
             .concat (Object .getOwnPropertySymbols (browserContext .prototype));
 
          for (const key of keys)

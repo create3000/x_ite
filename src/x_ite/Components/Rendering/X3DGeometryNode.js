@@ -9,7 +9,6 @@ import Matrix4      from "../../../standard/Math/Numbers/Matrix4.js";
 import Box3         from "../../../standard/Math/Geometry/Box3.js";
 import Plane3       from "../../../standard/Math/Geometry/Plane3.js";
 import Algorithm    from "../../../standard/Math/Algorithm.js";
-import DEVELOPMENT  from "../../DEVELOPMENT.js";
 
 // Box normals for bbox / line intersection.
 const boxNormals = [
@@ -101,7 +100,7 @@ Object .defineProperty (X3DGeometryNode, "createArray",
 
       return GeometryArray .create (Type);
    },
-})
+});
 
 Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .prototype),
 {
@@ -160,22 +159,6 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       // With screen matrix applied.
       return this .bbox;
    },
-   setBBox (bbox)
-   {
-      if (bbox .equals (this .bbox))
-         return;
-
-      const { min, max } = this;
-
-      bbox .getExtents (min, max);
-
-      this .bbox .assign (bbox);
-      this .planes .forEach ((plane, i) => plane .set (i % 2 ? min : max, boxNormals [i]));
-
-      this ._bbox_changed .addEvent ();
-
-      this .getExecutionContext () ._bbox_changed = Date .now () / 1000;
-   },
    getMin ()
    {
       // With screen matrix applied.
@@ -185,10 +168,6 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
    {
       // With screen matrix applied.
       return this .max;
-   },
-   getMatrix ()
-   {
-      return Matrix4 .IDENTITY;
    },
    isSolid ()
    {
@@ -405,7 +384,7 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       }
       catch (error)
       {
-         if (DEVELOPMENT)
+         if (!error ?.message ?.match (/unreachable/i))
             console .error (error);
       }
    },
@@ -548,16 +527,16 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
          vertices     = this .vertices .getValue (),
          { min, max } = this;
 
-      if (vertices .length)
+      if (min .x === Number .POSITIVE_INFINITY)
       {
-         if (min .x === Number .POSITIVE_INFINITY)
+         if (vertices .length)
             this .bbox .setArray (vertices, 4) .getExtents (min, max);
          else
-            this .bbox .setExtents (min, max);
+            this .bbox .setExtents (min .set (0), max .set (0));
       }
       else
       {
-         this .bbox .setExtents (min .set (0), max .set (0));
+         this .bbox .setExtents (min, max);
       }
 
       for (let i = 0; i < 5; ++ i)
@@ -659,6 +638,9 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       key += this .colorMaterial ? 1 : 0;
       key += this .hasTangents   ? 1 : 0;
       key += this .hasNormals    ? 1 : 0;
+
+      // Handle morphTargets.
+      key += this .targetsNode ?.getKey () ?? "[]";
 
       this .geometryKey = key;
    },
@@ -1038,6 +1020,10 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
    {
       return this .coordNode;
    },
+   getTargets ()
+   {
+      return this .targetsNode;
+   },
    set_attrib__ ()
    {
       const attribNodes = this .getAttrib ();
@@ -1117,6 +1103,14 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       this .coordNode = X3DCast (X3DConstants .X3DCoordinateNode, this ._coord);
 
       this .coordNode ?.addInterest ("requestRebuild", this);
+   },
+   set_targets__ ()
+   {
+      this .targetsNode ?._key .removeInterest ("updateGeometryKey", this);
+
+      this .targetsNode = X3DCast (X3DConstants .MorphTargets, this ._targets);
+
+      this .targetsNode ?._key .addInterest ("updateGeometryKey", this);
    },
 });
 

@@ -4,8 +4,20 @@ date: 2022-11-28
 nav: reference
 categories: [Reference]
 tags: [Browser, X3DBrowser, ECMAScript, Javascript, glTF, VRML]
+reference: true
 ---
-## Browser Object
+
+## Hierarchy
+
+```
++ X3DBrowser
++ X3DConcreteNode
++ X3DAbstractNode
++ ConcreteNodesArray
++ AbstractNodesArray
+```
+
+## X3DBrowser Object
 
 This section lists the methods available in the *browser* object, which allows scripts to get and set browser information.
 
@@ -263,11 +275,12 @@ print (Browser .getBrowserOption ("TextCompression"));
 | Gravity | Default is gravity of Earth. <small class="blue">non-standard</small> | Float | 9.80665 |
 | LoadUrlObjects | Wether X3DUrlObject nodes should be loaded. <small class="blue">non-standard</small> | Boolean | true |
 | LogarithmicDepthBuffer | Whether to use a logarithmic depth buffer. It may be necessary to use this if dealing with huge differences in scale in a single scene. It is automatically enabled if a GeoViewpoint node is bound. <small class="blue">non-standard</small> | Boolean | false |
-| MaximumFrameRate | Caps the rendering frequency to reduce CPU usage and improve overall browser responsiveness. Animations will run at this controlled maximum FPS instead of the full device refresh rate. <small class="blue">non-standard</small> | Float | 80 |
+| MaximumFrameRate | Caps the rendering frequency to reduce CPU usage and improve overall browser responsiveness. Animations will run at this controlled maximum FPS instead of the full device refresh rate. A maximum frame rate of 0 means no cap. <small class="blue">non-standard</small> | Float | 80 |
 | Multisampling | Number of samples used for multisampling. <small class="blue">non-standard</small> | Integer | 4 |
 | Mute | Whether to mute all audio. <small class="blue">non-standard</small> | Boolean | false |
 | Notifications | Whether or not notifications should be displayed. <small class="blue">non-standard</small> | Boolean | true |
 | OrderIndependentTransparency | Whether to use order independent transparency rendering technique. <small class="blue">non-standard</small> | Boolean | false |
+| SoundIntensity | Global intensity of sound destination nodes. <small class="blue">non-standard</small> | Float | 1 |
 | StraightenHorizon | Whether the Examine Viewer should straighten the horizon when navigating. <small class="blue">non-standard</small> | Boolean | true |
 | TextCompression | Controls how Text.*length* and Text.*maxExtent* are handled. Either by adjusting char spacing or by scaling text letters. <small class="blue">non-standard</small> | CHAR_SPACING, SCALING | CHAR_SPACING |
 | Timings | Whether browser timings should be displayed. <small class="blue">non-standard</small> | Boolean | false |
@@ -314,12 +327,14 @@ print (Browser .getRenderingProperty ("ContentScale"));
 | Antialiased | Boolean | `true` or `false` if the rendering is currently anti-aliased or not. |
 | ColorDepth | Integer | The number of bits of color depth supported by the screen. Allows for optimized selection of textures, particularly for lower color depth screen capabilities. |
 | TextureMemory | Float | The amount of memory in megabytes available for textures to be placed on the video card. |
-| ContentScale | Boolean | Currently used factor to scale content. <small class="blue">non-standard</small> |
+| ContentScale | Float | Currently used factor to scale content. <small class="blue">non-standard</small> |
 | LogarithmicDepthBuffer | Boolean | `true` or `false` if the logarithmic depth buffer is currently enabled or not. <small class="blue">non-standard</small> |
 | MaxAnisotropicDegree | Float | The maximum number of available anisotropy. <small class="blue">non-standard</small> |
+| MaxRenderbufferSize | Integer | The maximum renderbuffer size supported. <small class="blue">non-standard</small> |
 | MaxSamples | Integer | The maximum number of samples supported for doing multisampling. <small class="blue">non-standard</small> |
 | Multisampling | Integer | Number of samples currently used by multisampling. <small class="blue">non-standard</small> |
 | PixelsPerPoint | Float | Number of [pixels](https://developer.mozilla.org/en-US/docs/Glossary/CSS_pixel) per point. <small class="blue">non-standard</small> |
+| SoundDestinations | Integer | The number of active sound destination nodes. <small class="blue">non-standard</small> |
 | XRSession | Boolean | `true` if a WebXR session is active, otherwise `false`. <small class="blue">non-standard</small> |
 
 <!--
@@ -343,13 +358,13 @@ Removes a rendering property callback function associated with *key* and *name* 
 
 Adds a browser *callback* function associated with *key,* where *key* can be of any type. The callback function is called when a browser event has been occurred. If *event* is omitted, the callback function is added to all events. The signature of the callback function is `function (event)`, where event is one of the **Browser Event Constants** defined in the [X3DConstants](/x_ite/reference/constants-services/#browser-event-constants) object:
 
-| Event                           | Description                           |
-|---------------------------------|---------------------------------------|
-| X3DConstants .CONNECTION_ERROR  | Fired when WebGL context is lost.     |
-| X3DConstants .BROWSER_EVENT     | not used                              |
-| X3DConstants .INITIALIZED_EVENT | Fired after scene is loaded.          |
-| X3DConstants .SHUTDOWN_EVENT    | Fired before scene is unloaded.       |
-| X3DConstants .INITIALIZED_ERROR | Fired when scene could not be loaded. |
+| Event                           | Description                             |
+|---------------------------------|-----------------------------------------|
+| X3DConstants .BROWSER_EVENT     | not used                                |
+| X3DConstants .CONNECTION_ERROR  | Fired when the WebGL context is lost.   |
+| X3DConstants .INITIALIZED_ERROR | Fired when a scene could not be loaded. |
+| X3DConstants .INITIALIZED_EVENT | Fired after a scene is loaded.          |
+| X3DConstants .SHUTDOWN_EVENT    | Fired before a scene is unloaded.       |
 
 <x3d-script-area name="X3D ECMAScript Example: X3DBrowser addBrowserCallback" style="height: 630px">
 <pre>
@@ -452,9 +467,24 @@ type ClosestObject = {
 };
 ```
 
+#### **isContextLost** (): boolean <small class="blue">non-standard</small>
+
+Returns a boolean value indicating whether or not the WebGL context has been lost.
+
 #### **loseContext** (): void <small class="blue">non-standard</small>
 
 Loses the WebGL context.
+
+#### **nextFrame** (): Promise\<void\> <small class="blue">non-standard</small>
+
+Returns a Promise that resolves when the next frame has been rendered. This can be used to synchronize with the rendering loop.
+
+```js
+await browser .loadURL (new X3D .MFString (fileURL));
+await browser .nextFrame ();
+
+const image = await new Promise (resolve => canvas .toBlob (resolve, "image/png"));
+```
 
 #### **beginUpdate** (): void
 

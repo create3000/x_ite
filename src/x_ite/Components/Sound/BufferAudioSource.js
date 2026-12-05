@@ -82,7 +82,7 @@ Object .assign (Object .setPrototypeOf (BufferAudioSource .prototype, X3DSoundSo
       }
       else
       {
-         this ._bufferDuration = 0;
+         this ._bufferDuration = -1;
 
          this .setMediaElement (null);
       }
@@ -140,7 +140,7 @@ Object .assign (Object .setPrototypeOf (BufferAudioSource .prototype, X3DSoundSo
             if (DEVELOPMENT)
             {
                if (URL .protocol !== "data:")
-                  console .info (`Done loading audio '${decodeURI (URL)}'.`);
+                  console .info (`Done loading ${this .getTypeName ()} '${decodeURI (URL)}'.`);
             }
          }
       });
@@ -199,12 +199,12 @@ Object .defineProperties (BufferAudioSource,
          new X3DFieldDefinition (X3DConstants .inputOutput, "gain",                  new Fields .SFFloat (1)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "detune",                new Fields .SFFloat ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "playbackRate",          new Fields .SFFloat (1)),
-         new X3DFieldDefinition (X3DConstants .inputOutput, "loopStart",             new Fields .SFTime (0)),
-         new X3DFieldDefinition (X3DConstants .inputOutput, "loopEnd",               new Fields .SFTime (0)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "channelCount",          new Fields .SFInt32 ()), // skip test
          new X3DFieldDefinition (X3DConstants .inputOutput, "channelCountMode",      new Fields .SFString ("MAX")),
          new X3DFieldDefinition (X3DConstants .inputOutput, "channelInterpretation", new Fields .SFString ("SPEAKERS")),
 
+         new X3DFieldDefinition (X3DConstants .inputOutput, "loopStart",             new Fields .SFTime (0)),
+         new X3DFieldDefinition (X3DConstants .inputOutput, "loopEnd",               new Fields .SFTime (0)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "loop",                  new Fields .SFBool ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "startTime",             new Fields .SFTime (0)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "resumeTime",            new Fields .SFTime (0)),

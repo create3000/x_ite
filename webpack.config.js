@@ -130,9 +130,9 @@ export default Namespace .add ("${base}", __default__);`;
       sh (`perl -p0i -e 's|^|/* X_ITE v'$npm_package_version' */|sg' '${dist}'`);
 
       const
-         name      = path .parse (src) .name .toLowerCase (),
+         name      = path .parse (src) .base,
          integrity = "sha384-" + sh (`shasum -b -a 384 '${dist}' | awk '{ print $1 }' | xxd -r -p | base64`) .trim (),
-         action    = `perl -p0i -e 's|integrity-${name}-css|${integrity}|sg' dist/x_ite{,.min}.js`
+         action    = `perl -p0i -e 's|integrity:${name}|${integrity}|sg' dist/x_ite{,.min}.{,m}js`;
 
       return action;
    });
@@ -176,9 +176,6 @@ export default Namespace .add ("${base}", __default__);`;
       plugins: [
          new StringReplacePlugin (),
          new webpack .ProvidePlugin ({
-            $: ["jquery", "default"],
-            jQuery: ["jquery", "default"],
-            jquery_mousewheel: "jquery-mousewheel/jquery.mousewheel.js",
             libtess: "libtess/libtess.cat.js",
             SuperGif: "@create3000/libgif/libgif.js",
             APNG: "apng-js",
@@ -227,9 +224,6 @@ export default Namespace .add ("${base}", __default__);`;
             process: false,
             path: false,
             fs: false,
-         },
-         alias: {
-           "jquery": "jquery/slim",
          },
       },
       stats: "errors-warnings",
@@ -321,9 +315,6 @@ export default Namespace .add ("${base}", __default__);`;
       plugins: [
          new StringReplacePlugin (),
          new webpack .ProvidePlugin ({
-            $: ["jquery", "default"],
-            jQuery: ["jquery", "default"],
-            jquery_mousewheel: "jquery-mousewheel/jquery.mousewheel.js",
             libtess: "libtess/libtess.cat.js",
             SuperGif: "@create3000/libgif/libgif.js",
             APNG: "apng-js",
@@ -367,9 +358,6 @@ export default Namespace .add ("${base}", __default__);`;
             process: false,
             path: false,
             fs: false,
-         },
-         alias: {
-           "jquery": "jquery/slim",
          },
       },
       stats: "errors-warnings",
@@ -444,8 +432,6 @@ export default Namespace .add ("${base}", __default__);`;
                header: `const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];\n`,
             }),
             new webpack .ProvidePlugin ({
-               $: path .resolve (__dirname, "src/lib/jquery.js"),
-               jQuery: path .resolve (__dirname, "src/lib/jquery.js"),
                // Per component
                ... {
                   Texturing3D: {

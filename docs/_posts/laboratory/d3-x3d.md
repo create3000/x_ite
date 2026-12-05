@@ -1,9 +1,10 @@
 ---
 title: D3-X3D Area Chart
 date: 2025-04-03
-layout: wide
+layout: app
 categories: [Laboratory]
 tags: [Area Chart, D3-X3D]
+jquery: true
 ---
 <style>
 /* Paragraph */
@@ -20,7 +21,7 @@ p {
   box-sizing: border-box;
   height: 100%;
   border-top: 1px solid var(--main-border-color);
-  height: calc(100vh - 128px - 3.8rem);
+  height: calc(100dvh - 128px - 3.8rem);
 }
 
 .viewer-row {

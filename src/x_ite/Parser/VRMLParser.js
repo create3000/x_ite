@@ -2,7 +2,6 @@ import X3DParser                 from "./X3DParser.js";
 import Expressions               from "./Expressions.js";
 import Fields                    from "../Fields.js";
 import X3DField                  from "../Base/X3DField.js";
-import X3DImportedNode           from "../Execution/X3DImportedNode.js";
 import X3DExternProtoDeclaration from "../Prototype/X3DExternProtoDeclaration.js";
 import X3DProtoDeclaration       from "../Prototype/X3DProtoDeclaration.js";
 import X3DConstants              from "../Base/X3DConstants.js";
@@ -16,6 +15,7 @@ import Rotation4                 from "../../standard/Math/Numbers/Rotation4.js"
 import Vector2                   from "../../standard/Math/Numbers/Vector2.js";
 import Vector3                   from "../../standard/Math/Numbers/Vector3.js";
 import Vector4                   from "../../standard/Math/Numbers/Vector4.js";
+import $                         from "../../lib/helper.js";
 import DEVELOPMENT               from "../DEVELOPMENT.js";
 
 /*
@@ -58,9 +58,11 @@ const Grammar = Expressions ({
    OpenBracket:  /\[/y,
    CloseBracket: /\]/y,
    Period:       /\./y,
-   Colon:        /\:/y,
+   Colon:        /:/y,
 
+   // eslint-disable-next-line no-control-regex
    Id: /[^\x30-\x39\x00-\x20\x22\x23\x27\x2b\x2c\x2d\x2e\x5b\x5c\x5d\x7b\x7d\x7f]{1}[^\x00-\x20\x22\x23\x27\x2c\x2e\x5b\x5c\x5d\x7b\x7d\x7f]*/y,
+   // eslint-disable-next-line no-control-regex
    ComponentNameId: /[^\x30-\x39\x00-\x20\x22\x23\x27\x2b\x2c\x2d\x2e\x5b\x5c\x5d\x7b\x7d\x7f\x3a]{1}[^\x00-\x20\x22\x23\x27\x2c\x2e\x5b\x5c\x5d\x7b\x7d\x7f\x3a]*/y,
 
    initializeOnly: /initializeOnly/y,
@@ -77,12 +79,12 @@ const Grammar = Expressions ({
 
    // Values
    int32: /(?:0[xX][\da-fA-F]+)|(?:[+-]?\d+)/y,
-   double: /[+-]?(?:(?:(?:\d*\.\d+)|(?:\d+(?:\.)?))(?:[eE][+-]?\d+)?)/y,
+   double: /(?!0[xX])[+-]?(?:(?:(?:\d*\.\d+)|(?:\d+(?:\.)?))(?:[eE][+-]?\d+)?)/y,
    doubleQuotes: /"/y,
    noDoubleQuotes: /[^"]+/y,
 
    CONSTANTS: /([+-]?)\b(NAN|INFINITY|INF|PI(?:2|1_4|2_4|3_4|4_4|5_4|6_4|7_4|8_4|1_2|2_2|3_2|4_2|1_3|2_3|3_3|4_3|5_3|6_3)?|SQRT(?:1_2|2))\b/iy,
-   HTMLColor: /0[xX][\da-fA-F]+|[a-zA-Z]+\([^\)]*\)|[a-zA-Z]+/y,
+   HTMLColor: /0[xX][\da-fA-F]+|[a-zA-Z]+\([^)]*\)|[a-zA-Z]+/y,
 });
 
 /*
@@ -93,6 +95,24 @@ function VRMLParser (scene)
 {
    X3DParser .call (this, scene, "Parser");
 }
+
+Object .assign (VRMLParser,
+{
+   getEncoding ()
+   {
+      return "STRING";
+   },
+   isValid (input)
+   {
+      if (typeof input !== "string")
+         return false;
+
+      if (/^#VRML V1.0/ .test (input))
+         return false;
+
+      return /^(?:#X3D|#VRML|(?:[\x20\n,\t\r]|#\/\*.*?\*\/#|#[^\r\n]*[\r\n])*(?:PROFILE|COMPONENT|META|UNIT|EXTERNPROTO|PROTO|DEF|NULL|IMPORT|EXPORT|ROUTE|\w+(?:[\x20\n,\t\r]|#\/\*.*?\*\/#|#[^\r\n]*[\r\n])*\{|$))/s .test (input);
+   },
+});
 
 Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .prototype),
 {
@@ -146,25 +166,11 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
       ["SQRT2",   Math .SQRT2],
    ]),
    unknownLevel: 0,
-   getEncoding ()
-   {
-      return "STRING";
-   },
    setInput (vrmlSyntax)
    {
       this .input      = vrmlSyntax;
       this .lineNumber = 1;
       this .lastIndex  = 0;
-   },
-   isValid ()
-   {
-      if (typeof this .input !== "string")
-         return false;
-
-      if (this .input .match (/^#VRML V1.0/))
-         return false;
-
-      return !! this .input .match (/^(?:#X3D|#VRML|(?:[\x20\n,\t\r]|#\/\*.*?\*\/#|#[^\r\n]*[\r\n])*(?:PROFILE|COMPONENT|META|UNIT|EXTERNPROTO|PROTO|DEF|NULL|IMPORT|EXPORT|ROUTE|\w+(?:[\x20\n,\t\r]|#\/\*.*?\*\/#|#[^\r\n]*[\r\n])*\{|$))/s);
    },
    parseIntoScene (resolve, reject)
    {
@@ -179,14 +185,14 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
       }
       catch (error)
       {
-         throw new Error (this .getError (error));
+         if (DEVELOPMENT)
+            console .error (error);
+
+         throw new Error (this .getError (error), { cause: error });
       }
    },
    getError (error)
    {
-      if (DEVELOPMENT)
-         console .error (error);
-
       const
          string     = error .message,
          unexpected = this .lastIndex === this .input .length ? "Unexpected end of file. " : "";
@@ -335,7 +341,10 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
                }
                catch (error)
                {
-                  throw new Error (this .getError (error));
+                  if (DEVELOPMENT)
+                     console .error (error);
+
+                  throw new Error (this .getError (error), { cause: error });
                }
             })
             .catch (this .reject);
@@ -383,7 +392,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
    {
       let component;
 
-      while (component = this .componentStatement ())
+      while ((component = this .componentStatement ()))
          this .getScene () .updateComponent (component);
    },
    componentStatement ()
@@ -452,7 +461,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
                   }
                   catch (error)
                   {
-                     console .warn (`Parser error at line ${this .lineNumber}: ${error .message}`);
+                     console .warn (`Parser error at line ${this .lineNumber}.`, error);
                      return true;
                   }
                }
@@ -689,11 +698,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
 
             try
             {
-               const localNode = this .getExecutionContext () .getLocalNode (nodeNameId);
-
-               return localNode instanceof X3DImportedNode
-                  ? localNode .getExportedNode ()
-                  : localNode .getValue ();
+               return this .getExecutionContext () .getLocalNode (nodeNameId) .getValue ();
             }
             catch
             {
@@ -855,7 +860,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
 
       let field;
 
-      while (field = this .interfaceDeclaration ())
+      while ((field = this .interfaceDeclaration ()))
          interfaceDeclarations .push (field);
 
       return interfaceDeclarations;
@@ -1055,7 +1060,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
 
       let field;
 
-      while (field = this .externInterfaceDeclaration ())
+      while ((field = this .externInterfaceDeclaration ()))
          externInterfaceDeclarations .push (field);
 
       return externInterfaceDeclarations;
@@ -1085,7 +1090,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
             throw new Error ("Expected a name for field.");
          }
 
-         this .Id ()
+         this .Id ();
 
          throw new Error (`Unknown event or field type: '${this .result [0]}'.`);
       }
@@ -1111,7 +1116,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
             throw new Error ("Expected a name for field.");
          }
 
-         this .Id ()
+         this .Id ();
 
          throw new Error (`Unknown event or field type: '${this .result [0]}'.`);
       }
@@ -1137,7 +1142,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
             throw new Error ("Expected a name for field.");
          }
 
-         this .Id ()
+         this .Id ();
 
          throw new Error (`Unknown event or field type: '${this .result [0]}'.`);
       }
@@ -1163,7 +1168,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
             throw new Error ("Expected a name for field.");
          }
 
-         this .Id ()
+         this .Id ();
 
          throw new Error (`Unknown event or field type: '${this .result [0]}'.`);
       }
@@ -1182,9 +1187,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
       {
          if (this .nodeNameId ())
          {
-            const
-               fromNodeId = this .result [0],
-               fromNode   = this .getExecutionContext () .getLocalNode (fromNodeId);
+            const fromNodeId = this .result [0];
 
             this .comments ();
 
@@ -1200,9 +1203,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
                   {
                      if (this .nodeNameId ())
                      {
-                        const
-                           toNodeId = this .result [0],
-                           toNode   = this .getExecutionContext () .getLocalNode (toNodeId);
+                        const toNodeId = this .result [0];
 
                         this .comments ();
 
@@ -1212,14 +1213,17 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
                            {
                               try
                               {
-                                 const eventInId = this .result [0];
+                                 const
+                                    eventInId = this .result [0],
+                                    fromNode  = this .getExecutionContext () .getLocalNode (fromNodeId),
+                                    toNode    = this .getExecutionContext () .getLocalNode (toNodeId);
 
                                  this .getExecutionContext () .addRoute (fromNode, eventOutId, toNode, eventInId);
                                  return true;
                               }
                               catch (error)
                               {
-                                 console .warn (`Parser error at line ${this .lineNumber}: ${error .message}`);
+                                 console .warn (`Parser error at line ${this .lineNumber}.`, error);
 
                                  return true;
                               }
@@ -1735,7 +1739,9 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
 
       if (Grammar .HTMLColor .parse (this))
       {
-         const color = this .convertColor (this .result [0] .replace (/0x/i, "#"));
+         const color = this .convertColor (this .result [0] .replace (/^0x/i, "#"));
+
+         this .checkColorName (color, this .result [0]);
 
          field .r = color [0];
          field .g = color [1];
@@ -1768,12 +1774,28 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
 
       return false;
    },
+   sfColor: new Fields .SFColor (),
    sfcolorValues (field)
    {
       const array = [ ];
 
-      while (this .double ())
-         array .push (this .value);
+      for (;;)
+      {
+         if (this .double ())
+         {
+            array .push (this .value);
+            continue;
+         }
+
+         // Try parse HTML/CSS color values.
+         if (this .sfcolorValue (this .sfColor))
+         {
+            array .push (... this .sfColor);
+            continue;
+         }
+
+         break;
+      }
 
       field .setValue (array);
 
@@ -1816,7 +1838,9 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
 
       if (Grammar .HTMLColor .parse (this))
       {
-         const color = this .convertColor (this .result [0] .replace (/0x/i, "#"));
+         const color = this .convertColor (this .result [0] .replace (/^0x/i, "#"));
+
+         this .checkColorName (color, this .result [0]);
 
          field .r = color [0];
          field .g = color [1];
@@ -1840,7 +1864,7 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
 
       if (Grammar .OpenBracket .parse (this))
       {
-         this .sfcolorValues (field);
+         this .sfcolorrgbaValues (field);
 
          if (Grammar .CloseBracket .parse (this))
             return true;
@@ -1849,6 +1873,33 @@ Object .assign (Object .setPrototypeOf (VRMLParser .prototype, X3DParser .protot
       }
 
       return false;
+   },
+   sfColorRGBA: new Fields .SFColorRGBA (),
+   sfcolorrgbaValues (field)
+   {
+      const array = [ ];
+
+      for (;;)
+      {
+         if (this .double ())
+         {
+            array .push (this .value);
+            continue;
+         }
+
+         // Try parse HTML/CSS color values.
+         if (this .sfcolorrgbaValue (this .sfColorRGBA))
+         {
+            array .push (... this .sfColorRGBA);
+            continue;
+         }
+
+         break;
+      }
+
+      field .setValue (array);
+
+      return field .length !== 0;
    },
    sfdoubleValue (field)
    {

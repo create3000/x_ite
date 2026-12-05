@@ -48,6 +48,8 @@ Object .assign (Object .setPrototypeOf (MicrophoneSource .prototype, X3DSoundSou
 
          this .mediaStreamAudioSourceNode = new MediaStreamAudioSourceNode (audioContext, { mediaStream });
 
+         this ._elapsedTime = 0;
+
          if (this ._isActive .getValue ())
          {
             if (this ._isPaused .getValue () || !this .getLive () .getValue ())
@@ -116,6 +118,13 @@ Object .assign (Object .setPrototypeOf (MicrophoneSource .prototype, X3DSoundSou
 
       this .mediaStreamAudioSourceNode = null;
       this .restore                    = restore;
+   },
+   set_time ()
+   {
+      if (!this .mediaStreamAudioSourceNode)
+         return;
+
+      this ._elapsedTime = this .getElapsedTime ();
    },
 });
 

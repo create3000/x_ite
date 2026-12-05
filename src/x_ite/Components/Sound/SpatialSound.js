@@ -14,7 +14,7 @@ function SpatialSound (executionContext)
 
    this .addType (X3DConstants .SpatialSound);
 
-   this .addChildObjects (X3DConstants .outputOnly, "traversed", new Fields .SFBool (true));
+   this .addChildObjects (X3DConstants .outputOnly, "traversed", new Fields .SFBool ());
 
    this .setVisibleObject (true);
 
@@ -39,22 +39,26 @@ Object .assign (Object .setPrototypeOf (SpatialSound .prototype, X3DSoundNode .p
       X3DSoundNode .prototype .initialize .call (this);
 
       const
-         audioContext = this .getBrowser () .getAudioContext (),
-         gainNode     = new GainNode (audioContext, { gain: 0 }),
-         pannerNode   = new PannerNode (audioContext);
+         audioContext     = this .getBrowser () .getAudioContext (),
+         gainNode         = new GainNode (audioContext, { gain: 0 }),
+         pannerNode       = new PannerNode (audioContext),
+         soundDestination = new GainNode (audioContext, { gain: 0 });
 
       gainNode .channelCount          = 2;
       gainNode .channelCountMode      = "explicit";
       gainNode .channelInterpretation = "speakers";
 
-      gainNode   .connect (pannerNode);
-      pannerNode .connect (audioContext .destination);
+      gainNode         .connect (pannerNode);
+      pannerNode       .connect (soundDestination);
+      soundDestination .connect (audioContext .destination);
 
-      this .gainNode   = gainNode;
-      this .pannerNode = pannerNode;
+      this .gainNode         = gainNode;
+      this .pannerNode       = pannerNode;
+      this .soundDestination = soundDestination;
 
-      this .getLive () .addInterest ("set_live__", this);
-      this ._traversed .addInterest ("set_live__", this);
+      this .getLive () .addInterest ("set_enabled__", this);
+      this ._traversed .addInterest ("set_enabled__", this);
+      this ._enabled   .addInterest ("set_enabled__", this);
 
       this ._spatialize        .addInterest ("set_spatialize__",        this);
       this ._intensity         .addInterest ("set_intensity__",         this);
@@ -70,7 +74,7 @@ Object .assign (Object .setPrototypeOf (SpatialSound .prototype, X3DSoundNode .p
       this ._rolloffFactor     .addInterest ("set_distanceModel__",     this);
       this ._children          .addInterest ("set_children__",          this);
 
-      this .set_live__ ();
+      this .set_enabled__ ();
       this .set_spatialize__ ();
       this .set_intensity__ ();
       this .set_coneOuterGain__ ();
@@ -82,6 +86,10 @@ Object .assign (Object .setPrototypeOf (SpatialSound .prototype, X3DSoundNode .p
       this .set_enableHRTF__ ();
       this .set_dopplerEnabled__ ();
       this .set_children__ ();
+   },
+   getSoundDestination ()
+   {
+      return this .soundDestination;
    },
    setTraversed (value)
    {
@@ -102,21 +110,27 @@ Object .assign (Object .setPrototypeOf (SpatialSound .prototype, X3DSoundNode .p
    {
       return this .currentTraversed;
    },
-   set_live__ ()
+   set_enabled__ ()
    {
-      this .pannerNode .disconnect ();
+      const
+         browser = this .getBrowser (),
+         active  = this .getLive () .getValue () && this ._traversed .getValue () && this ._enabled .getValue ();
 
-      if (this .getLive () .getValue () && this ._traversed .getValue ())
+      if (active)
       {
          const audioContext = this .getBrowser () .getAudioContext ();
 
-         this .getBrowser () .sensorEvents () .addInterest ("update", this);
+         this .soundDestination .connect (audioContext .destination);
 
-         this .pannerNode .connect (audioContext .destination);
+         browser .addSoundDestination (this);
+         browser .sensorEvents () .addInterest ("update", this);
       }
       else
       {
-         this .getBrowser () .sensorEvents () .removeInterest ("update", this);
+         this .soundDestination .disconnect ();
+
+         browser .removeSoundDestination (this);
+         browser .sensorEvents () .removeInterest ("update", this);
       }
    },
    set_spatialize__ ()
@@ -194,7 +208,7 @@ Object .assign (Object .setPrototypeOf (SpatialSound .prototype, X3DSoundNode .p
 
       for (const child of this ._children)
       {
-         const childNode = X3DCast (X3DConstants .X3DChildNode, child);
+         const childNode = X3DCast (X3DConstants .X3DNode, child);
 
          if (!childNode)
             continue;
@@ -220,6 +234,8 @@ Object .assign (Object .setPrototypeOf (SpatialSound .prototype, X3DSoundNode .p
 
       for (const childNode of this .childNodes)
          childNode .getAudioSource () .connect (this .gainNode);
+
+      this .setVisibleObject (this .childNodes .length);
    },
    update ()
    {

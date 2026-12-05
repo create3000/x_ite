@@ -42,7 +42,7 @@ As a result, it seems like the Examine Viewer treats all the objects in your sce
 
 >**Tricks:**
 - You can spin the camera around an object when in examine mode by dragging and letting go. Click in the scene to stop the spin.
-- Double click an object to move quickly toward it. Double click again to seek toward a different object or point. Hold down the <kbd>Alt-or-Option</kbd> key to move to a certain point.
+- **Double click** an object to move quickly toward it. Double click again to seek toward a different object or point. Hold down the <kbd>Alt-or-Option</kbd> key to move to a certain point rather than the whole object.
 {: .prompt-tip }
 
 ### Viewer Controls
@@ -71,6 +71,10 @@ The other viewer, called the Walk Viewer, lets you navigate through a scene by m
 
 >**Note:** Gravity is always enabled when in Walk Viewer mode. Put a floor under the viewer to prevent falling down.
 {: .prompt-info }
+
+### WASD Controls
+
+A community-developed plugin for X_ITE is available on GitHub that adds WASD navigation controls for exploring 3D scenes. The [X3D Orbital Navigation plugin](https://github.com/npolys/x3d_orbital_nav) provides an alternative way to navigate X3D environments, making it easier to move around scenes using familiar keyboard controls.
 
 ## Fly Viewer
 

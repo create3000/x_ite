@@ -1,9 +1,9 @@
 import X3DBaseNode  from "../../Base/X3DBaseNode.js";
 import X3DConstants from "../../Base/X3DConstants.js";
+import $            from "../../../lib/helper.js";
 import _            from "../../../locale/gettext.js";
 
 const
-   _options  = Symbol (),
    _userMenu = Symbol (),
    _hide     = Symbol ();
 
@@ -22,13 +22,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
 
       const browser = this .getBrowser ();
 
-      this [_options] = {
-         element: browser .getElement (),
-         appendTo: browser .getShadow (),
-         build: this .build .bind (this),
-      };
-
-      this [_options] .element .on ("contextmenu.ContextMenu", event => this .show (event));
+      browser .getElement () .addEventListener ("contextmenu", event => this .show (event));
    },
    getUserMenu ()
    {
@@ -46,7 +40,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
       {
          const menu = $.try (() => this [_userMenu] (this .getBrowser ()), true);
 
-         if ($.isPlainObject (menu))
+         if (menu instanceof Object)
          {
             for (const key in menu)
                userMenu [`user-${key}`] = menu [key];
@@ -62,45 +56,56 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
    show (event)
    {
       const
-         options = this [_options],
-         menu    = options .build (event),
-         level   = 1;
+         root  = this .getBrowser () .getShadow (),
+         menu  = this .build (),
+         level = 1;
 
+      event .preventDefault ();
       this .hide ();
 
-      if (!menu) return;
+      if (!menu)
+         return;
 
       // Layer
 
-      const layer = $("<div></div>")
-         .addClass (["context-menu-layer", menu .className])
-         .appendTo (options .appendTo);
+      const layer = document .createElement ("div");
+
+      layer .classList .add ("context-menu-layer", menu .className);
+
+      layer .addEventListener ("mousedown",   () => this .hide ());
+      layer .addEventListener ("contextmenu", () => this .hide ());
+
+      root .append (layer);
 
       this [_hide] = () =>
       {
          this [_hide] = null;
 
          layer .remove ();
-         ul .children ()
-            .removeClass ("x_ite-private-fade-in-300")
-            .addClass ("x_ite-private-fade-out-300");
 
-         setTimeout (() => ul .remove (), 1000);
+         for (const child of ul .children)
+            child .classList .add ("x_ite-private-hidden");
+
+         setTimeout (() => ul .remove (), 1_000);
 
          return false;
       };
 
       // Menu
 
-      const ul = $("<ul></ul>")
-         .hide ()
-         .addClass (["context-menu-root", "context-menu-list", menu .className])
-         .offset ({ "left": event .pageX, "top": event .pageY })
-         .appendTo (options .appendTo);
+      const ul = document .createElement ("ul");
 
-      $("<div></div>")
-         .addClass ("context-menu-background")
-         .appendTo (ul);
+      ul .classList .add ("context-menu-root", "context-menu-list", menu .className);
+
+      ul .addEventListener ("contextmenu", () => this .hide ());
+
+      root .append (ul);
+
+      const background = document .createElement ("div");
+
+      background .classList .add ("context-menu-background");
+
+      ul .append (background);
 
       for (const k in menu .items)
          ul .append (this .createItem (menu .items [k], "context-menu-root", k, level + 1));
@@ -108,88 +113,86 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
       // Show
       // Must animate children because of blurish background.
 
-      ul .children () .addClass ("x_ite-private-hidden");
-      ul .show ();
-      ul .children ()
-         .removeClass ("x_ite-private-hidden")
-         .addClass ("x_ite-private-fade-in-300");
+      for (const child of ul .children)
+         child .classList .add ("x_ite-private-fade", "x_ite-private-hidden");
+
+      ul .style .display = "block";
+
+      for (const child of ul .children)
+         child .classList .remove ("x_ite-private-hidden");
 
       // Reposition menu if to right or to low.
 
-      ul .offset ({ "left": event .pageX, "top": event .pageY }); // Do it again!
+      this .offset (ul, { left: event .pageX, top: event .pageY });
+      this .offset (ul, { left: event .pageX, top: event .pageY }); // Do it again.
 
-      if (ul .offset () .left - $(document) .scrollLeft () + ul .outerWidth () > $(window) .width ())
-         ul .offset ({ "left":  $(document) .scrollLeft () + Math .max (0, $(window) .width () - ul .outerWidth ()) });
+      const rect = ul .getBoundingClientRect ();
 
-      if (ul .offset () .top - $(document) .scrollTop () + ul .outerHeight () > $(window) .height ())
-         ul .offset ({ "top": $(document) .scrollTop () + Math .max (0, $(window) .height () - ul .outerHeight ()) });
+      if (rect .left + ul .offsetWidth > window .innerWidth)
+         this .offset (ul, { left: window .scrollX + Math .max (0, window .innerWidth - ul .offsetWidth) });
+
+      if (rect .top + ul .offsetHeight > window .innerHeight)
+         this .offset (ul, { top: window .scrollY + Math .max (0, window .innerHeight - ul .offsetHeight) });
 
       // Display submenus on the left or right side.
       // If the submenu is higher than vh, add scrollbars.
 
-      ul .find ("ul") .each ((i, e) =>
+      const parentRect = ul .getBoundingClientRect ();
+
+      for (const submenu of ul .querySelectorAll ("ul"))
       {
-         e = $(e);
+         submenu .style .display = "block";
 
          const
-            width    = e .outerWidth () + ul .outerWidth (),
-            position = ul .offset () .left - $(document) .scrollLeft () + width > $(window) .width () ? "right" : "left";
+            width        = submenu .clientWidth + ul .clientWidth,
+            position     = parentRect .left + width > window .innerWidth ? "right" : "left",
+            windowHeight = (window .visualViewport ?.height ?? window .innerHeight);
 
-         e .children (":first-child") .css ("height", e .innerHeight ());
+         // Background
+         submenu .children [0] .style .height = `${submenu .clientHeight}px`;
 
-         e
-            .css ("width",  e .outerWidth ())
-            .css (position, e .parent () .closest ("ul") .width () - 12);
+         submenu .style [position] = `${ul .clientWidth - 28}px`;
 
-         if (e .outerHeight () >= $(window) .height ())
-            e .css ({ "max-height": "100vh", "overflow-y": "scroll" });
-      });
+         if (submenu .clientHeight >= windowHeight)
+         {
+            submenu .style .top       = `${-submenu .closest ("li") .getBoundingClientRect () .top}px`;
+            submenu .style .maxHeight = "100dvh";
+            submenu .style .overflowY = "scroll";
+         }
+         else
+         {
+            // Submenu goes out of page.
 
-      // If the submenu is higher than vh, reposition it.
+            const bottom = submenu .getBoundingClientRect () .top + submenu .clientHeight - (window .scrollY + windowHeight - 20);
 
-      ul .find ("li") .on ("mouseenter touchstart", event =>
-      {
-         event .stopImmediatePropagation ();
+            if (bottom > 0)
+            {
+               this .offset (submenu, { top: submenu .getBoundingClientRect () .top - bottom });
+            }
+         }
 
-         const
-            t = $(event .target) .closest ("li"),
-            e = t .children ("ul");
-
-         if (!e .length)
-            return;
-
-         e .css ("top", "");
-
-         const bottom = e .offset () .top + e .outerHeight () - $(window) .scrollTop () - $(window) .height ();
-
-         if (bottom > 0)
-            e .offset ({ "top": e .offset () .top - bottom });
-      });
-
-      // Layer
-
-      layer .on ("mousedown contextmenu", () => this .hide ());
-      ul .on ("contextmenu", () => this .hide ());
-
-      return false;
+         submenu .style .display = "";
+      };
    },
    createItem (item, parent, key, level)
    {
-      const li = $("<li></li>") .addClass ("context-menu-item");
+      const li = document .createElement ("li");
+
+      li .classList .add ("context-menu-item");
 
       switch (typeof item)
       {
          case "string":
          {
-            if (item .match (/^-+$/))
-               li .addClass (["context-menu-separator", "context-menu-not-selectable"]);
+            if (/^-+$/ .test (item))
+               li .classList .add ("context-menu-separator", "context-menu-not-selectable");
 
             break;
          }
          case "object":
          {
-            if (item .className)
-               li .addClass (item .className);
+            if (typeof item .className === "string")
+               li .classList .add (... item .className .split (/\s+/) .filter (s => s));
 
             switch (item .type)
             {
@@ -197,26 +200,39 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                case "checkbox":
                {
                   const
-                     label = $("<label></label>") .appendTo (li),
-                     input = $("<input></input>") .appendTo (label);
+                     label = document .createElement ("label"),
+                     input = document .createElement ("input");
 
-                  input
-                     .attr ("type", item .type)
-                     .attr ("name", `context-menu-input-${item .radio || parent}`);
+                  li    .append (label);
+                  label .append (input);
 
-                  $("<span></span>") .text (item .name) .appendTo (label);
+                  input .setAttribute ("type", item .type);
+                  input .setAttribute ("name", `context-menu-input-${item .radio || parent}`);
+
+                  const span = document .createElement ("span");
+
+                  span .textContent = item .name;
+
+                  label .append (span);
 
                   if (item .selected)
-                     input .attr ("checked", "");
+                     input .setAttribute ("checked", "");
 
-                  li .addClass ("context-menu-input");
+                  li .classList .add ("context-menu-input");
+
                   this .addEvents (item, input, false);
                   break;
                }
                default:
                {
                   if (item .name)
-                     $("<span></span>") .text (item .name) .appendTo (li);
+                  {
+                     const span = document .createElement ("span");
+
+                     span .textContent = item .name;
+
+                     li .append (span);
+                  }
 
                   this .addEvents (item, li, true);
                   break;
@@ -229,19 +245,24 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
 
       if (typeof item .items === "object" && level < 3)
       {
-         const ul = $("<ul></ul>")
-            .addClass ("context-menu-list")
-            .css ("z-index", level)
-            .appendTo (li);
+         const ul = document .createElement ("ul");
 
-         $("<div></div>")
-            .addClass ("context-menu-background")
-            .appendTo (ul);
+         ul .classList .add ("context-menu-list");
+
+         ul .style .zIndex = level;
+
+         li .append (ul);
+
+         const background = document .createElement ("div");
+
+         background .classList .add ("context-menu-background");
+
+         ul .append (background);
 
          for (const k in item .items)
             ul .append (this .createItem (item .items [k], key, k, level + 1));
 
-         li .addClass ("context-menu-submenu");
+         li .classList .add ("context-menu-submenu");
       }
 
       return li;
@@ -250,10 +271,10 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
    {
       if (typeof item .callback === "function")
       {
-         element .on ("click", item .callback);
+         element .addEventListener ("click", item .callback);
 
          if (hide)
-            element .on ("click", () => this .hide ());
+            element .addEventListener ("click", () => this .hide ());
       }
 
       if (typeof item .events === "object")
@@ -261,16 +282,29 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
          for (const k in item .events)
          {
             if (typeof item .events [k] === "function")
-               element .on (k, item .events [k]);
+               element .addEventListener (k, item .events [k]);
          }
       }
    },
-   build (event)
+   offset (element, { left, top })
+   {
+		const
+         rect    = element .getBoundingClientRect (),
+         cssTop  = parseFloat (element .style .top)  || 0,
+         cssLeft = parseFloat (element .style .left) || 0;
+
+      if (left !== undefined)
+         element .style .left = `${left - (rect .left + window .scrollX) + cssLeft}px`;
+
+      if (top !== undefined)
+         element .style .top = `${top - (rect .top + window .scrollY) + cssTop}px`;
+	},
+   build ()
    {
       const
          browser    = this .getBrowser (),
          element    = browser .getElement (),
-         fullscreen = document .fullscreenElement === element [0];
+         fullscreen = document .fullscreenElement === element;
 
       if (!browser .getBrowserOption ("ContextMenu"))
          return;
@@ -279,7 +313,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
          className: "x_ite-private-menu",
          items: {
             "title": {
-               name: `${browser .getName ()} Browser v${browser .getVersion ()}`,
+               name: `${browser .getName ()} v${browser .getVersion ()}`,
                className: "context-menu-title context-menu-icon x_ite-private-icon-logo context-menu-not-selectable",
             },
             "separator0": "--------",
@@ -297,32 +331,32 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                name: _("Straighten Horizon"),
                type: "checkbox",
                selected: browser .getBrowserOption ("StraightenHorizon"),
-               callback: (event) =>
+               callback: event =>
                {
-                  const straightenHorizon = $(event .target) .is (":checked");
+                  const straightenHorizon = event .target .checked;
 
                   browser .setBrowserOption ("StraightenHorizon", straightenHorizon);
 
                   if (straightenHorizon)
-                     browser .setDescription (_("Straighten Horizon") + ": " + _("on"));
+                     browser .setDescription (`${_("Straighten Horizon")}: ${_("on")}`);
                   else
-                     browser .setDescription (_("Straighten Horizon") + ": " + _("off"));
+                     browser .setDescription (`${_("Straighten Horizon")}: ${_("off")}`);
                },
             },
             "display-rubberband": {
                name: _("Display Rubberband"),
                type: "checkbox",
                selected: browser .getBrowserOption ("Rubberband"),
-               callback: (event) =>
+               callback: event =>
                {
-                  const rubberband = $(event .target) .is (":checked");
+                  const rubberband = event .target .checked;
 
                   browser .setBrowserOption ("Rubberband", rubberband);
 
                   if (rubberband)
-                     browser .setDescription (_("Rubberband") + ": " + _("on"));
+                     browser .setDescription (`${_("Rubberband")}: ${_("on")}`);
                   else
-                     browser .setDescription (_("Rubberband") + ": " + _("off"));
+                     browser .setDescription (`${_("Rubberband")}: ${_("off")}`);
                },
             },
             "separator1": "--------",
@@ -338,7 +372,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("PrimitiveQuality", "HIGH");
-                        browser .setDescription (_("Primitive Quality") + ": " + _("high"));
+                        browser .setDescription (`${_("Primitive Quality")}: ${_("high")}`);
                      },
                   },
                   "medium": {
@@ -349,7 +383,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("PrimitiveQuality", "MEDIUM");
-                        browser .setDescription (_("Primitive Quality") + ": " + _("medium"));
+                        browser .setDescription (`${_("Primitive Quality")}: ${_("medium")}`);
                      },
                   },
                   "low": {
@@ -360,7 +394,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("PrimitiveQuality", "LOW");
-                        browser .setDescription (_("Primitive Quality") + ": " + _("low"));
+                        browser .setDescription (`${_("Primitive Quality")}: ${_("low")}`);
                      },
                   },
                },
@@ -377,7 +411,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("TextureQuality", "HIGH");
-                        browser .setDescription (_("Texture Quality") + ": " + _("high"));
+                        browser .setDescription (`${_("Texture Quality")}: ${_("high")}`);
                      },
                   },
                   "medium": {
@@ -388,7 +422,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("TextureQuality", "MEDIUM");
-                        browser .setDescription (_("Texture Quality") + ": " + _("medium"));
+                        browser .setDescription (`${_("Texture Quality")}: ${_("medium")}`);
                      },
                   },
                   "low": {
@@ -399,7 +433,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("TextureQuality", "LOW");
-                        browser .setDescription (_("Texture Quality") + ": " + _("low"));
+                        browser .setDescription (`${_("Texture Quality")}: ${_("low")}`);
                      },
                   },
                },
@@ -416,7 +450,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("Shading", "POINT");
-                        browser .setDescription (_("Shading") + ": " + _("Points"));
+                        browser .setDescription (`${_("Shading")}: ${_("Points")}`);
                      },
                   },
                   "wireframe": {
@@ -427,7 +461,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("Shading", "WIREFRAME");
-                        browser .setDescription (_("Shading") + ": " + _("Wireframe"));
+                        browser .setDescription (`${_("Shading")}: ${_("Wireframe")}`);
                      },
                   },
                   "flat": {
@@ -438,7 +472,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("Shading", "FLAT");
-                        browser .setDescription (_("Shading") + ": " + _("Flat"));
+                        browser .setDescription (`${_("Shading")}: ${_("Flat")}`);
                      },
                   },
                   "gouraud": {
@@ -449,7 +483,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("Shading", "GOURAUD");
-                        browser .setDescription (_("Shading") + ": " + _("Gouraud"));
+                        browser .setDescription (`${_("Shading")}: ${_("Gouraud")}`);
                      },
                   },
                   "phong": {
@@ -460,7 +494,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                      callback: () =>
                      {
                         browser .setBrowserOption ("Shading", "PHONG");
-                        browser .setDescription (_("Shading") + ": " + _("Phong"));
+                        browser .setDescription (`${_("Shading")}: ${_("Phong")}`);
                      },
                   },
                },
@@ -478,10 +512,9 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                name: _("Browser Timings"),
                type: "checkbox",
                selected: browser .getBrowserOption ("Timings"),
-               callback: (event) =>
+               callback: event =>
                {
-                  browser .setBrowserOption ("Timings", $(event .target) .is (":checked"));
-                  browser .getSurface () .focus ();
+                  browser .setBrowserOption ("Timings", event .target .checked);
                },
             },
             "fullscreen": {
@@ -492,7 +525,7 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                   if (fullscreen)
                      document .exitFullscreen () .catch (Function .prototype);
                   else
-                     element [0] .requestFullscreen ({ navigationUI: "hide" }) .catch (Function .prototype);
+                     element .requestFullscreen ({ navigationUI: "hide" }) .catch (Function .prototype);
                },
             },
             "separator4": "--------",
@@ -501,137 +534,157 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
                className: "context-menu-icon x_ite-private-icon-world-info",
                callback ()
                {
-                  browser .getShadow () .find (".x_ite-private-world-info") .remove ();
+                  browser .getShadow () .querySelector (".x_ite-private-world-info") ?.remove ();
 
                   const
-                     priv         = browser .getShadow () .find (".x_ite-private-browser"),
-                     overlay      = $("<div></div>") .addClass ("x_ite-private-world-info-overlay") .appendTo (priv),
-                     div          = $("<div></div>") .hide () .addClass (["x_ite-private-world-info", "x_ite-private-hidden"]) .appendTo (overlay),
-                     content      = $("<div></div>"),
+                     priv         = browser .getShadow () .querySelector (".x_ite-private-browser"),
+                     overlay      = document .createElement ("div"),
+                     div          = document .createElement ("div"),
+                     content      = document .createElement ("div"),
                      worldInfos   = browser .getExecutionContext () .getWorldInfos (),
                      worldInfo    = worldInfos .length ? worldInfos [0] : null,
                      hasWorldInfo = worldInfo ?.title .length || worldInfo ?.info .length;
 
-                  const linkify = function ()
+                  overlay .classList .add ("x_ite-private-world-info-overlay");
+                  priv .append (overlay);
+
+                  div .classList .add ("x_ite-private-world-info", "x_ite-private-fade", "x_ite-private-hidden");
+                  overlay .append (div);
+
+                  const buttons = document .createElement ("div");
+
+                  buttons .classList .add ("x_ite-private-world-info-buttons");
+                  div .append (buttons);
+
+                  const linkify = (element, string) =>
                   {
-                     const email = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z0-9]{2,})/ig;
+                     const
+                        email = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z0-9]{2,})/ig,
+                        link  = /(https?:\/\/[-a-zA-Z0-9@:%._+~#=]+\.[a-zA-Z0-9]{2,}\b[-a-zA-Z0-9()@:%_+.~#?&/=]*\b\/?)/ig;
 
-                     const link = /(https?:\/\/[-a-zA-Z0-9@:%._\+~#=]+\.[a-zA-Z0-9]{2,}\b[-a-zA-Z0-9()@:%_\+.~#?&\/=]*\b\/?)/ig;
-
-                     const replaced_text = $(this) .html ()
+                     const replaced_text = string
                         .replace (email, `<a href="mailto:$1" target="_blank">$1</a>`)
                         .replace (link, `<a href="$1" target="_blank">$1</a>`);
 
-                     $(this)
-                        .html (replaced_text)
-                        .find ("a")
-                        .on ("click", event => event .stopPropagation ());
+                     element .innerHTML = replaced_text;
+
+                     for (const a of element .querySelectorAll ("a"))
+                        a .addEventListener ("click", event => event .stopPropagation ());
                   };
 
-                  const buttons = $("<div></div>")
-                     .addClass ("x_ite-private-world-info-buttons")
-                     .appendTo (div);
+                  const worldInfoButton = document .createElement ("button");
 
-                  const worldInfoButton = $("<button></button>")
-                     .addClass ("x_ite-private-browser-button")
-                     .css ("width", "100pt")
-                     .text ("World Info")
-                     .on ("click", event =>
+                  worldInfoButton .classList .add ("x_ite-private-browser-button");
+                  worldInfoButton .style .width = "100pt";
+                  worldInfoButton .textContent = _("World Info");
+                  buttons .append (worldInfoButton);
+
+                  worldInfoButton .addEventListener ("click", event =>
+                  {
+                     event .preventDefault ();
+                     event .stopPropagation ();
+                     event .stopImmediatePropagation ();
+
+                     const
+                        title = worldInfo .title,
+                        info  = worldInfo .info;
+
+                     buttons .querySelector ("button") .classList .remove ("active");
+                     worldInfoButton .classList .add ("active");
+
+                     content .replaceChildren ();
+
+                     const top = document .createElement ("div");
+
+                     top .classList .add ("x_ite-private-world-info-top");
+                     top .textContent = _("World Info");
+                     content .append (top);
+
+                     if (title .length)
                      {
-                        event .preventDefault ();
-                        event .stopPropagation ();
-                        event .stopImmediatePropagation ();
+                        const t = document .createElement ("div");
 
+                        t .classList .add ("x_ite-private-world-info-title");
+                        t .textContent = title;
+
+                        content .append (t);
+                     }
+
+                     for (const line of info)
+                     {
+                        const l = document .createElement ("div");
+
+                        l .classList .add ("x_ite-private-world-info-info");
+
+                        linkify (l, line);
+
+                        content .append (l);
+                     }
+                  });
+
+                  const metaDataButton = document .createElement ("button");
+
+                  metaDataButton .classList .add ("x_ite-private-browser-button");
+                  metaDataButton .style .width = "100pt";
+                  metaDataButton .textContent = _("Metadata");
+                  buttons .append (metaDataButton);
+
+                  metaDataButton .addEventListener ("click", event =>
+                  {
+                     event .preventDefault ();
+                     event .stopPropagation ();
+                     event .stopImmediatePropagation ();
+
+                     buttons .querySelector ("button") .classList .remove ("active");
+                     worldInfoButton .classList .add ("active");
+
+                     content .replaceChildren ();
+
+                     const top = document .createElement ("div");
+
+                     top .classList .add ("x_ite-private-world-info-top");
+                     top .textContent = _("Metadata");
+                     content .append (top);
+
+                     const table = document .createElement ("table");
+
+                     content .append (table);
+
+                     for (const [key, value] of browser .currentScene .getMetaDatas ())
+                     {
                         const
-                           title = worldInfo .title,
-                           info  = worldInfo .info;
+                           tr  = document .createElement ("tr"),
+                           td1 = document .createElement ("td"),
+                           td2 = document .createElement ("td");
 
-                        buttons .find ("button") .removeClass ("active");
-                        worldInfoButton .addClass ("active");
+                        td1 .textContent = `${key}:`;
 
-                        content .empty ();
+                        linkify (td2, value);
 
-                        $("<div></div>")
-                           .addClass ("x_ite-private-world-info-top")
-                           .text ("World Info")
-                           .appendTo (content);
-
-                        if (title .length)
-                        {
-                           $("<div></div>")
-                              .addClass ("x_ite-private-world-info-title")
-                              .text (title)
-                              .appendTo (content);
-                        }
-
-                        for (const line of info)
-                        {
-                           $("<div></div>")
-                              .addClass ("x_ite-private-world-info-info")
-                              .text (line)
-                              .appendTo (content)
-                              .each (linkify);
-                        }
-                     })
-                     .appendTo (buttons);
-
-                  const metaDataButton = $("<button></button>")
-                     .addClass ("x_ite-private-browser-button")
-                     .css ("width", "100pt")
-                     .text ("Metadata")
-                     .on ("click", event =>
-                     {
-                        event .preventDefault ();
-                        event .stopPropagation ();
-                        event .stopImmediatePropagation ();
-
-                        buttons .find ("button") .removeClass ("active");
-                        metaDataButton .addClass ("active");
-
-                        content .empty ();
-
-                        $("<div></div>")
-                           .addClass ("x_ite-private-world-info-top")
-                           .text ("Metadata")
-                           .appendTo (content);
-
-                        const table = $("<table></table>") .appendTo (content);
-
-                        for (const [key, value] of browser .currentScene .getMetaDatas ())
-                        {
-                           const tr = $("<tr></tr>") .appendTo (table);
-
-                           $("<td></td>") .text (key + ":") .appendTo (tr);
-                           $("<td></td>")
-                              .text (value)
-                              .appendTo (tr)
-                              .each (linkify);
-                        }
-
-                     })
-                     .appendTo (buttons);
-
-                  content .appendTo (div);
+                        tr .append (td1, td2);
+                        table .append (tr);
+                     }
+                  });
 
                   if (!hasWorldInfo)
-                     worldInfoButton .hide ();
+                     worldInfoButton .style .display = "none";
 
                   if (!browser .currentScene .getMetaDatas () .length)
-                     metaDataButton .hide ();
+                     metaDataButton .style .display = "none";
 
                   if (hasWorldInfo)
-                     worldInfoButton .trigger ("click");
+                     worldInfoButton .click ();
                   else
-                     metaDataButton .trigger ("click");
+                     metaDataButton .click ();
 
-                  div
-                     .show ()
-                     .removeClass ("x_ite-private-hidden")
-                     .addClass ("x_ite-private-fade-in-300");
+                  div .append (content);
 
-                  overlay .on ("click", () =>
+                  div .classList .remove ("x_ite-private-hidden");
+
+                  overlay .addEventListener ("click", () =>
                   {
-                     div .addClass ("x_ite-private-fade-out-300");
+                     div .classList .add ("x_ite-private-hidden");
+
                      setTimeout (() => overlay .remove (), 300);
                   });
                },
@@ -655,12 +708,12 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
          delete menu .items ["available-viewers"];
       }
 
-      if (!browser .getCurrentViewer () .match (/^(?:EXAMINE|FLY)$/))
+      if (!/^(?:EXAMINE|FLY)$/ .test (browser .getCurrentViewer ()))
       {
          delete menu .items ["straighten-horizon"];
       }
 
-      if (!browser .getCurrentViewer () .match (/^(?:WALK|FLY)$/))
+      if (!/^(?:WALK|FLY)$/ .test (browser .getCurrentViewer ()))
       {
          delete menu .items ["display-rubberband"];
       }
@@ -704,7 +757,6 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
             callback: () =>
             {
                browser .bindViewpoint (browser .getActiveLayer (), viewpoint);
-               browser .getSurface () .focus ();
             },
          };
       }
@@ -731,7 +783,6 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
             {
                browser ._viewer = viewer;
                browser .setDescription (_(this .getViewerName (viewer)));
-               browser .getSurface () .focus ();
             },
          };
       }

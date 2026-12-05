@@ -44,10 +44,12 @@ Object .assign (Object .setPrototypeOf (AudioClip .prototype, X3DSoundSourceNode
    unloadData ()
    {
       this .setMediaElement (null);
+
+      this ._duration_changed = -1;
    },
    loadData ()
    {
-      this .unloadData ();
+      this .setMediaElement (null);
 
       new FileLoader (this, { dataAsString: false }) .loadDocument (this ._url, async (data, fileURL) =>
       {
@@ -65,12 +67,12 @@ Object .assign (Object .setPrototypeOf (AudioClip .prototype, X3DSoundSourceNode
             if (DEVELOPMENT)
             {
                if (fileURL .protocol !== "data:")
-                  console .info (`Done loading audio '${decodeURI (fileURL)}'.`);
+                  console .info (`Done loading ${this .getTypeName ()} '${decodeURI (fileURL)}'.`);
             }
          }
          else
          {
-            throw new Error ("AudioClip: no suitable file type handler found.");
+            throw new Error (`${this .getTypeName ()}: No suitable file handler found.`);
          }
       });
    },

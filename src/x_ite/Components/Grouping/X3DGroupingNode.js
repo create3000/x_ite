@@ -57,10 +57,9 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
 
       this .set_children__ ();
    },
-   addAllowedTypes (... types)
+   setAllowedTypes (types)
    {
-      for (const type of types)
-         this .allowedTypes .add (type);
+      this .allowedTypes = new Set (types);
    },
    getBBox (bbox, shadows)
    {
@@ -149,17 +148,11 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
    {
       for (const childNode of this .childNodes)
       {
-         childNode ._isBoundedObject   .removeInterest ("requestRebuild", this);
-         childNode ._isPointingObject  .removeInterest ("requestRebuild", this);
-         childNode ._isCameraObject    .removeInterest ("requestRebuild", this);
-         childNode ._isPickableObject  .removeInterest ("requestRebuild", this);
-         childNode ._isCollisionObject .removeInterest ("requestRebuild", this);
-         childNode ._isShadowObject    .removeInterest ("requestRebuild", this);
-         childNode ._isVisibleObject   .removeInterest ("requestRebuild", this);
+         childNode ._childFlags .removeInterest ("requestRebuild", this);
 
          if (X3DCast (X3DConstants .X3DBoundedObject, childNode))
          {
-            childNode ._display     .removeInterest ("requestRebuild", this);
+            childNode ._hidden      .removeInterest ("requestRebuild", this);
             childNode ._bboxDisplay .removeInterest ("requestRebuild", this);
          }
       }
@@ -233,13 +226,7 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
             }
             case X3DConstants .X3DChildNode:
             {
-               childNode ._isBoundedObject   .addInterest ("requestRebuild", this);
-               childNode ._isPointingObject  .addInterest ("requestRebuild", this);
-               childNode ._isCameraObject    .addInterest ("requestRebuild", this);
-               childNode ._isPickableObject  .addInterest ("requestRebuild", this);
-               childNode ._isCollisionObject .addInterest ("requestRebuild", this);
-               childNode ._isShadowObject    .addInterest ("requestRebuild", this);
-               childNode ._isVisibleObject   .addInterest ("requestRebuild", this);
+               childNode ._childFlags .addInterest ("requestRebuild", this);
 
                this .childNodes .add (childNode);
 
@@ -269,7 +256,7 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
 
                if (X3DCast (X3DConstants .X3DBoundedObject, childNode))
                {
-                  childNode ._display     .addInterest ("requestRebuild", this);
+                  childNode ._hidden      .addInterest ("requestRebuild", this);
                   childNode ._bboxDisplay .addInterest ("requestRebuild", this);
 
                   if (childNode .isBBoxVisible ())
@@ -330,17 +317,11 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
             }
             case X3DConstants .X3DChildNode:
             {
-               childNode ._isBoundedObject   .removeInterest ("requestRebuild", this);
-               childNode ._isPointingObject  .removeInterest ("requestRebuild", this);
-               childNode ._isCameraObject    .removeInterest ("requestRebuild", this);
-               childNode ._isPickableObject  .removeInterest ("requestRebuild", this);
-               childNode ._isCollisionObject .removeInterest ("requestRebuild", this);
-               childNode ._isShadowObject    .removeInterest ("requestRebuild", this);
-               childNode ._isVisibleObject   .removeInterest ("requestRebuild", this);
+               childNode ._childFlags .removeInterest ("requestRebuild", this);
 
                if (X3DCast (X3DConstants .X3DBoundedObject, childNode))
                {
-                  childNode ._display     .removeInterest ("requestRebuild", this);
+                  childNode ._hidden      .removeInterest ("requestRebuild", this);
                   childNode ._bboxDisplay .removeInterest ("requestRebuild", this);
                }
 
@@ -409,12 +390,19 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
 
             if (pointingDeviceSensorNodes .size)
             {
+               sensors .length = 0;
+
                for (const pointingDeviceSensorNode of pointingDeviceSensorNodes)
-                  pointingDeviceSensorNode .push (renderObject, sensors);
+               {
+                  if (!pointingDeviceSensorNode .push (renderObject, sensors))
+                     return;
+               }
 
                if (sensors .length)
                   renderObject .getSensors () .push (sensors);
             }
+
+            renderObject .getHierarchy () .push (this);
 
             for (const clipPlaneNode of clipPlaneNodes)
                clipPlaneNode .push (renderObject);
@@ -426,12 +414,9 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
                clipPlaneNode .pop (renderObject);
 
             if (sensors .length)
-            {
-               sensors .length = 0;
-
                renderObject .getSensors () .pop ();
-            }
 
+            renderObject .getHierarchy () .pop ();
             return;
          }
          case TraverseType .CAMERA:
@@ -491,8 +476,16 @@ Object .assign (Object .setPrototypeOf (X3DGroupingNode .prototype, X3DChildNode
          }
          case TraverseType .DEPTH:
          {
-            for (const visibleObject of this .visibleObjects)
+            const { clipPlaneNodes, visibleObjects } = this;
+
+            for (const clipPlaneNode of clipPlaneNodes)
+               clipPlaneNode .push (renderObject);
+
+            for (const visibleObject of visibleObjects)
                visibleObject .traverse (type, renderObject);
+
+            for (const clipPlaneNode of clipPlaneNodes)
+               clipPlaneNode .pop (renderObject);
 
             return;
          }

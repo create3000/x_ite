@@ -1,25 +1,28 @@
-import X3DObject            from "../Base/X3DObject.js";
-import SFNodeCache          from "../Fields/SFNodeCache.js";
-import X3DImportedNodeProxy from "../Components/Core/X3DImportedNodeProxy.js";
+import X3DObject               from "../Base/X3DObject.js";
+import SFNodeCache             from "../Fields/SFNodeCache.js";
+import X3DImportedNodeInstance from "../Components/Core/X3DImportedNodeInstance.js";
 
 const
    _executionContext = Symbol (),
    _inlineNode       = Symbol (),
    _exportedName     = Symbol (),
    _importedName     = Symbol (),
-   _description      = Symbol (),
-   _exportedNodes    = Symbol ();
+   _instance         = Symbol (),
+   _description      = Symbol ();
 
 function X3DImportedNode (executionContext, inlineNode, exportedName, importedName, description)
 {
    X3DObject .call (this);
+
+   // Private properties
 
    this [_executionContext] = executionContext;
    this [_inlineNode]       = inlineNode;
    this [_exportedName]     = exportedName;
    this [_importedName]     = importedName;
    this [_description]      = description;
-   this [_exportedNodes]    = executionContext [_exportedNodes] ??= new Map ();
+
+   this .refreshInstance ();
 }
 
 Object .assign (Object .setPrototypeOf (X3DImportedNode .prototype, X3DObject .prototype),
@@ -36,27 +39,7 @@ Object .assign (Object .setPrototypeOf (X3DImportedNode .prototype, X3DObject .p
    {
       return this [_exportedName];
    },
-   getExportedNode (type)
-   {
-      const exportedNode = this [_exportedNodes] .get (this [_importedName]);
-
-      exportedNode ?.setTypeHint (type);
-
-      return exportedNode ?? this .createExportedNode (type);
-   },
-   createExportedNode (type)
-   {
-      const exportedNode = new X3DImportedNodeProxy (this .getExecutionContext (), this [_importedName], type);
-
-      this [_exportedNodes] .set (this [_importedName], exportedNode);
-
-      return exportedNode;
-   },
-   updateExportedNode ()
-   {
-      this [_exportedNodes] .get (this [_importedName]) ?.update ();
-   },
-   getSharedNode ()
+   getExportedNode ()
    {
       const exportedNode = this .getInlineNode () .getInternalScene () .getExportedNodes () .get (this [_exportedName]);
 
@@ -69,18 +52,24 @@ Object .assign (Object .setPrototypeOf (X3DImportedNode .prototype, X3DObject .p
    {
       return this [_importedName];
    },
-   [Symbol .for ("X_ITE.X3DImportedNode.setImportName")] (importedName)
+   setImportName (importedName)
    {
-      const
-         exportedNode  = this .getExportedNode (),
-         exportedNodes = this [_exportedNodes];
-
-      exportedNodes .delete (this [_importedName]);
-      exportedNodes .set (importedName, exportedNode);
+      this [_instance] .setName (importedName);
 
       this [_importedName] = importedName;
+   },
+   getInstance ()
+   {
+      return this [_instance];
+   },
+   refreshInstance ()
+   {
+      if (this [_instance] && !this [_executionContext] .getImportedNodes () .has (this [_importedName]))
+         return;
 
-      exportedNode .setName (importedName);
+      this [_instance] = new X3DImportedNodeInstance (this [_executionContext], this);
+
+      this [_instance] .setup ();
    },
    getDescription ()
    {
@@ -95,9 +84,9 @@ Object .assign (Object .setPrototypeOf (X3DImportedNode .prototype, X3DObject .p
       if (!generator .ExistsNode (this .getInlineNode ()))
          throw new Error ("X3DImportedNode.toVRMLStream: Inline node does not exist.");
 
-      generator .AddRouteNode (this);
+      generator .AddRouteNode (this .getInstance ());
 
-      const importedName = generator .ImportedName (this);
+      const importedName = generator .ImportedName (this .getInstance ());
 
       generator .Indent ();
       generator .string += "IMPORT";
@@ -129,9 +118,9 @@ Object .assign (Object .setPrototypeOf (X3DImportedNode .prototype, X3DObject .p
       if (!generator .ExistsNode (this .getInlineNode ()))
          throw new Error ("X3DImportedNode.toXMLStream: Inline node does not exist.");
 
-      generator .AddRouteNode (this);
+      generator .AddRouteNode (this .getInstance ());
 
-      const importedName = generator .ImportedName (this);
+      const importedName = generator .ImportedName (this .getInstance ());
 
       generator .openTag ("IMPORT");
       generator .attribute ("inlineDEF",   generator .Name (this .getInlineNode ()));
@@ -153,12 +142,12 @@ Object .assign (Object .setPrototypeOf (X3DImportedNode .prototype, X3DObject .p
       generator .TidyBreak ();
       generator .Indent ();
 
-      generator .AddRouteNode (this);
+      generator .AddRouteNode (this .getInstance ());
       generator .beginObject ("IMPORT", false, true);
       generator .stringProperty ("@inlineDEF",   generator .Name (this .getInlineNode ()), false);
       generator .stringProperty ("@importedDEF", this .getExportedName ());
 
-      const importedName = generator .ImportedName (this);
+      const importedName = generator .ImportedName (this .getInstance ());
 
       if (importedName !== this .getExportedName ())
          generator .stringProperty ("@AS", importedName);
@@ -171,20 +160,9 @@ Object .assign (Object .setPrototypeOf (X3DImportedNode .prototype, X3DObject .p
    },
    dispose ()
    {
-      for (const route of Array .from (this [_executionContext] .getRoutes ()))
-      {
-         if (route .getSourceNode () === this)
-         {
-            this [_executionContext] .deleteRoute (route);
-            continue;
-         }
+      this [_executionContext] .removeImportedNode (this [_importedName]);
 
-         if (route .getDestinationNode () === this)
-         {
-            this [_executionContext] .deleteRoute (route);
-            continue;
-         }
-      }
+      this .instance .dispose ();
 
       X3DObject .prototype .dispose .call (this);
    },
@@ -219,6 +197,14 @@ Object .defineProperties (X3DImportedNode .prototype,
    importedName:
    {
       get: X3DImportedNode .prototype .getImportedName,
+      enumerable: true,
+   },
+   instance:
+   {
+      get ()
+      {
+         return SFNodeCache .get (this .getInstance ());
+      },
       enumerable: true,
    },
    description:

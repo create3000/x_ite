@@ -14,7 +14,7 @@ const
 
 const handler =
 {
-   get (target, key, receiver)
+   get (target, key)
    {
       if (typeof key === "string")
       {
@@ -44,9 +44,9 @@ const handler =
          }
       }
 
-      return Reflect .get (target, key, receiver);
+      return Reflect .get (target, key);
    },
-   set (target, key, value, receiver)
+   set (target, key, value)
    {
       if (typeof key === "string")
       {
@@ -81,7 +81,7 @@ const handler =
          }
       }
 
-      return Reflect .set (target, key, value, receiver);
+      return Reflect .set (target, key, value);
    },
    has (target, key)
    {
@@ -115,11 +115,23 @@ const handler =
          if (Number .isInteger (index) && index >= 0)
          {
             if (index < target [_length])
-               return Object .getOwnPropertyDescriptor (target .getValue (), key);
+               return Reflect .getOwnPropertyDescriptor (target .getValue (), key);
          }
       }
 
       return Reflect .getOwnPropertyDescriptor (target, key);
+   },
+};
+
+const properties = {
+   length: {
+      get () { return this [_length]; },
+      set (value)
+      {
+         const target = this [_target];
+
+         target .resize (value, target .getSingleValue ());
+      },
    },
 };
 
@@ -128,6 +140,8 @@ function X3DTypedArrayField (values)
    const proxy = new Proxy (this, handler);
 
    X3DArrayField .call (this, new (this .getArrayType ()) (16));
+
+   Object .defineProperties (this, properties);
 
    this [_target] = this;
    this [_proxy]  = proxy;
@@ -229,9 +243,8 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
    set (otherArray /* value of field */, l /* length of field */)
    {
       const
-         target      = this [_target],
-         components  = target .getComponents (),
-         length      = target [_length];
+         target     = this [_target],
+         components = target .getComponents ();
 
       let
          array       = target .getValue (),
@@ -253,16 +266,10 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
          array = target [_grow] (otherArray .length);
 
          array .set (otherArray);
-
-         if (rest)
-            array .fill (0, otherLength * components, otherLength * components + rest);
       }
       else
       {
          array .set (otherArray);
-
-         if (otherLength < length)
-            array .fill (0, otherLength * components, length * components);
       }
 
       target [_length] = otherLength;
@@ -353,7 +360,6 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
          }
 
          array .copyWithin (0, components, length * components);
-         array .fill (0, components * newLength, length * components);
 
          target [_length] = newLength;
 
@@ -425,8 +431,6 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
 
             value = new valueType (... tmp);
          }
-
-         array .fill (0, newLength * components, length * components);
 
          target [_length] = newLength;
 
@@ -518,7 +522,6 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
       last  *= components;
 
       array .copyWithin (first, last, length * components);
-      array .fill (0, newLength * components, length * components);
 
       target [_length] = newLength;
 
@@ -545,8 +548,6 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
 
       if (newLength < length)
       {
-         array .fill (0, newLength * components, length * components);
-
          if (components > 1)
             target [_cache] .length = newLength;
 
@@ -557,7 +558,9 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
       {
          array = target [_grow] (newLength * components);
 
-         if (value !== undefined)
+         if (value === undefined)
+            array .fill (0, length * components, newLength * components);
+         else
             this [_fill] (value, length, newLength);
 
          if (!silently)
@@ -576,14 +579,29 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
          return array;
 
       const
-         maxLength = Algorithm .nextPowerOfTwo (length),
-         newArray  = new (target .getArrayType ()) (maxLength);
+         arrayType = target .getArrayType (),
+         buffer    = array .buffer;
 
-      newArray .set (array);
+      if (length <= buffer .byteLength / arrayType .BYTES_PER_ELEMENT)
+      {
+         const newArray = new arrayType (buffer);
 
-      X3DArrayField .prototype .set .call (target, newArray);
+         X3DArrayField .prototype .set .call (target, newArray);
 
-      return newArray;
+         return newArray;
+      }
+      else
+      {
+         const
+            nextLength = Algorithm .nextPowerOfTwo (length),
+            newArray   = new arrayType (nextLength);
+
+         newArray .set (array);
+
+         X3DArrayField .prototype .set .call (target, newArray);
+
+         return newArray;
+      }
    },
    shrinkToFit ()
    {
@@ -632,13 +650,13 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
          valueType  = target .getValueType ();
 
       if (components === 1)
-         return Array .from (array, value => valueType (value));
+         return Array .from (array, valueType);
 
       return Array .from (array);
    },
    flatMap (... args)
    {
-      return this .map (...args) .flat ();
+      return this .map (... args) .flat ();
    },
    [_fill] (value, start = 0, end = this .length)
    {
@@ -649,7 +667,7 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
          components = target .getComponents ();
 
       if (-length <= start && start < 0)
-         start = start + length;
+         start += length;
 
       if (start < -length)
          start = 0;
@@ -658,7 +676,7 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
          return;
 
       if (-length <= end && end < 0)
-         end = end + length;
+         end += length;
 
       if (end < -length)
          end = 0;
@@ -772,7 +790,7 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
 
          const cmp = compareFn
             ? (a, b) => compareFn (valueType (a), valueType (b))
-            : Algorithm .cmp;
+            : undefined;
 
          target .set (array .subarray (0, length) .sort (cmp));
       }
@@ -1039,17 +1057,6 @@ Object .assign (Object .setPrototypeOf (X3DTypedArrayField .prototype, X3DArrayF
 
 for (const key of Object .keys (X3DTypedArrayField .prototype))
    Object .defineProperty (X3DTypedArrayField .prototype, key, { enumerable: false });
-
-Object .defineProperty (X3DTypedArrayField .prototype, "length",
-{
-   get () { return this [_length]; },
-   set (value)
-   {
-      const target = this [_target];
-
-      target .resize (value, target .getSingleValue ());
-   },
-});
 
 // Getter/Setter functions to reference a value for a given index.
 

@@ -1,15 +1,18 @@
 import PeriodicWave from "../../Components/Sound/PeriodicWave.js";
+import Algorithm    from "../../../standard/Math/Algorithm.js";
 import _            from "../../../locale/gettext.js";
 
 const
-   _audioElements       = Symbol (),
    _audioContext        = Symbol (),
+   _soundDestinationNodes          = Symbol (),
+   _audioElements       = Symbol (),
    _defaultPeriodicWave = Symbol (),
    _noSoundButton       = Symbol (),
    _noSoundButtonId     = Symbol ();
 
 function X3DSoundContext ()
 {
+   this [_soundDestinationNodes]    = new Set ();
    this [_audioElements] = new Map ();
 }
 
@@ -17,8 +20,6 @@ Object .assign (X3DSoundContext .prototype,
 {
    initialize ()
    {
-      const id = `X3DSoundContext-${this .getId ()}`;
-
       const events = [
          "blur",
          "click",
@@ -29,15 +30,14 @@ Object .assign (X3DSoundContext .prototype,
          "keyup",
          "mousedown",
          "mouseup",
-         "mousewheel",
          "pointerup",
          "touchend",
-         "touchmove",
          "touchstart",
-      ]
-      .map (event => `${event}.${id}`);
+         "wheel",
+      ];
 
-      this .getCanvas () .on (events .join (" "), () => this .startAudioElements ());
+      for (const event of events)
+         this .getCanvas () .addEventListener (event, () => this .startAudioElements ());
    },
    getAudioContext ()
    {
@@ -50,18 +50,27 @@ Object .assign (X3DSoundContext .prototype,
          return audioContext;
       })();
    },
-   getDefaultPeriodicWave ()
+   addSoundDestination (soundDestinationNode)
    {
-      return this [_defaultPeriodicWave] ??= (() =>
-      {
-         const defaultPeriodicWave = new PeriodicWave (this .getPrivateScene ());
+      const gain = !this .getBrowserOption ("Mute") * Algorithm .clamp (this .getBrowserOption ("SoundIntensity"), 0, 1);
 
-         defaultPeriodicWave .setup ();
+      soundDestinationNode .getSoundDestination () .gain .value = gain;
 
-         return defaultPeriodicWave;
-      })();
+      this [_soundDestinationNodes] .add (soundDestinationNode);
+
+      this .getRenderingProperties () ._SoundDestinations = this [_soundDestinationNodes] .size;
    },
-   startAudioElement (audioElement, functionName = "play", sound = true)
+   removeSoundDestination (soundDestinationNode)
+   {
+      this [_soundDestinationNodes] .delete (soundDestinationNode);
+
+      this .getRenderingProperties () ._SoundDestinations = this [_soundDestinationNodes] .size;
+   },
+   getSoundDestinations ()
+   {
+      return this [_soundDestinationNodes];
+   },
+   startAudioElement (audioElement, functionName = "play")
    {
       if (!audioElement)
          return;
@@ -97,33 +106,43 @@ Object .assign (X3DSoundContext .prototype,
 
       this [_noSoundButtonId] = setTimeout (async () =>
       {
-         this [_noSoundButton] ??= $("<div></div>")
-            .attr ("part", "no-sound-button")
-            .attr ("title", _("Activate sound."))
-            .addClass (["x_ite-private-no-sound-button", "x_ite-private-button"])
-            .on ("mouseup touchend", () => this .startAudioElements ())
-            .appendTo (this .getSurface () .find (".x_ite-private-buttons"));
+         this [_noSoundButton] ??= (() =>
+         {
+            const
+               noSoundButton      = document .createElement ("div"),
+               startAudioElements = () => this .startAudioElements ();
 
-         const
-            count = !!this [_audioElements] .size,
-            fade  = count ? "x_ite-private-fade-in-300" : "x_ite-private-fade-out-300";
+            noSoundButton .classList .add ("x_ite-private-no-sound-button", "x_ite-private-button", "x_ite-private-fade");
+            noSoundButton .part ?.add ("no-sound-button");
+
+            noSoundButton .title      = _("Activate sound.");
+            noSoundButton .onmouseup  = startAudioElements;
+            noSoundButton .ontouchend = startAudioElements;
+
+            this .getSurface () .querySelector (".x_ite-private-buttons") .append (noSoundButton);
+
+            return noSoundButton;
+         })();
+
+         const count = !! this [_audioElements] .size;
 
          if (count)
-            this [_noSoundButton] .show ();
-
-         this [_noSoundButton] .addClass (fade);
-
-         await $.sleep (400);
-
-         this [_noSoundButton] .removeClass (fade);
-
-         if (count !== !!this [_audioElements] .size)
-            return;
-
-         if (!count)
-            this [_noSoundButton] .hide ();
+            this [_noSoundButton] .classList .remove ("x_ite-private-hidden");
+         else
+            this [_noSoundButton] .classList .add ("x_ite-private-hidden");
       },
       200);
+   },
+   getDefaultPeriodicWave ()
+   {
+      return this [_defaultPeriodicWave] ??= (() =>
+      {
+         const defaultPeriodicWave = new PeriodicWave (this .getPrivateScene ());
+
+         defaultPeriodicWave .setup ();
+
+         return defaultPeriodicWave;
+      })();
    },
 });
 

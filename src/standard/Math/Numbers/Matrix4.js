@@ -1,6 +1,5 @@
 import Vector3             from "./Vector3.js";
 import Vector4             from "./Vector4.js";
-import Quaternion          from "./Quaternion.js";
 import Rotation4           from "./Rotation4.js";
 import Matrix3             from "./Matrix3.js";
 import eigen_decomposition from "../Algorithms/eigen_decomposition.js";
@@ -158,43 +157,6 @@ Object .assign (Matrix4 .prototype,
          return this;
       };
    })(),
-   setRotation (rotation)
-   {
-      return this .setQuaternion (rotation .getQuaternion (q));
-   },
-   setQuaternion (quaternion)
-   {
-      const
-         { x, y, z, w } = quaternion,
-         yy = y * y,
-         zz = z * z,
-         xy = x * y,
-         zw = z * w,
-         xz = x * z,
-         yw = y * w,
-         xx = x * x,
-         yz = y * z,
-         xw = x * w;
-
-      this [0]  = 1 - 2 * (yy + zz);
-      this [1]  = 2 * (xy + zw);
-      this [2]  = 2 * (xz - yw);
-      this [3]  = 0;
-      this [4]  = 2 * (xy - zw);
-      this [5]  = 1 - 2 * (zz + xx);
-      this [6]  = 2 * (yz + xw);
-      this [7]  = 0;
-      this [8]  = 2 * (xz + yw);
-      this [9]  = 2 * (yz - xw);
-      this [10] = 1 - 2 * (yy + xx);
-      this [11] = 0;
-      this [12] = 0;
-      this [13] = 0;
-      this [14] = 0;
-      this [15] = 1;
-
-      return this;
-   },
    factor: (() =>
    {
       const
@@ -353,28 +315,28 @@ Object .assign (Matrix4 .prototype,
          12: a12, 13: a13, 14: a14, 15: a15
       } = this;
 
-      var { 0: b0, 1: b1, 2: b2, 3: b3 } = matrix;
+      let { 0: b0, 1: b1, 2: b2, 3: b3 } = matrix;
 
       this [ 0] = a00 * b0 + a04 * b1 + a08 * b2 + a12 * b3;
       this [ 1] = a01 * b0 + a05 * b1 + a09 * b2 + a13 * b3;
       this [ 2] = a02 * b0 + a06 * b1 + a10 * b2 + a14 * b3;
       this [ 3] = a03 * b0 + a07 * b1 + a11 * b2 + a15 * b3;
 
-      var { 4: b0, 5: b1, 6: b2, 7: b3 } = matrix;
+      ({ 4: b0, 5: b1, 6: b2, 7: b3 } = matrix);
 
       this [ 4] = a00 * b0 + a04 * b1 + a08 * b2 + a12 * b3;
       this [ 5] = a01 * b0 + a05 * b1 + a09 * b2 + a13 * b3;
       this [ 6] = a02 * b0 + a06 * b1 + a10 * b2 + a14 * b3;
       this [ 7] = a03 * b0 + a07 * b1 + a11 * b2 + a15 * b3;
 
-      var { 8: b0, 9: b1, 10: b2, 11: b3 } = matrix;
+      ({ 8: b0, 9: b1, 10: b2, 11: b3 } = matrix);
 
       this [ 8] = a00 * b0 + a04 * b1 + a08 * b2 + a12 * b3;
       this [ 9] = a01 * b0 + a05 * b1 + a09 * b2 + a13 * b3;
       this [10] = a02 * b0 + a06 * b1 + a10 * b2 + a14 * b3;
       this [11] = a03 * b0 + a07 * b1 + a11 * b2 + a15 * b3;
 
-      var { 12: b0, 13: b1, 14: b2, 15: b3 } = matrix;
+      ({ 12: b0, 13: b1, 14: b2, 15: b3 } = matrix);
 
       this [12] = a00 * b0 + a04 * b1 + a08 * b2 + a12 * b3;
       this [13] = a01 * b0 + a05 * b1 + a09 * b2 + a13 * b3;
@@ -394,28 +356,28 @@ Object .assign (Matrix4 .prototype,
          12: b12, 13: b13, 14: b14, 15: b15
       } = matrix;
 
-      var { 0: a0, 1: a1, 2: a2, 3: a3 } = this;
+      let { 0: a0, 1: a1, 2: a2, 3: a3 } = this;
 
       this [ 0] = a0 * b00 + a1 * b04 + a2 * b08 + a3 * b12;
       this [ 1] = a0 * b01 + a1 * b05 + a2 * b09 + a3 * b13;
       this [ 2] = a0 * b02 + a1 * b06 + a2 * b10 + a3 * b14;
       this [ 3] = a0 * b03 + a1 * b07 + a2 * b11 + a3 * b15;
 
-      var { 4: a0, 5: a1, 6: a2, 7: a3 } = this;
+      ({ 4: a0, 5: a1, 6: a2, 7: a3 } = this);
 
       this [ 4] = a0 * b00 + a1 * b04 + a2 * b08 + a3 * b12;
       this [ 5] = a0 * b01 + a1 * b05 + a2 * b09 + a3 * b13;
       this [ 6] = a0 * b02 + a1 * b06 + a2 * b10 + a3 * b14;
       this [ 7] = a0 * b03 + a1 * b07 + a2 * b11 + a3 * b15;
 
-      var { 8: a0, 9: a1, 10: a2, 11: a3 } = this;
+      ({ 8: a0, 9: a1, 10: a2, 11: a3 } = this);
 
       this [ 8] = a0 * b00 + a1 * b04 + a2 * b08 + a3 * b12;
       this [ 9] = a0 * b01 + a1 * b05 + a2 * b09 + a3 * b13;
       this [10] = a0 * b02 + a1 * b06 + a2 * b10 + a3 * b14;
       this [11] = a0 * b03 + a1 * b07 + a2 * b11 + a3 * b15;
 
-      var { 12: a0, 13: a1, 14: a2, 15: a3 } = this;
+      ({ 12: a0, 13: a1, 14: a2, 15: a3 } = this);
 
       this [12] = a0 * b00 + a1 * b04 + a2 * b08 + a3 * b12;
       this [13] = a0 * b01 + a1 * b05 + a2 * b09 + a3 * b13;
@@ -438,7 +400,7 @@ Object .assign (Matrix4 .prototype,
 
          return vector;
       }
-      else
+      else // vector .length === 4
       {
          const { x, y, z, w } = vector;
 
@@ -464,7 +426,7 @@ Object .assign (Matrix4 .prototype,
 
          return vector;
       }
-      else
+      else // vector .length === 4
       {
          const { x, y, z, w } = vector;
 
@@ -508,7 +470,7 @@ Object .assign (Matrix4 .prototype,
    },
    rotate (rotation)
    {
-      return this .multLeft (m .setQuaternion (rotation .getQuaternion (q)));
+      return this .multLeft (rotation .getMatrix (m));
    },
    scale (scale)
    {
@@ -634,24 +596,16 @@ Object .assign (Matrix4,
 {
    ZERO: Object .freeze (new Matrix4 (0)),
    IDENTITY: Object .freeze (new Matrix4 ()),
-   fromTransform (translation, rotation, scale, scaleOrientation, center)
-   {
-      return Object .create (this .prototype) .setTransform (translation, rotation, scale, scaleOrientation, center);
-   },
-   fromRotation (rotation)
-   {
-      return Object .create (this .prototype) .setQuaternion (rotation .getQuaternion (q));
-   },
-   fromQuaternion (quaternion)
-   {
-      return Object .create (this .prototype) .setQuaternion (quaternion);
-   },
    fromMatrix3 (matrix)
    {
       return new Matrix4 (matrix [0], matrix [1], 0, 0,
                           matrix [3], matrix [4], 0, 0,
                           0, 0, 1, 0,
                           matrix [6], matrix [7], 0, 1);
+   },
+   fromRotation (rotation)
+   {
+      return rotation .getMatrix (Object .create (this .prototype));
    },
    fromSubMatrix (matrix)
    {
@@ -660,10 +614,12 @@ Object .assign (Matrix4,
                           matrix [6], matrix [7], matrix [8], 0,
                           0, 0, 0, 1);
    },
+   fromTransform (translation, rotation, scale, scaleOrientation, center)
+   {
+      return Object .create (this .prototype) .setTransform (translation, rotation, scale, scaleOrientation, center);
+   },
 });
 
-const
-   q = new Quaternion (),
-   m = new Matrix4 ();
+const m = new Matrix4 ();
 
 export default Matrix4;

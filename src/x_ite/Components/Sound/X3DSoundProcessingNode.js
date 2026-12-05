@@ -103,6 +103,7 @@ Object .assign (Object .setPrototypeOf (X3DSoundProcessingNode .prototype, X3DSo
       const channelCountModes = new Map ([
          ["MAX",         "max"],
          ["CLAMPED-MAX", "clamped-max"],
+         ["CLAMPED_MAX", "clamped-max"],
          ["EXPLICIT",    "explicit"],
       ]);
 
@@ -164,6 +165,10 @@ Object .assign (Object .setPrototypeOf (X3DSoundProcessingNode .prototype, X3DSo
 
       for (const childNode of this .childNodes)
          childNode .getAudioSource () .connect (this .audioDestination);
+   },
+   set_start ()
+   {
+      this ._elapsedTime = 0;
    },
    set_time ()
    {

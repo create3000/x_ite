@@ -85,40 +85,22 @@ Object .assign (Vector2 .prototype,
       this .y = 1 / this .y;
       return this;
    },
-   lerp ({ x: dX, y: dY }, t)
+   lerp ({ x, y }, t)
    {
-      const { x, y } = this;
-
-      this .x = x + t * (dX - x);
-      this .y = y + t * (dY - y);
+      this .x += t * (x - this .x);
+      this .y += t * (y - this .y);
       return this;
    },
-   max (... args)
+   max ({ x, y })
    {
-      let { x, y } = this;
-
-      for (const { x: argX, y: argY } of args)
-      {
-         x = Math .max (x, argX);
-         y = Math .max (y, argY);
-      }
-
-      this .x = x;
-      this .y = y;
+      this .x = Math .max (this .x, x);
+      this .y = Math .max (this .y, y);
       return this;
    },
-   min (... args)
+   min ({ x, y })
    {
-      let { x, y } = this;
-
-      for (const { x: argX, y: argY } of args)
-      {
-         x = Math .min (x, argX);
-         y = Math .min (y, argY);
-      }
-
-      this .x = x;
-      this .y = y;
+      this .x = Math .min (this .x, x);
+      this .y = Math .min (this .y, y);
       return this;
    },
    multiply (value)

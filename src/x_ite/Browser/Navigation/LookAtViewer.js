@@ -4,15 +4,14 @@ import OrientationChaser from "../../Components/Followers/OrientationChaser.js";
 import Vector2           from "../../../standard/Math/Numbers/Vector2.js";
 import Vector3           from "../../../standard/Math/Numbers/Vector3.js";
 import Rotation4         from "../../../standard/Math/Numbers/Rotation4.js";
-
-void (typeof jquery_mousewheel); // import plugin
-
-const macOS = /Mac OS X/i .test (navigator .userAgent)
+import $                 from "../../../lib/helper.js";
 
 const
-   SCROLL_FACTOR = macOS ? 1 / 120 : 1 / 20,
+   SLOW_SCROLL   = /Mac OS X|OculusBrowser/i .test (navigator .userAgent),
+   SCROLL_FACTOR = SLOW_SCROLL ? 1 / 120 : 1 / 20,
    MOVE_TIME     = 0.3,
-   ROTATE_TIME   = 0.3;
+   ROTATE_TIME   = 0.3,
+   DBL_TAP_TIME  = 0.4;
 
 function LookAtViewer (executionContext, navigationInfo)
 {
@@ -25,7 +24,6 @@ function LookAtViewer (executionContext, navigationInfo)
    this .touch1                 = new Vector2 ();
    this .touch2                 = new Vector2 ();
    this .tapStart               = 0;
-   this .dblTapInterval         = 0.4;
 
    this .positionChaser         = new PositionChaser (executionContext);
    this .centerOfRotationChaser = new PositionChaser (executionContext);
@@ -40,17 +38,17 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
 
       const
          browser = this .getBrowser (),
-         element = browser .getSurface ();
+         surface = browser .getSurface ();
 
       // Bind pointing device events.
 
-      element .on ("mousedown.LookAtViewer",  this .mousedown  .bind (this));
-      element .on ("mouseup.LookAtViewer",    this .mouseup    .bind (this));
-      element .on ("dblclick.LookAtViewer",   this .dblclick   .bind (this));
-      element .on ("mousewheel.LookAtViewer", this .mousewheel .bind (this));
+      $.on (this, surface, "mousedown", event => this .mousedown (event));
+      $.on (this, surface, "mouseup",   event => this .mouseup   (event));
+      $.on (this, surface, "dblclick",  event => this .dblclick  (event));
+      $.on (this, surface, "wheel",     event => this .wheel     (event));
 
-      element .on ("touchstart.LookAtViewer", this .touchstart .bind (this));
-      element .on ("touchend.LookAtViewer",   this .touchend   .bind (this));
+      $.on (this, surface, "touchstart", event => this .touchstart (event));
+      $.on (this, surface, "touchend",   event => this .touchend   (event));
 
       // Setup chaser.
 
@@ -85,10 +83,10 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
 
             this .button = event .button;
 
-            $(document) .on ("mouseup.LookAtViewer"   + this .getId (), this .mouseup   .bind (this));
-            $(document) .on ("mousemove.LookAtViewer" + this .getId (), this .mousemove .bind (this));
-            $(document) .on ("touchend.LookAtViewer"  + this .getId (), this .mouseup   .bind (this));
-            $(document) .on ("touchmove.LookAtViewer" + this .getId (), this .touchmove .bind (this));
+            $.on (this, document, "mouseup",   event => this .mouseup   (event));
+            $.on (this, document, "mousemove", event => this .mousemove (event));
+            $.on (this, document, "touchend",  event => this .touchend  (event));
+            $.on (this, document, "touchmove", event => this .touchmove (event));
 
             this .getActiveViewpoint () .transitionStop ();
             this .trackballProjectToSphere (x, y, this .fromVector);
@@ -103,24 +101,19 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
       if (event .button !== this .button)
          return;
 
+      // Stop event propagation.
+
+      event .preventDefault ();
+
+      // Disable all.
+
       this .button = -1;
 
-      $(document) .off (".LookAtViewer" + this .getId ());
+      $.off (this, document);
 
-      switch (event .button)
-      {
-         case 0:
-         {
-            // Stop event propagation.
+      this .getBrowser () .setCursor ("DEFAULT");
 
-            event .preventDefault ();
-
-            // Look around.
-
-            this ._isActive = false;
-            break;
-         }
-      }
+      this ._isActive = false;
    },
    dblclick (event)
    {
@@ -130,18 +123,29 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
 
       // Look at.
 
-      const { x, y } = this .getBrowser () .getPointerFromEvent (event);
+      const browser = this .getBrowser ();
+
+      if (!browser .getHit () .dblclick)
+         return;
+
+      const { x, y } = browser .getPointerFromEvent (event);
 
       this .disconnect ();
-      this .lookAtPoint (x, y, this .getStraightenHorizon ());
+
+      if (browser .getAltKey ())
+         this .lookAtPoint (x, y, this .getStraightenHorizon ());
+      else
+         this .lookAtBBox (x, y, this .getStraightenHorizon ());
    },
    mousemove (event)
    {
-      this .getBrowser () .addBrowserEvent ();
+      const browser = this .getBrowser ();
+
+      browser .addBrowserEvent ();
 
       this .event = event;
 
-      const { x, y } = this .getBrowser () .getPointerFromEvent (event);
+      const { x, y } = browser .getPointerFromEvent (event);
 
       switch (this .button)
       {
@@ -161,7 +165,7 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
          }
       }
    },
-   mousewheel: (() =>
+   wheel: (() =>
    {
       const
          step        = new Vector3 (),
@@ -187,22 +191,26 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
          this .getDistanceToCenter (step) .multiply (event .zoomFactor || SCROLL_FACTOR),
          viewpoint .getUserOrientation () .multVecRot (translation .set (0, 0, step .norm ()));
 
-         if (event .deltaY > 0)
+         if (event .deltaY < 0)
             this .addMove (translation .negate (), Vector3 .ZERO);
 
-         else if (event .deltaY < 0)
+         else if (event .deltaY > 0)
             this .addMove (translation, Vector3 .ZERO);
       };
    })(),
    touchstart (event)
    {
-      const touches = event .originalEvent .touches;
+      event = this .getBrowser () .copyEvent (event);
+
+      const touches = event .touches;
 
       switch (touches .length)
       {
          case 1:
          {
             // Start move (button 0).
+
+            event .preventDefault ();
 
             this .touch1 .set (touches [0] .pageX, touches [0] .pageY);
             break;
@@ -227,8 +235,10 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
             this .touch2 .set (touches [1] .pageX, touches [1] .pageY);
             break;
          }
-         case 3:
+         default:
          {
+            // End move (button 1).
+
             this .touchend (event);
             break;
          }
@@ -236,28 +246,26 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
    },
    touchend (event)
    {
-      switch (this .button)
-      {
-         case 0:
-         {
-            // End look around (button 0).
-            this .mouseup (event);
-            break;
-         }
-      }
+      event = this .getBrowser () .copyEvent (event);
+
+      // End look around (button 0).
+
+      event .button = 0;
+
+      this .mouseup (event);
 
       // Start dblclick (button 0).
 
-      if (Date .now () - this .tapStart < this .dblTapInterval)
+      if (Date .now () / 1_000 - this .tapStart < DBL_TAP_TIME)
       {
-         event .button = 1;
+         event .button = 0;
          event .pageX  = this .touch1 .x;
          event .pageY  = this .touch1 .y;
 
          this .dblclick (event);
       }
 
-      this .tapStart = Date .now ();
+      this .tapStart = Date .now () / 1_000;
    },
    touchmove: (() =>
    {
@@ -269,15 +277,12 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
 
       return function (event)
       {
-         const touches = event .originalEvent .touches;
+         event = this .getBrowser () .copyEvent (event);
+
+         const touches = event .touches;
 
          switch (touches .length)
          {
-            case 1:
-            {
-               // Move (button 0).
-               break;
-            }
             case 2:
             {
                touch1Change .set (touches [0] .pageX, touches [0] .pageY) .subtract (this .touch1) .normalize ();
@@ -308,15 +313,15 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
 
                   const
                      distance2 = this .touch1 .distance (this .touch2),
-                     delta     = distance2 - distance1;
+                     delta     = distance1 - distance2;
 
                   event .deltaY     = delta;
-                  event .zoomFactor = Math .abs (delta) / $(window) .width ();
+                  event .zoomFactor = Math .abs (delta) / window .innerWidth;
 
-                  event .pageX  = (touches [0] .pageX + touches [1] .pageX) / 2;
-                  event .pageY  = (touches [0] .pageY + touches [1] .pageY) / 2;
+                  event .pageX = (touches [0] .pageX + touches [1] .pageX) / 2;
+                  event .pageY = (touches [0] .pageY + touches [1] .pageY) / 2;
 
-                  this .mousewheel (event);
+                  this .wheel (event);
                }
 
                this .touch1 .set (touches [0] .pageX, touches [0] .pageY);
@@ -438,14 +443,16 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
    })(),
    disconnect ()
    {
-      this .orientationChaser      ._value_changed .removeInterest ("set_orientationOffset__", this);
-      this .positionChaser         ._value_changed .removeInterest ("set_positionOffset__",         this)
-      this .centerOfRotationChaser ._value_changed .removeInterest ("set_centerOfRotationOffset__", this)
+      this .orientationChaser      ._value_changed .removeInterest ("set_orientationOffset__",      this);
+      this .positionChaser         ._value_changed .removeInterest ("set_positionOffset__",         this);
+      this .centerOfRotationChaser ._value_changed .removeInterest ("set_centerOfRotationOffset__", this);
    },
    dispose ()
    {
-      this .getBrowser () .getSurface () .off (".LookAtViewer");
-      $(document) .off (".LookAtViewer" + this .getId ());
+      this .disconnect ();
+
+      $.off (this, this .getBrowser () .getSurface ());
+      $.off (this, document);
    },
 });
 

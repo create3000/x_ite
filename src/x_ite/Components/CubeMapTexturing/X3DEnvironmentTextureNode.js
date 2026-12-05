@@ -8,6 +8,8 @@ function X3DEnvironmentTextureNode (executionContext)
 
    this .addType (X3DConstants .X3DEnvironmentTextureNode);
 
+   // Private properties
+
    const gl = this .getBrowser () .getContext ();
 
    this .target = gl .TEXTURE_CUBE_MAP;
@@ -20,24 +22,27 @@ function X3DEnvironmentTextureNode (executionContext)
       gl .TEXTURE_CUBE_MAP_POSITIVE_Y, // Top
       gl .TEXTURE_CUBE_MAP_NEGATIVE_Y, // Bottom
    ];
-
-   this .size   = 1;
-   this .levels = 0;
 }
 
 Object .assign (Object .setPrototypeOf (X3DEnvironmentTextureNode .prototype, X3DSingleTextureNode .prototype),
 {
+   initialize ()
+   {
+      X3DSingleTextureNode .prototype .initialize .call (this);
+
+      this .clearTexture ();
+   },
    getTarget ()
    {
       return this .target;
    },
-   getTextureType ()
-   {
-      return 4;
-   },
    getTargets ()
    {
       return this .targets;
+   },
+   getTextureType ()
+   {
+      return 4;
    },
    getSize ()
    {
@@ -74,6 +79,7 @@ Object .assign (Object .setPrototypeOf (X3DEnvironmentTextureNode .prototype, X3
          this .setSize (1);
          this .setTransparent (false);
          this .updateTextureParameters ();
+         this .addNodeEvent ();
       };
    })(),
    updateTextureParameters ()

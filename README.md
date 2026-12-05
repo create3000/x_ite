@@ -1,14 +1,14 @@
 # [X_ITE](https://create3000.github.io/x_ite/) X3D Browser
 
 [![npm Version](https://badgen.net/npm/v/x_ite)](https://www.npmjs.com/package/x_ite)
-[![Build Size](https://badgen.net/bundlephobia/minzip/x_ite)](https://bundlephobia.com/package/x_ite)
+[![Build Size](https://badgen.net/static/minified%20size%20(Brotli)/223.2%20kB/blue)](https://bundlephobia.com/package/x_ite)
 [![jsDelivr Hits](https://data.jsdelivr.com/v1/package/npm/x_ite/badge?style=rounded)](https://create3000.github.io/jsdelivr-download-stats/?username=create3000&repository=x_ite)
 [![npm Downloads](https://badgen.net/npm/dm/x_ite)](https://npmtrends.com/x_ite)
 [![DeepScan grade](https://deepscan.io/api/teams/23540/projects/26814/branches/855447/badge/grade.svg)](https://deepscan.io/dashboard#view=project&tid=23540&pid=26814&bid=855447)
 
 ## Introduction
 
-X_ITE is a comprehensive 3D library entirely written in JavaScript and uses WebGL for 3D rendering. Authors can publish X3D, VRML, glTF and [other 3D file formats](https://create3000.github.io/x_ite/#supported-file-formats) online within an HTML5 page with X_ITE that works with web browsers **without** prior plug-in installation. Since X3D is backwardly compatible, X_ITE can also be used as a VRML viewer.
+X_ITE is a comprehensive 3D library entirely written in JavaScript and uses WebGL for 3D rendering. Authors can publish X3D, VRML, glTF and [other 3D file formats](https://create3000.github.io/x_ite/#supported-file-formats) online within an HTML5 page with X_ITE that works with web browsers by just adding **one** JavaScript file. Since X3D is backwardly compatible, X_ITE can also be used as a VRML viewer.
 
 🚀 For more information and a live preview, please visit our [home page](https://create3000.github.io/x_ite/).
 
@@ -24,7 +24,7 @@ X_ITE needs your support. If you become a [Patreon](https://patreon.com/X_ITE), 
 * [DOM Integration](https://create3000.github.io/x_ite/dom-integration)
 * [Custom Shaders](https://create3000.github.io/x_ite/custom-shaders)
 * [glTF Sample Viewer](https://create3000.github.io/x_ite/laboratory/gltf-sample-viewer/)
-* [X_ITE VRML Viewer](https://create3000.github.io/x_ite/features/#vrml-viewer)
+* [X_ITE VRML Viewer](https://create3000.github.io/x_ite/tutorials/vrml-viewer/)
 
 ## Using X_ITE with a CDN
 
@@ -37,10 +37,10 @@ If you are going to use X_ITE in a production environment, you should use a fixe
 jsDelivr is an open-source content delivery network (CDN) renowned for its no-cost access, swift performance, and reliable service.
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/x_ite@15.1.7/dist/x_ite.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/x_ite@16.9.0/dist/x_ite.min.js"></script>
 <!-- or as ES module for use in scripts -->
 <script type="module">
-import X3D from "https://cdn.jsdelivr.net/npm/x_ite@15.1.7/dist/x_ite.min.mjs";
+import X3D from "https://cdn.jsdelivr.net/npm/x_ite@16.9.0/dist/x_ite.min.mjs";
 </script>
 ```
 
@@ -64,14 +64,14 @@ $ npm install x_ite-node
 
 ## Usage
 
-This script initializes an X3D canvas within an HTML page, configuring it to contain a scene, a camera and a geometric cube with default material properties. It then animates the rotation of the cube within the scene, ensuring that the camera captures the dynamic action.
+The following code examples initialize an X3D canvas within an HTML page, configuring it to contain a scene, a camera and a geometric cube with default material properties. It then animates the rotation of the cube within the scene, ensuring that the camera captures the dynamic action.
 
 ### External File
 
 You can include an external file:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/x_ite@15.1.7/dist/x_ite.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/x_ite@16.9.0/dist/x_ite.min.js"></script>
 <x3d-canvas
     src="box.x3d"
     contentScale="auto"
@@ -83,7 +83,7 @@ You can include an external file:
 However, you can also include and manipulate the XML directly:
 
 ```html
-<script defer src="https://cdn.jsdelivr.net/npm/x_ite@15.1.7/dist/x_ite.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/x_ite@16.9.0/dist/x_ite.min.js"></script>
 <x3d-canvas contentScale="auto" update="auto">
   <X3D profile='Interchange' version='4.1'>
     <head>
@@ -122,7 +122,7 @@ The same scene can also be created using pure JavaScript:
 
 ```html
 <script type="module">
-import X3D from "https://cdn.jsdelivr.net/npm/x_ite@15.1.7/dist/x_ite.min.mjs";
+import X3D from "https://cdn.jsdelivr.net/npm/x_ite@16.9.0/dist/x_ite.min.mjs";
 
 const
   canvas  = document .createElement ("x3d-canvas"), // Or get an already inserted <x3d-canvas> element.
@@ -131,7 +131,7 @@ const
 
 // Append <x3d-canvas> element to body:
 
-document .body .appendChild (canvas);
+document .body .append (canvas);
 
 // Change Browser Options (this could also be done by setting the attributes of the canvas):
 

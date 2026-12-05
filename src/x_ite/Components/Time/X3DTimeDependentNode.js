@@ -3,7 +3,7 @@ import X3DNode      from "../Core/X3DNode.js";
 import X3DChildNode from "../Core/X3DChildNode.js";
 import X3DConstants from "../../Base/X3DConstants.js";
 
-function X3DTimeDependentNode (executionContext)
+function X3DTimeDependentNode (/* executionContext */)
 {
    this .addType (X3DConstants .X3DTimeDependentNode);
 
@@ -25,6 +25,25 @@ Object .assign (Object .setPrototypeOf (X3DTimeDependentNode .prototype, X3DChil
 {
    initialize ()
    {
+      const browser = this .getBrowser ();
+
+      // Initialize Events
+
+      if (this .getExecutionContext () .getSpecificationVersion () >= 4.1)
+      {
+         if (this ._loop .getValue ())
+         {
+            if (this ._stopTime .getValue () <= this ._startTime .getValue ())
+               this ._startTime = browser .getCurrentTime ();
+         }
+      }
+      else
+      {
+         this ._initialized = browser .getCurrentTime ();
+      }
+
+      // Events
+
       this .getLive () .addInterest ("set_live__", this);
       this ._evenLive  .addInterest (Symbol .for ("X_ITE.X3DBaseNode.set_live__"), this);
 
@@ -36,12 +55,12 @@ Object .assign (Object .setPrototypeOf (X3DTimeDependentNode .prototype, X3DChil
       this ._resumeTime  .addInterest ("set_resumeTime__", this);
       this ._stopTime    .addInterest ("set_stopTime__",   this);
 
+      // Initialize Times
+
       this .startTimeValue  = this ._startTime  .getValue ();
       this .pauseTimeValue  = this ._pauseTime  .getValue ();
       this .resumeTimeValue = this ._resumeTime .getValue ();
       this .stopTimeValue   = this ._stopTime   .getValue ();
-
-      this ._initialized = this .getBrowser () .getCurrentTime ();
    },
    checkLiveState ()
    {
@@ -55,8 +74,10 @@ Object .assign (Object .setPrototypeOf (X3DTimeDependentNode .prototype, X3DChil
    },
    resetElapsedTime ()
    {
-      this .start         = this .getBrowser () .getCurrentTime ();
-      this .pause         = this .getBrowser () .getCurrentTime ();
+      const time = this .getBrowser () .getCurrentTime ();
+
+      this .start         = time;
+      this .pause         = time;
       this .pauseInterval = 0;
    },
    set_live__ ()
@@ -182,14 +203,14 @@ Object .assign (Object .setPrototypeOf (X3DTimeDependentNode .prototype, X3DChil
 
          // The event order below is very important.
 
-         this ._isActive    = true;
-         this ._elapsedTime = 0;
+         this ._isActive = true;
 
          this .set_start ();
 
          if (this .getLive () .getValue ())
          {
-            this .getBrowser () .timeEvents () .addInterest ("set_time" ,this);
+            this .getBrowser () .timeEvents () .addInterest ("set_time", this);
+            this .getBrowser () .addBrowserEvent ();
          }
          else
          {
@@ -214,7 +235,7 @@ Object .assign (Object .setPrototypeOf (X3DTimeDependentNode .prototype, X3DChil
 
       this .set_pause ();
 
-      this .getBrowser () .timeEvents () .removeInterest ("set_time" ,this);
+      this .getBrowser () .timeEvents () .removeInterest ("set_time", this);
    },
    do_resume ()
    {
@@ -249,14 +270,12 @@ Object .assign (Object .setPrototypeOf (X3DTimeDependentNode .prototype, X3DChil
 
          this .set_stop ();
 
-         this ._elapsedTime = this .getElapsedTime ();
-
          if (this ._isPaused .getValue ())
             this ._isPaused = false;
 
          this ._isActive = false;
 
-         this .getBrowser () .timeEvents () .removeInterest ("set_time" ,this);
+         this .getBrowser () .timeEvents () .removeInterest ("set_time", this);
       }
    },
    addTimeout (name, callback, startTime)
@@ -278,19 +297,16 @@ Object .assign (Object .setPrototypeOf (X3DTimeDependentNode .prototype, X3DChil
       if (!this ._enabled .getValue ())
          return;
 
-      if (!(this .getLive () .getValue ()))
-         return;
-
       this .getBrowser () .advanceOnlyTime ();
 
       this [callback] ();
    },
-   set_loop: Function .prototype,
-   set_start: Function .prototype,
-   set_pause: Function .prototype,
-   set_resume: Function .prototype,
-   set_stop: Function .prototype,
-   set_time: Function .prototype,
+   set_loop () { },
+   set_start () { },
+   set_pause () { },
+   set_resume () { },
+   set_stop () { },
+   set_time () { },
    dispose ()
    {
       for (const name of [... this .timeouts .keys ()])

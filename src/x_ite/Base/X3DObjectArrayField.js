@@ -9,7 +9,7 @@ const
 
 const handler =
 {
-   get (target, key, receiver)
+   get (target, key)
    {
       if (typeof key === "string")
       {
@@ -26,9 +26,9 @@ const handler =
          }
       }
 
-      return Reflect .get (target, key, receiver);
+      return Reflect .get (target, key);
    },
-   set (target, key, value, receiver)
+   set (target, key, value)
    {
       if (typeof key === "string")
       {
@@ -47,7 +47,7 @@ const handler =
          }
       }
 
-      return Reflect .set (target, key, value, receiver);
+      return Reflect .set (target, key, value);
    },
    has (target, key)
    {
@@ -74,11 +74,18 @@ const handler =
          if (Number .isInteger (index) && index >= 0)
          {
             if (index < target .getValue () .length)
-               return Object .getOwnPropertyDescriptor (target .getValue (), key);
+               return Reflect .getOwnPropertyDescriptor (target .getValue (), key);
          }
       }
 
       return Reflect .getOwnPropertyDescriptor (target, key);
+   },
+};
+
+const properties = {
+   length: {
+      get () { return this [_target] .getValue () .length; },
+      set (value) { this [_target] .resize (value); },
    },
 };
 
@@ -87,6 +94,8 @@ function X3DObjectArrayField (values)
    const proxy = new Proxy (this, handler);
 
    X3DArrayField .call (this, [ ]);
+
+   Object .defineProperties (this, properties);
 
    this [_target] = this;
    this [_proxy]  = proxy;
@@ -503,11 +512,5 @@ Object .assign (Object .setPrototypeOf (X3DObjectArrayField .prototype, X3DArray
 
 for (const key of Object .keys (X3DObjectArrayField .prototype))
    Object .defineProperty (X3DObjectArrayField .prototype, key, { enumerable: false });
-
-Object .defineProperty (X3DObjectArrayField .prototype, "length",
-{
-   get () { return this [_target] .getValue () .length; },
-   set (value) { this [_target] .resize (value); },
-});
 
 export default X3DObjectArrayField;

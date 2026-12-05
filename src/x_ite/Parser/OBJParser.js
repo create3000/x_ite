@@ -3,9 +3,11 @@ import X3DOptimizer from "./X3DOptimizer.js";
 import Expressions  from "./Expressions.js";
 import X3DConstants from "../Base/X3DConstants.js";
 import Color3       from "../../standard/Math/Numbers/Color3.js";
+import $            from "../../lib/helper.js";
 import DEVELOPMENT  from "../DEVELOPMENT.js";
 
 // http://paulbourke.net/dataformats/obj/
+// https://paulbourke.net/dataformats/mtl/
 // https://people.sc.fsu.edu/~jburkardt/data/obj/obj.html
 
 /*
@@ -31,7 +33,10 @@ const Grammar = Expressions ({
    d: /\bd\b/y,
    Tr: /\bTr\b/y,
    illum: /\billum\b/y,
+   map_Ka: /\bmap_Ka\b/y,
    map_Kd: /\bmap_Kd\b/y,
+   map_Ks: /\bmap_Ks\b/y,
+   map_Ns: /\bmap_Ns\b/y,
    o: /\bo\b/y,
    v: /\bv\b/y,
    vt: /\bvt\b/y,
@@ -65,13 +70,25 @@ function OBJParser (scene)
    // Globals
 
    this .geometryIndices = new Map ();
+   this .numGeometries   = 0;
    this .smoothingGroup  = -1;
    this .smoothingGroups = new Map ();
    this .groups          = new Map ();
    this .materials       = new Map ();
-   this .textures        = new Map ();
    this .lastIndex       = 0;
 }
+
+Object .assign (OBJParser,
+{
+   getEncoding ()
+   {
+      return "STRING";
+   },
+   isValid (input)
+   {
+      return /^(?:[\x20\n\t\r]|#[^\r\n]*[\r\n])*\b(?:mtllib|usemtl|o|g|s|vt|vn|v|f)\b/ .test (input);
+   },
+});
 
 Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototype),
    X3DOptimizer .prototype,
@@ -81,20 +98,9 @@ Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototy
       ["INF", Infinity],
       ["INFINITY", Infinity],
    ]),
-   getEncoding ()
-   {
-      return "STRING";
-   },
    setInput (string)
    {
       this .input = string;
-   },
-   isValid ()
-   {
-      if (typeof this .input !== "string")
-         return false;
-
-      return !! this .input .match (/^(?:[\x20\n\t\r]|#[^\r\n]*[\r\n])*\b(?:mtllib|usemtl|o|g|s|vt|vn|v|f)\b/);
    },
    parseIntoScene (resolve, reject)
    {
@@ -267,9 +273,6 @@ Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototy
 
          for (const [id, material] of parser .materials)
             this .materials .set (id, material);
-
-         for (const [id, texture] of parser .textures)
-            this .textures .set (id, texture);
       }
       catch (error)
       {
@@ -291,7 +294,6 @@ Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototy
             const
                scene    = this .getExecutionContext (),
                material = this .materials .get (id) ?? this .createDefaultMaterial (id),
-               texture  = this .textures .get (id),
                name     = this .sanitizeName (id);
 
             if (name)
@@ -301,16 +303,9 @@ Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototy
                   scene .addNamedNode (scene .getUniqueName (name), material);
                   scene .addExportedNode (scene .getUniqueExportName (name), material);
                }
-
-               if (texture && !texture .getNodeName ())
-               {
-                  scene .addNamedNode (scene .getUniqueName (name), texture);
-                  scene .addExportedNode (scene .getUniqueExportName (name), texture);
-               }
             }
 
             this .material = material;
-            this .texture  = texture;
          }
 
          return true;
@@ -408,8 +403,6 @@ Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototy
       id += this .group .getId ();
       id += ".";
       id += this .material .getId ();
-      id += ".";
-      id += this .texture ?.getId () ?? "";
 
       return id;
    },
@@ -556,6 +549,8 @@ Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototy
             this .normalIndex   = [ ];
             this .coordIndex    = [ ];
 
+            scene .addNamedNode (scene .getUniqueName (`Geometry-${this .numGeometries ++}`), this .geometry);
+
             this .geometryIndices .set (this .geometry,
             {
                texCoordIndex: this .texCoordIndex,
@@ -564,7 +559,6 @@ Object .assign (Object .setPrototypeOf (OBJParser .prototype, X3DParser .prototy
             });
 
             appearance .material        = this .material;
-            appearance .texture         = this .texture;
             this .geometry .creaseAngle = this .smoothingGroup ? Math .PI : 0;
             this .shape .appearance     = appearance;
             this .shape .geometry       = this .geometry;
@@ -831,7 +825,16 @@ Object .assign (MaterialParser .prototype,
       if (this .illum ())
          return true;
 
-      if (this .map_Kd ())
+      if (this .map_X ("map_Ka", "ambientTexture"))
+         return true;
+
+      if (this .map_X ("map_Kd", "diffuseTexture"))
+         return true;
+
+      if (this .map_X ("map_Ks", "specularTexture"))
+         return true;
+
+      if (this .map_X ("map_Ns", "shininessTexture"))
          return true;
 
       // Skip empty and unknown lines.
@@ -1010,32 +1013,44 @@ Object .assign (MaterialParser .prototype,
 
       return false;
    },
-   map_Kd ()
+   map_X (map_X, materialTexture)
    {
       this .comments ();
 
-      if (Grammar .map_Kd .parse (this))
+      if (Grammar [map_X] .parse (this))
       {
          this .whitespacesNoLineTerminator ();
 
          if (Grammar .untilEndOfLine .parse (this))
          {
-            const string = this .result [0];
+            const string = this .result [0] .trim ();
 
             if (string .length && this .id .length)
             {
-               const paths = string .trim () .split (/\s+/);
+               const paths = string .split (/\s+/);
 
                if (paths .length)
                {
-                  const
-                     scene   = this .executionContext,
-                     texture = scene .createNode ("ImageTexture"),
-                     path    = paths .at (-1) .replace (/\\/g, "/");
+                  const path = paths .at (-1) .replace (/\\/g, "/");
 
-                  texture .url = [path];
+                  let texture = this .textures .get (string);
 
-                  this .textures .set (this .id, texture);
+                  if (!texture)
+                  {
+                     const
+                        scene  = this .executionContext,
+                        repeat = !/-clamp\s+on/ .test (string);
+
+                     texture = scene .createNode ("ImageTexture");
+
+                     texture .url     = [path];
+                     texture .repeatS = repeat;
+                     texture .repeatT = repeat;
+
+                     this .textures .set (string, texture);
+                  }
+
+                  this .material [materialTexture] = texture;
                }
             }
 

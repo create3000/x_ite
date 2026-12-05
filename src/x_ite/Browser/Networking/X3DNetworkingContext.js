@@ -10,13 +10,16 @@ const
    _loadingTotal   = Symbol (),
    _loadingObjects = Symbol (),
    _browserLoading = Symbol (),
+   _percentTime    = Symbol (),
    _set_loadCount  = Symbol (),
    _loadFractions  = Symbol (),
    _defaultScene   = Symbol ();
 
+const PERCENT_TIME = 8_000; // in ms
+
 function getBaseURI (element)
 {
-   const baseURI = element .prop ("baseURI");
+   const { baseURI } = element;
 
    // Fix for Edge.
    if (baseURI .startsWith ("about:"))
@@ -61,7 +64,7 @@ Object .assign (X3DNetworkingContext .prototype,
          base = getBaseURI (this .getElement ()),
          url  = new URL (value, base);
 
-      this [_baseURL] = url .protocol .match (/^(?:data|blob):$/) ? base : url .href;
+      this [_baseURL] = /^(?:data|blob):$/ .test (url .protocol) ? base : url .href;
    },
    getBrowserLoading ()
    {
@@ -70,19 +73,20 @@ Object .assign (X3DNetworkingContext .prototype,
    setBrowserLoading (value)
    {
       this [_browserLoading] = value;
+      this [_percentTime]    = Date .now ();
 
       if (value)
       {
          if (!this [_loadingObjects] .has (this))
             this .resetLoadCount ();
 
-         this .getShadow () .find (".x_ite-private-world-info") .remove ();
+         this .getShadow () .querySelector (".x_ite-private-world-info") ?.remove ();
 
          if (this .getBrowserOption ("SplashScreen"))
          {
             this .getContextMenu () .hide ();
-            this .getCanvas () .hide ();
-            this .getSplashScreen () .removeClass (["x_ite-private-fade-out-splash-screen", "x_ite-private-hidden"]);
+            this .getCanvas () .style .display = "none";
+            this .getSplashScreen () .classList .remove ("x_ite-private-hidden");
          }
       }
       else
@@ -91,16 +95,34 @@ Object .assign (X3DNetworkingContext .prototype,
 
          if (this .getBrowserOption ("SplashScreen"))
          {
-            this .getCanvas () .show ();
+            this .getCanvas () .style .display = "block";
 
             // Defer until promises are resolved.
             setTimeout (() =>
             {
                if (!this [_browserLoading])
-                  this .getSplashScreen () .addClass ("x_ite-private-fade-out-splash-screen");
+                  this .getSplashScreen () .classList .add ("x_ite-private-hidden");
             });
          }
       }
+   },
+   loading ()
+   {
+      return new Promise (resolve =>
+      {
+         const key = Symbol ();
+
+         this ._loadCount .addEvent ();
+
+         this ._loadCount .addFieldCallback (key, () =>
+         {
+            if (this ._loadCount .getValue ())
+               return;
+
+            this ._loadCount .removeFieldCallback (key);
+            resolve ();
+         });
+      });
    },
    getLoadingObjects ()
    {
@@ -114,12 +136,18 @@ Object .assign (X3DNetworkingContext .prototype,
       this [_loadingObjects] .add (object);
 
       this ._loadCount = this [_loadingObjects] .size;
+
+      if (Date .now () - this [_percentTime] < PERCENT_TIME)
+         this [_percentTime] = Date .now ();
    },
    removeLoadingObject (object)
    {
       this [_loadingObjects] .delete (object);
 
       this ._loadCount = this [_loadingObjects] .size;
+
+      if (Date .now () - this [_percentTime] < PERCENT_TIME)
+         this [_percentTime] = Date .now ();
    },
    getDisplayLoadCount ()
    {
@@ -155,8 +183,8 @@ Object .assign (X3DNetworkingContext .prototype,
       if (this ._loadCount .getValue () || this [_browserLoading])
       {
          string = ((loadingDisplay || 1) === 1
-            ? _ ("Loading %1 file")
-            : _ ("Loading %1 files")) .replace ("%1", loadingDisplay || 1);
+            ? _("Loading %1 file")
+            : _("Loading %1 files")) .replace ("%1", loadingDisplay || 1);
       }
       else
       {
@@ -173,9 +201,14 @@ Object .assign (X3DNetworkingContext .prototype,
          const fractions = 1 - (this ._loadCount .getValue () + loadFractions)
             / (this [_loadingTotal] + this [_loadFractions] .size);
 
-         this .getSplashScreen () .find (".x_ite-private-spinner-text") .text (string);
-         this .getSplashScreen () .find (".x_ite-private-progressbar div")
-            .css ("width", `${100 * fractions}%`);
+         const percent = fractions * 100;
+
+         // Show progress in % if loading takes too long.
+         if (Date .now () - this [_percentTime] > PERCENT_TIME)
+            string += ` (${percent .toFixed (2)}\u202F%)`;
+
+         this .getSplashScreen () .querySelector (".x_ite-private-spinner-text") .textContent     = string;
+         this .getSplashScreen () .querySelector (".x_ite-private-progressbar div") .style .width = `${percent}%`;
       }
       else
       {

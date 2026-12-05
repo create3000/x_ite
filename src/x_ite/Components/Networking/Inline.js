@@ -41,11 +41,18 @@ Object .assign (Object .setPrototypeOf (Inline .prototype, X3DChildNode .prototy
       X3DUrlObject     .prototype .initialize .call (this);
       X3DBoundedObject .prototype .initialize .call (this);
 
+      this .getLive () .addInterest ("set_live__", this);
+
       this .groupNode .setPrivate (true);
       this .groupNode .setup ();
 
       this .connectChildNode (this .groupNode);
       this .requestImmediateLoad () .catch (Function .prototype);
+   },
+   set_live__ ()
+   {
+      if (this .scene !== this .getBrowser () .getDefaultScene ())
+         this .scene .setLive (this .isLive ());
    },
    getBBox (bbox, shadows)
    {
@@ -85,6 +92,7 @@ Object .assign (Object .setPrototypeOf (Inline .prototype, X3DChildNode .prototy
 
          this .groupNode ._children = scene .rootNodes;
 
+         this .set_live__ ();
          this .setLoadState (X3DConstants .COMPLETE_STATE);
       }
       else
@@ -130,13 +138,14 @@ Object .assign (Object .setPrototypeOf (Inline .prototype, X3DChildNode .prototy
             else
             {
                const
-                  globalLights    = renderObject .getGlobalLights (),
-                  globalShadows   = renderObject .getGlobalShadows (),
-                  globalsBegin    = globalLights .length,
-                  shadowsBegin    = globalShadows .length,
-                  localLights     = this .localLights,
-                  numLocalObjects = localLights .length,
-                  lightsKeys      = localLights .map (c => c .lightNode .getLightKey ());
+                  globalLights     = renderObject .getGlobalLights (),
+                  globalLightsKeys = renderObject .getGlobalLightsKeys (),
+                  globalShadows    = renderObject .getGlobalShadows (),
+                  globalsBegin     = globalLights .length,
+                  shadowsBegin     = globalShadows .length,
+                  localLights      = this .localLights,
+                  numLocalObjects  = localLights .length,
+                  lightsKeys       = localLights .map (c => c .lightNode .getLightKey ());
 
                if (numLocalObjects)
                {
@@ -181,8 +190,9 @@ Object .assign (Object .setPrototypeOf (Inline .prototype, X3DChildNode .prototy
                localLights .length = numGlobalLights;
                this .localShadows  = globalShadows .at (-1);
 
-               globalLights  .length = globalsBegin;
-               globalShadows .length = shadowsBegin;
+               globalLights     .length = globalsBegin;
+               globalLightsKeys .length = globalsBegin;
+               globalShadows    .length = shadowsBegin;
             }
 
             return;

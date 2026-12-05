@@ -16,6 +16,8 @@ function AudioDestination (executionContext)
    this .audioElement                    = new Audio ();
    this .mediaStreamAudioDestinationNode = new MediaStreamAudioDestinationNode (audioContext);
    this .audioElement .srcObject         = this .mediaStreamAudioDestinationNode .stream;
+
+   this .getSoundDestination () .connect (this .mediaStreamAudioDestinationNode);
 }
 
 Object .assign (Object .setPrototypeOf (AudioDestination .prototype, X3DSoundDestinationNode .prototype),
@@ -32,22 +34,18 @@ Object .assign (Object .setPrototypeOf (AudioDestination .prototype, X3DSoundDes
 
       this .set_mediaDeviceID__ ();
    },
-   getSoundDestination ()
-   {
-      return this .mediaStreamAudioDestinationNode;
-   },
    set_enabled__ ()
    {
+      X3DSoundDestinationNode .prototype .set_enabled__ .call (this);
+
       const
          browser = this .getBrowser (),
-         active  = this ._enabled .getValue () && this .getLive () .getValue ();
+         active  = this .getLive () .getValue () && this ._enabled .getValue ();
 
       if (active)
          browser .startAudioElement (this .audioElement);
       else
          browser .stopAudioElement (this .audioElement);
-
-      X3DSoundDestinationNode .prototype .set_enabled__ .call (this);
    },
    set_mediaDeviceID__ ()
    {
@@ -55,7 +53,10 @@ Object .assign (Object .setPrototypeOf (AudioDestination .prototype, X3DSoundDes
    },
    set_mediaDeviceID_impl__ ()
    {
-      const sinkId = this ._mediaDeviceID .getValue () || "default";
+      const sinkId = this ._mediaDeviceID .getValue ();
+
+      if (this .audioElement .sinkId === sinkId)
+         return Promise .resolve ();
 
       return this .audioElement .setSinkId ?.(sinkId) ?? Promise .resolve ();
    },

@@ -7,13 +7,14 @@ const Legacy =
 
       console .warn ("Use of <X3DCanvas> element is deprecated, please use <x3d-canvas> element instead. See https://create3000.github.io/x_ite/#embedding-x_ite-within-a-web-page.");
 
-      $.map (elements, element => new X3DBrowser (element));
+      for (const element of elements)
+         new X3DBrowser (element);
    },
    properties (browser, properties)
    {
       const element = browser .getElement ();
 
-      if (element .prop ("nodeName") .toUpperCase () !== "X3DCANVAS")
+      if (element .nodeName .toUpperCase () !== "X3DCANVAS")
          return properties;
 
       for (const [name, property] of Object .entries (properties))
@@ -22,7 +23,7 @@ const Legacy =
 
          property .set = function (value)
          {
-            set (value);
+            set .call (this, value);
 
             browser .attributeChangedCallback (name, undefined, value);
          };
@@ -34,14 +35,14 @@ const Legacy =
    {
       const element = browser .getElement ();
 
-      if (element .prop ("nodeName") .toUpperCase () !== "X3DCANVAS")
+      if (element .nodeName .toUpperCase () !== "X3DCANVAS")
          return;
 
       // Make element focusable.
-      element .attr ("tabindex", element .attr ("tabindex") ?? 0);
+      element .setAttribute ("tabindex", element .getAttribute ("tabindex") ?? 0);
 
       // Process initial attributes.
-      for (const { name, value } of element [0] .attributes)
+      for (const { name, value } of element .attributes)
          browser .attributeChangedCallback (name, undefined, value);
    },
    error (elements, error)
@@ -49,8 +50,17 @@ const Legacy =
       console .error (error);
 
       // <X3DCanvas>
-      elements .children (".x_ite-private-browser") .hide ();
-      elements .children (":not(.x_ite-private-browser)") .show ();
+      for (const element of elements)
+      {
+         for (const child of element .children)
+         {
+            if (child .matches (".x_ite-private-browser"))
+               child .style .display = "none";
+
+            if (child .matches (":not(.x_ite-private-browser)"))
+               child .style .display = "initial";
+         }
+      }
    },
 };
 

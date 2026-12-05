@@ -44,13 +44,6 @@ Object .assign (Object .setPrototypeOf (ElevationGrid .prototype, X3DGeometryNod
       this .set_tangent__ ();
       this .set_normal__ ();
    },
-   getHeight (index)
-   {
-      if (index < this ._height .length)
-         return this ._height [index];
-
-      return 0;
-   },
    createTexCoords ()
    {
       const
@@ -71,7 +64,7 @@ Object .assign (Object .setPrototypeOf (ElevationGrid .prototype, X3DGeometryNod
    createNormals (points, coordIndex, creaseAngle)
    {
       const
-         cw          = ! this ._ccw .getValue (),
+         cw          = !this ._ccw .getValue (),
          normalIndex = new Map (),
          normals     = [ ];
 
@@ -146,15 +139,14 @@ Object .assign (Object .setPrototypeOf (ElevationGrid .prototype, X3DGeometryNod
          xDimension = this ._xDimension .getValue (),
          zDimension = this ._zDimension .getValue (),
          xSpacing   = this ._xSpacing .getValue (),
-         zSpacing   = this ._zSpacing .getValue ();
+         zSpacing   = this ._zSpacing .getValue (),
+         height     = this ._height .shrinkToFit ();
 
       for (let z = 0; z < zDimension; ++ z)
       {
          for (let x = 0; x < xDimension; ++ x)
          {
-            points .push (new Vector3 (xSpacing * x,
-                                       this .getHeight (x + z * xDimension),
-                                       zSpacing * z));
+            points .push (new Vector3 (xSpacing * x, height [x + z * xDimension] ?? 0, zSpacing * z));
          }
       }
 
@@ -210,8 +202,8 @@ Object .assign (Object .setPrototypeOf (ElevationGrid .prototype, X3DGeometryNod
          for (let p = 0; p < 6; ++ p, ++ c)
          {
             const
-               index      = coordIndex [c],
-               { x, y, z} = points [index];
+               index       = coordIndex [c],
+               { x, y, z } = points [index];
 
             coordIndicesArray .push (index);
 
@@ -219,7 +211,6 @@ Object .assign (Object .setPrototypeOf (ElevationGrid .prototype, X3DGeometryNod
                attribNodes [a] .addValue (index, attribArrays [a]);
 
             fogCoordNode ?.addDepth (index, fogDepthArray);
-
             colorNode ?.addColor (colorPerVertex ? index : face, colorArray);
 
             if (texCoordNode)

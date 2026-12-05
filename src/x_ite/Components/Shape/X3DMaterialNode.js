@@ -3,6 +3,7 @@ import X3DNode                from "../Core/X3DNode.js";
 import X3DAppearanceChildNode from "./X3DAppearanceChildNode.js";
 import AlphaMode              from "../../Browser/Shape/AlphaMode.js";
 import X3DConstants           from "../../Base/X3DConstants.js";
+import MaterialFlag           from "../../Browser/Shape/MaterialFlag.js";
 import RenderPass             from "../../Rendering/RenderPass.js";
 import BitSet                 from "../../../standard/Utility/BitSet.js";
 
@@ -12,9 +13,7 @@ function X3DMaterialNode (executionContext)
 
    this .addType (X3DConstants .X3DMaterialNode);
 
-   this .addChildObjects (X3DConstants .outputOnly, "transparent",      new Fields .SFBool (),
-                          X3DConstants .outputOnly, "transmission",     new Fields .SFBool (),
-                          X3DConstants .outputOnly, "volumeScatter",    new Fields .SFBool (),
+   this .addChildObjects (X3DConstants .outputOnly, "materialFlags",    new Fields .SFInt32 (),
                           X3DConstants .outputOnly, "renderedTextures", new Fields .SFTime ());
 
    // Private properties
@@ -26,36 +25,41 @@ function X3DMaterialNode (executionContext)
 
 Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanceChildNode .prototype),
 {
+   getMaterialFlag (index)
+   {
+      return this .getNodeFlag (this ._materialFlags, index);
+   },
+   setMaterialFlag (index, value)
+   {
+      this .setNodeFlag (this ._materialFlags, index, value);
+   },
    isPhysical ()
    {
       return false;
    },
    setTransparent (value)
    {
-      if (!!value !== this ._transparent .getValue ())
-         this ._transparent = value;
+      this .setMaterialFlag (MaterialFlag .TRANSPARENT, value);
    },
    isTransparent ()
    {
-      return this ._transparent .getValue ();
+      return this .getMaterialFlag (MaterialFlag .TRANSPARENT);
    },
    setTransmission (value)
    {
-      if (!!value !== this ._transmission .getValue ())
-         this ._transmission = value;
+      this .setMaterialFlag (MaterialFlag .TRANSMISSION, value);
    },
    isTransmission ()
    {
-      return this ._transmission .getValue ();
+      return this .getMaterialFlag (MaterialFlag .TRANSMISSION);
    },
-   setVolumeScatter (value)
+   setScatter (value)
    {
-      if (!!value !== this ._volumeScatter .getValue ())
-         this ._volumeScatter = value;
+      this .setMaterialFlag (MaterialFlag .SCATTER, value);
    },
-   isVolumeScatter ()
+   isScatter ()
    {
-      return this ._volumeScatter .getValue ();
+      return this .getMaterialFlag (MaterialFlag .SCATTER);
    },
    addTexture (index, textureNode)
    {
@@ -133,7 +137,7 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
       if (browser .getRenderingProperty ("XRSession"))
          options .push ("X3D_XR_SESSION");
 
-      switch (browser .getBrowserOption ("ColorSpace") .toUpperCase ())
+      switch (browser .getBrowserOption ("ColorSpace"))
       {
          case "SRGB":
             options .push ("X3D_COLORSPACE_SRGB");
@@ -143,18 +147,6 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
             break;
          default: // LINEAR_WHEN_PHYSICAL_MATERIAL
             options .push (this .isPhysical () ? "X3D_COLORSPACE_LINEAR" : "X3D_COLORSPACE_SRGB");
-            break;
-      }
-
-      switch (browser .getBrowserOption ("ToneMapping") .toUpperCase ())
-      {
-         default: // NONE
-            break;
-         case "ACES_NARKOWICZ":
-         case "ACES_HILL":
-         case "ACES_HILL_EXPOSURE_BOOST":
-         case "KHR_PBR_NEUTRAL":
-            options .push (`X3D_TONEMAP_${browser .getBrowserOption ("ToneMapping") .toUpperCase ()}`);
             break;
       }
 
@@ -190,6 +182,7 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
                break;
          }
 
+         geometryContext .targetsNode ?.getShaderOptions (options);
          hAnimNode ?.getShaderOptions (options);
 
          const
@@ -203,13 +196,13 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
 
          if (numClipPlanes)
          {
-            options .push ("X3D_CLIP_PLANES")
+            options .push ("X3D_CLIP_PLANES");
             options .push (`X3D_NUM_CLIP_PLANES ${Math .min (numClipPlanes, browser .getMaxClipPlanes ())}`);
          }
 
          if (numLights && geometryContext .hasNormals)
          {
-            options .push ("X3D_LIGHTING")
+            options .push ("X3D_LIGHTING");
             options .push (`X3D_NUM_LIGHTS ${Math .min (numLights, browser .getMaxLights ())}`);
 
             if (renderContext .shadows || renderObject .getGlobalShadows () .at (-1))
@@ -223,7 +216,7 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
                lightNode = container .lightNode;
 
             // Although we count this kind of light here, only one is supported.
-            options .push ("X3D_USE_IBL")
+            options .push ("X3D_USE_IBL");
             options .push (`X3D_NUM_ENVIRONMENT_LIGHTS ${Math .min (numEnvironmentLights, browser .getMaxEnvironmentLights ())}`);
 
             if (lightNode .getDiffuseTexture () ?.isLinear ())
@@ -240,7 +233,7 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
          {
             const textureProjectors = lights .filter (c => c .lightNode .getLightKey () .toString () .startsWith ("[3."));
 
-            options .push ("X3D_TEXTURE_PROJECTION")
+            options .push ("X3D_TEXTURE_PROJECTION");
             options .push (`X3D_NUM_TEXTURE_PROJECTORS ${Math .min (numTextureProjectors, browser .getMaxTextures ())}`);
 
             for (const [i, textureProjector] of textureProjectors .entries ())
@@ -319,7 +312,7 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
 
          if (numClipPlanes)
          {
-            options .push ("X3D_CLIP_PLANES")
+            options .push ("X3D_CLIP_PLANES");
             options .push (`X3D_NUM_CLIP_PLANES ${Math .min (numClipPlanes, browser .getMaxClipPlanes ())}`);
          }
 
@@ -340,11 +333,25 @@ Object .assign (Object .setPrototypeOf (X3DMaterialNode .prototype, X3DAppearanc
    },
    addRenderOptions (options, renderObject, alphaMode)
    {
+      const browser = this .getBrowser ();
+
+      switch (renderObject .isIndependent () ? browser .getBrowserOption ("ToneMapping") : "NONE")
+      {
+         default: // NONE
+            break;
+         case "ACES_NARKOWICZ":
+         case "ACES_HILL":
+         case "ACES_HILL_EXPOSURE_BOOST":
+         case "KHR_PBR_NEUTRAL":
+            options .push (`X3D_TONEMAP_${browser .getBrowserOption ("ToneMapping")}`);
+            break;
+      }
+
       switch (renderObject .getRenderPass ())
       {
-         case RenderPass .VOLUME_SCATTER_KEY:
+         case RenderPass .SCATTER_KEY:
          {
-            options .push ("X3D_VOLUME_SCATTER_PASS", "X3D_LINEAR_OUTPUT");
+            options .push ("X3D_SCATTER_PASS", "X3D_LINEAR_OUTPUT");
             break;
          }
          case RenderPass .TRANSMISSION_KEY:

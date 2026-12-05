@@ -56,6 +56,7 @@ The **HAnimHumanoid** node belongs to the [HAnim](/x_ite/components/overview/#ha
 | MFNode | [in, out] | [segments](#fields-segments) | [ ] |
 | MFNode | [in, out] | [sites](#fields-sites) | [ ] |
 | MFNode | [in, out] | [viewpoints](#fields-viewpoints) | [ ] |
+| MFNode | [in, out] | [displacers](#fields-displacers) | [ ] |
 | MFNode | [in, out] | [children](#fields-children) | [ ] |
 | MFBool | [in, out] | [motionsEnabled](#fields-motionsEnabled) | [ ] |
 | MFNode | [in, out] | [motions](#fields-motions) | [ ] |
@@ -113,16 +114,16 @@ Contains metadata keyword=value pairs, where approved keyword terms are humanoid
 ### SFString [in, out] **version** "2.1"
 {: #fields-version }
 
-**HAnimHumanoid** *version*, where allowed value is 2.0 for final ISO 19774 *version* 2019.
+**HAnimHumanoid** *version* is required, where allowed value is 2.0 for final ISO 19774 *version* 2019, or 2.1 for developmental *version* 202x.
 
 #### Hint
 
-- Default **HAnimHumanoid** *version* is 1.0 for X3D *version* 3, and **HAnimHumanoid** required *version* is 2.0 for X3D *version* 4.
+- Default **HAnimHumanoid** *version* is 1.0 for X3D *version* 3, and **HAnimHumanoid** required *version* is 2.0 (or draft 2.1) for X3D *version* 4.
 
 #### Warnings
 
 - No other values are allowed for strict validation.
-- Prior developmental versions of HAnim nodes, such as *version* 1 of standardized ISO 19774 *version* 2006, might not validate correctly due to small changes in the contained-node content model, so conversion of such models is recommended.
+- Prior developmental versions of HAnim nodes, such as *version* 1 of standardized ISO 19774 *version* 2006, might not validate correctly due to changes in the contained-node content model, so conversion of such models from HAnim 1 to HAnim 2 is recommended.
 
 ### SFString [in, out] **skeletalConfiguration** "BASIC"
 {: #fields-skeletalConfiguration }
@@ -131,7 +132,7 @@ Models sharing a common skeletal configuration can share animations and binding 
 
 #### Hint
 
-- [A value of 'BASIC' conforms to restrictive skeletal model in X3D Humanoid Animation (HAnim) Specification, Part 1 Architecture, 4.8 Modelling of humanoids](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/concepts.html#ModellingOfHumanoids)
+- [A value of 'BASIC' conforms to restrictive skeletal model in X3D Humanoid Animation (HAnim) Specification, Part 1 Architecture, 4.8 Modelling of humanoids](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-2/ISO-IEC19774-2v2.1/ISO-IEC19774-2v2.1-WD/Architecture/concepts.html#ModellingOfHumanoids)
 
 ### SFInt32 [in, out] **loa** -1 <small>[-1,5]</small>
 {: #fields-loa }
@@ -141,7 +142,7 @@ Level Of Articulation 0..4 indicates complexity and detail of joints for given h
 #### Hints
 
 - *loa* value of -1 indicates that no LOA conformance is provided.
-- [Humanoid Animation (HAnim) Specification, Part 1 Architecture, 4.8.4 Levels of articulation](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/concepts.html#LevelsOfArticulation)
+- [Humanoid Animation (HAnim) Specification, Part 1 Architecture, 4.8.4 Levels of articulation](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-2/ISO-IEC19774-2v2.1/ISO-IEC19774-2v2.1-WD/Architecture/concepts.html#LevelsOfArticulation)
 
 ### SFVec3f [in, out] **translation** 0 0 0 <small>(-∞,∞)</small>
 {: #fields-translation }
@@ -290,6 +291,7 @@ The *joints* field contains a list of USE references for all [HAnimJoint](/x_ite
 - The number of contained `<[HAnimJoint](/x_ite/components/hanim/hanimjoint/) USE='*' containerField='joints'/>` nodes at top level of **HAnimHumanoid** needs to match the number of corresponding [HAnimJoint](/x_ite/components/hanim/hanimjoint/) node instances found within the preceding skeleton hierarchy.
 - Top-level [HAnimJoint](/x_ite/components/hanim/hanimjoint/) USE nodes must include `containerField='joints'` for proper validation and operation.
 - Do not mistakenly include `<[HAnimJoint](/x_ite/components/hanim/hanimjoint/) USE='ModelName_humanoid_root' containerField='skeleton'/>` since that is erroneous and `containerField='joints'` is correct.
+- Deprecated in X3D version 4.1 since such information is duplicative and redundant.
 
 ### MFNode [in, out] **segments** [ ] <small>[HAnimSegment]</small>
 {: #fields-segments }
@@ -305,6 +307,7 @@ The *segments* field contains a list of USE references for all [HAnimSegment](/x
 
 - The number of contained `<[HAnimSegment](/x_ite/components/hanim/hanimsegment/) USE='*' containerField='segments'/>` nodes at top level of **HAnimHumanoid** needs to match the number of corresponding [HAnimSegment](/x_ite/components/hanim/hanimsegment/) node instances found within the preceding skeleton hierarchy.
 - Top-level [HAnimSegment](/x_ite/components/hanim/hanimsegment/) USE nodes must include `containerField='segments'` for proper validation and operation.
+- Deprecated in X3D version 4.1 since such information is duplicative and redundant.
 
 ### MFNode [in, out] **sites** [ ] <small>[HAnimSite]</small>
 {: #fields-sites }
@@ -320,6 +323,7 @@ The *segments* field contains a list of USE references for all [HAnimSegment](/x
 
 - The number of contained `<[HAnimSite](/x_ite/components/hanim/hanimsite/) USE='*' containerField='sites, skeleton or viewpoints'/>` nodes at top level of **HAnimHumanoid** needs to match the number of corresponding [HAnimSite](/x_ite/components/hanim/hanimsite/) node instances found within the preceding skeleton hierarchy.
 - Top-level [HAnimSite](/x_ite/components/hanim/hanimsite/) USE nodes must include `containerField='sites'` for proper validation and operation.
+- Deprecated in X3D version 4.1 since such information is duplicative and redundant.
 
 ### MFNode [in, out] **viewpoints** [ ] <small>[HAnimSite]</small>
 {: #fields-viewpoints }
@@ -335,6 +339,20 @@ List of [HAnimSite](/x_ite/components/hanim/hanimsite/) nodes containing [Viewpo
 
 - These are actual node declarations, not USE nodes.
 - Top-level [HAnimSite](/x_ite/components/hanim/hanimsite/) nodes (in turn containing [Viewpoint](/x_ite/components/navigation/viewpoint/) nodes) must include `containerField='viewpoints'` for proper validation and operation.
+
+### MFNode [in, out] **displacers** [ ] <small>[HAnimDisplacer]</small>
+{: #fields-displacers }
+
+Contains zero or more [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes that can animate the **HAnimHumanoid** skinCoord field.
+
+#### Hint
+
+- [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) coordIndex indices modify vertices in the skinCoord node.
+
+#### Warnings
+
+- No other node types are allowed in **HAnimHumanoid** with this containerField.
+- X3D Architecture version 4.1 draft is experimental and not fully implemented.
 
 ### MFNode [in, out] **children** [ ] <small>[HAnimPose]</small>
 {: #fields-children }
@@ -363,7 +381,7 @@ Array of [Normal](/x_ite/components/rendering/normal/) nodes to handle non-defau
 
 #### Warnings
 
-- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 - Top-level [Normal](/x_ite/components/rendering/normal/) nodes must include `containerField='skinBindingNormals'` for proper validation and operation.
 - Requires X3D `profile='Full'` or else include `<component name='HAnim' level='2'/>`
 - For X3D3 HAnim1, spelling of component name is 'H-Anim' (including hyphen).
@@ -380,7 +398,7 @@ Array of [Coordinate](/x_ite/components/rendering/coordinate/) nodes to handle n
 
 #### Warnings
 
-- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 - Top-level [Coordinate](/x_ite/components/rendering/coordinate/) or [CoordinateDouble](/x_ite/components/rendering/coordinatedouble/) nodes must include `containerField='skinBindingCoords'` for proper validation and operation.
 - Requires X3D `profile='Full'` or else include `<component name='HAnim' level='2'/>`
 - For X3D3 HAnim1, spelling of component name is 'H-Anim' (including hyphen).
@@ -393,7 +411,7 @@ Single [Normal](/x_ite/components/rendering/normal/) node utilized by indexed me
 
 #### Warnings
 
-- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and *skinNormal* nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and *skinNormal* nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 - Top-level [Normal](/x_ite/components/rendering/normal/) node must include `containerField='skinNormal'` for proper validation and operation.
 - Requires X3D `profile='Full'` or else include `<component name='HAnim' level='2'/>`
 - For X3D3 HAnim1, spelling of component name is 'H-Anim' (including hyphen).
@@ -403,16 +421,17 @@ Single [Normal](/x_ite/components/rendering/normal/) node utilized by indexed me
 
 [Coordinate](/x_ite/components/rendering/coordinate/) node utilized by indexed mesh definitions for skin. The *skinCoord* field contains a single sequence of points, used by internal **HAnimHumanoid** mechanisms to create appropriate surface deformations as well as by the indexed face set definitions within the skin field that perform the actual rendering of surface geometry.
 
-#### Hint
+#### Hints
 
 - A single node is used so that coordIndex references are consistent for all references to these coordinates.
+- These *skinCoord* values are referenced within skeleton [HAnimJoint](/x_ite/components/hanim/hanimjoint/) nodes by accompanying [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) coordIndex indices.
 
 #### Warnings
 
-- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), *skinCoord* and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for **HAnimHumanoid** skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), *skinCoord* and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 - Top-level [Coordinate](/x_ite/components/rendering/coordinate/) or [CoordinateDouble](/x_ite/components/rendering/coordinatedouble/) node must include `containerField='skinCoord'` for proper validation and operation.
 - Requires X3D `profile='Full'` or else include `<component name='HAnim' level='2'/>`
-- For X3D3 HAnim1, previous spelling of component name was 'H-Anim' (including hyphen)
+- For X3D3 HAnim1, previous spelling of component name was 'H-Anim' (including hyphen).
 
 ### MFNode [in, out] **skin** [ ] <small>[X3DChildNode]</small>
 {: #fields-skin }
@@ -425,7 +444,7 @@ List of one or more indexed mesh definitions (such as [IndexedFaceSet](/x_ite/co
 
 #### Warnings
 
-- Index values for **HAnimHumanoid** *skin* [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) [HAnimSegment](/x_ite/components/hanim/hanimsegment/) and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper *skin* animation.
+- Index values for **HAnimHumanoid** *skin* [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper *skin* animation.
 - Top-level node must include `containerField='skin'` for proper validation and operation.
 - Requires X3D `profile='Full'` or else include `<component name='HAnim' level='2'/>`
 - For X3D3 HAnim1, previous spelling of component name was 'H-Anim' (including hyphen)
@@ -437,9 +456,7 @@ List of one or more indexed mesh definitions (such as [IndexedFaceSet](/x_ite/co
 - MFNode arrays for the joints, segments, sites, and viewpoints fields provide lists for all HAnim nodes found in the skeleton hierarchy and thus only contain USE node references.
 - [HAnim Architecture draft version 2.1](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-1/ISO-IEC19774-1v2.1/ISO-IEC19774-1v2.1-WD/Architecture/ObjectInterfaces.html#Humanoid)
 - [HAnim Architecture draft version 2.1, 6.4 Extended definition of Humanoid object](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-2/ISO-IEC19774-2v2.1/ISO-IEC19774-2v2.1-WD/MotionDataAnimation/MotionNodes.html#HumanoidObjectExtension)
-- [HAnim Specification](https://www.web3d.org/documents/specifications/19774/V2.0)
-- [HAnim Specification part 1, Humanoid](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/ObjectInterfaces.html#Humanoid)
-- [HAnim Specification part 2, clause 6.4 Extended definition of Humanoid object](https://www.web3d.org/documents/specifications/19774/V2.0/MotionDataAnimation/MotionNodes.html#HumanoidObjectExtension)
+- [X3D HAnim component draft version 4.1](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/hanim.html#HAnimJHumanoid)
 - [X3D for Advanced Modeling (X3D4AM) slideset](https://x3dgraphics.com/slidesets/X3dForAdvancedModeling/HumanoidAnimation.pdf)
 
 ### Warnings

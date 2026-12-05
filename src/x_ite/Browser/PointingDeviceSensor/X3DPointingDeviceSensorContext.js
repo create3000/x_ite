@@ -1,6 +1,9 @@
 import PointingDevice from "./PointingDevice.js";
 import PointingBuffer from "../../Rendering/PointingBuffer.js";
+import Fields         from "../../Fields.js";
+import X3DConstants   from "../../Base/X3DConstants.js";
 import TraverseType   from "../../Rendering/TraverseType.js";
+import PointingType   from "./PointingType.js";
 import Vector2        from "../../../standard/Math/Numbers/Vector2.js";
 import Vector3        from "../../../standard/Math/Numbers/Vector3.js";
 import Vector4        from "../../../standard/Math/Numbers/Vector4.js";
@@ -15,6 +18,7 @@ const
    _cursorType                = Symbol (),
    _pointer                   = Symbol (),
    _hit                       = Symbol (),
+   _currentHit                = Symbol (),
    _sensors                   = Symbol (),
    _overSensors               = Symbol (),
    _activeSensors             = Symbol (),
@@ -29,6 +33,8 @@ const
 
 function X3DPointingDeviceSensorContext ()
 {
+   this .addChildObjects (X3DConstants .outputOnly, "pointingEvents", new Fields .SFTime ());
+
    this [_pointingDevice]            = new PointingDevice (this .getPrivateScene ());
    this [_pointingDeviceSensorNodes] = new Set ();
    this [_pointer]                   = new Vector2 ();
@@ -42,6 +48,7 @@ function X3DPointingDeviceSensorContext ()
 
    this [_hit] = {
       id: 0,
+      dblclick: true,
       pointer: new Vector2 (),
       ray: new Line3 (),
       sensors: new Map (),
@@ -57,6 +64,7 @@ function X3DPointingDeviceSensorContext ()
       {
          return {
             id: this .id,
+            dblclick: true,
             pointer: this .pointer .copy (),
             ray: this .ray .copy (),
             sensors: new Map (this .sensors),
@@ -72,6 +80,8 @@ function X3DPointingDeviceSensorContext ()
          };
       },
    };
+
+   this [_currentHit] = this [_hit];
 }
 
 Object .assign (X3DPointingDeviceSensorContext .prototype,
@@ -115,7 +125,24 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
          cursorType = this .getDisplayLoadCount () ? "WAIT" : this [_cursorType],
          css        = this [_cursorTypes] ?.[cursorType] ?? cursorType .toLowerCase ();
 
-      this .getSurface () .css ("cursor", css);
+      this .getSurface () .style .cursor = css;
+   },
+   copyEvent (event)
+   {
+      const copy = { };
+
+      for (const key in event)
+      {
+         const value = event [key];
+
+         copy [key] = typeof value === "function" ? value .bind (event) : value;
+      }
+
+      return copy;
+   },
+   getHit ()
+   {
+      return this [_currentHit];
    },
    getPointer ()
    {
@@ -124,11 +151,10 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
    getPointerFromEvent ({ pageX, pageY })
    {
       const
-         offset   = this .getSurface () .offset (),
-         rect     = this .getSurface () [0] .getBoundingClientRect (),
+         rect     = this .getSurface () .getBoundingClientRect (),
          viewport = this .getViewport (),
-         x        =      (pageX - offset .left) / rect .width   * viewport [2],
-         y        = (1 - (pageY - offset .top)  / rect .height) * viewport [3];
+         x        =      (pageX - (rect .left + window .scrollX)) / rect .width   * viewport [2],
+         y        = (1 - (pageY - (rect .top  + window .scrollY)) / rect .height) * viewport [3];
 
       return new Vector2 (x, y);
    },
@@ -147,29 +173,23 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
    {
       return this [_pointingLayer];
    },
-   getHit ()
-   {
-      return this [_hit];
-   },
-   removeHit (hit)
-   {
-      hit .id = 0;
-      hit .sensors .clear ();
-
-      this .buttonReleaseEvent (hit);
-      this .motion (hit);
-   },
    addSensor (sensor)
    {
       this [_sensors] .push (sensor);
    },
    addPointingShape (pointingContext)
    {
+      // Support multiple layers.
+
       const id = ++ this [_id];
 
       this [_pointingContexts] [id] = pointingContext;
 
       return id;
+   },
+   pointingEvents ()
+   {
+      return this ._pointingEvents;
    },
    buttonPressEvent (x, y, hit = this [_hit])
    {
@@ -180,7 +200,9 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       this .advanceOnlyTime ();
 
       if (hit === this [_hit])
-         this .touch (x, y);
+         this .touch (PointingType .PRESS, x, y);
+      else // WebXR
+         hit .type = PointingType .PRESS;
 
       if (!hit .id)
          return false;
@@ -200,16 +222,25 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
 
       // Immediately process events to be able
       // to do audio and window.open stuff.
+      this .addTaintedField (this ._pointingEvents);
       this [_processEvents] ();
 
       return !! hit .sensors .size;
    },
-   buttonReleaseEvent (hit = this [_hit])
+   buttonReleaseEvent (x, y, hit = this [_hit])
    {
       hit .pointingLayerNode = null;
 
       if (!this [_pointingDeviceSensorNodes] .size)
          return;
+
+      // Must advance time, because events are later processed.
+      this .advanceOnlyTime ();
+
+      if (hit === this [_hit])
+         this .touch (PointingType .RELEASE, x, y);
+      else // WebXR
+         hit .type = PointingType .RELEASE;
 
       // Must advance time, because event are later processed.
       this .advanceOnlyTime ();
@@ -226,7 +257,10 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
 
       // Immediately process events to be able
       // to do audio and window.open stuff.
+      this .addTaintedField (this ._pointingEvents);
       this [_processEvents] ();
+
+      return !! hit .sensors .size;
    },
    motionNotifyEvent (x, y, hit = this [_hit])
    {
@@ -237,23 +271,23 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       this .advanceOnlyTime ();
 
       if (hit === this [_hit])
-         this .touch (x, y);
+         this .touch (PointingType .MOVE, x, y);
+      else // WebXR
+         hit .type = PointingType .MOVE;
 
       this .motion (hit);
 
       // Immediately process events to be able
       // to do audio and window.open stuff.
+      this .addTaintedField (this ._pointingEvents);
       this [_processEvents] ();
 
       return !! hit .sensors .size;
    },
    leaveNotifyEvent ()
    { },
-   touch (x, y, hit = this [_hit], inputSource = null)
+   touch (type, x, y, hit = this [_hit], inputSource = null)
    {
-      if (this .getViewer () .isActive ())
-         return false;
-
       if (Boolean (this .getPose ()) !== Boolean (inputSource))
          return false;
 
@@ -261,6 +295,10 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
 
       // Pick.
 
+      hit .type     = type;
+      hit .dblclick = true;
+
+      this [_currentHit]    = hit;
       this [_inputSource]   = inputSource;
       this [_pointingLayer] = hit .pointingLayerNode;
       this [_id]            = 0;
@@ -277,7 +315,7 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       if (Number .isInteger (hit .id) && hit .id > 0 && hit .id <= this [_id])
       {
          const
-            { renderObject, sensors, modelViewMatrix, shapeNode } = this [_pointingContexts] [hit .id],
+            { renderObject, sensors, modelViewMatrix, parentNode, shapeNode } = this [_pointingContexts] [hit .id],
             geometryContext = shapeNode .getGeometryContext ();
 
          hit .ray .assign (renderObject .getHitRay ());
@@ -288,11 +326,12 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
             hit .sensors .set (sensor .node, sensor);
          }
 
-         hit .layerNode = renderObject;
-         hit .shapeNode = shapeNode;
+         hit .layerNode  = renderObject;
+         hit .parentNode = parentNode;
+         hit .shapeNode  = shapeNode;
 
          hit .viewMatrix      .assign (renderObject .getViewpoint () .getViewMatrix ());
-         hit .modelViewMatrix .assign (geometryContext .getMatrix ()) .inverse () .multRight (modelViewMatrix);
+         hit .modelViewMatrix .assign (modelViewMatrix);
 
          // A ParticleSystem has only a geometry context.
          // Hit normal must be normalized if used.
@@ -309,8 +348,9 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
          if (hit .pointingLayerNode)
             hit .ray .assign (hit .pointingLayerNode .getHitRay ());
 
-         hit .layerNode = null;
-         hit .shapeNode = null;
+         hit .layerNode  = null;
+         hit .parentNode = null;
+         hit .shapeNode  = null;
 
          hit .viewMatrix      .assign (Matrix4 .IDENTITY);
          hit .modelViewMatrix .assign (Matrix4 .IDENTITY);
@@ -377,11 +417,12 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
    },
    getPointingShader (numClipPlanes, shapeNode, hAnimNode)
    {
-      const { geometryType, hasNormals } = shapeNode .getGeometryContext ();
+      const { geometryType, hasNormals, targetsNode } = shapeNode .getGeometryContext ();
 
       let key = "";
 
       key += numClipPlanes; // Could be more than 9.
+      key += targetsNode ?.getKey () ?? "[]";
       key += hAnimNode ?.getHAnimKey () ?? "[]";
       key += shapeNode .getShapeKey ();
       key += geometryType;
@@ -445,6 +486,7 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       if (+appearanceNode .getTextureBits ())
          options .push ("X3D_TEXTURE");
 
+      geometryContext .targetsNode ?.getShaderOptions (options);
       hAnimNode ?.getShaderOptions (options);
 
       const shaderNode = shapeNode .createPointingShader ?.(options) ?? this .createShader ({

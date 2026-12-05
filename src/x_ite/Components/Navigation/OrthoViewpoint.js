@@ -10,6 +10,8 @@ import Vector2              from "../../../standard/Math/Numbers/Vector2.js";
 import Vector4              from "../../../standard/Math/Numbers/Vector4.js";
 import Matrix4              from "../../../standard/Math/Numbers/Matrix4.js";
 
+const VIEW_ALL_SCALE_FACTOR = 1.1;
+
 function OrthoViewpoint (executionContext)
 {
    X3DViewpointNode .call (this, executionContext);
@@ -86,15 +88,14 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
    },
    getRelativeTransformation (fromViewpointNode)
    {
-      const relative = X3DViewpointNode .prototype .getRelativeTransformation .call (this, fromViewpointNode);
+      const
+         relative = X3DViewpointNode .prototype .getRelativeTransformation .call (this, fromViewpointNode),
+         same     = fromViewpointNode .constructor === this .constructor;
 
-      if (fromViewpointNode .constructor === this .constructor)
-      {
-         relative .userMinimumX = fromViewpointNode .getUserMinimumX ();
-         relative .userMinimumY = fromViewpointNode .getUserMinimumY ();
-         relative .userMaximumX = fromViewpointNode .getUserMaximumX ();
-         relative .userMaximumY = fromViewpointNode .getUserMaximumY ();
-      }
+      relative .userMinimumX = same ? fromViewpointNode .getUserMinimumX () : 0;
+      relative .userMinimumY = same ? fromViewpointNode .getUserMinimumY () : 0;
+      relative .userMaximumX = same ? fromViewpointNode .getUserMaximumX () : 0;
+      relative .userMaximumY = same ? fromViewpointNode .getUserMaximumY () : 0;
 
       return relative;
    },
@@ -112,13 +113,13 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
          this .fieldOfViewOffsetInterpolator1 ._keyValue = new Fields .MFFloat (offset1, this ._fieldOfViewOffset [1]);
          this .fieldOfViewOffsetInterpolator2 ._keyValue = new Fields .MFFloat (offset2, this ._fieldOfViewOffset [2]);
          this .fieldOfViewOffsetInterpolator3 ._keyValue = new Fields .MFFloat (offset3, this ._fieldOfViewOffset [3]);
-         this .fieldOfViewScaleInterpolator   ._keyValue = new Fields .MFFloat (1, this ._fieldOfViewScale .getValue ());
+         this .fieldOfViewScaleInterpolator   ._keyValue = new Fields .MFFloat (fromViewpointNode ._fieldOfViewScale .getValue (), 1);
 
-         this ._fieldOfViewOffset [0] = relative .offset0;
-         this ._fieldOfViewOffset [1] = relative .offset1;
-         this ._fieldOfViewOffset [2] = relative .offset2;
-         this ._fieldOfViewOffset [3] = relative .offset3;
-         this ._fieldOfViewScale      = 1;
+         this ._fieldOfViewOffset [0] = offset0;
+         this ._fieldOfViewOffset [1] = offset1;
+         this ._fieldOfViewOffset [2] = offset2;
+         this ._fieldOfViewOffset [3] = offset3;
+         this ._fieldOfViewScale      = fromViewpointNode ._fieldOfViewScale .getValue ();
       }
       else
       {
@@ -126,7 +127,7 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
          this .fieldOfViewOffsetInterpolator1 ._keyValue = new Fields .MFFloat (this ._fieldOfViewOffset [1], this ._fieldOfViewOffset [1]);
          this .fieldOfViewOffsetInterpolator2 ._keyValue = new Fields .MFFloat (this ._fieldOfViewOffset [2], this ._fieldOfViewOffset [2]);
          this .fieldOfViewOffsetInterpolator3 ._keyValue = new Fields .MFFloat (this ._fieldOfViewOffset [3], this ._fieldOfViewOffset [3]);
-         this .fieldOfViewScaleInterpolator   ._keyValue = new Fields .MFFloat (1, this ._fieldOfViewOffset .getValue ());
+         this .fieldOfViewScaleInterpolator   ._keyValue = new Fields .MFFloat (1, 1);
 
          this ._fieldOfViewOffset = this ._fieldOfViewOffset .getValue ();
          this ._fieldOfViewScale  = 1;
@@ -136,9 +137,9 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
    {
       return false;
    },
-   getFieldOfView ()
+   getFieldOfView (value = new Vector4 ())
    {
-      return new Vector4 (
+      return value .set (
          this .getMinimumX (),
          this .getMinimumY (),
          this .getMaximumX (),
@@ -149,9 +150,9 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
    {
       this ._fieldOfView = value;
    },
-   getUserFieldOfView ()
+   getUserFieldOfView (value = new Vector4 ())
    {
-      return new Vector4 (
+      return value .set (
          this .getUserMinimumX (),
          this .getUserMinimumY (),
          this .getUserMaximumX (),
@@ -213,13 +214,13 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
    getScreenScale (point, viewport, screenScale)
    {
       const
-         width  = viewport [2],
-         height = viewport [3],
-         sizeX  = this .getUserSizeX (),
-         sizeY  = this .getUserSizeY (),
-         aspect = width / height;
+         width = viewport [2],
+         height= viewport [3],
+         sizeX = this .getUserSizeX (),
+         sizeY = this .getUserSizeY (),
+         ratio = width / height;
 
-      if (aspect > sizeX / sizeY)
+      if (ratio > sizeX / sizeY)
       {
          const s = sizeY / height;
 
@@ -236,39 +237,129 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
    {
       const viewportSize = new Vector2 ();
 
-      return function (viewport, nearValue)
+      return function (viewport /*, nearValue */)
       {
          const
             width  = viewport [2],
             height = viewport [3],
             sizeX  = this .getUserSizeX (),
             sizeY  = this .getUserSizeY (),
-            aspect = width / height;
+            ratio  = width / height;
 
-         if (aspect > sizeX / sizeY)
-            return viewportSize .set (sizeY * aspect, sizeY);
+         if (ratio > sizeX / sizeY)
+            return viewportSize .set (sizeY * ratio, sizeY);
 
-         return viewportSize .set (sizeX, sizeX / aspect);
+         return viewportSize .set (sizeX, sizeX / ratio);
       };
    })(),
-   getLookAtDistance (bbox)
+   getLookAtDistance (layerNode, bbox)
    {
       return bbox .size .norm () / 2 + 10;
+   },
+   getViewAllScale (layerNode, bbox)
+   {
+      const
+         viewport = layerNode .getViewport () .getRectangle (),
+         width    = viewport [2],
+         height   = viewport [3],
+         ratio    = width / height,
+         bboxSize = bbox .size;
+
+      let sizeX, sizeY;
+
+      if (ratio > this .getSizeX () / this .getSizeY ())
+      {
+         sizeX = this .getSizeY () * ratio,
+         sizeY = this .getSizeY ();
+      }
+      else
+      {
+         sizeX = this .getSizeX (),
+         sizeY = this .getSizeX () / ratio;
+      }
+
+      const
+         scaleX = bboxSize .x / sizeX,
+         scaleY = bboxSize .y / sizeY,
+         scale  = Math .max (scaleX, scaleY);
+
+      return scale * VIEW_ALL_SCALE_FACTOR;
+   },
+   lookAtBBox ({ layerNode, bbox, transitionTime, factor, straighten })
+   {
+      const
+         fieldOfViewOffset = this ._fieldOfViewOffset .copy (),
+         fieldOfViewScale  = this ._fieldOfViewScale .getValue ();
+
+      const localBBox = X3DViewpointNode .prototype .lookAtBBox .call (this, { layerNode, bbox, transitionTime, factor, straighten });
+
+      if (!localBBox)
+         return;
+
+      const scale = this .getViewAllScale (layerNode, localBBox);
+
+      const
+         offset0 = this .getMinimumX () * scale - this .getMinimumX (),
+         offset1 = this .getMinimumY () * scale - this .getMinimumY (),
+         offset2 = this .getMaximumX () * scale - this .getMaximumX (),
+         offset3 = this .getMaximumY () * scale - this .getMaximumY ();
+
+      this .fieldOfViewOffsetInterpolator0 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [0], offset0);
+      this .fieldOfViewOffsetInterpolator1 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [1], offset1);
+      this .fieldOfViewOffsetInterpolator2 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [2], offset2);
+      this .fieldOfViewOffsetInterpolator3 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [3], offset3);
+      this .fieldOfViewScaleInterpolator   ._keyValue = new Fields .MFFloat (fieldOfViewScale, 1);
+   },
+   lookAt ({ layerNode, point, distance, transitionTime, factor, straighten })
+   {
+      const
+         fieldOfViewOffset = this ._fieldOfViewOffset .copy (),
+         fieldOfViewScale  = this ._fieldOfViewScale .getValue ();
+
+      const scale = 1 - (0.9 * factor);
+
+      const
+         offset0 = this .getUserMinimumX () * scale - this .getMinimumX (),
+         offset1 = this .getUserMinimumY () * scale - this .getMinimumY (),
+         offset2 = this .getUserMaximumX () * scale - this .getMaximumX (),
+         offset3 = this .getUserMaximumY () * scale - this .getMaximumY ();
+
+      X3DViewpointNode .prototype .lookAt .call (this, { layerNode, point, distance, transitionTime, factor: 0, straighten });
+
+      this .fieldOfViewOffsetInterpolator0 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [0], offset0);
+      this .fieldOfViewOffsetInterpolator1 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [1], offset1);
+      this .fieldOfViewOffsetInterpolator2 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [2], offset2);
+      this .fieldOfViewOffsetInterpolator3 ._keyValue = new Fields .MFFloat (fieldOfViewOffset [3], offset3);
+      this .fieldOfViewScaleInterpolator   ._keyValue = new Fields .MFFloat (fieldOfViewScale, 1);
+   },
+   viewAll (layerNode, bbox)
+   {
+      const localBBox = X3DViewpointNode .prototype .viewAll .call (this, layerNode, bbox);
+
+      if (!localBBox)
+         return;
+
+      const scale = this .getViewAllScale (layerNode, localBBox);
+
+      this ._fieldOfViewOffset [0] = this .getUserMinimumX () * scale - this .getUserMinimumX ();
+      this ._fieldOfViewOffset [1] = this .getUserMinimumY () * scale - this .getUserMinimumY ();
+      this ._fieldOfViewOffset [2] = this .getUserMaximumX () * scale - this .getUserMaximumX ();
+      this ._fieldOfViewOffset [3] = this .getUserMaximumY () * scale - this .getUserMaximumY ();
    },
    getProjectionMatrixWithLimits (nearValue, farValue, viewport)
    {
       const
          width  = viewport [2],
          height = viewport [3],
-         aspect = width / height,
+         ratio  = width / height,
          sizeX  = this .getUserSizeX (),
          sizeY  = this .getUserSizeY ();
 
-      if (aspect > sizeX / sizeY)
+      if (ratio > sizeX / sizeY)
       {
          const
             center  = (this .getUserMinimumX () + this .getUserMaximumX ()) / 2,
-            size1_2 = (sizeY * aspect) / 2;
+            size1_2 = (sizeY * ratio) / 2;
 
          return Camera .ortho (center - size1_2, center + size1_2, this .getUserMinimumY (), this .getUserMaximumY (), nearValue, farValue, this .projectionMatrix);
       }
@@ -276,28 +367,14 @@ Object .assign (Object .setPrototypeOf (OrthoViewpoint .prototype, X3DViewpointN
       {
          const
             center  = (this .getUserMinimumY () + this .getUserMaximumY ()) / 2,
-            size1_2 = (sizeX / aspect) / 2;
+            size1_2 = (sizeX / ratio) / 2;
 
          return Camera .ortho (this .getUserMinimumX (), this .getUserMaximumX (), center - size1_2, center + size1_2, nearValue, farValue, this .projectionMatrix);
       }
    },
-   viewAll (bbox)
-   {
-      X3DViewpointNode .prototype .viewAll .call (this, bbox);
-
-      const
-         size   = bbox .size,
-         scaleX = size .x / this .getSizeX (),
-         scaleY = size .y / this .getSizeY (),
-         scale  = Math .max (scaleX, scaleY) * 1.1;
-
-      this ._fieldOfViewOffset [0] = this .getMinimumX () * scale - this .getMinimumX ();
-      this ._fieldOfViewOffset [1] = this .getMinimumY () * scale - this .getMinimumY ();
-      this ._fieldOfViewOffset [2] = this .getMaximumX () * scale - this .getMaximumX ();
-      this ._fieldOfViewOffset [3] = this .getMaximumY () * scale - this .getMaximumY ();
-   },
    convertFields (fields)
    {
+      // Convert fields for to*String.
       // Don't check for specification version, it will not work with Sunrize.
 
       fields .find (field => field .getName () === "fieldOfView")

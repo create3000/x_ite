@@ -22,12 +22,12 @@ import ObjectCache          from "../../../standard/Utility/ObjectCache.js";
 // yyYY      Case: Sign
 
 const orientationMatrices = [
-   new Matrix4 () .setRotation (Rotation4 .fromVectors (Vector3 .X_AXIS,          Vector3 .Z_AXIS)), // left
-   new Matrix4 () .setRotation (Rotation4 .fromVectors (Vector3 .NEGATIVE_X_AXIS, Vector3 .Z_AXIS)), // right
-   new Matrix4 () .setRotation (Rotation4 .fromVectors (Vector3 .NEGATIVE_Z_AXIS, Vector3 .Z_AXIS)), // front
-   new Matrix4 () .setRotation (Rotation4 .fromVectors (Vector3 .Z_AXIS,          Vector3 .Z_AXIS)), // back
-   new Matrix4 () .setRotation (Rotation4 .fromVectors (Vector3 .Y_AXIS,          Vector3 .Z_AXIS)), // bottom
-   new Matrix4 () .setRotation (Rotation4 .fromVectors (Vector3 .NEGATIVE_Y_AXIS, Vector3 .Z_AXIS)), // top
+   Matrix4 .fromRotation (Rotation4 .fromVectors (Vector3 .X_AXIS,          Vector3 .Z_AXIS)), // left
+   Matrix4 .fromRotation (Rotation4 .fromVectors (Vector3 .NEGATIVE_X_AXIS, Vector3 .Z_AXIS)), // right
+   Matrix4 .fromRotation (Rotation4 .fromVectors (Vector3 .NEGATIVE_Z_AXIS, Vector3 .Z_AXIS)), // front
+   Matrix4 .fromRotation (Rotation4 .fromVectors (Vector3 .Z_AXIS,          Vector3 .Z_AXIS)), // back
+   Matrix4 .fromRotation (Rotation4 .fromVectors (Vector3 .Y_AXIS,          Vector3 .Z_AXIS)), // bottom
+   Matrix4 .fromRotation (Rotation4 .fromVectors (Vector3 .NEGATIVE_Y_AXIS, Vector3 .Z_AXIS)), // top
 ];
 
 const viewports = [
@@ -109,7 +109,7 @@ Object .assign (PointLightContainer .prototype,
             viewport         = this .viewport .set (v [0] * shadowMapSize, v [1] * shadowMapSize, v [2] * shadowMapSize, v [3] * shadowMapSize),
             projectionMatrix = Camera .perspective2 (Algorithm .radians (90), 0.125, 10_000, viewport [2], viewport [3], this .projectionMatrix); // Use higher far value for better precision.
 
-         renderObject .getViewVolumes      () .push (this .viewVolume .set (projectionMatrix, viewport, viewport));
+         renderObject .getViewVolumes      () .push (this .viewVolume .set (projectionMatrix, viewport));
          renderObject .getProjectionMatrix () .push (this .projectionMatrix);
          renderObject .getModelViewMatrix  () .push (orientationMatrices [i]);
          renderObject .getModelViewMatrix  () .multLeft (invLightSpaceMatrix);
@@ -118,7 +118,7 @@ Object .assign (PointLightContainer .prototype,
 
          renderObject .getModelViewMatrix  () .pop ();
          renderObject .getProjectionMatrix () .pop ();
-         renderObject .getViewVolumes () .pop ();
+         renderObject .getViewVolumes      () .pop ();
       }
 
       if (!this .global)

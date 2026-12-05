@@ -219,7 +219,11 @@ The *navigationInfo* field defines a dedicated [NavigationInfo](/x_ite/component
 
 #### Hint
 
-- Allows simple integration of custom navigation associated with each [Viewpoint](/x_ite/components/navigation/viewpoint/) according to user needs at that location.
+- Allows simple integration of custom navigation associated with each [Viewpoint](/x_ite/components/navigation/viewpoint/) according to appropriate user needs at that location.
+
+#### Warning
+
+- The contained [NavigationInfo](/x_ite/components/navigation/navigationinfo/) node must have `containerField='navigationInfo'`
 
 ## Advice
 

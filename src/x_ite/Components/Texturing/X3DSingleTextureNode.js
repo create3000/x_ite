@@ -12,7 +12,7 @@ function X3DSingleTextureNode (executionContext)
 
    this .addType (X3DConstants .X3DSingleTextureNode);
 
-   this .addChildObjects (X3DConstants .outputOnly, "linear", new Fields .SFBool ())
+   this .addChildObjects (X3DConstants .outputOnly, "linear", new Fields .SFBool ());
 
    // Private properties
 
@@ -87,8 +87,23 @@ Object .assign (Object .setPrototypeOf (X3DSingleTextureNode .prototype, X3DText
    {
       return false;
    },
-   getRenderedTextures (renderedTextures)
+   getRenderedTextures (/* renderedTextures */)
    { },
+   loadImage (fileURL)
+   {
+      return new Promise ((resolve, reject) =>
+      {
+         const image = new Image ();
+
+         image .onload = () => resolve (image);
+
+         image .onerror =
+         image .onabort = event => reject (new Error (`Couldn't load image '${fileURL}': ${event .type}.`));
+
+         image .crossOrigin = "anonymous";
+         image .src         = fileURL;
+      });
+   },
    isImageTransparent (data)
    {
       const length = data .length;

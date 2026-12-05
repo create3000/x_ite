@@ -18,9 +18,6 @@ function ImageTextureAtlas (executionContext)
    X3DUrlObject     .call (this, executionContext);
 
    this .addType (X3DConstants .ImageTextureAtlas);
-
-   this .image    = $("<img></img>");
-   this .urlStack = new Fields .MFString ();
 }
 
 Object .assign (Object .setPrototypeOf (ImageTextureAtlas .prototype, X3DTexture3DNode .prototype),
@@ -31,146 +28,113 @@ Object .assign (Object .setPrototypeOf (ImageTextureAtlas .prototype, X3DTexture
       X3DTexture3DNode .prototype .initialize .call (this);
       X3DUrlObject     .prototype .initialize .call (this);
 
-      this .image
-         .on ("load", this .setImage .bind (this))
-         .on ("abort error", this .setError .bind (this))
-         .attr ("crossorigin", "anonymous");
-
       this .requestImmediateLoad () .catch (Function .prototype);
    },
    unloadData ()
    {
       this .clearTexture ();
+      this .updateOutputs (0, 0, 0, 0);
    },
    loadData ()
    {
-      this .urlStack .setValue (this ._url);
-      this .loadNext ();
-   },
-   loadNext ()
-   {
-      if (this .urlStack .length === 0)
-      {
-         this .clearTexture ();
-         this .updateOutputs (0, 0, 0, 0);
-         this .setLoadState (X3DConstants .FAILED_STATE);
-         return;
-      }
-
-      new FileLoader (this, { dataAsString: false }) .loadDocument ([this .urlStack .shift ()], (data, fileURL) =>
+      new FileLoader (this, { dataAsString: false }) .loadDocument (this ._url, async (data, fileURL, mimeType) =>
       {
          if (data === null)
          {
-            this .loadNext ();
+            this .clearTexture ();
+            this .updateOutputs (0, 0, 0, 0);
+            this .setLoadState (X3DConstants .FAILED_STATE);
          }
          else if (data instanceof ArrayBuffer)
          {
-            this .fileURL = new URL (fileURL);
+            fileURL = new URL (fileURL);
 
             this .setLinear (false);
             this .setMipMaps (true);
 
-            this .objectURL = URL .createObjectURL (new Blob ([data]));
+            const objectURL = URL .createObjectURL (new Blob ([data], { type: mimeType }));
 
-            this .image .attr ("src", this .objectURL);
+            try
+            {
+               this .setImage (await this .loadImage (objectURL), fileURL);
+            }
+            finally
+            {
+               URL .revokeObjectURL (objectURL);
+            }
          }
          else
          {
-            throw new Error ("ImageTexture: no suitable file type handler found.");
+            throw new Error (`${this .getTypeName ()}: No suitable file handler found.`);
          }
       });
    },
-   setError (event)
-   {
-      if (this .fileURL .protocol !== "data:")
-         console .warn (`Error loading image '${decodeURI (this .fileURL)}':`, event .type);
-
-      URL .revokeObjectURL (this .objectURL);
-
-      this .loadNext ();
-   },
-   setImage ()
+   setImage (image, fileURL)
    {
       if (DEVELOPMENT)
       {
-         if (this .fileURL .protocol !== "data:")
-            console .info (`Done loading image '${decodeURI (this .fileURL)}'.`);
+         if (fileURL .protocol !== "data:")
+            console .info (`Done loading ${this .getTypeName ()} '${decodeURI (fileURL)}'.`);
       }
 
-      try
+      const
+         gl          = this .getBrowser () .getContext (),
+         w           = image .width,
+         h           = image .height,
+         texture     = gl .createTexture (),
+         frameBuffer = gl .createFramebuffer ();
+
+      // Slice me nice.
+
+      const
+         slicesOverX    = this ._slicesOverX .getValue (),
+         slicesOverY    = this ._slicesOverY .getValue (),
+         maxSlices      = slicesOverX * slicesOverY,
+         width          = Math .floor (w / slicesOverX),
+         height         = Math .floor (h / slicesOverY),
+         depth          = Math .min (this ._numberOfSlices .getValue (), maxSlices),
+         defaultData    = new Uint8Array (w * h * 4),
+         data           = defaultData .subarray (0, width * height * depth * 4);
+
+      gl .bindTexture (gl .TEXTURE_3D, this .getTexture ());
+      gl .texImage3D (gl .TEXTURE_3D, 0, gl .RGBA, width, height, depth, 0, gl .RGBA, gl .UNSIGNED_BYTE, defaultData);
+
+      gl .bindFramebuffer (gl .FRAMEBUFFER, frameBuffer);
+      gl .bindTexture (gl .TEXTURE_2D, texture);
+      gl .texImage2D  (gl .TEXTURE_2D, 0, gl .RGBA, w, h, 0, gl .RGBA, gl .UNSIGNED_BYTE, image);
+      gl .framebufferTexture2D (gl .FRAMEBUFFER, gl .COLOR_ATTACHMENT0, gl .TEXTURE_2D, texture, 0);
+
+      let transparent = false;
+
+      for (let y = 0, i = 0; y < slicesOverY && i < depth; ++ y)
       {
-         const
-            gl          = this .getBrowser () .getContext (),
-            image       = this .image [0],
-            w           = image .width,
-            h           = image .height,
-            texture     = gl .createTexture (),
-            frameBuffer = gl .createFramebuffer ();
-
-         // Slice me nice.
-
-         const
-            slicesOverX    = this ._slicesOverX .getValue (),
-            slicesOverY    = this ._slicesOverY .getValue (),
-            maxSlices      = slicesOverX * slicesOverY,
-            width          = Math .floor (w / slicesOverX),
-            height         = Math .floor (h / slicesOverY),
-            depth          = Math .min (this ._numberOfSlices .getValue (), maxSlices),
-            defaultData    = new Uint8Array (w * h * 4),
-            data           = defaultData .subarray (0, width * height * depth * 4);
-
-         gl .bindTexture (gl .TEXTURE_3D, this .getTexture ());
-         gl .texImage3D (gl .TEXTURE_3D, 0, gl .RGBA, width, height, depth, 0, gl .RGBA, gl .UNSIGNED_BYTE, defaultData);
-
-         gl .bindFramebuffer (gl .FRAMEBUFFER, frameBuffer);
-         gl .bindTexture (gl .TEXTURE_2D, texture);
-         gl .texImage2D  (gl .TEXTURE_2D, 0, gl .RGBA, w, h, 0, gl .RGBA, gl .UNSIGNED_BYTE, image);
-         gl .framebufferTexture2D (gl .FRAMEBUFFER, gl .COLOR_ATTACHMENT0, gl .TEXTURE_2D, texture, 0);
-
-         let transparent = false;
-
-         for (let y = 0, i = 0; y < slicesOverY && i < depth; ++ y)
+         for (let x = 0; x < slicesOverX && i < depth; ++ x, ++ i)
          {
-            for (let x = 0; x < slicesOverX && i < depth; ++ x, ++ i)
-            {
-               const
-                  sx = Math .floor (x * w / slicesOverX),
-                  sy = Math .floor (y * h / slicesOverY);
+            const
+               sx = Math .floor (x * w / slicesOverX),
+               sy = Math .floor (y * h / slicesOverY);
 
-               // gl .copyTexSubImage3D (gl .TEXTURE_3D, 0, 0, 0, i, sx, sy, width, height);
+            // gl .copyTexSubImage3D (gl .TEXTURE_3D, 0, 0, 0, i, sx, sy, width, height);
 
-               gl .readPixels (sx, sy, width, height, gl .RGBA, gl .UNSIGNED_BYTE, data);
-               gl .texSubImage3D (gl .TEXTURE_3D, 0, 0, 0, i, width, height, 1, gl .RGBA, gl .UNSIGNED_BYTE, data);
+            gl .readPixels (sx, sy, width, height, gl .RGBA, gl .UNSIGNED_BYTE, data);
+            gl .texSubImage3D (gl .TEXTURE_3D, 0, 0, 0, i, width, height, 1, gl .RGBA, gl .UNSIGNED_BYTE, data);
 
-               transparent ||= this .isImageTransparent (data);
-            }
+            transparent ||= this .isImageTransparent (data);
          }
-
-         gl .deleteFramebuffer (frameBuffer);
-         gl .deleteTexture (texture);
-
-         // Determine image alpha.
-
-         this .setTransparent (transparent);
-         this .setWidth (width);
-         this .setHeight (height);
-         this .setDepth (depth);
-         this .updateTextureParameters ();
-         this .updateOutputs (width, height, depth, transparent ? 4 : 3);
-         this .setLoadState (X3DConstants .COMPLETE_STATE);
       }
-      catch (error)
-      {
-         if (DEVELOPMENT)
-            console .log (error)
 
-         // Catch security error from cross origin requests.
-         this .setError ({ type: error .message });
-      }
-      finally
-      {
-         URL .revokeObjectURL (this .objectURL);
-      }
+      gl .deleteFramebuffer (frameBuffer);
+      gl .deleteTexture (texture);
+
+      // Determine image alpha.
+
+      this .setTransparent (transparent);
+      this .setWidth (width);
+      this .setHeight (height);
+      this .setDepth (depth);
+      this .updateTextureParameters ();
+      this .updateOutputs (width, height, depth, transparent ? 4 : 3);
+      this .setLoadState (X3DConstants .COMPLETE_STATE);
    },
    updateOutputs (width, height, depth, colorDepth)
    {

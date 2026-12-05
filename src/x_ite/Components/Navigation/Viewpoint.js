@@ -8,6 +8,8 @@ import Camera               from "../../../standard/Math/Geometry/Camera.js";
 import Vector2              from "../../../standard/Math/Numbers/Vector2.js";
 import Matrix4              from "../../../standard/Math/Numbers/Matrix4.js";
 
+const VIEW_ALL_SCALE_FACTOR = 1.1;
+
 function Viewpoint (executionContext)
 {
    X3DViewpointNode .call (this, executionContext);
@@ -42,15 +44,15 @@ Object .assign (Object .setPrototypeOf (Viewpoint .prototype, X3DViewpointNode .
       {
          const scale = relative .fieldOfView / this .getUserFieldOfView ();
 
-         this .fieldOfViewScaleInterpolator ._keyValue = new Fields .MFFloat (scale, this ._fieldOfViewScale .getValue ());
+         this .fieldOfViewScaleInterpolator ._keyValue = new Fields .MFFloat (scale, 1);
 
          this ._fieldOfViewScale = scale;
       }
       else
       {
-         this .fieldOfViewScaleInterpolator ._keyValue = new Fields .MFFloat (this ._fieldOfViewScale .getValue (), this ._fieldOfViewScale .getValue ());
+         this .fieldOfViewScaleInterpolator ._keyValue = new Fields .MFFloat (1, 1);
 
-         this ._fieldOfViewScale = this ._fieldOfViewScale .getValue ();
+         this ._fieldOfViewScale = 1;
       }
    },
    getLogarithmicDepthBuffer ()
@@ -109,17 +111,38 @@ Object .assign (Object .setPrototypeOf (Viewpoint .prototype, X3DViewpointNode .
             width  = viewport [2],
             height = viewport [3],
             size   = nearValue * Math .tan (this .getUserFieldOfView () / 2) * 2,
-            aspect = width / height;
+            ratio  = width / height;
 
-         if (aspect > 1)
-            return viewportSize .set (size * aspect, size);
+         if (ratio > 1)
+            return viewportSize .set (size * ratio, size);
 
-         return viewportSize .set (size, size / aspect);
+         return viewportSize .set (size, size / ratio);
       };
    })(),
-   getLookAtDistance (bbox)
+   getLookAtDistance (layerNode, bbox)
    {
-      return (bbox .size .norm () / 2) / Math .tan (this .getUserFieldOfView () / 2);
+      const
+         viewport = layerNode .getViewport () .getRectangle (),
+         bboxSize = bbox .size;
+
+      let size;
+
+      if (viewport [2] < viewport [3])
+      {
+         size = viewport [2] / viewport [3] < bboxSize .x / bboxSize .y
+            ? bboxSize .x
+            : bboxSize .y * viewport [2] / viewport [3];
+      }
+      else
+      {
+         size = viewport [2] / viewport [3] < bboxSize .x / bboxSize .y
+            ? bboxSize .x * viewport [3] / viewport [2]
+            : bboxSize .y;
+      }
+
+      size *= VIEW_ALL_SCALE_FACTOR;
+
+      return (size / 2) / Math .tan (this .getUserFieldOfView () / 2) + bboxSize .z / 2;
    },
    getProjectionMatrixWithLimits (nearValue, farValue, viewport)
    {

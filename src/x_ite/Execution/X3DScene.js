@@ -1,16 +1,17 @@
-import Fields              from "../Fields.js";
-import X3DExecutionContext from "./X3DExecutionContext.js";
-import { getUniqueName }   from "./NamedNodesHandling.js";
-import ComponentInfo       from "../Configuration/ComponentInfo.js";
-import ComponentInfoArray  from "../Configuration/ComponentInfoArray.js";
-import UnitInfo            from "../Configuration/UnitInfo.js";
-import UnitInfoArray       from "../Configuration/UnitInfoArray.js";
-import X3DExportedNode     from "./X3DExportedNode.js";
-import ExportedNodesArray  from "./ExportedNodesArray.js";
-import X3DCast             from "../Base/X3DCast.js";
-import X3DConstants        from "../Base/X3DConstants.js";
-import SFNodeCache         from "../Fields/SFNodeCache.js";
-import LATEST_VERSION      from "../LATEST_VERSION.js";
+import Fields                  from "../Fields.js";
+import X3DExecutionContext     from "./X3DExecutionContext.js";
+import { getUniqueName }       from "./NamedNodesHandling.js";
+import ComponentInfo           from "../Configuration/ComponentInfo.js";
+import ComponentInfoArray      from "../Configuration/ComponentInfoArray.js";
+import UnitInfo                from "../Configuration/UnitInfo.js";
+import UnitInfoArray           from "../Configuration/UnitInfoArray.js";
+import X3DImportedNodeInstance from "../Components/Core/X3DImportedNodeInstance.js";
+import X3DExportedNode         from "./X3DExportedNode.js";
+import ExportedNodesArray      from "./ExportedNodesArray.js";
+import X3DCast                 from "../Base/X3DCast.js";
+import X3DConstants            from "../Base/X3DConstants.js";
+import SFNodeCache             from "../Fields/SFNodeCache.js";
+import LATEST_VERSION          from "../LATEST_VERSION.js";
 
 const
    _specificationVersion = Symbol (),
@@ -27,11 +28,11 @@ function X3DScene (browser)
 {
    X3DExecutionContext .call (this, null, null, browser);
 
-   this .addType (X3DConstants .X3DScene)
+   this .addType (X3DConstants .X3DScene);
 
    this .addChildObjects (X3DConstants .outputOnly, "profile_changed",  new Fields .SFTime (),
                           X3DConstants .outputOnly, "metadata_changed", new Fields .SFTime (),
-                          X3DConstants .outputOnly, "loadCount",        new Fields .SFInt32 ())
+                          X3DConstants .outputOnly, "loadCount",        new Fields .SFInt32 ());
 
    this .getRootNodes () .setAccessType (X3DConstants .inputOutput);
 
@@ -92,7 +93,7 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
    },
    getBaseURL ()
    {
-      if (this [_worldURL] .match (/^(?:data|blob):/))
+      if (/^(?:data|blob):/ .test (this [_worldURL]))
       {
          return this .getExecutionContext () ?.getBaseURL ()
             ?? this .getBrowser () .getBaseURL ();
@@ -113,7 +114,7 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
    hasComponent (name, level = 0)
    {
       if (name instanceof ComponentInfo)
-         var { name, level } = name;
+         ({ name, level } = name);
 
       const
          browser = this .getBrowser (),
@@ -297,14 +298,17 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
       node         = X3DCast (X3DConstants .X3DNode, node, false);
       description  = String (description);
 
-      if (exportedName .length === 0)
-         throw new Error ("Couldn't update exported node: node exported name is empty.");
-
       if (!node)
          throw new Error ("Couldn't update exported node: node must be of type X3DNode.");
 
-      //if (node .getExecutionContext () !== this)
-      //   throw new Error ("Couldn't update exported node: node does not belong to this execution context.");
+      if (node instanceof X3DImportedNodeInstance)
+         throw new Error ("Couldn't update exported node: node cannot be of type X3DImportedNodeInstance.");
+
+      if (node .getExecutionContext () !== this)
+        throw new Error ("Couldn't update exported node: node does not belong to this execution context.");
+
+      if (!exportedName)
+         throw new Error ("Couldn't update exported node: node exported name is empty.");
 
       const exportedNode = new X3DExportedNode (this, exportedName, node, description);
 
@@ -316,7 +320,14 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
    {
       exportedName = String (exportedName);
 
+      const exportedNode = this [_exportedNodes] .get (exportedName);
+
+      if (!exportedNode)
+         return;
+
       this [_exportedNodes] .remove (exportedName);
+
+      exportedNode .dispose ();
 
       this ._sceneGraph_changed = Date .now () / 1000;
    },
@@ -341,7 +352,8 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
    },
    addRootNode (node)
    {
-      node = SFNodeCache .get (X3DCast (X3DConstants .X3DNode, node, false));
+      node   = X3DCast (X3DConstants .X3DNode, node, false);
+      node &&= SFNodeCache .get (node);
 
       const rootNodes = this .getRootNodes ();
 
@@ -352,7 +364,8 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
    },
    removeRootNode (node)
    {
-      node = SFNodeCache .get (X3DCast (X3DConstants .X3DNode, node, false));
+      node   = X3DCast (X3DConstants .X3DNode, node, false);
+      node &&= SFNodeCache .get (node);
 
       const rootNodes = this .getRootNodes ();
 
@@ -613,7 +626,7 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
 
             generator .endArray ();
 
-            headLastProperty = true;
+            // headLastProperty = true;
          }
 
          // Head end
@@ -653,6 +666,8 @@ Object .assign (Object .setPrototypeOf (X3DScene .prototype, X3DExecutionContext
    dispose ()
    {
       this .exportedNodes .clear ();
+
+      this .setExecutionContext (null);
 
       X3DExecutionContext .prototype .dispose .call (this);
    },

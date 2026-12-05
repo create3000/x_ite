@@ -18,7 +18,7 @@ function Sound (executionContext)
 
    this .addType (X3DConstants .Sound);
 
-   this .addChildObjects (X3DConstants .outputOnly, "traversed", new Fields .SFBool (true));
+   this .addChildObjects (X3DConstants .outputOnly, "traversed", new Fields .SFBool ());
 
    this .setVisibleObject (true);
 
@@ -45,18 +45,20 @@ Object .assign (Object .setPrototypeOf (Sound .prototype, X3DSoundNode .prototyp
       const
          audioContext       = this .getBrowser () .getAudioContext (),
          gainNode           = new GainNode (audioContext, { gain: 0 }),
+         gainStereoNode     = new GainNode (audioContext, { gain: 0 }),
          splitterNode       = new ChannelSplitterNode (audioContext, { numberOfOutputs: 2 }),
-         mergerNode         = new ChannelMergerNode (audioContext, { numberOfInputs: 2 }),
          gainFrontLeftNode  = new GainNode (audioContext, { gain: 0 }),
          gainFrontRightNode = new GainNode (audioContext, { gain: 0 }),
          gainBackLeftNode   = new GainNode (audioContext, { gain: 0 }),
-         gainBackRightNode  = new GainNode (audioContext, { gain: 0 });
+         gainBackRightNode  = new GainNode (audioContext, { gain: 0 }),
+         mergerNode         = new ChannelMergerNode (audioContext, { numberOfInputs: 2 }),
+         soundDestination = new GainNode (audioContext, { gain: 0 });
 
       gainNode .channelCount          = 2;
       gainNode .channelCountMode      = "explicit";
       gainNode .channelInterpretation = "speakers";
 
-      gainNode           .connect (splitterNode);
+      gainStereoNode     .connect (soundDestination);
       splitterNode       .connect (gainFrontLeftNode,  0);
       splitterNode       .connect (gainFrontRightNode, 1);
       splitterNode       .connect (gainBackRightNode, 0);
@@ -65,26 +67,36 @@ Object .assign (Object .setPrototypeOf (Sound .prototype, X3DSoundNode .prototyp
       gainFrontRightNode .connect (mergerNode, 0, 1);
       gainBackLeftNode   .connect (mergerNode, 0, 0);
       gainBackRightNode  .connect (mergerNode, 0, 1);
-      mergerNode         .connect (audioContext .destination);
+      mergerNode         .connect (soundDestination);
+      soundDestination   .connect (audioContext .destination);
 
       this .gainNode           = gainNode;
+      this .gainStereoNode     = gainStereoNode;
       this .splitterNode       = splitterNode;
       this .gainFrontLeftNode  = gainFrontLeftNode;
       this .gainFrontRightNode = gainFrontRightNode;
       this .gainBackLeftNode   = gainBackLeftNode;
       this .gainBackRightNode  = gainBackRightNode;
       this .mergerNode         = mergerNode;
+      this .soundDestination   = soundDestination;
 
-      this .getLive () .addInterest ("set_live__", this);
-      this ._traversed .addInterest ("set_live__", this);
+      this .getLive () .addInterest ("set_enabled__", this);
+      this ._traversed .addInterest ("set_enabled__", this);
+      this ._enabled   .addInterest ("set_enabled__", this);
 
-      this ._intensity .addInterest ("set_intensity__", this);
-      this ._source    .addInterest ("set_children__",  this);
-      this ._children  .addInterest ("set_children__",  this);
+      this ._spatialize .addInterest ("set_spatialize__", this);
+      this ._intensity  .addInterest ("set_intensity__",  this);
+      this ._source     .addInterest ("set_children__",   this);
+      this ._children   .addInterest ("set_children__",   this);
 
-      this .set_live__ ();
+      this .set_enabled__ ();
+      this .set_spatialize__ ();
       this .set_intensity__ ();
       this .set_children__ ();
+   },
+   getSoundDestination ()
+   {
+      return this .soundDestination;
    },
    setTraversed (value)
    {
@@ -107,33 +119,52 @@ Object .assign (Object .setPrototypeOf (Sound .prototype, X3DSoundNode .prototyp
    },
    setGain (gain, pan = 0.5, rotation = 0)
    {
+      // Given a pan value, left and right channel levels can be obtained using the equations from:
+      // https://www.web3d.org/documents/specifications/19775-1/V4.0/index.html
+
       const
          panLeft       = 1 - pan ** 2,
          panRight      = 1 - (1 - pan) ** 2,
          rotationFront = 1 - rotation,
          rotationBack  = rotation;
 
+      this .gainStereoNode     .gain .value = gain;
       this .gainFrontLeftNode  .gain .value = gain * rotationFront * panLeft;
       this .gainFrontRightNode .gain .value = gain * rotationFront * panRight;
       this .gainBackLeftNode   .gain .value = gain * rotationBack  * panLeft;
       this .gainBackRightNode  .gain .value = gain * rotationBack  * panRight;
    },
-   set_live__ ()
+   set_enabled__ ()
    {
-      this .mergerNode .disconnect ();
+      const
+         browser = this .getBrowser (),
+         active  = this .getLive () .getValue () && this ._traversed .getValue () && this ._enabled .getValue ();
 
-      if (this .getLive () .getValue () && this ._traversed .getValue ())
+      if (active)
       {
          const audioContext = this .getBrowser () .getAudioContext ();
 
-         this .getBrowser () .sensorEvents () .addInterest ("update", this);
+         this .soundDestination .connect (audioContext .destination);
 
-         this .mergerNode .connect (audioContext .destination);
+         browser .addSoundDestination (this);
+         browser .sensorEvents () .addInterest ("update", this);
       }
       else
       {
-         this .getBrowser () .sensorEvents () .removeInterest ("update", this);
+         this .soundDestination .disconnect ();
+
+         browser .removeSoundDestination (this);
+         browser .sensorEvents () .removeInterest ("update", this);
       }
+   },
+   set_spatialize__ ()
+   {
+      this .gainNode .disconnect ();
+
+      if (this ._spatialize .getValue ())
+         this .gainNode .connect (this .splitterNode);
+      else
+         this .gainNode .connect (this .gainStereoNode);
    },
    set_intensity__ ()
    {
@@ -153,7 +184,7 @@ Object .assign (Object .setPrototypeOf (Sound .prototype, X3DSoundNode .prototyp
 
       for (const child of this ._children)
       {
-         const childNode = X3DCast (X3DConstants .X3DChildNode, child);
+         const childNode = X3DCast (X3DConstants .X3DNode, child);
 
          if (!childNode)
             continue;

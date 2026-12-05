@@ -11,7 +11,6 @@ import X3DCast         from "../../Base/X3DCast.js";
 import TraverseType    from "../../Rendering/TraverseType.js";
 import X3DConstants    from "../../Base/X3DConstants.js";
 import Camera          from "../../../standard/Math/Geometry/Camera.js";
-import Vector3         from "../../../standard/Math/Numbers/Vector3.js";
 import Matrix4         from "../../../standard/Math/Numbers/Matrix4.js";
 import Box3            from "../../../standard/Math/Geometry/Box3.js";
 
@@ -22,8 +21,7 @@ function X3DLayerNode (executionContext, defaultViewpoint, groupNode)
 
    this .addType (X3DConstants .X3DLayerNode);
 
-   this .addChildObjects (X3DConstants .inputOutput, "hidden",  new Fields .SFBool (),
-                          X3DConstants .outputOnly,  "display", new Fields .SFBool (true));
+   this .addChildObjects (X3DConstants .inputOutput, "hidden", new Fields .SFInt32 ());
 
    // Legacy
 
@@ -86,11 +84,10 @@ Object .assign (Object .setPrototypeOf (X3DLayerNode .prototype, X3DNode .protot
       X3DNode         .prototype .initialize .call (this);
       X3DRenderObject .prototype .initialize .call (this);
 
-      this ._hidden         .addInterest ("set_visible_and_hidden__", this);
-      this ._visible        .addInterest ("set_visible_and_hidden__", this);
-      this ._viewport       .addInterest ("set_viewport__",           this);
-      this ._addChildren    .addInterest ("set_addChildren__",        this);
-      this ._removeChildren .addInterest ("set_removeChildren__",     this);
+      this ._visible        .addInterest ("set_visible__",        this);
+      this ._viewport       .addInterest ("set_viewport__",       this);
+      this ._addChildren    .addInterest ("set_addChildren__",    this);
+      this ._removeChildren .addInterest ("set_removeChildren__", this);
 
       this ._children .addFieldInterest (this .groupNode ._children);
       this .groupNode ._children .addFieldInterest (this ._children);
@@ -116,19 +113,20 @@ Object .assign (Object .setPrototypeOf (X3DLayerNode .prototype, X3DNode .protot
       this .backgrounds     .setup ();
       this .fogs            .setup ();
 
-      this .set_visible_and_hidden__ ();
+      this .set_visible__ ();
       this .set_viewport__ ();
+   },
+   isVisible ()
+   {
+      return !this ._hidden .getValue ();
    },
    isHidden ()
    {
-      return this ._hidden .getValue ();
+      return !! (this ._hidden .getValue () & 0b1);
    },
    setHidden (value)
    {
-      if (value === this ._hidden .getValue ())
-         return;
-
-      this ._hidden = value;
+      this .setNodeFlag (this ._hidden, 0, value);
    },
    getBBox (bbox, shadows)
    {
@@ -218,29 +216,21 @@ Object .assign (Object .setPrototypeOf (X3DLayerNode .prototype, X3DNode .protot
    {
       return this .viewpointStack;
    },
-   viewAll (transitionTime = 1, factor = 1, straighten = false)
+   viewAll ({ transitionTime, factor, straighten })
    {
       const
          viewpointNode = this .getViewpoint (),
-         bbox          = this .getBBox (new Box3 ()) .multRight (viewpointNode .getModelMatrix () .copy () .inverse ());
+         bbox          = this .getBBox (new Box3 ());
 
-      if (bbox .size .equals (Vector3 .ZERO))
-         return;
-
-      viewpointNode .lookAt (this, bbox .center, viewpointNode .getLookAtDistance (bbox), transitionTime, factor, straighten);
+      viewpointNode .lookAtBBox ({ layerNode: this, bbox, transitionTime, factor, straighten });
    },
    straightenView ()
    {
       this .getViewpoint () .straightenView (this);
    },
-   set_visible_and_hidden__ ()
+   set_visible__ ()
    {
-      const value = this ._visible .getValue () && !this ._hidden .getValue ();
-
-      if (value === this ._display .getValue ())
-         return;
-
-      this ._display = value;
+      this .setNodeFlag (this ._hidden, 1, !this ._visible .getValue ());
    },
    set_viewport__ ()
    {
@@ -287,7 +277,7 @@ Object .assign (Object .setPrototypeOf (X3DLayerNode .prototype, X3DNode .protot
       viewpointNode .resetUserOffsets ();
 
       if (viewpointNode ._viewAll .getValue ())
-         viewpointNode .viewAll (this .getBBox (new Box3 ()));
+         viewpointNode .viewAll (this, this .getBBox (new Box3 ()));
 
       viewpointNode .update ();
    },

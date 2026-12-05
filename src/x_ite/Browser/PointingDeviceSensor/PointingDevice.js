@@ -1,7 +1,6 @@
 import X3DBaseNode  from "../../Base/X3DBaseNode.js";
 import X3DConstants from "../../Base/X3DConstants.js";
-
-void (typeof jquery_mousewheel); // import plugin
+import $            from "../../../lib/helper.js";
 
 const CONTEXT_MENU_TIME = 1200;
 
@@ -17,49 +16,45 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
 {
    initialize ()
    {
-      const element = this .getBrowser () .getSurface ();
+      const surface = this .getBrowser () .getSurface ();
 
-      //element .on ("mousewheel.PointingDevice", this .mousewheel .bind (this));
-      element .on ("mousedown.PointingDevice" + this .getId (), this .mousedown  .bind (this));
-      element .on ("mouseup.PointingDevice"   + this .getId (), this .mouseup    .bind (this));
-      element .on ("dblclick.PointingDevice"  + this .getId (), this .dblclick   .bind (this));
-      element .on ("mousemove.PointingDevice" + this .getId (), this .mousemove  .bind (this));
-      element .on ("mouseout.PointingDevice"  + this .getId (), this .onmouseout .bind (this));
+      $.on (this, surface, "mousedown",  event => this .mousedown  (event));
+      $.on (this, surface, "mouseup",    event => this .mouseup    (event));
+      $.on (this, surface, "dblclick",   event => this .dblclick   (event));
+      $.on (this, surface, "mousemove",  event => this .mousemove  (event));
+      $.on (this, surface, "mouseout",   event => this .onmouseout (event));
 
-      element .on ("touchstart.PointingDevice" + this .getId (), this .touchstart .bind (this));
-      element .on ("touchend.PointingDevice"   + this .getId (), this .touchend   .bind (this));
+      $.on (this, surface, "touchstart", event => this .touchstart (event));
+      $.on (this, surface, "touchend",   event => this .touchend   (event));
    },
-   mousewheel (event)
-   { },
    mousedown (event)
    {
       const
          browser = this .getBrowser (),
-         element = browser .getSurface ();
+         surface = browser .getSurface ();
 
-      browser .getElement () .focus ();
+      browser .getElement () .focus ({ preventScroll: true });
 
       if (browser .getShiftKey () && (browser .getControlKey () || browser .getCommandKey ()))
          return;
 
       if (event .button === 0)
       {
+         $.off (this, surface, "mousemove");
+         $.on (this, document, "mouseup",   event => this .mouseup   (event));
+         $.on (this, document, "mousemove", event => this .mousemove (event));
+
+         $.on (this, document, "touchend" , event => this .touchend  (event));
+         $.on (this, document, "touchmove", event => this .touchmove (event));
+
          const { x, y } = browser .getPointerFromEvent (event);
-
-         element .off ("mousemove.PointingDevice" + this .getId ());
-
-         $(document)
-            .on ("mouseup.PointingDevice"   + this .getId (), this .mouseup   .bind (this))
-            .on ("mousemove.PointingDevice" + this .getId (), this .mousemove .bind (this))
-            .on ("touchend.PointingDevice"  + this .getId (), this .touchend  .bind (this))
-            .on ("touchmove.PointingDevice" + this .getId (), this .touchmove .bind (this));
 
          if (browser .buttonPressEvent (x, y))
          {
             // Stop event propagation.
 
             event .preventDefault ();
-            event .stopImmediatePropagation (); // Keeps the rest of the handlers from being executed
+            event .stopImmediatePropagation ();
 
             this .grabbing = Array .from (browser .getHit () .sensors .keys ())
                .some (node => node .getType () .includes (X3DConstants .X3DDragSensorNode));
@@ -70,7 +65,7 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
          }
       }
    },
-   mouseup (event)
+   mouseup (event, touch)
    {
       if (event .button !== 0)
          return;
@@ -79,23 +74,27 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
 
       const
          browser = this .getBrowser (),
-         element = browser .getSurface ();
+         surface = browser .getSurface ();
 
       const { x, y } = browser .getPointerFromEvent (event);
 
-      $(document) .off (".PointingDevice" + this .getId ());
-      element .on ("mousemove.PointingDevice" + this .getId (), this .mousemove .bind (this));
+      $.off (this, document);
+      $.on (this, surface, "mousemove", event => this .mousemove (event));
 
       this .grabbing = false;
 
-      browser .buttonReleaseEvent ();
+      browser .buttonReleaseEvent (x, y);
       browser .setCursor (this .over ? "POINTER" : "DEFAULT");
-      this .onverifymotion (x, y);
+
+      if (touch)
+         this .onverifymotion (NaN, NaN);
+      else
+         this .onverifymotion (x, y);
 
       if (!this .over)
          return;
 
-      // Stop event propagation.
+      // Stop event propagation and prevent dblclick.
 
       event .preventDefault ();
    },
@@ -122,7 +121,7 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
 
       const { x, y } = browser .getPointerFromEvent (event);
 
-      this .onmotion (x, y, true);
+      this .motion (x, y, true);
 
       if (!this .over)
          return;
@@ -133,7 +132,11 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
    },
    touchstart (event)
    {
-      const touches = event .originalEvent .touches;
+      const browser = this .getBrowser ();
+
+      browser .getElement () .focus ({ preventScroll: true });
+
+      const touches = event .touches;
 
       switch (touches .length)
       {
@@ -141,22 +144,26 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
          {
             // button 0.
 
+            event = browser .copyEvent (event);
+
             event .button = 0;
             event .pageX  = touches [0] .pageX;
             event .pageY  = touches [0] .pageY;
 
+            this .startTouchX = event .pageX;
+            this .startTouchY = event .pageY;
+            this .touchX      = event .pageX;
+            this .touchY      = event .pageY;
+
+            this .mousemove (event);
             this .mousedown (event);
 
             // Show context menu on long tab.
 
-            const hit = this .getBrowser () .getHit ();
+            const hit = browser .getHit ();
 
-            if (hit .id === 0 || hit .sensors .size === 0)
-            {
-               this .touchX       = event .pageX;
-               this .touchY       = event .pageY;
+            if (!hit .id || !hit .sensors .size)
                this .touchTimeout = setTimeout (() => this .showContextMenu (event), CONTEXT_MENU_TIME);
-            }
 
             break;
          }
@@ -169,50 +176,60 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
    },
    touchend (event)
    {
-      event .button = 0;
+      const browser = this .getBrowser ();
 
-      this .mouseup (event);
+      event = browser .copyEvent (event);
+
+      event .button = 0;
+      event .pageX  = this .touchX;
+      event .pageY  = this .touchY;
+
+      this .mouseup (event, true);
 
       clearTimeout (this .touchTimeout);
    },
    touchmove (event)
    {
-      const touches = event .originalEvent .touches;
+      const touches = event .touches;
 
       switch (touches .length)
       {
          case 1:
          {
             // button 0.
+            event = this .getBrowser () .copyEvent (event);
 
             event .button = 0;
             event .pageX  = touches [0] .pageX;
             event .pageY  = touches [0] .pageY;
 
+            this .touchX = event .pageX;
+            this .touchY = event .pageY;
+
             this .mousemove (event);
 
-            if (Math .hypot (this .touchX - event .pageX, this .touchY - event .pageY) > 7)
+            if (Math .hypot (this .startTouchX - this .touchX, this .startTouchY - this .touchY) > 7)
                clearTimeout (this .touchTimeout);
 
             break;
          }
       }
    },
-   onmotion (x, y, move = false)
+   motion (x, y, move = false)
    {
       const browser = this .getBrowser ();
 
-      this .over = browser .motionNotifyEvent (x, y);
-
       if (browser .getViewer () .isActive ())
          return;
+
+      this .over = browser .motionNotifyEvent (x, y);
 
       if (this .over)
          browser .setCursor (this .grabbing && move ? "GRABBING" : "POINTER");
       else
          browser .setCursor (this .grabbing && move ? "GRABBING" : "DEFAULT");
    },
-   onmouseout (event)
+   onmouseout ()
    {
       this .getBrowser () .leaveNotifyEvent ();
    },
@@ -224,7 +241,7 @@ Object .assign (Object .setPrototypeOf (PointingDevice .prototype, X3DBaseNode .
 
       await this .getBrowser () .nextFrame ();
 
-      this .onmotion (x, y);
+      this .motion (x, y);
    },
    showContextMenu (event)
    {

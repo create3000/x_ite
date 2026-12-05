@@ -4,7 +4,56 @@ date: 2022-11-28
 nav: reference
 categories: [Reference]
 tags: [X3DField, ECMAScript, Javascript]
+reference: true
 ---
+
+## Hierarchy
+
+```
++ X3DFieldDefinition
++ FieldDefinitionArray
++ X3DField
+  + SFColor
+  + SFColorRGBA
+  + SFImage
+  + SFMatrix3d
+  + SFMatrix3f
+  + SFMatrix4d
+  + SFMatrix4f
+  + SFNode
+  + SFQuaternion
+  + SFRotation
+  + SFVec2d
+  + SFVec2f
+  + SFVec3d
+  + SFVec3f
+  + SFVec4d
+  + SFVec4f
+  |
+  + X3DArrayField
+    + MFBool
+    + MFColor
+    + MFColorRGBA
+    + MFDouble
+    + MFFloat
+    + MFImage
+    + MFInt32
+    + MFMatrix3d
+    + MFMatrix3f
+    + MFMatrix4d
+    + MFMatrix4f
+    + MFNode
+    + MFQuaternion
+    + MFRotation
+    + MFString
+    + MFVec2d
+    + MFVec2f
+    + MFVec3d
+    + MFVec3f
+    + MFVec4d
+    + MFVec4f
+```
+
 ## X3DFieldDefinition
 
 The X3DFieldDefinition object represents all of the descriptive properties of a single field of a node.
@@ -62,7 +111,20 @@ const geometry = Browser .currentScene .createNode ("IndexedTriangleSet");
 for (const fieldDefinition of geometry .getFieldDefinitions ())
   print (fieldDefinition .name);
 
-// Expected output: list of field names
+// Expected output: metadata
+// Expected output: set_index
+// Expected output: solid
+// Expected output: ccw
+// Expected output: colorPerVertex
+// Expected output: normalPerVertex
+// Expected output: index
+// Expected output: attrib
+// Expected output: fogCoord
+// Expected output: color
+// Expected output: texCoord
+// Expected output: tangent
+// Expected output: normal
+// Expected output: coord
 </pre>
 </x3d-script-area>
 
@@ -75,51 +137,6 @@ An integer containing the number of elements in the array. This property is read
 ### Methods
 
 Almost all read-only functions known from JavaScript [Array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array).
-
-## Field Hierarchy
-
-```
-+ X3DField
-  + SFColor
-  + SFColorRGBA
-  + SFImage
-  + SFMatrix3d
-  + SFMatrix3f
-  + SFMatrix4d
-  + SFMatrix4f
-  + SFNode
-  + SFQuaternion
-  + SFRotation
-  + SFVec2d
-  + SFVec2f
-  + SFVec3d
-  + SFVec3f
-  + SFVec4d
-  + SFVec4f
-  |
-  + X3DArrayField
-    + MFBool
-    + MFColor
-    + MFColorRGBA
-    + MFDouble
-    + MFFloat
-    + MFImage
-    + MFInt32
-    + MFMatrix3d
-    + MFMatrix3f
-    + MFMatrix4d
-    + MFMatrix4f
-    + MFNode
-    + MFQuaternion
-    + MFRotation
-    + MFString
-    + MFVec2d
-    + MFVec2f
-    + MFVec3d
-    + MFVec3f
-    + MFVec4d
-    + MFVec4f
-```
 
 ## X3DField
 
@@ -249,13 +266,13 @@ Returns a white color. This property is read-only.
 
 #### **fromHSV** (*h: number, s: number, v: number*): SFColor
 
-Creates a SFColor object from a HSV color value; *h* is the hue, *s* is the saturation and *v* is the value component of the HSV color.
+Creates an SFColor object from a HSV color value; *h* is the hue, *s* is the saturation and *v* is the value component of the HSV color.
 
 The saturation and value component must be in the range [0,1], and the hue component must be in the range [0,2π].
 
 #### **fromString** (*value: string*): SFColor
 
-Creates a SFColor object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
+Creates an SFColor object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
 
 <x3d-script-area name="X3D ECMAScript Example: SFColor fromString">
 <pre>
@@ -311,7 +328,7 @@ Blue component of the color.
 
 ### Methods
 
-#### **getHSV** (): Array
+#### **getHSV** (): number []
 
 Returns an array with the components of the color's HSV value.
 
@@ -334,11 +351,11 @@ The saturation and value component must be in the range [0,1], and the hue compo
 
 #### **linearToSRGB** (): SFColor
 
-Returns a SFColor object whose value is converted to sRGB color space.
+Returns an SFColor object whose value is converted to sRGB color space.
 
 #### **sRGBToLinear** (): SFColor
 
-Returns a SFColor object whose value is converted to linear color space.
+Returns an SFColor object whose value is converted to linear color space.
 
 #### **lerp** (*destination: SFColor, t: number*): SFColor
 
@@ -366,7 +383,7 @@ Returns a white color. This property is read-only.
 
 #### **fromHSVA** (*h: number, s: number, v: number, a: number = 1*): SFColorRGBA
 
-Creates a SFColorRGBA object from a HSV color value; *h* is the hue, *s* is the saturation, *v* is the value and *a* is the alpha component of the HSVA color.
+Creates an SFColorRGBA object from a HSV color value; *h* is the hue, *s* is the saturation, *v* is the value and *a* is the alpha component of the HSVA color.
 
 The saturation, value and alpha component must be in the range [0,1], and the hue component must be in the range [0,2π].
 
@@ -387,7 +404,7 @@ print (blue);
 
 #### **fromString** (*value: string*): SFColorRGBA
 
-Creates a SFColorRGBA object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
+Creates an SFColorRGBA object from string. *value* can be any valid X3D or CSS color value. Hex values must start with `0x`.
 
 ### Instance Creation Method(s)
 
@@ -433,7 +450,7 @@ Alpha component of the color.
 
 ### Methods
 
-#### **getHSVA** (): Array
+#### **getHSVA** (): number []
 
 Returns an array with the components of the color's HSVA value.
 
@@ -456,11 +473,11 @@ print (color);
 
 #### **linearToSRGB** (): SFColorRGBA
 
-Returns a SFColorRGBA object whose value is converted to sRGB color space.
+Returns an SFColorRGBA object whose value is converted to sRGB color space.
 
 #### **sRGBToLinear** (): SFColorRGBA
 
-Returns a SFColorRGBA object whose value is converted to linear color space.
+Returns an SFColorRGBA object whose value is converted to linear color space.
 
 #### **lerp** (*destination: SFColorRGBA, t: number*): SFColorRGBA
 
@@ -480,8 +497,8 @@ A new image initialized with zero values is created and returned.
 
 *width* is the width in pixels of the image.
 *height* is the height in pixels of the image.
-*components* are the number of components of the image (0-4).
-*array* is a optional MFInt32 array with pixel data.
+*components* are the number of components of the image [0-4].
+*array* is an optional MFInt32 array with pixel data.
 
 <x3d-script-area name="X3D ECMAScript Example: new SFImage (width, height, components, array)">
 <pre>
@@ -516,7 +533,7 @@ Height of the image in pixels.
 #### **comp**: number
 {: .writable }
 
-Number of components.
+Number of components in the range [0-4].
 
 #### **array**: MFInt32
 {: .writable }
@@ -581,7 +598,7 @@ Individual elements of the object can be referenced using the standard C-style d
 
 #### **setTransform** (*translation*, *rotation*, *scaleFactor*, *scaleOrientation*, *center*): void
 
-Sets the SFMatrix3d/f to the passed values. *translation* is an SFVec2d/f object, *rotation* is a Number, *scaleFactor* is a SFVec2d/f object, *scaleOrientation* is a Number and *center* is a SFVec2d/f object.
+Sets the SFMatrix3d/f to the passed values. *translation* is an SFVec2d/f object, *rotation* is a Number, *scaleFactor* is an SFVec2d/f object, *scaleOrientation* is a Number and *center* is an SFVec2d/f object.
 
 Any of the rightmost parameters can be omitted, or any parameter can be `null`. In other words, the method can take from 0 to 5 parameters. For example, you can specify 0 parameters (resulting in a identity matrix), 1 parameter (a translation), 2 parameters (a translation and a rotation), 3 parameters (a translation, rotation and a scaleFactor), etc. Any unspecified parameter is set to its default as specified in the **Transform** node section of the X3D specification.
 
@@ -601,7 +618,7 @@ print (matrix);
 
 #### **getTransform** (*translation*, *rotation*, *scaleFactor*, *scaleOrientation*, *center*): void
 
-Decomposes the SFMatrix3d/f and returns the components in the passed *translation*, *rotation*, and *scaleFactor* objects*. rotation* is a SFVec3d/f, where x and y are the complex value of the rotation and z is the rotation angle in radians. The other types of the parameters are the same as in **setTransform**.
+Decomposes the SFMatrix3d/f and returns the components in the passed *translation*, *rotation*, and *scaleFactor* objects*. rotation* is an SFVec3d/f, where x and y are the complex value of the rotation and z is the rotation angle in radians. The other types of the parameters are the same as in **setTransform**.
 
 Any of the rightmost parameters can be omitted, or any parameter can be `null`. In other words, the method can take from 0 to 5 parameters. For example, you can specify 0 parameters (resulting in a identity matrix), 1 parameter (a translation), 2 parameters (a translation and a rotation), 3 parameters (a translation, rotation and a scaleFactor), etc. Any unspecified parameter is set to its default as specified in the **Transform** node section of the X3D specification.
 
@@ -613,63 +630,63 @@ Returns the determinant of this object's matrix.
 
 #### **inverse** (): SFMatrix3d/f
 
-Returns a SFMatrix whose value is the inverse of this object.
+Returns an SFMatrix whose value is the inverse of this object.
 
 #### **transpose** (): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the transpose of this object.
+Returns an SFMatrix3d/f whose value is the transpose of this object.
 
 #### **multLeft** (*matrix: SFMatrix3d/f*): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the left.
+Returns an SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the left.
 
 #### **multRight** (*matrix: SFMatrix3d/f*): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the right.
+Returns an SFMatrix3d/f whose value is the object multiplied by the passed *matrix* on the right.
 
-#### **multVecMatrix** (*vec: SFVec2d/f*): SFVec2d/f
+#### **multVecMatrix** (*vector: SFVec2d/f*): SFVec2d/f
 
-Returns a SFVec2d/f whose value is the object multiplied by the passed row vector.
+Returns an SFVec2d/f whose value is the object multiplied by the passed row *vector*.
 
-#### **multVecMatrix** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multVecMatrix** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3d/f whose value is the object multiplied by the passed row vector.
+Returns an SFVec3d/f whose value is the object multiplied by the passed row *vector*.
 
-#### **multMatrixVec** (*vec: SFVec2d/f*): SFVec2d/f
+#### **multMatrixVec** (*vector: SFVec2d/f*): SFVec2d/f
 
-Returns a SFVec2d/f whose value is the object multiplied by the passed column vector.
+Returns an SFVec2d/f whose value is the object multiplied by the passed column *vector*.
 
-#### **multMatrixVec** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multMatrixVec** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3d/f whose value is the object multiplied by the passed column vector.
+Returns an SFVec3d/f whose value is the object multiplied by the passed column *vector*.
 
-#### **multDirMatrix** (*vec: SFVec2d/f*): SFVec2d/f
+#### **multDirMatrix** (*vector: SFVec2d/f*): SFVec2d/f
 
-Returns a SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed row vector.
+Returns an SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed row *vector*.
 
-#### **multMatrixDir** (*vec: SFVec2d/f*): SFVec2d/f
+#### **multMatrixDir** (*vector: SFVec2d/f*): SFVec2d/f
 
-Returns a SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed column vector.
+Returns an SFVec2d/f whose value is the object's 2×2 submatrix multiplied by the passed column *vector*.
 
 #### **translate** (*translation: SFVec2d/f*): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the object translated by the passed *translation* on the left.
+Returns an SFMatrix3d/f whose value is the object translated by the passed *translation* on the left.
 
 #### **rotate** (*rotation: number*): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the object rotated by the passed *rotation* (in radians) on the left.
+Returns an SFMatrix3d/f whose value is the object rotated by the passed *rotation* (in radians) on the left.
 
 #### **scale** (*scale: SFVec2d/f*): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the object scaled by the passed *scale* on the left.
+Returns an SFMatrix3d/f whose value is the object scaled by the passed *scale* on the left.
 
 #### **skewX** (*angle: number*): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
+Returns an SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
 
 #### **skewY** (*angle: number*): SFMatrix3d/f
 
-Returns a SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
+Returns an SFMatrix3d/f whose value is the object skewed by the passed *angle* (in radians) on the left.
 
 ## SFMatrix4d/SFMatrix4f Object
 
@@ -711,7 +728,7 @@ Individual elements of the object can be referenced using the standard C-style d
 
 #### **setTransform** (*translation*, *rotation*, *scaleFactor*, *scaleOrientation*, *center*): void
 
-Sets the SFMatrix4d/f to the passed values. *translation* is an SFVec3d/f object, *rotation* is a SFRotation object, *scaleFactor* is a SFVec3d/f object, *scaleOrientation* is a SFRotation object and *center* is a SFVec3d/f object.
+Sets the SFMatrix4d/f to the passed values. *translation* is an SFVec3d/f object, *rotation* is an SFRotation object, *scaleFactor* is an SFVec3d/f object, *scaleOrientation* is an SFRotation object and *center* is an SFVec3d/f object.
 
 Any of the rightmost parameters can be omitted. In other words, the method can take from 0 to 5 parameters. For example, you can specify 0 parameters (resulting in a identity matrix), 1 parameter (a translation), 2 parameters (a translation and a rotation), 3 parameters (a translation, rotation and a scaleFactor), etc. Any unspecified parameter is set to its default as specified in the **Transform** node section of the X3D specification.
 
@@ -729,65 +746,68 @@ Returns the determinant of this object's matrix.
 
 #### **inverse** (): SFMatrix4d/f
 
-Returns a SFMatrix whose value is the inverse of this object.
+Returns an SFMatrix whose value is the inverse of this object.
 
 #### **transpose** (): SFMatrix4d/f
 
-Returns a SFMatrix4d/f whose value is the transpose of this object.
+Returns an SFMatrix4d/f whose value is the transpose of this object.
 
 #### **multLeft** (*matrix: SFMatrix4d/f*): SFMatrix4d/f
 
-Returns a SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the left.
+Returns an SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the left.
 
 #### **multRight** (*matrix: SFMatrix4d/f*): SFMatrix4d/f
 
-Returns a SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the right.
+Returns an SFMatrix4d/f whose value is the object multiplied by the passed *matrix* on the right.
 
-#### **multVecMatrix** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multVecMatrix** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3d/f whose value is the object multiplied by the passed row vector.
+Returns an SFVec3d/f whose value is the object multiplied by the passed row *vector*.
 
 <x3d-script-area name="X3D ECMAScript Example: SFMatrix4f multVecMatrix">
 <pre>
-const matrix = new SFMatrix4f (0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1);
-const vector = new SFVec3f (0, 0, 1);
+const matrix  = new SFMatrix4f (0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1);
+const vector3 = new SFVec3f (0, 0, 1);
+const vector4 = new SFVec4f (0, 0, 1, 1);
 
-print (matrix .multVecMatrix (vector));
+print (matrix .multVecMatrix (vector3));
+print (matrix .multVecMatrix (vector4));
 // Expected output: 1 0 0
+// Expected output: 1 0 0 1
 </pre>
 </x3d-script-area>
 
-#### **multVecMatrix** (*SFVec4d/f vec*): SFVec4d/f
+#### **multVecMatrix** (*SFVec4d/f vector*): SFVec4d/f
 
-Returns a SFVec4d/f whose value is the object multiplied by the passed row vector.
+Returns an SFVec4d/f whose value is the object multiplied by the passed row *vector*.
 
-#### **multMatrixVec** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multMatrixVec** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3d/f whose value is the object multiplied by the passed column vector.
+Returns an SFVec3d/f whose value is the object multiplied by the passed column *vector*.
 
-#### **multMatrixVec** (*SFVec4d/f vec*): SFVec4d/f
+#### **multMatrixVec** (*SFVec4d/f vector*): SFVec4d/f
 
-Returns a SFVec4d/f whose value is the object multiplied by the passed column vector.
+Returns an SFVec4d/f whose value is the object multiplied by the passed column *vector*.
 
-#### **multDirMatrix** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multDirMatrix** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed row vector.
+Returns an SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed row *vector*.
 
-#### **multMatrixDir** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multMatrixDir** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed column vector.
+Returns an SFVec3d/f whose value is the object's 3×3 submatrix multiplied by the passed column *vector*.
 
 #### **translate** (*translation: SFVec3d/f*):  SFMatrix4d/f
 
-Returns a SFMatrix4d/f whose value is the object translated by the passed *translation* on the left.
+Returns an SFMatrix4d/f whose value is the object translated by the passed *translation* on the left.
 
 #### **rotate** (*rotation: SFRotation*):  SFMatrix4d/f
 
-Returns a SFMatrix4d/f whose value is the object rotated by the passed *rotation* on the left.
+Returns an SFMatrix4d/f whose value is the object rotated by the passed *rotation* on the left.
 
 #### **scale** (*scale: SFVec3d/f*):  SFMatrix4d/f
 
-Returns a SFMatrix4d/f whose value is the object scaled by the passed *scale* on the left.
+Returns an SFMatrix4d/f whose value is the object scaled by the passed *scale* on the left.
 
 ## SFNode Object
 
@@ -813,12 +833,15 @@ When you assign to a field of type `SFBool`, `SFDouble`, `SFFloat`, `SFInt32`, `
 const scene    = Browser .currentScene;
 const material = scene .createNode ("Material");
 
-material .diffuseColor = new SFColor (1, 1, 1);
-material .transparency = 0.5;
+material .diffuseColor = new SFColor (0.1, 0.2, 0.3);
+material .transparency = 0.6;
 
+print (material .diffuseColor);
+print (material .transparency);
 print (material .toVRMLString ());
-// Expected output: Material { diffuseColor 1 1 1 transparency 0.5 }
-</pre>
+// Expected output: 0.1 0.2 0.3
+// Expected output: 0.6
+// Expected output: Material { diffuseColor 0.1 0.2 0.3 transparency 0.6 }</pre>
 </x3d-script-area>
 
 ### Methods
@@ -864,19 +887,19 @@ Removes a field callback function associated with *key* and *name* from the fiel
 
 #### **toVRMLString** (*options?: Options*): string
 
-Returns the X3D VRML-encoded string that, if parsed as the value of a SFNode field, will produce this node.
+Returns the X3D VRML-encoded string that, if parsed as the value of an SFNode field, will produce this node.
 
 For options see [X3DScene.toVRMLString](/x_ite/reference/scene-services/#tovrmlstring-options-options-string-non-standard).
 
 #### **toXMLString** (*options?: Options*): string
 
-Returns the X3D XML-encoded string that, if parsed as the value of a SFNode field, will produce this node.
+Returns the X3D XML-encoded string that, if parsed as the value of an SFNode field, will produce this node.
 
 For options see [X3DScene.toVRMLString](/x_ite/reference/scene-services/#tovrmlstring-options-options-string-non-standard).
 
 #### **toJSONString** (*options?: Options*): string
 
-Returns the X3D JSON-encoded string that, if parsed as the value of a SFNode field, will produce this node.
+Returns the X3D JSON-encoded string that, if parsed as the value of an SFNode field, will produce this node.
 
 For options see [X3DScene.toVRMLString](/x_ite/reference/scene-services/#tovrmlstring-options-options-string-non-standard).
 
@@ -938,17 +961,17 @@ Each component of the quaternion can be accessed using the `x`, `y`, `z` and `w`
 #### **x**: number
 {: .writable }
 
-Returns the first value of the imaginary part.
+Returns the first value of the imaginary parts of the quaternion.
 
 #### **y**: number
 {: .writable }
 
-Returns the second value of the imaginary part.
+Returns the second value of the imaginary parts of the quaternion.
 
 #### **z**: number
 {: .writable }
 
-Returns the third value of the imaginary part.
+Returns the third value of the imaginary parts of the quaternion.
 
 #### **w**: number
 {: .writable }
@@ -961,6 +984,10 @@ A number corresponding to the real part of the quaternion.
 
 Returns an SFQuaternion whose value is the passed SFQuaternion added, componentwise, to the object.
 
+#### **conjugate** (): SFQuaternion
+
+Returns an SFQuaternion whose value is the componentwise negation of the imaginary parts of the object.
+
 #### **divide** (*denominator*): SFQuaternion
 
 Returns an SFQuaternion whose value is the object divided by the passed numeric value.
@@ -971,27 +998,64 @@ Returns the rotation matrix as an SFMatrix3f object.
 
 #### **dot** (*other: SFQuaternion*): number
 
-Returns the dot product of this quaternion and SSFQuaternion *other*.
+Returns the dot product of this quaternion and SFQuaternion *other*.
 
 #### **inverse** (): SFQuaternion
 
-Returns a SFQuaternion object whose value is the inverse of this object's quaternion.
+Returns an SFQuaternion object whose value is the inverse of this object's quaternion.
 
 #### **length** (): number
 
 Returns the geometric length of this quaternion.
 
+<x3d-script-area name="X3D ECMAScript Example: SFQuaternion length">
+<pre>
+const quaternion = new SFQuaternion (1, 3, 5, 1);
+const normalized = quaternion .normalize ();
+
+print (quaternion .length ());
+print (normalized .length ());
+print (normalized);
+// Expected output: 6
+// Expected output: 1
+// Expected output: 0.166666666666667 0.5 0.833333333333333 0.166666666666667
+</pre>
+</x3d-script-area>
+
 #### **multiply** (*factor: SFQuaternion*): SFQuaternion
 
 Returns an SFQuaternion whose value is the object multiplied by the passed numeric value.
 
-#### **multQuat** *(quaternion: SFQuaternion*): SFQuaternion
+#### **multLeft** *(quaternion: SFQuaternion*): SFQuaternion
 
-Returns an SFQuaternion whose value is the object multiplied by the passed SFQuaternion.
+Returns an SFQuaternion whose value is the object multiplied by the passed *quaternion* on the left.
 
-#### **multVec** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multQuatVec** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3f whose value is the SFVec3f *vec* multiplied by the matrix corresponding to this object's rotation.
+Returns an SFVec3d/f whose value is the *vector* multiplied by the object to the left.
+
+#### **multRight** *(quaternion: SFQuaternion*): SFQuaternion
+
+Returns an SFQuaternion whose value is the object multiplied by the passed *quaternion* on the right.
+
+#### **multVecQuat** (*vector: SFVec3d/f*): SFVec3d/f
+
+Returns an SFVec3d/f whose value is the *vector* multiplied by the object to the right.
+
+<x3d-script-area name="X3D ECMAScript Example: SFQuaternion multVecQuat">
+<pre>
+const v = new SFVec3f (8, 7, 6);
+const u = new SFQuaternion (... v, 0);
+const q = new SFQuaternion (1, 2, 3, 4);
+const a = q .normalize () .multVecQuat (v);
+const b = q .multLeft (u) .multLeft (q .inverse ());
+
+print (a);
+print (b);
+// Expected output: 0.8 10.6 6
+// Expected output: 0.8 10.6 6 0
+</pre>
+</x3d-script-area>
 
 #### **negate** (): SFQuaternion
 
@@ -1001,26 +1065,15 @@ Returns an SFQuaternion whose value is the componentwise negation of the object.
 
 Returns an SFQuaternion object converted to unit length.
 
-<x3d-script-area name="X3D ECMAScript Example: SFQuaternion normalize">
-<pre>
-const
-  quaternion = new SFQuaternion (2, 2, 2, 2),
-  normalized = quaternion .normalize ();
-
-print (normalized);
-print (normalized .length ());
-// Expected output: 0.5 0.5 0.5 0.5
-// Expected output: 1
-</pre>
-</x3d-script-area>
-
 #### **setMatrix** (*matrix: SFMatrix3d/f*): void
 
 Set the value of this quaternion to the rotation matrix passed in *matrix*.
 
 #### **slerp** (*destQuaternion: SFQuaternion, t: number*): SFQuaternion
 
-Returns a SFQuaternion whose value is the spherical linear interpolation between this object's quaternion and *destQuaternion* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's quaternion. For *t* = 1, the value is *destQuaternion*.
+Returns an SFQuaternion whose value is the spherical linear interpolation between this object's quaternion and *destQuaternion* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's quaternion. For *t* = 1, the value is *destQuaternion*.
+
+Both quaternions must be normalized. If either quaternion is not normalized, the result is undefined. The interpolation always follows the shortest path on the unit hypersphere. If the dot product between the two quaternions is negative, the destination quaternion is implicitly negated to ensure the shortest interpolation path.
 
 #### **subtract** (*other: SFQuaternion*): SFVec2d/f
 
@@ -1052,9 +1105,9 @@ print (rotation);
 </pre>
 </x3d-script-area>
 
-#### **fromQuaternion** (*x: number, y: number, z: number, w: number*): SFRotation
+#### **fromQuaternion** (*quaternion: SFQuaternion*): SFRotation
 
-`x`, `y`, `z`, `w` is a quaternion whose value is converted into an SFRotation object.
+*quaternion* is an SFQuaternion object whose value is converted into an SFRotation object.
 
 ### Instance Creation Method(s)
 
@@ -1069,7 +1122,7 @@ A new rotation initialized with the identity rotation is created and returned.
 
 #### *sfRotationObjectName* = new **SFRotation** (*axis: SFVec3d/f, angle: number*)
 
-*axis* is a SFVec3d/f object whose value is the axis of rotation.
+*axis* is an SFVec3d/f object whose value is the axis of rotation.
 *angle* is the scalar angle of the rotation (in radians).
 
 #### *sfRotationObjectName* = new **SFRotation** (*fromVector: SFVec3d/f, toVector: SFVec3d/f*)
@@ -1129,21 +1182,21 @@ Returns the axis of rotation as an SFVec3f object.
 
 Returns the rotation matrix as an SFMatrix3f object.
 
-#### **getQuaternion** (): number []
+#### **getQuaternion** (): SFQuaternion
 
-Returns the underlying quaternion as Array with the four values [x, y, z, w].
+Returns the rotation as an SFQuaternion object.
 
 #### **inverse** (): SFRotation
 
-Returns a SFRotation object whose value is the inverse of this object's rotation.
+Returns an SFRotation object whose value is the inverse of this object's rotation.
 
 #### **multiply** *(rotation: SFRotation*): SFRotation
 
 Returns an SFRotation whose value is the object multiplied by the passed SFRotation.
 
-#### **multVec** (*vec: SFVec3d/f*): SFVec3d/f
+#### **multVec** (*vector: SFVec3d/f*): SFVec3d/f
 
-Returns a SFVec3f whose value is the SFVec3f *vec* multiplied by the matrix corresponding to this object's rotation.
+Returns an SFVec3f whose value is the SFVec3f *vector* multiplied by the matrix corresponding to this object's rotation.
 
 <x3d-script-area name="X3D ECMAScript Example: SFRotation multVec">
 <pre>
@@ -1159,21 +1212,21 @@ print (rotation .multVec (vector));
 </pre>
 </x3d-script-area>
 
-#### **setAxis** (*vec: SFVec3d/f*): void
+#### **setAxis** (*axis: SFVec3d/f*): void
 
-Set the axis of rotation to the vector passed in *vec*.
+Set the axis of rotation to the vector passed in *axis*.
 
 #### **setMatrix** (*matrix: SFMatrix3d/f*): void
 
 Set the value of this rotation to the rotation matrix passed in *matrix*.
 
-#### **setQuaternion** (*x: number, y: number, z: number, w: number*): void
+#### **setQuaternion** (*quaternion: SFQuaternion*): void
 
-Set the value of this rotation to the quaternion passed in *x, y, z, w*.
+Set the value of this rotation to the quaternion passed in *quaternion*.
 
 #### **slerp** (*destRotation: SFRotation, t: number*): SFRotation
 
-Returns a SFRotation whose value is the spherical linear interpolation between this object's rotation and *destRotation* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's rotation. For *t* = 1, the value is *destRotation*.
+Returns an SFRotation whose value is the spherical linear interpolation between this object's rotation and *destRotation* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's rotation. For *t* = 1, the value is *destRotation*.
 
 #### **straighten** (*upVector: SFVec3d/f = SFVec3f.Y_AXIS*): SFRotation
 
@@ -1221,7 +1274,7 @@ A new vector initialized with zero values is created and returned.
 
 #### *sfVec2d/fObjectName* = new **SFVec2d/f** (*x: number, y: number*)
 
-Constructs a SFVec2d/f from *x* and *y*, where *x* and *y* are scalar expressions.
+Constructs an SFVec2d/f from *x* and *y*, where *x* and *y* are scalar expressions.
 
 ### Iterator
 
@@ -1299,7 +1352,7 @@ Returns the geometric length of this vector.
 
 #### **lerp** (*destination:  SFVec2d/f, t: number*): SFVec2d/f
 
-Returns a SFVec2d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
+Returns an SFVec2d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
 
 #### **min** (*other: SFVec2d/f*): SFVec2d/f
 
@@ -1329,7 +1382,7 @@ Returns an SFVec2d/f object converted to unit length.
 
 Returns an SFVec2d/f object reflected at normal.
 
-![reflect refract visualization](/assets/img/reference/reflect-refract.avif){: .normal .w-50 }
+![reflect refract visualization](/assets/img/reference/reflect-refract.avif){: .normal .w-50 width="1024" height="530" }
 
 #### **subtract** (*other: SFVec2d/f*): SFVec2d/f
 
@@ -1385,7 +1438,7 @@ A new vector initialized with zero values is created and returned.
 
 #### *sfVec3d/fObjectName* = new **SFVec3d/f** (*x: number, y: number, z: number*)
 
-Constructs a SFVec3d/f from *x*, *y* and *z*, where *x*, *y* and *z* are scalar expressions.
+Constructs an SFVec3d/f from *x*, *y* and *z*, where *x*, *y* and *z* are scalar expressions.
 
 ### Iterator
 
@@ -1458,7 +1511,7 @@ Returns the geometric length of this vector.
 
 #### **lerp** (*destination:  SFVec3d/f, t: number*): SFVec3d/f
 
-Returns a SFVec3d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
+Returns an SFVec3d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
 
 <x3d-script-area name="X3D ECMAScript Example: SFVec3f lerp">
 <pre>
@@ -1502,13 +1555,13 @@ Returns an SFVec3d/f object converted to unit length
 
 Returns an SFVec3d/f object reflected at normal.
 
-![reflect refract visualization](/assets/img/reference/reflect-refract.avif){: .normal .w-50 }
+![reflect refract visualization](/assets/img/reference/reflect-refract.avif){: .normal .w-50 width="1024" height="530" }
 
 #### **subtract** (*other: SFVec3d/f*): SFVec3d/f
 
 Returns an SFVec3d/f whose value is the passed SFVec3d/f subtracted, componentwise, from the object.
 
-## SFVec4d/SFVec4d/f Object
+## SFVec4d/SFVec4f Object
 
 The SFVec4d/f object corresponds to an X3D SFVec4d/f field.
 
@@ -1566,7 +1619,7 @@ A new vector initialized with zero values is created and returned.
 
 #### *sfVec4d/fObjectName* = new **SFVec4d/f** (*x: number, y: number, z: number, w: number*)
 
-Constructs a SFVec4d/f from *x*, *y*, *z* and *w*, where *x*, *y*, *z* and *w* are scalar expressions.
+Constructs an SFVec4d/f from *x*, *y*, *z* and *w*, where *x*, *y*, *z* and *w* are scalar expressions.
 
 ### Iterator
 
@@ -1654,7 +1707,7 @@ Returns the geometric length of this vector.
 
 #### **lerp** (*destination:  SFVec4d/f, t: number*): SFVec4d/f
 
-Returns a SFVec4d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
+Returns an SFVec4d/f whose value is the linear interpolation between this object's vector and *destination* at value 0 <= *t* <= 1. For *t* = 0, the value is this object's vector. For *t* = 1, the value is *destination*.
 
 #### **min** (*other: SFVec4d/f*): SFVec4d/f
 
@@ -1684,7 +1737,7 @@ Returns an SFVec4d/f object converted to unit length.
 
 Returns an SFVec4d/f object reflected at normal.
 
-![reflect refract visualization](/assets/img/reference/reflect-refract.avif){: .normal .w-50 }
+![reflect refract visualization](/assets/img/reference/reflect-refract.avif){: .normal .w-50 width="1024" height="530" }
 
 #### **subtract** (*other: SFVec4d/f*): SFVec4d/f
 
@@ -1728,11 +1781,39 @@ Returns `true` if the passed MF* *array* of the same type is equals to this obje
 
 #### Other Array functions
 
-Common Array functions like `at`, `entries`, `every`, `fill`, `filter`, `find`, `findIndex`, `findLast`, `findLastIndex`, `forEach`, `includes`, `indexOf`, `join`, `keys`, `lastIndexOf`, `map`, `pop`, `push`, `reduce`, `reduceRight`, `reverse`, `shift`, `slice`, `some`, `sort`, `splice`, `toReversed`, `toSorted`, `toSpliced`, `unshift`, `values`, `with` are also available.
+Common Array functions like `at`, `concat`, `entries`, `every`, `fill`, `filter`, `find`, `findIndex`, `findLast`, `findLastIndex`, `flat`, `flatMap`, `forEach`, `includes`, `indexOf`, `join`, `keys`, `lastIndexOf`, `map`, `pop`, `push`, `reduce`, `reduceRight`, `reverse`, `shift`, `slice`, `some`, `sort`, `splice`, `toReversed`, `toSorted`, `toSpliced`, `unshift`, `values`, `with` are also available.
+
+<x3d-script-area name="X3D ECMAScript Example: X3DArrayField functions">
+<pre>
+const array = new MFVec3f ();
+
+array .push (new SFVec3f (1, 2, 3));
+array .push (new SFVec3f (4, 5, 6));
+
+print (array);
+print (array .at (0));
+// Expected output: [ 1 2 3, 4 5 6 ]
+// Expected output: 1 2 3
+</pre>
+</x3d-script-area>
 
 ## MFBool Object
 
 The MFBool object corresponds to an X3D MFBool field. It is used to store a one-dimensional array of SFBool objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<boolean\> | ArrayLike\<boolean\>): MFBool
+
+Returns a new `MFBool` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => boolean, thisArg?: any): MFBool
+
+Returns a new `MFBool` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: boolean []): MFBool
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -1755,6 +1836,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 ## MFColor/MFColorRGBA Object
 
 The MFColor/MFColorRGBA object corresponds to an X3D MFColor/MFColorRGBA field. It is used to store a one-dimensional array of SFColor/SFColorRGBA objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<SFColor/SFColorRGBA\> | ArrayLike\<SFColor/SFColorRGBA\>): MFColor/MFColorRGBA
+
+Returns a new `MFColor/MFColorRGBA` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFColor/SFColorRGBA, thisArg?: any): MFColor/MFColorRGBA
+
+Returns a new `MFColor/MFColorRGBA` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFColor/MFColorRGBA
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -1780,6 +1875,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 
 The MFDouble/MFFloat object corresponds to an X3D MFDouble/MFFloat field. It is used to store a one-dimensional array of SFFloat objects.
 
+### Static Methods
+
+#### **from** (items: Iterable\<number\> | ArrayLike\<number\>): MFDouble/MFFloat
+
+Returns a new `MFDouble/MFFloat` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => number, thisArg?: any): MFDouble/MFFloat
+
+Returns a new `MFDouble/MFFloat` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFDouble/MFFloat
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+
 ### Instance Creation Method(s)
 
 #### *mfFloat/DoubleObjectName* = new **MFDouble/MFFloat** (*... values: number []*)
@@ -1801,6 +1910,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 ## MFImage Object
 
 The MFImage object corresponds to an X3D MFImage field. It is used to store a one-dimensional array of SFImage objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<SFImage\> | ArrayLike\<SFImage\>): MFImage
+
+Returns a new `MFImage` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFImage, thisArg?: any): MFImage
+
+Returns a new `MFImage` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFImage
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -1824,6 +1947,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 
 The MFInt32 object corresponds to an X3D MFInt32 field. It is used to store a one-dimensional array of SFInt32 objects.
 
+### Static Methods
+
+#### **from** (items: Iterable\<number\> | ArrayLike\<number\>): MFInt32
+
+Returns a new `MFInt32` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => number, thisArg?: any): MFInt32
+
+Returns a new `MFInt32` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFInt32
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+
 ### Instance Creation Method(s)
 
 #### *mfInt32ObjectName* = new **MFInt32** (*... values: number []*)
@@ -1842,9 +1979,23 @@ An integer containing the number of elements in the array. Assigning an integer 
 
 See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 
-## MFMatrix3d/MFMatrix3d/f Object
+## MFMatrix3d/MFMatrix3f Object
 
 The MFMatrix3d/f object corresponds to an X3D MFMatrix3d/f field. It is used to store a one-dimensional array of SFMatrix3d/f objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<SFMatrix3d/f\> | ArrayLike\<SFMatrix3d/f\>): MFMatrix3d/f
+
+Returns a new `MFMatrix3d/f` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFMatrix3d/f, thisArg?: any): MFMatrix3d/f
+
+Returns a new `MFMatrix3d/f` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFMatrix3d/f
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -1868,6 +2019,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 
 The MFMatrix4d/f object corresponds to an X3D MFMatrix4d/f field. It is used to store a one-dimensional array of SFMatrix4d/f objects.
 
+### Static Methods
+
+#### **from** (items: Iterable\<SFMatrix4d/f\> | ArrayLike\<SFMatrix4d/f\>): MFMatrix4d/f
+
+Returns a new `MFMatrix4d/f` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFMatrix4d/f, thisArg?: any): MFMatrix4d/f
+
+Returns a new `MFMatrix4d/f` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFMatrix4d/f
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+
 ### Instance Creation Method(s)
 
 #### *mfMatrix4d/fObjectName* = new **MFMatrix4d/f** (*... values: SFMatrix4d/f []*)
@@ -1889,6 +2054,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 ## MFNode Object
 
 The MFNode object corresponds to an X3D MFNode field. It is used to store a one-dimensional array of SFNode objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<SFNode | null\> | ArrayLike\<SFNode | null\>): MFNode
+
+Returns a new `MFNode` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFNode | null, thisArg?: any): MFNode
+
+Returns a new `MFNode` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: (SFNode | null) []): MFNode
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -1948,6 +2127,20 @@ For options see [X3DScene.toVRMLString](/x_ite/reference/scene-services/#tovrmls
 
 The MFQuaternion object corresponds to an X3D MFQuaternion field. It is used to store a one-dimensional array of SFQuaternion objects.
 
+### Static Methods
+
+#### **from** (items: Iterable\<SFQuaternion\> | ArrayLike\<SFQuaternion\>): MFQuaternion
+
+Returns a new `MFQuaternion` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFQuaternion, thisArg?: any): MFQuaternion
+
+Returns a new `MFQuaternion` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFQuaternion
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+
 ### Instance Creation Method(s)
 
 #### *mfQuaternionObjectName* = new **MFQuaternion** (*... values: SFQuaternion []*)
@@ -1969,6 +2162,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 ## MFRotation Object
 
 The MFRotation object corresponds to an X3D MFRotation field. It is used to store a one-dimensional array of SFRotation objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<SFRotation\> | ArrayLike\<SFRotation\>): MFRotation
+
+Returns a new `MFRotation` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFRotation, thisArg?: any): MFRotation
+
+Returns a new `MFRotation` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFRotation
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -1992,6 +2199,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 
 The MFString object corresponds to an X3D MFString field. It is used to store a one-dimensional array of String objects.
 
+### Static Methods
+
+#### **from** (items: Iterable\<string\> | ArrayLike\<string\>): MFString
+
+Returns a new `MFString` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => string, thisArg?: any): MFString
+
+Returns a new `MFString` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: string []): MFString
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+
 ### Instance Creation Method(s)
 
 #### *mfStringObjectName* = new **MFString** (*... values: string []*)
@@ -2013,6 +2234,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 ## MFTime Object
 
 The MFTime object corresponds to an X3D MFTime field. It is used to store a one-dimensional array of SFTime objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<number\> | ArrayLike\<number\>): MFTime
+
+Returns a new `MFTime` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => number, thisArg?: any): MFTime
+
+Returns a new `MFTime` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFTime
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -2036,6 +2271,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 
 The MFVec2d/f object corresponds to an X3D MFVec2d/f field. It is used to store a one-dimensional array of SFVec2d/f objects.
 
+### Static Methods
+
+#### **from** (items: Iterable\<SFVec2d/f\> | ArrayLike\<SFVec2d/f\>): MFVec2d/f
+
+Returns a new `MFVec2d/f` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFVec2d/f, thisArg?: any): MFVec2d/f
+
+Returns a new `MFVec2d/f` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFVec2d/f
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
+
 ### Instance Creation Method(s)
 
 #### *mfVec2d/fObjectName* = new **MFVec2d/f** (*... values: SFVec2d/f []*)
@@ -2054,9 +2303,23 @@ An integer containing the number of elements in the array. Assigning an integer 
 
 See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 
-## MFVec3d/MFVec3d/f Object
+## MFVec3d/MFVec3f Object
 
 The MFVec3d/f object corresponds to an X3D MFVec3d/f field. It is used to store a one-dimensional array of SFVec3d/f objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<SFVec3d/f\> | ArrayLike\<SFVec3d/f\>): MFVec3d/f
+
+Returns a new `MFVec3d/f` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFVec3d/f, thisArg?: any): MFVec3d/f
+
+Returns a new `MFVec3d/f` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFVec3d/f
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 
@@ -2079,6 +2342,20 @@ See [X3DArrayField](/x_ite/reference/field-services-and-objects/#methods-13).
 ## MFVec4d/MFVec4f Object
 
 The MFVec4d/f object corresponds to an X3D MFVec4d/f field. It is used to store a one-dimensional array of SFVec4d/f objects.
+
+### Static Methods
+
+#### **from** (items: Iterable\<SFVec4d/f\> | ArrayLike\<SFVec4d/f\>): MFVec4d/f
+
+Returns a new `MFVec4d/f` field initialized with the values from the specified iterable.
+
+#### **from** (items: Iterable\<any\> | ArrayLike\<any\>, mapFn: (element: any, index: number) => SFVec4d/f, thisArg?: any): MFVec4d/f
+
+Returns a new `MFVec4d/f` field initialized with the values from the specified iterable.
+
+#### **fromArray** (values: number []): MFVec4d/f
+
+Creates a new field of the corresponding type initialized with the values from the specified flat array. The array length must be multiple of the components size of one element.
 
 ### Instance Creation Method(s)
 

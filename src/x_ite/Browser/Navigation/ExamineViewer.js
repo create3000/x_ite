@@ -6,16 +6,14 @@ import Algorithm         from "../../../standard/Math/Algorithm.js";
 import Vector2           from "../../../standard/Math/Numbers/Vector2.js";
 import Vector3           from "../../../standard/Math/Numbers/Vector3.js";
 import Rotation4         from "../../../standard/Math/Numbers/Rotation4.js";
-
-void (typeof jquery_mousewheel); // import plugin
-
-const macOS = /Mac OS X/i .test (navigator .userAgent);
+import $                 from "../../../lib/helper.js";
 
 const
+   SLOW_SCROLL       = /Mac OS X|OculusBrowser/i .test (navigator .userAgent),
    SPIN_RELEASE_TIME = 20,
    SPIN_ANGLE        = Algorithm .radians (2),
    SPIN_FACTOR       = 0.3,
-   SCROLL_FACTOR     = macOS ? 1 / 120 : 1 / 20,
+   SCROLL_FACTOR     = SLOW_SCROLL ? 1 / 120 : 1 / 20,
    MOVE_TIME         = 0.2,
    ROTATE_TIME       = 0.2,
    DISK_ANGLE        = Algorithm .radians (15),
@@ -42,8 +40,6 @@ function ExamineViewer (executionContext, navigationInfo)
    this .touchMode                = 0;
    this .touch1                   = new Vector2 ();
    this .touch2                   = new Vector2 ();
-   this .tapStart                 = 0;
-   this .dblTapInterval           = 0.4;
 
    this .initialPositionOffset    = new Vector3 ();
    this .initialOrientationOffset = new Rotation4 ();
@@ -62,7 +58,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
       const
          browser = this .getBrowser (),
-         element = browser .getSurface ();
+         surface = browser .getSurface ();
 
       // Disconnect from spin.
 
@@ -72,13 +68,13 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
       // Bind pointing device events.
 
-      element .on ("mousedown.ExamineViewer",  this .mousedown  .bind (this));
-      element .on ("mouseup.ExamineViewer",    this .mouseup    .bind (this));
-      element .on ("dblclick.ExamineViewer",   this .dblclick   .bind (this));
-      element .on ("mousewheel.ExamineViewer", this .mousewheel .bind (this));
+      $.on (this, surface, "mousedown", event => this .mousedown (event));
+      $.on (this, surface, "mouseup",   event => this .mouseup   (event));
+      $.on (this, surface, "dblclick",  event => this .dblclick  (event));
+      $.on (this, surface, "wheel",     event => this .wheel     (event));
 
-      element .on ("touchstart.ExamineViewer",  this .touchstart .bind (this));
-      element .on ("touchend.ExamineViewer",    this .touchend   .bind (this));
+      $.on (this, surface, "touchstart", event => this .touchstart (event));
+      $.on (this, surface, "touchend",   event => this .touchend   (event));
 
       // Setup scroll chaser.
 
@@ -95,7 +91,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
       this .timeSensor ._stopTime = Date .now () / 1000;
       this .timeSensor .setup ();
 
-      this .timeSensor ._fraction_changed  .addInterest ("spin", this);
+      this .timeSensor ._fraction_changed .addInterest ("spin", this);
 
       this .set_activeViewpoint__ ();
    },
@@ -120,12 +116,18 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
       if (this .button >= 0)
          return;
 
-      const { x, y } = this .getBrowser () .getPointerFromEvent (event);
+      const browser = this .getBrowser ();
+
+      const { x, y } = browser .getPointerFromEvent (event);
 
       if (!this .isPointerInRectangle (x, y))
          return;
 
-      switch (this .getButton (event .button))
+      this .altKey = browser .getAltKey ();
+
+      const button = this .getButton (event .button, this .altKey);
+
+      switch (button)
       {
          case 0:
          {
@@ -135,19 +137,20 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
             // Start rotate.
 
-            this .button = event .button;
+            this .button     = button;
+            this .motionTime = Date .now ();
 
-            $(document) .on ("mouseup.ExamineViewer"   + this .getId (), this .mouseup   .bind (this));
-            $(document) .on ("mousemove.ExamineViewer" + this .getId (), this .mousemove .bind (this));
-            $(document) .on ("touchend.ExamineViewer"  + this .getId (), this .touchend  .bind (this));
-            $(document) .on ("touchmove.ExamineViewer" + this .getId (), this .touchmove .bind (this));
+            this .deltaRotation .assign (Rotation4 .IDENTITY);
+
+            $.on (this, document, "mouseup",   event => this .mouseup   (event));
+            $.on (this, document, "mousemove", event => this .mousemove (event));
+            $.on (this, document, "touchend",  event => this .touchend  (event));
+            $.on (this, document, "touchmove", event => this .touchmove (event));
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            this .getBrowser () .setCursor ("MOVE");
+            browser .setCursor ("MOVE");
             this .startRotate (x, y, 0);
-
-            this .motionTime = Date .now ();
 
             this ._isActive = true;
             break;
@@ -160,16 +163,16 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
             // Start pan.
 
-            this .button = event .button;
+            this .button = button;
 
-            $(document) .on ("mouseup.ExamineViewer"   + this .getId (), this .mouseup   .bind (this));
-            $(document) .on ("mousemove.ExamineViewer" + this .getId (), this .mousemove .bind (this));
-            $(document) .on ("touchend.ExamineViewer"  + this .getId (), this .touchend  .bind (this));
-            $(document) .on ("touchmove.ExamineViewer" + this .getId (), this .touchmove .bind (this));
+            $.on (this, document, "mouseup",   event => this .mouseup   (event));
+            $.on (this, document, "mousemove", event => this .mousemove (event));
+            $.on (this, document, "touchend",  event => this .touchend  (event));
+            $.on (this, document, "touchmove", event => this .touchmove (event));
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            this .getBrowser () .setCursor ("MOVE");
+            browser .setCursor ("MOVE");
             this .startPan (x, y);
 
             this ._isActive = true;
@@ -177,44 +180,39 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
          }
       }
    },
-   mouseup (event)
+   mouseup (event, spin = true)
    {
-      if (event .button !== this .button)
+      const button = this .getButton (event .button, this .altKey);
+
+      if (button !== this .button)
          return;
+
+      // Stop event propagation.
+
+      event .preventDefault ();
+
+      // Disable all.
 
       this .button = -1;
 
-      $(document) .off (".ExamineViewer" + this .getId ());
+      $.off (this, document);
 
-      switch (this .getButton (event .button))
+      this .getBrowser () .setCursor ("DEFAULT");
+
+      this ._isActive = false;
+
+      switch (button)
       {
          case 0:
          {
-            // Stop event propagation.
-
-            event .preventDefault ();
-
             // End rotate.
 
-            this .getBrowser () .setCursor ("DEFAULT");
+            if (!spin)
+               break;
 
             if (Math .abs (this .deltaRotation .angle) > SPIN_ANGLE && Date .now () - this .motionTime < SPIN_RELEASE_TIME)
                this .addSpinning (this .deltaRotation);
 
-            this ._isActive = false;
-            break;
-         }
-         case 1:
-         {
-            // Stop event propagation.
-
-            event .preventDefault ();
-
-            // End pan.
-
-            this .getBrowser () .setCursor ("DEFAULT");
-
-            this ._isActive = false;
             break;
          }
       }
@@ -227,20 +225,30 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
       // Look at.
 
-      const { x, y } = this .getBrowser () .getPointerFromEvent (event);
+      const browser = this .getBrowser ();
+
+      if (!browser .getHit () .dblclick)
+         return;
+
+      const { x, y } = browser .getPointerFromEvent (event);
 
       this .disconnect ();
 
-      if (this .getBrowser () .getAltKey ())
+      if (browser .getAltKey ())
          this .lookAtPoint (x, y, this .getStraightenHorizon ());
       else
          this .lookAtBBox (x, y, this .getStraightenHorizon ());
    },
    mousemove (event)
    {
+      const button  = this .getButton (this .button, this .altKey);
+
+      if (button !== this .button)
+         return;
+
       const { x, y } = this .getBrowser () .getPointerFromEvent (event);
 
-      switch (this .getButton (this .button))
+      switch (button)
       {
          case 0:
          {
@@ -268,7 +276,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
          }
       }
    },
-   mousewheel (event)
+   wheel (event)
    {
       const { x, y } = this .getBrowser () .getPointerFromEvent (event);
 
@@ -290,7 +298,9 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
    },
    touchstart (event)
    {
-      const touches = event .originalEvent .touches;
+      event = this .getBrowser () .copyEvent (event);
+
+      const touches = event .touches;
 
       switch (touches .length)
       {
@@ -313,7 +323,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
          {
             // End rotate (button 0).
 
-            this .touchend (event);
+            this .touchend (event, false);
 
             // Start move (button 1).
 
@@ -329,16 +339,19 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
             this .touch2 .set (touches [1] .pageX, touches [1] .pageY);
             break;
          }
-         case 3:
+         default:
          {
             // End move (button 1).
-            this .touchend (event);
+
+            this .touchend (event, false);
             break;
          }
       }
    },
-   touchend (event)
+   touchend (event, spin = true)
    {
+      event = this .getBrowser () .copyEvent (event);
+
       switch (this .button)
       {
          case 0:
@@ -349,7 +362,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
             event .pageX  = this .touch1 .x;
             event .pageY  = this .touch1 .y;
 
-            this .mouseup (event);
+            this .mouseup (event, spin);
 
             // Start dblclick (button 0).
 
@@ -373,7 +386,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
             this .touchMode = 0;
             event .button   = 1;
 
-            this .mouseup (event);
+            this .mouseup (event, false);
             break;
          }
       }
@@ -388,7 +401,9 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
       return function (event)
       {
-         const touches = event .originalEvent .touches;
+         event = this .getBrowser () .copyEvent (event);
+
+         const touches = event .touches;
 
          switch (touches .length)
          {
@@ -440,16 +455,15 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
                      const
                         distance2 = this .touch1 .distance (this .touch2),
-                        delta     = distance2 - distance1;
+                        delta     = distance1 - distance2;
 
                      event .deltaY     = delta;
-                     event .zoomFactor = Math .abs (delta) / $(window) .width ();
+                     event .zoomFactor = Math .abs (delta) / window .innerWidth;
 
                      event .pageX = (touches [0] .pageX + touches [1] .pageX) / 2;
                      event .pageY = (touches [0] .pageY + touches [1] .pageY) / 2;
 
-                     this .mousewheel (event);
-
+                     this .wheel (event);
                      break;
                   }
                }
@@ -497,7 +511,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
                pixelPerRevolutionX = this .getViewport () [2] * 2,
                pixelPerRevolutionY = this .getViewport () [3] * 2,
                startRoll           = Math .acos (Algorithm .clamp (this .startOrientation .multVecRot (axis .assign (Vector3 .Z_AXIS)) .dot (upVector), -1, 1)),
-               roll                = Math .PI * 2 * +translation .y / pixelPerRevolutionY,
+               roll                = Math .PI * 2 * translation .y / pixelPerRevolutionY,
                clampedRoll         = Algorithm .clamp (startRoll + roll, CRITICAL_ANGLE, Math .PI - CRITICAL_ANGLE) - startRoll;
 
             // Adjust fromPointer y.
@@ -546,7 +560,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
          this .addRotate (this .roll, this .rotation, this .deltaRotation);
       };
    })(),
-   addRotate (roll, rotation, deltaRotation)
+   addRotate (roll, rotation)
    {
       const viewpoint = this .getActiveViewpoint ();
 
@@ -659,14 +673,16 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
    },
    pan: (() =>
    {
-      const fromPoint = new Vector3 ();
+      const
+         userOrientation = new Rotation4 (),
+         fromPoint       = new Vector3 ();
 
       return function  (x, y)
       {
          const
             viewpoint   = this .getActiveViewpoint (),
             toPoint     = this .getPointOnCenterPlane (x, y, this .toPoint),
-            translation = viewpoint .getUserOrientation () .multVecRot (fromPoint .assign (this .fromPoint) .subtract (toPoint));
+            translation = viewpoint .getUserOrientation (userOrientation) .multVecRot (fromPoint .assign (this .fromPoint) .subtract (toPoint));
 
          this .addMove (translation, translation);
 
@@ -688,10 +704,10 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
          this .getDistanceToCenter (step) .multiply (zoomFactor);
          viewpoint .getUserOrientation () .multVecRot (translation .set (0, 0, step .norm ()));
 
-         if (deltaY > 0)
+         if (deltaY < 0)
             this .addMove (translation .negate (), Vector3 .ZERO);
 
-         else if (deltaY < 0)
+         else if (deltaY > 0)
             this .addMove (translation, Vector3 .ZERO);
       };
    })(),
@@ -857,13 +873,14 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
       const browser = this .getBrowser ();
 
       this .disconnect ();
+
       this    .getNavigationInfo () ._transitionStart   .removeInterest ("disconnect", this);
       browser .getBrowserOptions () ._StraightenHorizon .removeInterest ("disconnect", this);
 
       browser ._activeViewpoint .removeInterest ("set_activeViewpoint__", this);
 
-      browser .getSurface () .off (".ExamineViewer");
-      $(document) .off (".ExamineViewer" + this .getId ());
+      $.off (this, browser .getSurface ());
+      $.off (this, document);
    },
 });
 

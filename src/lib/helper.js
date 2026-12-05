@@ -1,5 +1,56 @@
-Object .assign ($,
-{
+const events = new WeakMap ();
+
+const $ = {
+   on (requester, object, event, callback)
+   {
+      if (!object)
+         return;
+
+      events
+         .getOrInsertComputed (requester, () => new WeakMap ())
+         .getOrInsertComputed (object, () => new Map ())
+         .set (event, callback);
+
+      object .addEventListener (event, callback);
+   },
+   off (requester, object, event)
+   {
+      const callbacks = events .get (requester) ?.get (object);
+
+      if (!callbacks)
+         return;
+
+      if (event)
+      {
+         object .removeEventListener (event, callbacks .get (event));
+         callbacks .delete (event);
+      }
+      else
+      {
+         for (const [event, callback] of callbacks)
+            object .removeEventListener (event, callback);
+
+         callbacks .clear ();
+      }
+   },
+   isEmptyObject (object)
+   {
+      for (const key in object)
+         return false;
+
+      return true;
+   },
+   parseXML (xmlString)
+   {
+      const
+         parser = new DOMParser (),
+         xml    = parser .parseFromString (xmlString, "application/xml");
+
+      if (xml .getElementsByTagName ("parsererror") .length)
+         throw new Error ("Invalid XML.");
+
+      return xml;
+   },
    decodeText (input)
    {
       if (typeof input === "string")
@@ -68,7 +119,7 @@ Object .assign ($,
 
       return bytes [0] === 0x1f && bytes [1] === 0x8b;
    },
-});
+};
 
 // // decorator: @iffe fn (... args) { return function () { }; }
 // function iife (target, key, descriptor)

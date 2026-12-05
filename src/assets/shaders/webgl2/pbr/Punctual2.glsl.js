@@ -32,9 +32,9 @@ getRangeAttenuation (const in float radius, const in float distanceToLight)
 
 // https://github.com/KhronosGroup/glTF/blob/master/extensions/2.0/Khronos/KHR_lights_punctual/README.md#inner-and-outer-cone-angles
 float
-getSpotAttenuation (const in vec3 pointToLight, const in vec3 spotDirection, const in float outerConeCos, const in float innerConeCos)
+getSpotAttenuation (const in vec3 l, const in vec3 spotDirection, const in float outerConeCos, const in float innerConeCos)
 {
-   float actualCos = dot (normalize (spotDirection), normalize (-pointToLight));
+   float actualCos = dot (spotDirection, -l);
 
    if (actualCos > outerConeCos)
    {
@@ -52,7 +52,7 @@ getSpotAttenuation (const in vec3 pointToLight, const in vec3 spotDirection, con
 }
 
 vec3
-getLightIntensity (const in x3d_LightSourceParameters light, const in vec3 pointToLight, const in float distanceToLight)
+getLightIntensity (const in x3d_LightSourceParameters light, const in vec3 l, const in float distanceToLight)
 {
    float intensity = light .intensity;
 
@@ -64,7 +64,7 @@ getLightIntensity (const in x3d_LightSourceParameters light, const in vec3 point
 
    if (light .type == x3d_SpotLight)
    {
-      intensity *= getSpotAttenuation (pointToLight, light .direction, cos (light .cutOffAngle), cos (light .beamWidth));
+      intensity *= getSpotAttenuation (l, light .direction, cos (light .cutOffAngle), cos (light .beamWidth));
    }
 
    return intensity * light .color;
@@ -94,21 +94,19 @@ getPunctualRadianceClearCoat (const in vec3 clearcoatNormal, const in vec3 v, co
 
 #if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
 vec3
-getPunctualRadianceTransmission (const in vec3 normal, const in vec3 view, const in vec3 pointToLight, const in float alphaRoughness, const in vec3 baseColor, const in float ior)
+getPunctualRadianceTransmission (const in vec3 n, const in vec3 v, const in vec3 l, const in float alphaRoughness, const in vec3 baseColor, const in float ior)
 {
-    float transmissionRoughness = applyIorToRoughness (alphaRoughness, ior);
+   float transmissionRoughness = applyIorToRoughness (alphaRoughness, ior);
 
-    vec3 n        = normalize (normal);           // Outward direction of surface point
-    vec3 v        = normalize (view);             // Direction from surface point to view
-    vec3 l        = normalize (pointToLight);
-    vec3 l_mirror = normalize (l + 2.0 * n * dot (-l, n)); // Mirror light reflection vector on surface
-    vec3 h        = normalize (l_mirror + v);              // Halfway vector between transmission light vector and v
+   // X_ITE: use reflect.
+   vec3 l_mirror = reflect (l, n); // Mirror light reflection vector on surface
 
-    float D   = D_GGX (clamp (dot (n, h), 0.0, 1.0), transmissionRoughness);
-    float Vis = V_GGX (clamp (dot (n, l_mirror), 0.0, 1.0), clamp (dot (n, v), 0.0, 1.0), transmissionRoughness);
+   vec3  h   = normalize (l_mirror + v);
+   float D   = D_GGX (abs (dot (n, h)), transmissionRoughness);
+   float Vis = V_GGX (abs (dot (n, l_mirror)), abs (dot (n, v)), transmissionRoughness);
 
-    // Transmission BTDF
-    return baseColor * D * Vis;
+   // Transmission BTDF
+   return baseColor * D * Vis;
 }
 
 // Compute attenuated light as it travels through a volume.
@@ -134,7 +132,7 @@ vec3
 getVolumeTransmissionRay (const in vec3 n, const in vec3 v, const in float thickness, const in float ior, in mat4 modelMatrix)
 {
    // Direction of refracted light.
-   vec3 refractionVector = refract (-v, normalize (n), 1.0 / ior);
+   vec3 refractionVector = refract (-v, n, 1.0 / ior);
 
    // Compute rotation-independent scaling of the model matrix.
    vec3 modelScale;
@@ -144,9 +142,7 @@ getVolumeTransmissionRay (const in vec3 n, const in vec3 v, const in float thick
    modelScale .z = length (modelMatrix [2] .xyz);
 
    // The thickness is specified in local space.
-   return normalize (refractionVector) * thickness * modelScale;
+   return refractionVector * thickness * modelScale;
 }
 #endif
-
-#include <SubsurfaceScattering>
 `;

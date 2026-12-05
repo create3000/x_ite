@@ -14,7 +14,7 @@ If you want combine DOM access with X3D access in your JavaScript functions then
 
 ## Usage
 
-This script initializes an X3D canvas within an HTML page, configuring it to contain a scene, a camera and a geometric cube with default material properties. It then animates the rotation of the cube within the scene, ensuring that the camera captures the dynamic action.
+The following code examples initialize an X3D canvas within an HTML page, configuring it to contain a scene, a camera and a geometric cube with default material properties. It then animates the rotation of the cube within the scene, ensuring that the camera captures the dynamic action.
 
 ### External File
 
@@ -70,7 +70,7 @@ However, you can also include and manipulate the XML directly:
 
 The same scene can also be created using pure JavaScript.
 
-Outside of a [Script](/x_ite/components/scripting/script/) node context, you can access **all** objects through the X3D object, which can then be used as a namespace, e.g. `new X3D .MFString ("foo")`. It is also possible to get a X3DBrowser reference with `X3D .getBrowser ()`, if there is already an \<x3d-canvas\> element on the page.
+Outside of a [Script](/x_ite/components/scripting/script/) node context, you can access **all** objects through the X3D object, which can then be used as a namespace, e.g. `new X3D .MFString ("foo")`. It is also possible to get an X3DBrowser reference with `X3D .getBrowser ()`, if there is already an \<x3d-canvas\> element on the page.
 
 ```html
 <script type="module">
@@ -83,7 +83,7 @@ const
 
 // Append <x3d-canvas> element to body:
 
-document .body .appendChild (canvas);
+document .body .append (canvas);
 
 // Change Browser Options (this could also be done by setting the attributes of the canvas):
 
@@ -236,7 +236,6 @@ Adding HTML controls to your scene is no rocket science. We have added some HTML
 ### The JavaScript
 
 ```html
-<script defer src="https://code.jquery.com/jquery-latest.js"></script>
 <script type="module">
 import X3D from "https://cdn.jsdelivr.net/npm/x_ite@{{ site.x_ite_latest_version }}/dist/x_ite.min.mjs";
 
@@ -249,25 +248,31 @@ Browser .addBrowserCallback ("init", X3D .X3DConstants .INITIALIZED_EVENT, init)
 function init ()
 {
   const
+    centerButton           = document .getElementById ("center"),
+    changeStyleButton      = document .getElementById ("change-style"),
+    changeBackgroundButton = document .getElementById ("change-background"),
+    spinButton             = document .getElementById ("spin");
+
+  centerButton           .addEventListener ("click",  centerView);
+  changeStyleButton      .addEventListener ("change", changeStyle);
+  changeBackgroundButton .addEventListener ("change", changeBackground);
+  spinButton             .addEventListener ("click",  toggleSpin);
+
+  changeStyle ();
+  changeBackground ();
+
+  const
     scene = Browser .currentScene,                      // Get the scene.
     timer = scene .getNamedNode ("SpinAnimationTimer"); // Get box TimeSensor node.
-
-  $("#center")            .on ("click",  center);
-  $("#change-style")      .on ("change", changeStyle);
-  $("#change-background") .on ("change", changeBackground);
-  $("#spin")              .on ("click",  spin);
 
   // Connect to cycleTime events.
   timer .addFieldCallback ("check", "cycleTime", value =>
   {
     console .log (`cycleTime: ${value}`);
   });
-
-  changeStyle ();
-  changeBackground ();
 };
 
-function center ()
+function centerView ()
 {
   // Rebind viewpoint and remove user offsets.
   Browser .changeViewpoint ("Viewpoint");
@@ -281,7 +286,7 @@ function changeStyle ()
 
   // Change styles.
 
-  switchNode .whichChoice = parseInt ($("#change-style") .val ());
+  switchNode .whichChoice = parseInt (document .getElementById ("change-style") .value);
 }
 
 function changeBackground ()
@@ -290,7 +295,7 @@ function changeBackground ()
     scene          = Browser .currentScene,              // Get the scene.
     backgroundNode = scene .getNamedNode ("Background"); // Get Background node.
 
-  switch (parseInt ($("#change-background") .val ()))
+  switch (parseInt (document .getElementById ("change-background") .value))
   {
     case 0:
       backgroundNode .skyColor [0] = new X3D .SFColor (1, 1, 1);
@@ -301,7 +306,7 @@ function changeBackground ()
   }
 }
 
-function spin ()
+function toggleSpin ()
 {
   const
     scene = Browser .currentScene,                      // Get the scene.

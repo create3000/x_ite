@@ -22,8 +22,12 @@ Object .assign (Object .setPrototypeOf (EaseInEaseOut .prototype, X3DInterpolato
    },
    set_keyValue__ ()
    {
-      if (this ._easeInEaseOut .length < this ._key .length)
-         this ._easeInEaseOut .resize (this ._key .length, this ._easeInEaseOut .length ? this ._easeInEaseOut [this ._easeInEaseOut .length - 1] : new Fields .SFVec2f ());
+      const
+         key           = this ._key,
+         easeInEaseOut = this ._easeInEaseOut;
+
+      if (easeInEaseOut .length < key .length)
+         easeInEaseOut .resize (key .length, easeInEaseOut .length ? easeInEaseOut .at (-1) : new Fields .SFVec2f ());
 
       // If there was already an set_fraction event in this frame, send a new value_changed to prevent glitches.
       if (this ._set_fraction .getModificationTime () >= this .getBrowser () .getCurrentTime ())

@@ -9,15 +9,11 @@ const
    _y          = Symbol (),
    _z          = Symbol (),
    _angle      = Symbol (),
+   _tainted    = Symbol (),
    _quaternion = Symbol ();
 
 function Rotation4 (x = 0, y = 0, z = 1, angle = 0)
 {
-   this [_x]     = 0;
-   this [_y]     = 0;
-   this [_z]     = 1;
-   this [_angle] = 0;
-
    this [_quaternion] = new Quaternion ();
 
    this .set (x, y, z, angle);
@@ -27,19 +23,30 @@ Object .assign (Rotation4 .prototype,
 {
    *[Symbol .iterator] ()
    {
+      if (this [_tainted])
+         this .normalize ();
+
       yield this [_x];
       yield this [_y];
       yield this [_z];
       yield this [_angle];
    },
-   update ()
+   assign (rotation)
    {
-      const rotation = this .get ();
+      if (rotation [_tainted])
+      {
+         this [_tainted] = true;
+      }
+      else
+      {
+         this [_x]       = rotation [_x];
+         this [_y]       = rotation [_y];
+         this [_z]       = rotation [_z];
+         this [_angle]   = rotation [_angle];
+         this [_tainted] = false;
+      }
 
-      this [_x]     = rotation .x;
-      this [_y]     = rotation .y;
-      this [_z]     = rotation .z;
-      this [_angle] = rotation .w;
+      this [_quaternion] .assign (rotation [_quaternion]);
 
       return this;
    },
@@ -47,25 +54,22 @@ Object .assign (Rotation4 .prototype,
    {
       const copy = Object .create (Rotation4 .prototype);
 
-      copy [_x]     = this [_x];
-      copy [_y]     = this [_y];
-      copy [_z]     = this [_z];
-      copy [_angle] = this [_angle];
+      if (this [_tainted])
+      {
+         copy [_tainted] = true;
+      }
+      else
+      {
+         copy [_x]       = this [_x];
+         copy [_y]       = this [_y];
+         copy [_z]       = this [_z];
+         copy [_angle]   = this [_angle];
+         copy [_tainted] = false;
+      }
 
       copy [_quaternion] = this [_quaternion] .copy ();
 
       return copy;
-   },
-   assign (rotation)
-   {
-      this [_x]     = rotation [_x];
-      this [_y]     = rotation [_y];
-      this [_z]     = rotation [_z];
-      this [_angle] = rotation [_angle];
-
-      this [_quaternion] .assign (rotation [_quaternion]);
-
-      return this;
    },
    equals (rotation)
    {
@@ -79,7 +83,7 @@ Object .assign (Rotation4 .prototype,
       {
          const quaternion = this [_quaternion];
 
-         if (Math .abs (quaternion .w) > 1)
+         if (Math .abs (quaternion .w) >= 1)
          {
             return Vector4 .Z_AXIS;
          }
@@ -95,22 +99,84 @@ Object .assign (Rotation4 .prototype,
             }
             else
             {
-               const axis = quaternion .imag .divide (scale);
-
-               return result .set (axis .x,
-                                   axis .y,
-                                   axis .z,
+               return result .set (quaternion .x / scale,
+                                   quaternion .y / scale,
+                                   quaternion .z / scale,
                                    angle);
             }
          }
       };
    })(),
+   getAxis (axis = new Vector3 ())
+   {
+      if (this [_tainted])
+         this .normalize ();
+
+      return axis .set (this [_x], this [_y], this [_z]);
+   },
+   getEuler (euler = [ ], order = "XYZ")
+   {
+      return this [_quaternion] .getEuler (euler, order);
+   },
+   getMatrix (matrix = new Matrix3 ())
+   {
+      return this [_quaternion] .getMatrix (matrix);
+   },
+   getQuaternion (quaternion = new Quaternion ())
+   {
+      return quaternion .assign (this [_quaternion]);
+   },
+   inverse ()
+   {
+      this [_quaternion] .conjugate ();
+
+      this [_tainted] = true;
+
+      return this;
+   },
+   multLeft (rotation)
+   {
+      this [_quaternion] .multLeft (rotation [_quaternion]) .normalize ();
+
+      this [_tainted] = true;
+
+      return this;
+   },
+   multRight (rotation)
+   {
+      this [_quaternion] .multRight (rotation [_quaternion]) .normalize ();
+
+      this [_tainted] = true;
+
+      return this;
+   },
+   multRotVec (vector)
+   {
+      return this [_quaternion] .multQuatVec (vector);
+   },
+   multVecRot (vector)
+   {
+      return this [_quaternion] .multVecQuat (vector);
+   },
+   normalize ()
+   {
+      const rotation = this .get ();
+
+      this [_x]       = rotation .x;
+      this [_y]       = rotation .y;
+      this [_z]       = rotation .z;
+      this [_angle]   = rotation .w;
+      this [_tainted] = false;
+
+      return this;
+   },
    set (x = 0, y = 0, z = 1, angle = 0)
    {
-      this [_x]     = x;
-      this [_y]     = y;
-      this [_z]     = z;
-      this [_angle] = angle;
+      this [_x]       = x;
+      this [_y]       = y;
+      this [_z]       = z;
+      this [_angle]   = angle;
+      this [_tainted] = false;
 
       const scale = Math .hypot (x, y, z);
 
@@ -132,9 +198,41 @@ Object .assign (Rotation4 .prototype,
                                Math .cos (halfTheta));
       return this;
    },
+   setAxis (vector)
+   {
+      if (this [_tainted])
+         this .normalize ();
+
+      this .set (vector .x, vector .y, vector .z, this [_angle]);
+   },
    setAxisAngle (axis, angle)
    {
       return this .set (axis .x, axis .y, axis .z, angle);
+   },
+   setEuler (x, y, z, order = "XYZ")
+   {
+      // Quaternion is then already normalized.
+      this [_quaternion] .setEuler (x, y, z, order);
+
+      this [_tainted] = true;
+
+      return this;
+   },
+   setMatrix (matrix)
+   {
+      this [_quaternion] .setMatrix (matrix) .normalize ();
+
+      this [_tainted] = true;
+
+      return this;
+   },
+   setQuaternion (quaternion)
+   {
+      this [_quaternion] .assign (quaternion) .normalize ();
+
+      this [_tainted] = true;
+
+      return this;
    },
    setVectors: (() =>
    {
@@ -161,8 +259,9 @@ Object .assign (Rotation4 .prototype,
             // Parallel vectors
             // Check if they are pointing in the same direction.
             if (cos_angle > 0)
+            {
                this [_quaternion] .set (0, 0, 0, 1); // standard rotation
-
+            }
             // Ok, so they are parallel and pointing in the opposite direction
             // of each other.
             else
@@ -192,98 +291,25 @@ Object .assign (Rotation4 .prototype,
                                      Math .sqrt (Math .abs (1 + cos_angle) / 2));
          }
 
-         this .update ();
+         this [_tainted] = true;
 
          return this;
       };
    })(),
-   getAxis (axis = new Vector3 ())
-   {
-      return axis .set (this [_x], this [_y], this [_z]);
-   },
-   setAxis (vector)
-   {
-      this .set (vector .x, vector .y, vector .z, this [_angle]);
-   },
-   getMatrix (matrix = new Matrix3 ())
-   {
-      return this [_quaternion] .getMatrix (matrix);
-   },
-   setMatrix (matrix)
-   {
-      this [_quaternion] .setMatrix (matrix) .normalize ();
-      this .update ();
-      return this;
-   },
-   getQuaternion (quaternion = new Quaternion ())
-   {
-      return quaternion .assign (this [_quaternion]);
-   },
-   setQuaternion (quaternion)
-   {
-      this [_quaternion] .assign (quaternion) .normalize ();
-      this .update ();
-      return this;
-   },
-   getEuler (euler = [ ], order = "XYZ")
-   {
-      return this [_quaternion] .getEuler (euler, order);
-   },
-   setEuler (x, y, z, order = "XYZ")
-   {
-      // Quaternion is then already normalized.
-      this [_quaternion] .setEuler (x, y, z, order);
-      this .update ();
-      return this;
-   },
-   inverse ()
-   {
-      this [_quaternion] .inverse ();
-      this .update ();
-      return this;
-   },
-   multLeft (rotation)
-   {
-      this [_quaternion] .multLeft (rotation [_quaternion]) .normalize ();
-      this .update ();
-      return this;
-   },
-   multRight (rotation)
-   {
-      this [_quaternion] .multRight (rotation [_quaternion]) .normalize ();
-      this .update ();
-      return this;
-   },
-   multVecRot (vector)
-   {
-      return this [_quaternion] .multVecQuat (vector);
-   },
-   multRotVec (vector)
-   {
-      return this [_quaternion] .multQuatVec (vector);
-   },
-   normalize ()
-   {
-      this [_quaternion] .normalize ();
-      this .update ();
-      return this;
-   },
-   pow (exponent)
-   {
-      this [_quaternion] .pow (exponent);
-      this .update ();
-      return this;
-   },
    slerp (dest, t)
    {
       this [_quaternion] .slerp (dest [_quaternion], t);
-      this .update ();
+
+      this [_tainted] = true;
+
       return this;
    },
    squad (a, b, dest, t)
    {
       this [_quaternion] .squad (a [_quaternion], b [_quaternion], dest [_quaternion], t);
-      this .update ();
+
+      this [_tainted] = true;
+
       return this;
    },
    /**
@@ -325,6 +351,9 @@ Object .assign (Rotation4 .prototype,
    })(),
    toString ()
    {
+      if (this [_tainted])
+         this .normalize ();
+
       return this [_x] + " " +
              this [_y] + " " +
              this [_z] + " " +
@@ -338,101 +367,108 @@ for (const key of Object .keys (Rotation4 .prototype))
 const x = {
    get ()
    {
+      if (this [_tainted])
+         this .normalize ();
+
       return this [_x];
    },
    set (x)
    {
-      this [_x] = x;
+      if (this [_tainted])
+         this .normalize ();
+
       this .set (x, this [_y], this [_z], this [_angle]);
    },
-   enumerable: true,
 };
 
 const y = {
    get ()
    {
+      if (this [_tainted])
+         this .normalize ();
+
       return this [_y];
    },
    set (y)
    {
-      this [_y] = y;
+      if (this [_tainted])
+         this .normalize ();
+
       this .set (this [_x], y, this [_z], this [_angle]);
    },
-   enumerable: true,
 };
 
 const z = {
    get ()
    {
+      if (this [_tainted])
+         this .normalize ();
+
       return this [_z];
    },
    set (z)
    {
-      this [_z] = z;
+      if (this [_tainted])
+         this .normalize ();
+
       this .set (this [_x], this [_y], z, this [_angle]);
    },
-   enumerable: true,
 };
 
 const angle = {
    get ()
    {
+      if (this [_tainted])
+         this .normalize ();
+
       return this [_angle];
    },
    set (angle)
    {
-      this [_angle] = angle;
+      if (this [_tainted])
+         this .normalize ();
+
       this .set (this [_x], this [_y], this [_z], angle);
    },
-   enumerable: true,
 };
 
 Object .defineProperties (Rotation4 .prototype,
 {
    length: { value: 4 },
-   x: x,
-   y: y,
-   z: z,
-   angle: angle,
-});
-
-x     .enumerable = false;
-y     .enumerable = false;
-z     .enumerable = false;
-angle .enumerable = false;
-
-Object .defineProperties (Rotation4 .prototype,
-{
    0: x,
    1: y,
    2: z,
    3: angle,
+   x: Object .assign ({ enumerable: true }, x),
+   y: Object .assign ({ enumerable: true }, y),
+   z: Object .assign ({ enumerable: true }, z),
+   angle: Object .assign ({ enumerable: true }, angle),
 });
 
 Object .assign (Rotation4,
 {
    IDENTITY: Object .freeze (new Rotation4 ()),
-   fromVectors (fromVec, toVec)
+   fromEuler (x, y, z, order = "XYZ")
    {
-      return new Rotation4 () .setVectors (fromVec, toVec);
-   },
-   fromQuaternion (quaternion)
-   {
-      return new Rotation4 () .setQuaternion (quaternion);
+      return new Rotation4 () .setEuler (x, y, z, order);
    },
    fromMatrix (matrix)
    {
       return new Rotation4 () .setMatrix (matrix);
    },
-   fromEuler (x, y, z, order = "XYZ")
+   fromQuaternion (quaternion)
    {
-      return new Rotation4 () .setEuler (x, y, z, order);
+      return new Rotation4 () .setQuaternion (quaternion);
+   },
+   fromVectors (fromVec, toVec)
+   {
+      return new Rotation4 () .setVectors (fromVec, toVec);
    },
    spline (r0, r1, r2)
    {
       const copy = Object .create (this .prototype);
       copy [_quaternion] = Quaternion .spline (r0 [_quaternion], r1 [_quaternion], r2 [_quaternion]);
-      copy .update ();
+      copy .normalize ();
       return copy;
    },
 });

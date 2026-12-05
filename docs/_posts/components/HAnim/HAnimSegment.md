@@ -76,7 +76,7 @@ Unique *name* attribute must be defined so that **HAnimSegment** node can be ide
 #### Hints
 
 - For arbitrary humanoids, **HAnimSegment** *name* can describe geometry between parent [HAnimJoint](/x_ite/components/hanim/hanimjoint/) and sibling [HAnimJoint](/x_ite/components/hanim/hanimjoint/) nodes (for example LeftHip_to_LeftKnee).
-- [HAnim Specification part 1, Humanoid Joint-Segment Hierarchy](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/concepts.html#Hierarchy)
+- [HAnim Specification part 1, Humanoid Joint-Segment Hierarchy](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-2/ISO-IEC19774-2v2.1/ISO-IEC19774-2v2.1-WD/Architecture/concepts.html#Hierarchy)
 - Well-defined names can simplify design and debugging through improved author understanding.
 - [X3D Scene Authoring Hints, Naming Conventions](https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#NamingConventions)
 - [HAnim2 Names HAnim1 Alias Tables](https://www.web3d.org/x3d/content/examples/HumanoidAnimation/HAnim2NameHAnim1AliasTables.txt)
@@ -114,16 +114,16 @@ The *displacers* field stores [HAnimDisplacer](/x_ite/components/hanim/hanimdisp
 
 #### Warning
 
-- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) **HAnimSegment** and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
 
 ### SFNode [in, out] **coord** NULL <small>[X3DCoordinateNode]</small>
 {: #fields-coord }
 
-The *coord* field is used for **HAnimSegment** objects that have deformable meshes and shall contain coordinates referenced from the [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/) for the parent **HAnimSegment** object. The coordinates are given the same name as the HAnim Segment object, but with "_coords" appended to the name (for example, "skull_coords").
+The *coord* field is used for **HAnimSegment** objects that have deformable meshes and shall contain coordinates referenced from the [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/) for the parent **HAnimSegment** object. The coordinates are given the same name as the **HAnimSegment** object, but with "_coords" appended to the name (for example, "l_patella_coords").
 
-#### Warning
+#### Hint
 
-- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with [HAnimJoint](/x_ite/components/hanim/hanimjoint/) **HAnimSegment** and [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes for proper skin animation.
+- These *coord* values are referenced by accompanying [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) coordIndex indices.
 
 ### SFBool [in, out] **visible** TRUE
 {: #fields-visible }
@@ -177,7 +177,7 @@ Input field *addChildren*.
 
 Input field *removeChildren*.
 
-### MFNode [in, out] **children** [ ] <small>[X3DChildNode]</small>
+### MFNode [in, out] **children** [ ] <small>[HAnimSite, Inline, Shape, X3DGroupingNode]</small>
 {: #fields-children }
 
 Grouping nodes contain an ordered list of *children* nodes.
@@ -196,8 +196,7 @@ Grouping nodes contain an ordered list of *children* nodes.
 
 - **HAnimSegment** can contain [Shape](/x_ite/components/shape/shape/) geometry and [HAnimSite](/x_ite/components/hanim/hanimsite/) nodes for a parent [HAnimJoint](/x_ite/components/hanim/hanimjoint/) node.
 - [HAnim Architecture draft version 2.1](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-1/ISO-IEC19774-1v2.1/ISO-IEC19774-1v2.1-WD/Architecture/ObjectInterfaces.html#Segment)
-- [HAnim Specification](https://www.web3d.org/documents/specifications/19774/V2.0)
-- [HAnim Specification part 1, Segment](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/ObjectInterfaces.html#Segment)
+- [X3D HAnim component draft version 4.1](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/hanim.html#HAnimSegment)
 - [X3D for Advanced Modeling (X3D4AM) slideset](https://x3dgraphics.com/slidesets/X3dForAdvancedModeling/HumanoidAnimation.pdf)
 
 ### Warnings

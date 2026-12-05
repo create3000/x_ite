@@ -23,26 +23,30 @@
  * SOFTWARE.
  ******************************************************************************/
 
-import XMLParser    from "../Parser/XMLParser.js"
+import XMLParser    from "../Parser/XMLParser.js";
 import X3DConstants from "../Base/X3DConstants.js";
 import X3DScene     from "../Execution/X3DScene.js";
 import SFNodeCache  from "../Fields/SFNodeCache.js";
+
+const
+   _x3d  = Symbol .for ("X_ITE.X3DElement"),
+   _node = Symbol .for ("X_ITE.NodeElement");
 
 class DOMIntegration
 {
    constructor (browser)
    {
       this .browser        = browser;
-      this .rootElement    = undefined;
+      this .rootElement    = null;
       this .canvasObserver = new MutationObserver (() => this .processCanvasMutation (browser));
 
-      this .canvasObserver .observe (browser .getElement () [0],
+      this .canvasObserver .observe (browser .getElement (),
       {
          attributes: false,
          childList: true,
       });
 
-      this .processCanvasMutation (browser)
+      this .processCanvasMutation (browser);
    }
 
    isPrivate ()
@@ -53,7 +57,9 @@ class DOMIntegration
 
    processCanvasMutation (browser)
    {
-      this .processRootElement (browser, browser .getElement () .children ("X3D") .get (-1));
+      const X3D = browser .getElement () .querySelector (":scope > X3D:last-of-type");
+
+      this .processRootElement (browser, X3D);
    }
 
    async processRootElement (browser, rootElement)
@@ -65,53 +71,52 @@ class DOMIntegration
 
          this .rootElement = rootElement;
 
-         if (rootElement)
-         {
-            // Display splash screen.
-
-            browser .setBrowserLoading (true);
-            browser .addLoadingObject (this);
-
-            // Now also attached node property to each node element.
-
-            const scene = new X3DScene (browser);
-
-            this .parser = new XMLParser (scene);
-
-            this .parser .setInput (rootElement);
-
-            await new Promise (this .parser .parseIntoScene .bind (this .parser));
-
-            browser .replaceWorld (scene);
-
-            // Create an observer instance.
-
-            this .observer = new MutationObserver (mutations =>
-            {
-               for (const mutation of mutations)
-                  this .processMutation (mutation);
-            });
-
-            // Start observing, also catches inlined Inline elements.
-
-            this .observer .observe (rootElement,
-            {
-               attributes: true,
-               childList: true,
-               subtree: true,
-            });
-
-            // Add Inline elements from initial scene, and connect to node events.
-
-            this .processInlineElements (rootElement);
-            this .addEventDispatchersAll (rootElement);
-
-            browser .removeLoadingObject (this);
-         }
-         else
+         if (!rootElement)
          {
             browser .replaceWorld (null);
+            return;
          }
+
+         // Display splash screen.
+
+         browser .setBrowserLoading (true);
+         browser .addLoadingObject (this);
+
+         // Now also attached node property to each node element.
+
+         const scene = new X3DScene (browser);
+
+         this .parser = new XMLParser (scene);
+
+         this .parser .setInput (rootElement);
+
+         await new Promise ((resolve, reject) => this .parser .parseIntoScene (resolve, reject));
+
+         browser .replaceWorld (scene);
+
+         // Create an observer instance.
+
+         this .observer = new MutationObserver (mutations =>
+         {
+            for (const mutation of mutations)
+               this .processMutation (mutation);
+         });
+
+         // Start observing, also catches inlined Inline elements.
+
+         this .observer .observe (rootElement,
+         {
+            attributes: true,
+            childList: true,
+            subtree: true,
+         });
+
+         // Add Inline elements from initial scene, and connect to node events.
+
+         this .processInlineElements (rootElement);
+         this .addEventDispatchersAll (rootElement);
+
+         browser .removeLoadingObject (this);
       }
       catch (error)
       {
@@ -145,7 +150,7 @@ class DOMIntegration
    {
       const
          parser = this .parser,
-         node   = $.data (element, "node");
+         node   = element [_node];
 
       if (node)
       {
@@ -159,7 +164,7 @@ class DOMIntegration
 
          const
             parentNode = element .parentNode,
-            node       = $.data (parentNode, "node");
+            node       = parentNode [_node];
 
          if (node)
          {
@@ -183,30 +188,30 @@ class DOMIntegration
       if (element .nodeName === "X3D")
          return;
 
-      if ($.data (element, "node"))
+      if (element [_node])
          return;
 
       const
          parentNode = element .parentNode,
          parser     = this .parser;
 
-      if (parentNode .nodeName .match (/^(?:Scene|SCENE)$/))
+      if (/^(?:Scene|SCENE)$/ .test (parentNode .nodeName))
       {
          // Root scene or Inline scene.
 
-         const scene = $.data (parentNode, "node");
+         const scene = parentNode [_node];
 
          parser .pushExecutionContext (scene);
          parser .childElement (element);
          parser .setupNodes ();
          parser .popExecutionContext ();
       }
-      else if ($.data (parentNode, "node"))
+      else if (parentNode [_node])
       {
          // Use parent's scene if non-root, works for Inline.
 
          const
-            node             = $.data (parentNode, "node"),
+            node             = parentNode [_node],
             executionContext = node .getExecutionContext ();
 
          parser .pushExecutionContext (executionContext);
@@ -241,19 +246,19 @@ class DOMIntegration
       // Works also for root nodes, as it has to be, since scene .rootNodes is effectively a MFNode in x-ite.
       // Also removes ROUTE elements.
 
-      const node = $.data (element, "node");
+      const node = element [_node];
 
       if (!node)
          return;
 
       node .dispose ();
 
-      $.data (element, "node", null);
+      delete element [_node];
    }
 
    processInlineElements (element)
    {
-      if (element .nodeName .match (/^(?:Inline|INLINE)$/))
+      if (/^(?:Inline|INLINE)$/ .test (element .nodeName))
          this .processInlineElement (element);
 
       for (const inlineElement of element .querySelectorAll ("Inline"))
@@ -262,7 +267,7 @@ class DOMIntegration
 
    processInlineElement (element)
    {
-      const node = $.data (element, "node");
+      const node = element [_node];
 
       if (!node)
          return;
@@ -274,7 +279,7 @@ class DOMIntegration
 
    appendInlineChildElement (element)
    {
-      const node = $.data (element, "node");
+      const node = element [_node];
 
       switch (node .checkLoadState ())
       {
@@ -297,12 +302,12 @@ class DOMIntegration
 
             // Add scene as child node of Inline element.
 
-            const X3DElement = $.data (node .getInternalScene (), "X3D");
+            const X3DElement = node .getInternalScene () [_x3d];
 
             if (!X3DElement)
                break;
 
-            element .appendChild (X3DElement);
+            element .append (X3DElement);
 
             // Add Inline elements, and connect to node events.
 
@@ -353,7 +358,7 @@ class DOMIntegration
       if (element .nodeName === "ROUTE")
          return;
 
-      const node = $.data (element, "node");
+      const node = element [_node];
 
       if (!node)
          return;
@@ -375,7 +380,7 @@ class DOMIntegration
 
    fieldCallback (element, field)
    {
-      const node = $.data (element, "node");
+      const node = element [_node];
 
       if (!node)
          return;

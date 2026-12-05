@@ -10,9 +10,9 @@ use JSON::Parse qw(parse_json);
 
 $cwd = getcwd ();
 
-say "Downloading X3dTooltips.html ..." if ! -f "/tmp/tooltips.html" || -M "/tmp/tooltips.html" > 1;
-system "wget -q -O - https://www.web3d.org/x3d/content/X3dTooltips.html > /tmp/tooltips.html"
-   if ! -f "/tmp/tooltips.html" || -M "/tmp/tooltips.html" > 1;
+$downloadTooltips = (! -f "/tmp/tooltips.html" || -M "/tmp/tooltips.html" > 1) || grep /--download/, @ARGV;
+say "Downloading X3dTooltips.html ..." if $downloadTooltips;
+system "wget -q -O - https://www.web3d.org/x3d/content/X3dTooltips.html > /tmp/tooltips.html" if $downloadTooltips;
 $tooltips = `cat /tmp/tooltips.html`;
 
 @tooltips = $tooltips =~ m|<td.*?</td.*?>|sgo;
@@ -79,6 +79,8 @@ sub node {
    $file = update_node ($typeName, $componentName, \@node, $file, $source);
    $file = update_field ($typeName, $_, \@node, $file, $source) foreach @fields;
    $file = reorder_sections ($file);
+
+   return if `cat '$md'` eq $file;
 
    open FILE, ">", $md;
    print FILE $file;
@@ -321,6 +323,7 @@ sub spelling {
    $string =~ s/_change_/change/sgo;
    $string =~ s/traccking/tracking/sgo;
    $string =~ s/travelling/traveling/sgo;
+   $string =~ s/a SF/an SF/sgo;
 
    $string =~ s|(https://en.wikipedia.org/wiki/Kilogram)|Kilogram $1|sgo;
 

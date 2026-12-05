@@ -5,7 +5,133 @@ nav: main
 categories: []
 tags: [New, Releases]
 ---
+
 X_ITE follows the [npm version syntax](https://docs.npmjs.com/about-semantic-versioning). Keep this in mind when choosing a version number.
+
+## X_ITE v16.9 Series
+
+**Leipzig, 29th November 2026:** The 16.9 series of X_ITE introduces optimized GPU-based processing of glTF morph targets, bringing improved performance and more efficient handling of morph animations.
+
+This feature is implemented through two new nodes, [MorphTargets](/x_ite/components/rendering/morphtargets/) and [MorphTarget](/x_ite/components/rendering/morphtarget/), which can be added to geometry nodes. They provide a structured way to define morph target data and allow the GPU to process vertex deformations directly, reducing CPU overhead and enabling smoother morph animations.
+
+Additionally, a new [CoordinateInterpolator1D](/x_ite/components/interpolation/coordinateinterpolator1d/) node is introduced, providing interpolation of coordinate values along a single dimension.
+
+With this addition, X_ITE takes another step toward comprehensive support for advanced glTF features.
+
+## X_ITE v16.8 Series
+
+**Leipzig, 15th November 2026:** The 16.8 series of X_ITE introduces basic support for **KHR_interactivity**, a glTF 2.0 extension that brings interactive behavior directly into 3D assets.
+
+Using node-based behavior graphs, KHR_interactivity allows creators to define how their 3D content responds to events and user interactions without requiring application-specific code. These graphs can combine events, control flow, calculations, and actions to control animations, modify object transformations, change material properties, and manage internal state.
+
+This makes it possible to create self-contained interactive glTF experiences that can be shared across compatible viewers and applications. For example, a single glTF model can contain the logic for an interactive product configurator, respond to clicks by starting animations, or dynamically change its appearance based on user input.
+
+> Please note that **~~morph target weights and~~ skin-related properties are not yet supported** by the current implementation.
+{: .prompt-danger }
+
+With this addition, X_ITE takes another step toward making interactive 3D content portable and reusable across platforms.
+
+> **Tip:** Learn more about the extension in the [KHR_interactivity specification](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_interactivity/Specification.adoc).
+{: .prompt-tip }
+
+X_ITE supports glTF Interactivity thanks to the introduction of a new [BehaviorEngine](/x_ite/components/x-ite/behaviorengine/) node and two new extensions: [HoverabilityExtension](/x_ite/components/x-ite/hoverabilityextension/) and [SelectabilityExtension](/x_ite/components/x-ite/selectabilityextension/).
+
+The BehaviorEngine loads and processes glTF Interactivity graphs defined as JSON string, executing their defined logic and behaviors. It uses the official Khronos implementation, [@khronosgroup/gltf-interactivity-engine](https://www.npmjs.com/package/@khronosgroup/gltf-interactivity-engine). There is a *nodes* field which has all nodes that can be manipulated by the engine. Almost all nodes have metadata nodes with special values needed for the engine.
+
+The HoverabilityExtension and SelectabilityExtension provide the necessary interaction capabilities, allowing glTF scenes to respond to user input such as hovering over and selecting objects. They are based on X3DPointingDeviceSensorNode and have each a new SFBool field hoverable or selectable. While all nodes are *selectable* by *default*, even without the use of one of the extensions, they provide a way to disable a hierarchy from hovering or selecting nodes, as required by glTF. The outputs isOver and isActive are not used, because glTF selection works different from X3D.
+
+### Examples
+
+![A Beautiful Game Interactivity](/assets/img/whats-new/a-beautiful-game-interactivity.avif){: .normal .w-25 }![Construction Site](/assets/img/whats-new/construction-site.avif){: .normal .w-25 }![Physics Math](/assets/img/whats-new/physics-math.avif){: .normal .w-25 }![Sundial](/assets/img/whats-new/sundial.avif){: .normal .w-25 }
+
+- [A Beautiful Game Interactivity](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/ABeautifulGameInteractivity/glTF/ABeautifulGameInteractivity.gltf)
+- [Active Camera](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/ActiveCamera/glTF/ActiveCamera.gltf)
+- [Bow Shooting](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/BowShooting/glTF/BowShooting.gltf)
+- [Calculator](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Calculator/glTF/Calculator.gltf)
+- [Construction Site](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/ConstructionSite/glTF/ConstructionSite.gltf)
+- [Events](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Events/glTF/Events.gltf)
+- [Flocking](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Flocking/glTF/Flocking.gltf)
+- [Ghost](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Ghost/glTF/ghost_v2.gltf)
+- [Magic Ball](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/MagicBall/glTF/MagicBall.gltf)
+- [Performance Test](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/PerformanceTest/glTF/PerformanceTest.gltf)
+- [Physics Math](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/PhysicsMath/glTF/PhysicsMath.gltf)
+- [Puzzle](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Puzzle/glTF/PlaceOnClickPuzzle.gltf)
+- [Snail Race](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/SnailRace/glTF/SnailRace.gltf)
+- [Sundial](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Sundial/glTF/Sundial.gltf)
+- [Traffic Light](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/TrafficLight/glTF/TrafficLight.gltf)
+- [Whack A Mole](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/WhackAMole/glTF/WhackAMole.gltf)
+
+### Notable Changes
+
+- [x] Added support for KHR_interactivity extension.
+- [x] Added support for glTF 2.1 external assets.
+- [x] Added support for glTF 2.1 file references.
+- [x] Added support for glTF 2.1 non-sequential attributes.
+- [x] Added support for glTF 2.1 int64 and uint64 accessor types.
+- [x] Deprecated support for glTF multiple scenes.
+- [x] Improved support for [ScatterMaterialExtension](/x_ite/components/x-ite/scattermaterialextension/).
+
+## X_ITE v16.5 Series
+
+**Leipzig, 11th October 2026:** The 16.5 series of X_ITE brings improved handling of imported nodes, with particular attention to imported node instances that can now be added directly to the scene graph.
+
+This release also provides **full support for imported nodes in PROTO declarations**, making it possible to use imported nodes reliably within reusable X3D prototypes.
+
+### Notable Changes
+
+- [x] Reworked imported nodes handling, especially for imported node instances, which can be added to the scene graph.
+- [x] Full support for imported nodes in proto declarations.
+- [x] Improved imported nodes handling in the Outline Editor of [Sunrize](/sunrize/).
+
+## X_ITE v16.3 Series
+
+**Leipzig, 6th September 2026:** The 16.3 series of X_ITE introduces support for the glTF extension `KHR_materials_retroreflection`, enabling physically based retroreflective materials that reflect incoming light back toward its source. This extension brings realistic retroreflection effects to glTF materials and is fully integrated into X_ITE’s PBR rendering pipeline.
+
+Look at the [Traffic Cone Sample](/x_ite/laboratory/gltf-sample-viewer/?url=TrafficCone) to see how retroreflection works in practice. The sample demonstrates the retroreflective properties of a traffic cone material, which reflects light from a flashlight back toward the viewer, creating a realistic and visually striking effect.
+
+### Notable Changes
+
+- [x] Support for `KHR_materials_retroreflection` in glTF Parser.
+- [x] New [RetroreflectionMaterialExtension](/x_ite/components/x-ite/retroreflectionmaterialextension/) node.
+- [x] Experimental implementation of new [TimeSensor](/x_ite/components/time/timesensor/) node fields.
+- [x] Fixed [BooleanTrigger](/x_ite/components/eventutilities/booleantrigger/) and [IntegerTrigger](/x_ite/components/eventutilities/integertrigger/) to only send events when a value `true` *set_boolean* event is received.
+
+## X_ITE v16.2 Series
+
+**Leipzig, 30th August 2026:** The 16.2 series fixes and implements missing features for sound and audio support in X_ITE. The new features include the implementation of the *hasSound* output for [MovieTexture](/x_ite/components/texturing/movietexture/), as well as the *enabled* field for [Sound](/x_ite/components/sound/sound/) and [SpatialSound](/x_ite/components/sound/spatialsound/). Additionally, a new [browser option](/x_ite/reference/browser-services/#browser-options) called *SoundIntensity* has been added, along with a new [rendering property](/x_ite/reference/browser-services/#rendering-properties) called *SoundDestinations*. These enhancements provide developers with more control over audio playback and spatialization within X3D scenes.
+
+### Notable Changes
+
+- [x] Implemented [MovieTexture](/x_ite/components/texturing/movietexture/) *hasSound* output.
+- [x] Implemented [Sound](/x_ite/components/sound/sound/) and [SpatialSound](/x_ite/components/sound/spatialsound/) *enabled* field.
+- [x] Added new [browser option](/x_ite/reference/browser-services/#browser-options) *SoundIntensity*.
+- [x] Added new [rendering property](/x_ite/reference/browser-services/#rendering-properties) *SoundDestinations*.
+- [x] Fixed outputs of textures when the texture is unloaded.
+
+## X_ITE v16.1 Series
+
+**Leipzig, 9th August 2026:** The 16.1 series of X_ITE introduces a fresh new splash-screen design, giving applications a more modern and polished appearance while content is loading. The updated design improves the first impression for users with cleaner visuals and smoother presentation, making startup feel more refined without affecting existing projects or workflows. This enhancement is part of X_ITE's ongoing effort to modernize the user experience while maintaining full compatibility and performance.
+
+### Notable Changes
+
+- [x] New splash-screen design.
+- [x] Improved context menu handling on mobile devices.
+- [x] OBJ parser now uses material textures and parses ambient, diffuse, specular and shininess textures.
+- [x] Improved viewAll for [OrthoViewpoint](/x_ite/components/navigation/orthoviewpoint/) and [Viewpoint](/x_ite/components/navigation/viewpoint/).
+- [x] Implemented expand internal scene of [InlineGeometry](/x_ite/components/networking/inlinegeometry/) in the Outline Editor of [Sunrize](/sunrize/).
+- [x] Made key handling of navigation viewers distraction free.
+
+## X_ITE v16.0 Series
+
+*Leipzig, 26th July 2026:* The 16.0 series of X_ITE introduces a new comprehensive test suite based on [Vitest](https://vitest.dev), significantly improving automated testing across both Node.js and browser environments. The new testing infrastructure has already helped uncover and resolve a number of subtle bugs, increasing the overall stability and reliability of the library. This investment in automated testing provides a solid foundation for future development and helps ensure that new features and changes can be integrated with greater confidence.
+
+Additionally, X_ITE no longer depends on jQuery. The entire codebase now uses modern, standards-based JavaScript APIs, reducing the overall library size, eliminating an external dependency, and simplifying maintenance. This change has no impact on existing X3D content or the public X_ITE API, while contributing to faster loading times and a leaner, more future-proof implementation.
+
+### Notable Changes
+
+- [x] New testing environment based on Vitest.
+- [x] Removed internal need for jQuery.
+- [x] Better touch device support, including fixes for Examine viewer and support for Plane viewer.
 
 ## X_ITE v15.1 Series
 
@@ -20,8 +146,8 @@ Although this is an initial implementation, it already provides a solid foundati
 ![Amethyst 3DGS](/assets/img/whats-new/amethyst.avif){: .normal .w-25 }![Spring 3DGS](/assets/img/whats-new/spring.avif){: .normal .w-25 }![Student Room 3DGS](/assets/img/whats-new/student-room.avif){: .normal .w-25 }![Cactus 3DGS](/assets/img/whats-new/cactus.avif){: .normal .w-25 }
 
 - Show [PLY example](/x_ite/components/gaussiansplats/gaussiansplats/#example) with X_ITE.
-- Show [SOG example](/x_ite/playground/?url=https://create3000.github.io/media/examples/Core/SOG/SOG.x3d) with X_ITE.
-- Show [SPZ example](/x_ite/playground/?url=https://create3000.github.io/media/examples/Core/SPZ/SPZ.x3d) with X_ITE.
+- Show [SOG example](/x_ite/playground/?url=https://create3000.github.io/media/examples/GaussianSplats/SOG/SOG.x3d) with X_ITE.
+- Show [SPZ example](/x_ite/playground/?url=https://create3000.github.io/media/examples/GaussianSplats/SPZ/SPZ.x3d) with X_ITE.
 - Show [glTF example](/x_ite/laboratory/gltf-sample-viewer/?url=https://create3000.github.io/media/glTF/Cactus/Cactus.glb) with X_ITE.
 
 ### Notable Changes
@@ -30,6 +156,7 @@ Although this is an initial implementation, it already provides a solid foundati
 - [x] You can now hold down the <kbd>Alt-or-Option</kbd> key to move to a certain point when you double click an object while the Examine viewer is active.
 - [x] The splash screen now shows download progress of all media (3D files, images, sound and more).
 - [x] Removed pako dependency in favour of build-in DecompressionStream.
+- [x] [RenderedTexture](/x_ite/components/texturing/renderedtexture/) now supports rendering of *depthMap* as float texture.
 
 ## X_ITE v15.0 Series
 
@@ -64,7 +191,7 @@ These changes improve performance and align the API more closely with modern Jav
 
 ## X_ITE v14.1 Series
 
-*Leipzig, 22th March 2026:* This series of X_ITE comes with the new [RenderedTexture](/x_ite/components/texturing/renderedtexture/) node and improved support for [GeneratedCubeMapTexture](/x_ite/components/cubemaptexturing/generatedcubemaptexture/). Both textures can now be used everywhere where a X3DSingleTextureNode is valid, for instance as material texture, as [Appearance](/x_ite/components/shape/appearance/) texture, in custom shaders and as a texture projector texture.
+*Leipzig, 22th March 2026:* This series of X_ITE comes with the new [RenderedTexture](/x_ite/components/texturing/renderedtexture/) node and improved support for [GeneratedCubeMapTexture](/x_ite/components/cubemaptexturing/generatedcubemaptexture/). Both textures can now be used everywhere where an X3DSingleTextureNode is valid, for instance as material texture, as [Appearance](/x_ite/components/shape/appearance/) texture, in custom shaders and as a texture projector texture.
 
 ### Notable Changes
 
@@ -113,7 +240,7 @@ In addition, the glTF parser can now handle [KHR_meshopt_compression](https://gi
 ### Notable Changes
 
 - [x] The Walk and Fly viewers come now with a new feature »Slide Along Walls« and new [browser option](/x_ite/reference/browser-services/#browser-options) `WallFriction`.
-- [x] New glTF extension [KHR_materials_volume_scatter](/x_ite/components/x-ite/volumescattermaterialextension/) implemented.
+- [x] New glTF extension [KHR_materials_volume_scatter](/x_ite/components/x-ite/scattermaterialextension/) implemented.
 - [x] If a glTF file with animations is loaded, a new »Animations« menu will appear in the context menu.
 - [x] Optimized creation of [HAnimMotion](/x_ite/components/hanim/hanimmotion/) interpolators.
 - [x] glTF Parser now supports extension [KHR_node_visibility](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_node_visibility) with animation pointers.
@@ -416,7 +543,7 @@ In addition, there is now an [automated test suite](https://github.com/create300
 
 ## X_ITE v8.5.0 Released
 
-*Leipzig, 23rd January 2023:* With this new version it is now possible to configure antialiasing. Antialiasing can be turned on/off, multisampling and supersampling can now be configured. Additionally glTF files can now be loaded, either directly as source of the \<x3d-canvas\> element or as source of an Inline node, as well as with API methods. The glTF file is internally converted into X3D and then made available to the scene-graph. Also there is a new node ImageTextureAtlas, which makes it easy to load 3D textures.
+*Leipzig, 23rd January 2023:* With this new version it is now possible to configure antialiasing. Antialiasing can be turned on/off, multisampling and super-sampling can now be configured. Additionally glTF files can now be loaded, either directly as source of the \<x3d-canvas\> element or as source of an Inline node, as well as with API methods. The glTF file is internally converted into X3D and then made available to the scene-graph. Also there is a new node ImageTextureAtlas, which makes it easy to load 3D textures.
 
 ### New Features
 
@@ -506,7 +633,7 @@ In addition, there is now an [automated test suite](https://github.com/create300
 
 ## X_ITE v7.0.0 Released
 
-*Leipzig, 13th November 2022*: We finally released the new version 7.0.0. This version comes with a brand new shader system. The default shaders are now highly specialized and therefor very fast. First tests reveal that the shaders are now 2 up to 3 times faster. But this also means that custom shaders may be broken now, because all x3d_Num* variables are now removed. X3D Authors must now hardcode these values into their shaders, or develop an own system.
+*Leipzig, 13th November 2022*: We finally released the new version 7.0.0. This version comes with a brand new shader system. The default shaders are now highly specialized and therefore very fast. First tests reveal that the shaders are now 2 up to 3 times faster. But this also means that custom shaders may be broken now, because all x3d_Num* variables are now removed. X3D Authors must now hardcode these values into their shaders, or develop an own system.
 
 ### New Features
 
@@ -1469,4 +1596,4 @@ There are new URL's for cobweb.min.js and cobweb.css. Use the following location
 
 ## First Version
 
-The first version of X_ITE was created in April 2015. It was still called Cobweb.
+The first version of X_ITE was created in April 2015. At that time, it was still called Cobweb.

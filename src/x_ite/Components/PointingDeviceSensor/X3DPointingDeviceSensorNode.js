@@ -1,9 +1,9 @@
-import X3DNode                       from "../Core/X3DNode.js";
-import X3DSensorNode                 from "../Core/X3DSensorNode.js";
-import X3DConstants                  from "../../Base/X3DConstants.js";
-import ObjectCache                   from "../../../standard/Utility/ObjectCache.js";
-import Vector4                       from "../../../standard/Math/Numbers/Vector4.js";
-import Matrix4                       from "../../../standard/Math/Numbers/Matrix4.js";
+import X3DNode       from "../Core/X3DNode.js";
+import X3DSensorNode from "../Core/X3DSensorNode.js";
+import X3DConstants  from "../../Base/X3DConstants.js";
+import ObjectCache   from "../../../standard/Utility/ObjectCache.js";
+import Vector4       from "../../../standard/Math/Numbers/Vector4.js";
+import Matrix4       from "../../../standard/Math/Numbers/Matrix4.js";
 
 const PointingDeviceSensors = ObjectCache (PointingDeviceSensorContainer);
 
@@ -85,10 +85,10 @@ Object .assign (Object .setPrototypeOf (X3DPointingDeviceSensorNode .prototype, 
          if (this ._isOver .getValue ())
             this ._isOver = false;
 
-         this .push = Function .prototype;
+         this .push = () => true;
       }
    },
-   set_over__ (over, hit)
+   set_over__ (over /*, hit */)
    {
       if (over === this ._isOver .getValue ())
          return;
@@ -98,14 +98,14 @@ Object .assign (Object .setPrototypeOf (X3DPointingDeviceSensorNode .prototype, 
       if (over)
          this .getBrowser () .setDescription (this ._description);
    },
-   set_active__ (active, hit)
+   set_active__ (active /*, hit */)
    {
       if (active === this ._isActive .getValue ())
          return;
 
-      this ._isActive = active
+      this ._isActive = active;
    },
-   set_motion__ (hit)
+   set_motion__ (/* hit */)
    { },
    push (renderObject, sensors)
    {
@@ -119,6 +119,8 @@ Object .assign (Object .setPrototypeOf (X3DPointingDeviceSensorNode .prototype, 
       this .getBrowser () .addSensor (sensor);
 
       sensors .push (sensor);
+
+      return true;
    },
 });
 

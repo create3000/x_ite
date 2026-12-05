@@ -197,7 +197,7 @@ Optional single contained [Color](/x_ite/components/rendering/color/) or [ColorR
 
 Optional single contained [TextureCoordinate](/x_ite/components/texturing/texturecoordinate/), [TextureCoordinateGenerator](/x_ite/components/texturing/texturecoordinategenerator/) or [MultiTextureCoordinate](/x_ite/components/texturing/multitexturecoordinate/) node that can specify coordinates for texture mapping onto corresponding geometry.
 
-### SFNode [in, out] **tangent** NULL <small>[Tangent]</small> <small class="blue">non-standard</small>
+### SFNode [in, out] **tangent** NULL <small>[X3DTangentNode]</small> <small class="blue">non-standard</small>
 {: #fields-tangent }
 
 Input/Output field *tangent*. If there is no [Tangent](/x_ite/components/rendering/tangent/) node, the MikkTSpace algorithm is used to generate tangent vectors.
@@ -263,4 +263,4 @@ Grid array of *height* vertices with upward direction along +Y axis, with xDimen
 ## See Also
 
 - [X3D Specification of ElevationGrid Node](https://www.web3d.org/documents/specifications/19775-1/V4.0/Part01/components/geometry3D.html#ElevationGrid)
-- [X_ITE VRML Viewer](/x_ite/features/#vrml-viewer)
+- [X_ITE VRML Viewer](/x_ite/tutorials/vrml-viewer/)

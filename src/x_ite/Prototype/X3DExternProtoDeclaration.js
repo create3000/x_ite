@@ -9,7 +9,8 @@ import FileLoader              from "../InputOutput/FileLoader.js";
 const
    _proto      = Symbol (),
    _scene      = Symbol (),
-   _fileLoader = Symbol ();
+   _fileLoader = Symbol (),
+   _cache      = Symbol .for ("X_ITE.cache");
 
 function X3DExternProtoDeclaration (executionContext, url)
 {
@@ -31,6 +32,12 @@ Object .assign (Object .setPrototypeOf (X3DExternProtoDeclaration .prototype, X3
    {
       X3DProtoDeclarationNode .prototype .initialize .call (this);
       X3DUrlObject            .prototype .initialize .call (this);
+
+      this .getLive () .addInterest ("set_live__", this);
+   },
+   set_live__ ()
+   {
+      this [_scene] ?.setLive (this .isLive ());
    },
    getAppInfo ()
    {
@@ -91,7 +98,7 @@ Object .assign (Object .setPrototypeOf (X3DExternProtoDeclaration .prototype, X3
    {
       // Remove old scene.
 
-      if (!this [_scene] ?.cache)
+      if (!this [_scene] ?.[_cache])
          this [_scene] ?.dispose ();
 
       // Set new scene.
@@ -102,13 +109,14 @@ Object .assign (Object .setPrototypeOf (X3DExternProtoDeclaration .prototype, X3
       {
          const
             browser = this .getBrowser (),
-            hash    = new URL (scene .getWorldURL ()) .hash .substring (1),
+            fileURL = new URL (scene .getWorldURL ()),
+            hash    = fileURL .protocol !== "data:" ? fileURL .hash .substring (1) : "",
             proto   = hash ? scene .protos .get (hash) : scene .protos [0];
 
          if (!proto)
             throw new Error ("PROTO not found.");
 
-         scene .setExecutionContext (scene .cache ? browser .getDefaultScene () : this .getExecutionContext ());
+         scene .setExecutionContext (scene [_cache] ? browser .getDefaultScene () : this .getExecutionContext ());
          scene .setLive (true);
 
          this .setLoadState (X3DConstants .COMPLETE_STATE);
@@ -292,6 +300,11 @@ Object .assign (Object .setPrototypeOf (X3DExternProtoDeclaration .prototype, X3
       generator .endObject ();
       generator .endObject ();
    },
+   dispose ()
+   {
+      X3DUrlObject            .prototype .dispose .call (this);
+      X3DProtoDeclarationNode .prototype .dispose .call (this);
+   }
 });
 
 for (const key of Object .keys (X3DExternProtoDeclaration .prototype))

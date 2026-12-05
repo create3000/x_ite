@@ -36,11 +36,15 @@ The **HAnimSite** node belongs to the [HAnim](/x_ite/components/overview/#hanim)
 | SFNode | [in, out] | [metadata](#fields-metadata) | NULL |
 | SFString | [in, out] | [description](#fields-description) | "" |
 | SFString | [in, out] | [name](#fields-name) | "" |
+| SFString | [in, out] | [purpose](#fields-purpose) | "" |
 | SFVec3f | [in, out] | [translation](#fields-translation) | 0 0 0 |
 | SFRotation | [in, out] | [rotation](#fields-rotation) | 0 0 1 0 |
 | SFVec3f | [in, out] | [scale](#fields-scale) | 1 1 1 |
 | SFRotation | [in, out] | [scaleOrientation](#fields-scaleOrientation) | 0 0 1 0 |
 | SFVec3f | [in, out] | [center](#fields-center) | 0 0 0 |
+| SFInt32 | [in, out] | [meshVertexIndex](#fields-meshVertexIndex) | -1 |
+| MFNode | [in, out] | [displacers](#fields-displacers) | [ ] |
+| SFNode | [in, out] | [coord](#fields-coord) | NULL |
 | SFBool | [in, out] | [visible](#fields-visible) | TRUE |
 | SFBool | [in, out] | [bboxDisplay](#fields-bboxDisplay) | FALSE |
 | SFVec3f | [ ] | [bboxSize](#fields-bboxSize) | -1 -1 -1 |
@@ -76,12 +80,12 @@ Unique *name* attribute must be defined so that **HAnimSite** node can be identi
 #### Hints
 
 - **HAnimSite** names are typically based on feature point names, though other author-defined names are also allowed.
-- Https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/FeaturePoints.html
+- Https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-2/ISO-IEC19774-2v2.1/ISO-IEC19774-2v2.1-WD/Architecture/FeaturePoints.html
 - **HAnimSite** nodes used as end effectors have '_tip' suffix appended to the *name*.
 - **HAnimSite** nodes containing a [Viewpoint](/x_ite/components/navigation/viewpoint/) location have '_view' suffix appended to the *name*.
 - **HAnimSite** nodes serving other purposes have '_pt' suffix appended to the *name*.
 - Additional example *name* bases (such as cervicale l_infraorbitale supramenton etc.) are listed in HAnim Specification.
-- [HAnim Specification part 1, LOA-3 default Site object translations](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/BodyDimensionsAndLOAs.html#LOA3DefaultSiteTranslations)
+- [HAnim Specification part 1, LOA-3 default Site object translations](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-2/ISO-IEC19774-2v2.1/ISO-IEC19774-2v2.1-WD/Architecture/BodyDimensionsAndLOAs.html#LOA3DefaultSiteTranslations)
 - Well-defined names can simplify design and debugging through improved author understanding.
 - [X3D Scene Authoring Hints, Naming Conventions](https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#NamingConventions)
 - [HAnim2 Names HAnim1 Alias Tables](https://www.web3d.org/x3d/content/examples/HumanoidAnimation/HAnim2NameHAnim1AliasTables.txt)
@@ -92,6 +96,11 @@ Unique *name* attribute must be defined so that **HAnimSite** node can be identi
 - *name* prefix must match ancestor [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) *name* followed by underscore character, if more than one humanoid appears within a scene file. For example, 'Nancy_' prepended before location *name*.
 - *name* field is not included if this instance is a USE node, in order to avoid potential mismatches.
 - **HAnimSite** *name* must end in '_tip' or '_view' or '_pt' suffix.
+
+### SFString [in, out] **purpose** "" <small>["TIP", "POINT", "VIEW", "CONNECTION", ...]</small>
+{: #fields-purpose }
+
+Input/Output field *purpose*.
 
 ### SFVec3f [in, out] **translation** 0 0 0 <small>(-∞,∞)</small>
 {: #fields-translation }
@@ -126,6 +135,29 @@ Default location of this **HAnimSite**, i.e. offset of *center* from origin of l
 #### Hint
 
 - *center* field indicates default origin relative to overall humanoid body and is rarely modified. For **HAnimSite** animation, ROUTE position-change events to translation field instead.
+
+### SFInt32 [in, out] **meshVertexIndex** -1 <small>[0,∞) or −1</small>
+{: #fields-meshVertexIndex }
+
+Input/Output field *meshVertexIndex*.
+
+### MFNode [in, out] **displacers** [ ] <small>[HAnimDisplacer]</small>
+{: #fields-displacers }
+
+The *displacers* field stores [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) objects for a particular [HAnimJoint](/x_ite/components/hanim/hanimjoint/) object.
+
+#### Warning
+
+- Index values for [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) skin [IndexedFaceSet](/x_ite/components/geometry3d/indexedfaceset/), skinCoord and skinNormal nodes must all be consistently defined together with contained skeleton HAnimJointnodes for proper skin animation.
+
+### SFNode [in, out] **coord** NULL <small>[Coordinate, CoordinateDouble]</small>
+{: #fields-coord }
+
+The *coord* field is used for **HAnimSite** objects that have deformable meshes and shall contain coordinates referenced from the mesh in the current object. The coordinates are given the same name as the **HAnimSite** object, but with "_coords" appended to the name (for example, "touchpoint_coords").
+
+#### Hint
+
+- These *coord* values are referenced by accompanying [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) coordIndex indices.
 
 ### SFBool [in, out] **visible** TRUE
 {: #fields-visible }
@@ -179,7 +211,7 @@ Input field *addChildren*.
 
 Input field *removeChildren*.
 
-### MFNode [in, out] **children** [ ] <small>[X3DChildNode]</small>
+### MFNode [in, out] **children** [ ] <small>[Inline, Shape, X3DGroupingNode, X3DViewpointNode]</small>
 {: #fields-children }
 
 Grouping nodes contain an ordered list of *children* nodes.
@@ -197,9 +229,8 @@ Grouping nodes contain an ordered list of *children* nodes.
 
 - **HAnimSite** nodes are stored as children of an [HAnimSegment](/x_ite/components/hanim/hanimsegment/) node.
 - [HAnim Architecture draft version 2.1](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-1/ISO-IEC19774-1v2.1/ISO-IEC19774-1v2.1-WD/Architecture/ObjectInterfaces.html#Site)
-- [HAnim Specification](https://www.web3d.org/documents/specifications/19774/V2.0)
-- [HAnim Specification part 1, Site](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/ObjectInterfaces.html#Site)
-- [HAnim Specification part 1, Annex B, Feature points for the human body](https://www.web3d.org/documents/specifications/19774/V2.0/Architecture/FeaturePoints.html)
+- [X3D HAnim component draft version 4.1](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/hanim.html#HAnimSite)
+- [HAnim Specification part 1, Annex B, Feature points for the human body](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19774/ISO-IEC19774-2/ISO-IEC19774-2v2.1/ISO-IEC19774-2v2.1-WD/Architecture/FeaturePoints.html)
 - [X3D for Advanced Modeling (X3D4AM) slideset](https://x3dgraphics.com/slidesets/X3dForAdvancedModeling/HumanoidAnimation.pdf)
 - [HAnim2 default values for Joint and Site (feature point) nodes](https://www.web3d.org/x3d/content/examples/HumanoidAnimation/HAnim2DefaultValuesJointsFeaturePoints.txt)
 

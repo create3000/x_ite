@@ -14,6 +14,8 @@
    <script src="https://cdn.jsdelivr.net/npm/x_ite-spz-parser/dist/x_ite-spz-parser-4.js"></script>
 
    <!-- Examples and Tests -->
+   <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
    <script src="src/examples.js"></script>
    <script src="src/tests.js"></script>
    <script src="src/tests/menu.js"></script>
@@ -46,13 +48,13 @@ Browser .contextMenu .userMenu = () =>
                name: "75 %",
                type: "radio",
                selected: $("#transforms") .css ("transform") .includes ("0.75"),
-               callback: () => $("#transforms") .css ("transform", "matrix(0.75, 0, 0, 0.75, 0, 0)"),
+               callback: () => $("#transforms") .css ("transform", "scale(0.75)"),
             },
             "50 %": {
                name: "50 %",
                type: "radio",
                selected: $("#transforms") .css ("transform") .includes ("0.5"),
-               callback: () => $("#transforms") .css ("transform", "matrix(0.5, 0, 0, 0.5, 0, 0)"),
+               callback: () => $("#transforms") .css ("transform", "scale(0.5)"),
             },
          },
       },
@@ -171,9 +173,17 @@ $("#blob") .on ("click", () =>
    });
 });
 
-$("#reset-history") .on ("click", () =>
+$("#download-pixels") .on ("click", () =>
 {
-   localStorage ["Bookmarks.url"] = undefined;
+   Browser .getScatterBuffer() .bind ();
+
+	const
+	 	pixel = Browser .getScatterBuffer().readPixels(),
+		blob  = new Blob ([pixel], { type: "application/octet-stream" });
+
+	saveAs (blob, "pixels.rgba");
+
+   console .log (Browser .getViewport () .toString ());
 });
       </script>
       <style>
@@ -243,7 +253,7 @@ main.color-management #browser {
 }
 
 #file {
-   display: flex;;
+   display: flex;
    margin: 10px 40px 10px 20px;
    word-break: break-all;
 }
@@ -312,44 +322,47 @@ main.color-management #browser {
 
 #browser.buttons-tr::part(buttons) {
   top: 10px;
-  right: 10px;
+  right: -16px;
   bottom: unset;
   left: unset;
 }
 
 #browser.buttons-cr::part(buttons) {
   top: 50%;
-  right: 10px;
+  right: -16px;
   bottom: unset;
   left: unset;
 }
 
 #browser.buttons-br::part(buttons) {
   top: unset;
-  right: 10px;
+  right: -16px;
   bottom: 10px;
   left: unset;
 }
 
 #browser.buttons-bl::part(buttons) {
   flex-direction: row-reverse;
+  padding: 0px 16px 0px 24px;
   top: unset;
   right: unset;
   bottom: 10px;
-  left: 10px;
+  left: -16px;
 }
 
 #browser.buttons-tl::part(buttons) {
   flex-direction: row-reverse;
+  padding: 0px 16px 0px 24px;
   top: 10px;
   right: unset;
   bottom: unset;
-  left: 10px;
+  left: -16px;
 }
 
 .fallback {
    padding: 300px 30px 0 30px;
    text-align: center;
+   color: black;
 }
 
 #location-entry {
@@ -503,7 +516,7 @@ main.color-management #browser {
          <div>
             <form action="javascript:alert('form submitted')">
                <div id="transforms" style="transform-origin: 50% 50%;">
-                  <x3d-canvas
+                  <pre><x3d-canvas
                         id="browser"
                         class="tr"
                         cache="true"
@@ -514,9 +527,10 @@ main.color-management #browser {
                         oninitialized="$('#file') .addClass ('loaded')"
                         preserveDrawingBuffer="false"
                         splashScreen="true"
+                        update="auto"
                         xrSessionMode="IMMERSIVE_VR">
-                     <p class="fallback">Stay tuned.</p>
-                  </x3d-canvas>
+                     <p class="fallback">Hang on tight.</p>
+                  </x3d-canvas></pre>
                 </div>
             </form>
             <div id="location-bar">
@@ -531,7 +545,7 @@ main.color-management #browser {
                   <a href="/x_ite/dist/example.html">Example Page</a>
                   <a href="/x_ite-dom/">DOM</a>
                   <a id="blob" href="#">Blob</a>
-                  <a id="reset-history" href="#">Reset History</a>
+                  <a id="download-pixels" href="#">Download Pixels</a>
                </div>
                <div class="buttons">
                   <a href="src/x_ite.html">src/x_ite.html</a>

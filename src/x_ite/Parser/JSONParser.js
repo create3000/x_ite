@@ -1,5 +1,6 @@
 import XMLParser from "./XMLParser.js";
 import X3DParser from "./X3DParser.js";
+import $         from "../../lib/helper.js";
 
 function JSONParser (scene)
 {
@@ -8,12 +9,23 @@ function JSONParser (scene)
    this .namespace = "http://www.web3d.org/specifications/x3d-namespace";
 }
 
-Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .prototype),
+Object .assign (JSONParser,
 {
    getEncoding ()
    {
       return "JSON";
    },
+   isValid (input)
+   {
+      if (!Object .keys (input) .every (key => key === "X3D"))
+         return false;
+
+      return true;
+   },
+});
+
+Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .prototype),
+{
    setInput (json)
    {
       try
@@ -27,16 +39,6 @@ Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .protot
       {
          this .input = undefined;
       }
-   },
-   isValid ()
-   {
-      if (!(this .input instanceof Object))
-         return false;
-
-      if (!Object .keys (this .input) .every (key => key === "X3D"))
-         return false;
-
-      return true;
    },
    parseIntoScene (resolve, reject)
    {
@@ -136,10 +138,10 @@ Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .protot
    createCDATA (document, element, str)
    {
       const
-         docu  = $.parseXML ("<xml></xml>", "application/xml"),
-         cdata = docu .createCDATASection (str);
+         root  = $.parseXML ("<xml></xml>",),
+         cdata = root .createCDATASection (str);
 
-      element .appendChild (cdata);
+      element .append (cdata);
    },
    convertObject (key, object, element, containerField)
    {
@@ -163,7 +165,7 @@ Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .protot
             {
                const child = document .createComment (this .commentStringToXML (object [key] [c]));
 
-               element .appendChild (child);
+               element .append (child);
             }
          }
          else if (key === "#sourceCode" || key === "@sourceCode" || key === "#sourceText")
@@ -181,8 +183,7 @@ Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .protot
 
                   this .convertToDOM (object [key] [childkey], childkey, child);
 
-                  element .appendChild (child);
-                  element .appendChild (document .createTextNode ("\n"));
+                  element .append (child);
                }
             }
          }
@@ -192,8 +193,7 @@ Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .protot
 
             this .convertToDOM (object [key], key, child);
 
-            element .appendChild (child);
-            element .appendChild (document .createTextNode ("\n"));
+            element .append (child);
          }
       }
    },
@@ -242,7 +242,7 @@ Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .protot
          {
             const child = this .createElement ("NULL", containerField);
 
-            element .appendChild (child);
+            element .append (child);
          }
          else
          {
@@ -334,7 +334,7 @@ Object .assign (Object .setPrototypeOf (JSONParser .prototype, X3DParser .protot
                   {
                      const child = document .createComment (this .commentStringToXML (object [key]));
 
-                     element .appendChild (child);
+                     element .append (child);
                   }
 
                   break;

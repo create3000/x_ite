@@ -29,41 +29,6 @@ Object .assign (Object .setPrototypeOf (IndexedFaceSet .prototype, X3DComposedGe
       this ._set_normalIndex   .addFieldInterest (this ._normalIndex);
       this ._set_coordIndex    .addFieldInterest (this ._coordIndex);
    },
-   getTexCoordPerVertexIndex (index)
-   {
-      if (index < this ._texCoordIndex .length)
-         return this ._texCoordIndex [index];
-
-      return this ._coordIndex [index];
-   },
-   getColorPerVertexIndex (index)
-   {
-      if (index < this ._colorIndex .length)
-         return this ._colorIndex [index];
-
-      return this ._coordIndex [index];
-   },
-   getColorPerFaceIndex (index)
-   {
-      if (index < this ._colorIndex .length)
-         return this ._colorIndex [index];
-
-      return index;
-   },
-   getNormalPerVertexIndex (index)
-   {
-      if (index < this ._normalIndex .length)
-         return this ._normalIndex [index];
-
-      return this ._coordIndex [index];
-   },
-   getNormalPerFaceIndex (index)
-   {
-      if (index < this ._normalIndex .length)
-         return this ._normalIndex [index];
-
-      return index;
-   },
    build ()
    {
       // Triangulate
@@ -80,6 +45,9 @@ Object .assign (Object .setPrototypeOf (IndexedFaceSet .prototype, X3DComposedGe
       const
          colorPerVertex     = this ._colorPerVertex .getValue (),
          normalPerVertex    = this ._normalPerVertex .getValue (),
+         colorIndex         = this ._colorIndex .shrinkToFit (),
+         texCoordIndex      = this ._texCoordIndex .shrinkToFit (),
+         normalIndex        = this ._normalIndex .shrinkToFit (),
          coordIndex         = this ._coordIndex .getValue (),
          coordIndicesArray  = this .getCoordIndices (),
          attribNodes        = this .getAttrib (),
@@ -112,13 +80,10 @@ Object .assign (Object .setPrototypeOf (IndexedFaceSet .prototype, X3DComposedGe
                attribNodes [a] .addValue (index, attribArrays [a]);
 
             fogCoordNode ?.addDepth (index, fogDepthArray);
-
-            colorNode ?.addColor (colorPerVertex ? this .getColorPerVertexIndex (i) : this .getColorPerFaceIndex (face), colorArray);
-
-            texCoordNode ?.addPoint (this .getTexCoordPerVertexIndex (i), multiTexCoordArray);
-
-            tangentNode ?.addVector (normalPerVertex ? this .getNormalPerVertexIndex (i) : this .getNormalPerFaceIndex (face), tangentArray);
-            normalNode  ?.addVector (normalPerVertex ? this .getNormalPerVertexIndex (i) : this .getNormalPerFaceIndex (face), normalArray);
+            colorNode ?.addColor (colorPerVertex ? (colorIndex [i] ?? index) : (colorIndex [face] ?? face), colorArray);
+            texCoordNode ?.addPoint (texCoordIndex [i] ?? index, multiTexCoordArray);
+            tangentNode ?.addVector (normalPerVertex ? (normalIndex [i] ?? index) : (normalIndex [face] ?? face), tangentArray);
+            normalNode  ?.addVector (normalPerVertex ? (normalIndex [i] ?? index) : (normalIndex [face] ?? face), normalArray);
 
             coordNode .addPoint (index, vertexArray);
          }
@@ -336,11 +301,13 @@ Object .assign (Object .setPrototypeOf (IndexedFaceSet .prototype, X3DComposedGe
          // Determine polygon normal.
          // We use Newell's method https://www.opengl.org/wiki/Calculating_a_Surface_Normal here:
 
-         const normal = new Vector3 ();
+         const
+            normal = new Vector3 (),
+            length = vertices .length;
 
          coord .get1Point (coordIndex [vertices [0]], next);
 
-         for (let i = 0, length = vertices .length; i < length; ++ i)
+         for (let i = 0; i < length; ++ i)
          {
             const tmp = current;
             current = next;
@@ -386,6 +353,7 @@ Object .defineProperties (IndexedFaceSet,
          new X3DFieldDefinition (X3DConstants .inputOutput,    "tangent",           new Fields .SFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "normal",            new Fields .SFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "coord",             new Fields .SFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "targets",           new Fields .SFNode ()), // experimental
       ]),
       enumerable: true,
    },

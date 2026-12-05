@@ -1,9 +1,10 @@
 ---
 title: Online DICOM and NRRD file Viewer
 date: 2023-02-21
-layout: wide
+layout: app
 categories: [Laboratory]
 tags: [Online, DICOM, NRRD, File, Viewer, Laboratory]
+jquery: true
 ---
 <style>
 /* Paragraph */
@@ -20,7 +21,7 @@ p {
   box-sizing: border-box;
   height: 100%;
   border-top: 1px solid var(--main-border-color);
-  height: calc(100vh - 128px - 3.8rem);
+  height: calc(100dvh - 128px - 3.8rem);
 }
 
 .viewer-row {

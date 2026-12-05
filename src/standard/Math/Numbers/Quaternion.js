@@ -1,6 +1,21 @@
-import Vector3   from "./Vector3.js";
+import Vector4   from "./Vector4.js";
 import Matrix3   from "./Matrix3.js";
 import Algorithm from "../Algorithm.js";
+
+const {
+   assign,
+   equals,
+   add,
+   divide,
+   dot,
+   multiply,
+   negate,
+   norm,
+   normalize,
+   squaredNorm,
+   subtract,
+   toString
+} = Vector4 .prototype;
 
 function Quaternion (x = 0, y = 0, z = 0, w = 1)
 {
@@ -12,12 +27,15 @@ function Quaternion (x = 0, y = 0, z = 0, w = 1)
 
 Object .assign (Quaternion .prototype,
 {
-   *[Symbol .iterator] ()
+   [Symbol .iterator]: Vector4 .prototype [Symbol .iterator],
+   add,
+   assign,
+   conjugate ()
    {
-      yield this .x;
-      yield this .y;
-      yield this .z;
-      yield this .w;
+      this .x = -this .x;
+      this .y = -this .y;
+      this .z = -this .z;
+      return this;
    },
    copy ()
    {
@@ -27,159 +45,22 @@ Object .assign (Quaternion .prototype,
       copy .z = this .z;
       copy .w = this .w;
       return copy;
-   },
-   assign ({ x, y, z, w })
-   {
-      this .x = x;
-      this .y = y;
-      this .z = z;
-      this .w = w;
-      return this;
-   },
-   set (x = 0, y = 0, z = 0, w = 1)
-   {
-      this .x = x;
-      this .y = y;
-      this .z = z;
-      this .w = w;
-      return this;
-   },
-   setMatrix (matrix)
-   {
-      // First, find largest diagonal in matrix:
-
-      const i = matrix [0] > matrix [4]
-         ? matrix [0] > matrix [8] ? 0 : 2
-         : matrix [4] > matrix [8] ? 1 : 2;
-
-      const scaleRow = matrix [0] + matrix [4] + matrix [8];
-
-      if (scaleRow > matrix [i * 3 + i])
-      {
-         // Compute w first:
-         this [3] = Math .sqrt (scaleRow + 1) / 2;
-
-         // And compute other values:
-         const d = 4 * this [3];
-         this [0] = (matrix [5] - matrix [7]) / d;
-         this [1] = (matrix [6] - matrix [2]) / d;
-         this [2] = (matrix [1] - matrix [3]) / d;
-      }
-      else
-      {
-         // Compute x, y, or z first:
-         const j = (i + 1) % 3;
-         const k = (i + 2) % 3;
-
-         // Compute first value:
-         this [i] = Math .sqrt (matrix [i * 3 + i] - matrix [j * 3 + j] - matrix [k * 3 + k] + 1) / 2;
-
-         // And the others:
-         const d = 4 * this [i];
-         this [j] = (matrix [i * 3 + j] + matrix [j * 3 + i]) / d;
-         this [k] = (matrix [i * 3 + k] + matrix [k * 3 + i]) / d;
-         this [3] = (matrix [j * 3 + k] - matrix [k * 3 + j]) / d;
-      }
-
-      return this;
-   },
-   getMatrix (matrix = new Matrix3 ())
+   },   equals,
+   divide,
+   dot,
+   exp ()
    {
       const { x, y, z, w } = this;
 
       const
-         a = x * x,
-         b = x * y,
-         c = y * y,
-         d = y * z,
-         e = z * x,
-         f = z * z,
-         g = w * x,
-         h = w * y,
-         i = w * z;
+         r  = Math .hypot (x, y, z),
+         et = Math .exp (w),
+         s  = r > 0 ? (et * Math .sin (r)) / r : 0;
 
-      matrix [0] = 1 - 2 * (c + f);
-      matrix [1] =     2 * (b + i);
-      matrix [2] =     2 * (e - h);
-
-      matrix [3] =     2 * (b - i);
-      matrix [4] = 1 - 2 * (f + a);
-      matrix [5] =     2 * (d + g);
-
-      matrix [6] =     2 * (e + h);
-      matrix [7] =     2 * (d - g);
-      matrix [8] = 1 - 2 * (c + a);
-
-      return matrix;
-   },
-   /**
-    * Sets the Euler components.
-    * @param {number} x - The angle of the x axis in radians.
-    * @param {number} y - The angle of the y axis in radians.
-    * @param {number} z - The angle of the z axis in radians.
-    * @param {string} order - A string representing the order that the rotations are applied.
-    * @returns {Quaternion} A reference to this quaternion.
-    */
-   setEuler (x, y, z, order = "XYZ")
-   {
-      // https://github.com/toji/gl-matrix/blob/accefb6ddf1897a0dc443bbc7664c90e67af6455/src/quat.js#L460
-
-      x /= 2;
-      y /= 2;
-      z /= 2;
-
-      const
-         sx = Math .sin (x),
-         sy = Math .sin (y),
-         sz = Math .sin (z),
-         cx = Math .cos (x),
-         cy = Math .cos (y),
-         cz = Math .cos (z);
-
-      switch (order)
-      {
-         case "XYZ":
-            this .x = sx * cy * cz + cx * sy * sz;
-            this .y = cx * sy * cz - sx * cy * sz;
-            this .z = cx * cy * sz + sx * sy * cz;
-            this .w = cx * cy * cz - sx * sy * sz;
-            break;
-
-         case "ZYX":
-            this .x = sx * cy * cz - cx * sy * sz;
-            this .y = cx * sy * cz + sx * cy * sz;
-            this .z = cx * cy * sz - sx * sy * cz;
-            this .w = cx * cy * cz + sx * sy * sz;
-            break;
-
-         case "YXZ":
-            this .x = sx * cy * cz + cx * sy * sz;
-            this .y = cx * sy * cz - sx * cy * sz;
-            this .z = cx * cy * sz - sx * sy * cz;
-            this .w = cx * cy * cz + sx * sy * sz;
-            break;
-
-         case "ZXY":
-            this .x = sx * cy * cz - cx * sy * sz;
-            this .y = cx * sy * cz + sx * cy * sz;
-            this .z = cx * cy * sz + sx * sy * cz;
-            this .w = cx * cy * cz - sx * sy * sz;
-            break;
-
-         case "YZX":
-            this .x = sx * cy * cz + cx * sy * sz;
-            this .y = cx * sy * cz + sx * cy * sz;
-            this .z = cx * cy * sz - sx * sy * cz;
-            this .w = cx * cy * cz - sx * sy * sz;
-            break;
-
-         case "XZY":
-            this .x = sx * cy * cz - cx * sy * sz;
-            this .y = cx * sy * cz - sx * cy * sz;
-            this .z = cx * cy * sz + sx * sy * cz;
-            this .w = cx * cy * cz + sx * sy * sz;
-            break;
-      }
+      this .x = x * s;
+      this .y = y * s;
+      this .z = z * s;
+      this .w = et * Math .cos (r);
 
       return this;
    },
@@ -305,60 +186,102 @@ Object .assign (Quaternion .prototype,
 
       return euler;
    },
-   isReal ()
+   getMatrix (matrix = new Matrix3 ())
    {
-      return !(this .x || this .y || this .z);
-   },
-   isImag ()
-   {
-      return !this .w;
-   },
-   equals ({ x, y, z, w })
-   {
-      return this .x === x &&
-             this .y === y &&
-             this .z === z &&
-             this .w === w;
-   },
-   negate ()
-   {
-      this .x = -this .x;
-      this .y = -this .y;
-      this .z = -this .z;
-      this .w = -this .w;
-      return this;
+      const { x, y, z, w } = this;
+
+      const
+         xx = x * x,
+         xy = x * y,
+         xw = x * w,
+         xz = x * z,
+         yy = y * y,
+         yw = y * w,
+         yz = y * z,
+         zz = z * z,
+         zw = z * w;
+
+      const
+         e0 = 1 - 2 * (yy + zz),
+         e1 =     2 * (xy + zw),
+         e2 =     2 * (xz - yw),
+         e3 =     2 * (xy - zw),
+         e4 = 1 - 2 * (xx + zz),
+         e5 =     2 * (xw + yz),
+         e6 =     2 * (xz + yw),
+         e7 =     2 * (yz - xw),
+         e8 = 1 - 2 * (xx + yy);
+
+      if (matrix .length === 9)
+      {
+         matrix [0] = e0;
+         matrix [1] = e1;
+         matrix [2] = e2;
+
+         matrix [3] = e3;
+         matrix [4] = e4;
+         matrix [5] = e5;
+
+         matrix [6] = e6;
+         matrix [7] = e7;
+         matrix [8] = e8;
+      }
+      else // matrix .length === 16
+      {
+         matrix [0]  = e0;
+         matrix [1]  = e1;
+         matrix [2]  = e2;
+         matrix [3]  = 0;
+         matrix [4]  = e3;
+         matrix [5]  = e4;
+         matrix [6]  = e5;
+         matrix [7]  = 0;
+         matrix [8]  = e6;
+         matrix [9]  = e7;
+         matrix [10] = e8;
+         matrix [11] = 0;
+         matrix [12] = 0;
+         matrix [13] = 0;
+         matrix [14] = 0;
+         matrix [15] = 1;
+      }
+
+      return matrix;
    },
    inverse ()
    {
       this .x = -this .x;
       this .y = -this .y;
       this .z = -this .z;
+
+      const squaredNorm = this .squaredNorm ();
+
+      if (squaredNorm)
+      {
+         this .x /= squaredNorm;
+         this .y /= squaredNorm;
+         this .z /= squaredNorm;
+         this .w /= squaredNorm;
+      }
+
       return this;
    },
-   add ({ x, y, z, w })
+   log ()
    {
-      this .x += x;
-      this .y += y;
-      this .z += z;
-      this .w += w;
+      const { x, y, z, w } = this;
+
+      const
+         r = Math .hypot (x, y, z),
+         t = r > 0 ? Math .atan2 (r, w) / r : 0;
+
+      this .x = x * t;
+      this .y = y * t;
+      this .z = z * t;
+      this .w = 0.5 * Math .log (x * x + y * y + z * z + w * w);
+
       return this;
    },
-   subtract ({ x, y, z, w })
-   {
-      this .x -= x;
-      this .y -= y;
-      this .z -= z;
-      this .w -= w;
-      return this;
-   },
-   multiply (value)
-   {
-      this .x *= value;
-      this .y *= value;
-      this .z *= value;
-      this .w *= value;
-      return this;
-   },
+   multiply,
    multLeft (quat)
    {
       const
@@ -372,6 +295,23 @@ Object .assign (Quaternion .prototype,
 
       return this;
    },
+   multQuatVec (vector)
+   {
+      // https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles#Vector_rotation
+
+      const
+         { x: qx, y: qy, z: qz, w: qw } = this,
+         { x: vx, y: vy, z: vz } = vector,
+         tx = 2 * (qz * vy - qy * vz),
+         ty = 2 * (qx * vz - qz * vx),
+         tz = 2 * (qy * vx - qx * vy);
+
+      vector .x += qw * tx - qy * tz + qz * ty;
+      vector .y += qw * ty - qz * tx + qx * tz;
+      vector .z += qw * tz - qx * ty + qy * tx;
+
+      return vector;
+   },
    multRight (quat)
    {
       const
@@ -383,14 +323,6 @@ Object .assign (Quaternion .prototype,
       this .z = bw * az + bz * aw + bx * ay - by * ax;
       this .w = bw * aw - bx * ax - by * ay - bz * az;
 
-      return this;
-   },
-   divide (value)
-   {
-      this .x /= value;
-      this .y /= value;
-      this .z /= value;
-      this .w /= value;
       return this;
    },
    multVecQuat (vector)
@@ -410,117 +342,133 @@ Object .assign (Quaternion .prototype,
 
       return vector;
    },
-   multQuatVec (vector)
-   {
-      // https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles#Vector_rotation
-
-      const
-         { x: qx, y: qy, z: qz, w: qw } = this,
-         { x: vx, y: vy, z: vz } = vector,
-         tx = 2 * (qz * vy - qy * vz),
-         ty = 2 * (qx * vz - qz * vx),
-         tz = 2 * (qy * vx - qx * vy);
-
-      vector .x += qw * tx - qy * tz + qz * ty;
-      vector .y += qw * ty - qz * tx + qx * tz;
-      vector .z += qw * tz - qx * ty + qy * tx;
-
-      return vector;
-   },
-   normalize ()
-   {
-      const length = Math .hypot (this .x, this .y, this .z, this .w);
-
-      if (length)
-      {
-         this .x /= length;
-         this .y /= length;
-         this .z /= length;
-         this .w /= length;
-      }
-
-      return this;
-   },
-   dot (quat)
-   {
-      return this .x * quat .x +
-             this .y * quat .y +
-             this .z * quat .z +
-             this .w * quat .w;
-   },
-   squaredNorm ()
-   {
-      const { x, y, z, w } = this;
-
-      return x * x +
-             y * y +
-             z * z +
-             w * w;
-   },
-   norm ()
-   {
-      return Math .hypot (this .x, this .y, this .z, this .w);
-   },
+   negate,
+   norm,
+   normalize,
    pow (exponent)
    {
-      if (exponent instanceof Quaternion)
-         return this .assign (e .assign (exponent) .multRight (this .log ()) .exp ());
+      if (typeof exponent === "number")
+         return this .log () .multiply (exponent) .exp ();
 
-      if (this .isReal ())
-         return this .set (0, 0, 0, this .w ** exponent);
-
-      const
-         l     = this .norm (),
-         theta = Math .acos (this .w / l),
-         li    = this .imag .norm (),
-         ltoe  = l ** exponent,
-         et    = exponent * theta,
-         scale = ltoe / li * Math .sin (et);
-
-      this .x *= scale;
-      this .y *= scale;
-      this .z *= scale;
-      this .w  = ltoe * Math .cos (et);
+      return this .log () .multLeft (exponent) .exp ();
+   },
+   set (x = 0, y = 0, z = 0, w = 1)
+   {
+      this .x = x;
+      this .y = y;
+      this .z = z;
+      this .w = w;
       return this;
    },
-   log ()
+   /**
+    * Sets the Euler components.
+    * @param {number} x - The angle of the x axis in radians.
+    * @param {number} y - The angle of the y axis in radians.
+    * @param {number} z - The angle of the z axis in radians.
+    * @param {string} order - A string representing the order that the rotations are applied.
+    * @returns {Quaternion} A reference to this quaternion.
+    */
+   setEuler (x, y, z, order = "XYZ")
    {
-      if (this .isReal ())
-      {
-         if (this .w > 0)
-            return this .set (0, 0, 0, Math .log (this .w));
+      // https://github.com/toji/gl-matrix/blob/accefb6ddf1897a0dc443bbc7664c90e67af6455/src/quat.js#L460
 
-         else
-            return this .set (Math .PI, 0, 0, Math .log (-this .w));
+      x /= 2;
+      y /= 2;
+      z /= 2;
+
+      const
+         sx = Math .sin (x),
+         sy = Math .sin (y),
+         sz = Math .sin (z),
+         cx = Math .cos (x),
+         cy = Math .cos (y),
+         cz = Math .cos (z);
+
+      switch (order)
+      {
+         case "XYZ":
+            this .x = sx * cy * cz + cx * sy * sz;
+            this .y = cx * sy * cz - sx * cy * sz;
+            this .z = cx * cy * sz + sx * sy * cz;
+            this .w = cx * cy * cz - sx * sy * sz;
+            break;
+
+         case "ZYX":
+            this .x = sx * cy * cz - cx * sy * sz;
+            this .y = cx * sy * cz + sx * cy * sz;
+            this .z = cx * cy * sz - sx * sy * cz;
+            this .w = cx * cy * cz + sx * sy * sz;
+            break;
+
+         case "YXZ":
+            this .x = sx * cy * cz + cx * sy * sz;
+            this .y = cx * sy * cz - sx * cy * sz;
+            this .z = cx * cy * sz - sx * sy * cz;
+            this .w = cx * cy * cz + sx * sy * sz;
+            break;
+
+         case "ZXY":
+            this .x = sx * cy * cz - cx * sy * sz;
+            this .y = cx * sy * cz + sx * cy * sz;
+            this .z = cx * cy * sz + sx * sy * cz;
+            this .w = cx * cy * cz - sx * sy * sz;
+            break;
+
+         case "YZX":
+            this .x = sx * cy * cz + cx * sy * sz;
+            this .y = cx * sy * cz + sx * cy * sz;
+            this .z = cx * cy * sz - sx * sy * cz;
+            this .w = cx * cy * cz - sx * sy * sz;
+            break;
+
+         case "XZY":
+            this .x = sx * cy * cz - cx * sy * sz;
+            this .y = cx * sy * cz - sx * cy * sz;
+            this .z = cx * cy * sz + sx * sy * cz;
+            this .w = cx * cy * cz + sx * sy * sz;
+            break;
       }
 
-      const
-         l = this .norm (),
-         v = this .imag .normalize () .multiply (Math .acos (this .w / l)),
-         w = Math .log (l);
-
-      this .x = v .x;
-      this .y = v .y;
-      this .z = v .z;
-      this .w = w;
       return this;
    },
-   exp ()
+   setMatrix (matrix)
    {
-      if (this .isReal ())
-         return this .set (0, 0, 0, Math .exp (this .w));
+      // First, find largest diagonal in matrix:
 
-      const
-         i  = this .imag,
-         li = i .norm (),
-         ew = Math .exp (this .w),
-         w  = ew * Math .cos (li),
-         v  = i .multiply (ew * Math .sin (li) / li);
+      const i = matrix [0] > matrix [4]
+         ? matrix [0] > matrix [8] ? 0 : 2
+         : matrix [4] > matrix [8] ? 1 : 2;
 
-      this .x = v .x;
-      this .y = v .y;
-      this .z = v .z;
-      this .w = w;
+      const scaleRow = matrix [0] + matrix [4] + matrix [8];
+
+      if (scaleRow > matrix [i * 3 + i])
+      {
+         // Compute w first:
+         this [3] = Math .sqrt (scaleRow + 1) / 2;
+
+         // And compute other values:
+         const d = 4 * this [3];
+         this [0] = (matrix [5] - matrix [7]) / d;
+         this [1] = (matrix [6] - matrix [2]) / d;
+         this [2] = (matrix [1] - matrix [3]) / d;
+      }
+      else
+      {
+         // Compute x, y, or z first:
+         const
+            j = (i + 1) % 3,
+            k = (i + 2) % 3;
+
+         // Compute first value:
+         this [i] = Math .sqrt (matrix [i * 3 + i] - matrix [j * 3 + j] - matrix [k * 3 + k] + 1) / 2;
+
+         // And the others:
+         const d = 4 * this [i];
+         this [j] = (matrix [i * 3 + j] + matrix [j * 3 + i]) / d;
+         this [k] = (matrix [i * 3 + k] + matrix [k * 3 + i]) / d;
+         this [3] = (matrix [j * 3 + k] - matrix [k * 3 + j]) / d;
+      }
+
       return this;
    },
    slerp (destination, t)
@@ -537,13 +485,9 @@ Object .assign (Quaternion .prototype,
                                Algorithm .slerp (t2 .assign (a), t3 .assign (b), t),
                                2 * t * (1 - t));
    },
-   toString ()
-   {
-      return this .x + " " +
-             this .y + " " +
-             this .z + " " +
-             this .w;
-   },
+   squaredNorm,
+   subtract,
+   toString,
 });
 
 for (const key of Object .keys (Quaternion .prototype))
@@ -571,24 +515,6 @@ Object .defineProperties (Quaternion .prototype,
    {
       get () { return this .w; },
       set (value) { this .w = value; },
-   },
-   real:
-   {
-      get () { return this .w; },
-   },
-   imag:
-   {
-      get: (() =>
-      {
-         const result = new Vector3 ();
-
-         return function ()
-         {
-            return result .set (this .x,
-                                this .y,
-                                this .z);
-         };
-      })(),
    },
 });
 
@@ -635,7 +561,6 @@ const
    t1 = new Quaternion (),
    t2 = new Quaternion (),
    t3 = new Quaternion (),
-   e  = new Quaternion (),
    m  = new Matrix3 ();
 
 export default Quaternion;

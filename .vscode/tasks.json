@@ -30,14 +30,14 @@
       {
         "label": "X_ITE Docs",
         "type": "shell",
-        "command": "npm run docs",
         "problemMatcher": [],
         "options": {
            "shell": {
               "executable": "zsh",
               "args": ["-c"]
            }
-        }
+        },
+        "command": "npm run docs:server"
       }
    ]
 }

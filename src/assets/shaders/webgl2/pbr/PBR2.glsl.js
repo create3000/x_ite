@@ -6,25 +6,25 @@ export default () => /* glsl */ `
 #include <Fragment>
 #include <Shadow>
 
-#if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
+#if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_SCATTER_MATERIAL_EXT)
    uniform ivec4 x3d_Viewport;
 #endif
 
-#if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT) || defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
+#if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT) || defined (X3D_SCATTER_MATERIAL_EXT)
    uniform mat4 x3d_ProjectionMatrix;
    uniform mat4 x3d_ModelViewMatrix;
-#endif
 
-#if defined (X3D_XR_SESSION)
-uniform mat4 x3d_EyeMatrix;
+   #if defined (X3D_XR_SESSION)
+      uniform mat4 x3d_EyeMatrix;
 
-mat4
-eye (const in mat4 modelViewMatrix)
-{
-   return x3d_EyeMatrix * modelViewMatrix;
-}
-#else
-   #define eye(x) (x)
+      mat4
+      eye (const in mat4 modelViewMatrix)
+      {
+         return x3d_EyeMatrix * modelViewMatrix;
+      }
+   #else
+      #define eye(x) (x)
+   #endif
 #endif
 
 #if defined (X3D_LIGHTING)
@@ -36,16 +36,17 @@ uniform x3d_PhysicalMaterialParameters x3d_Material;
 #include <BRDF>
 #include <MaterialInfo>
 #include <Punctual>
+#include <SubsurfaceScattering>
 #include <IBL>
 #include <Iridescence>
 
-#if defined (X3D_VOLUME_SCATTER_PASS)
+#if defined (X3D_SCATTER_PASS)
 #include <Scatter>
 #else
 vec4
 getMaterialColor (const in vec4 fragCoord)
 {
-   #if defined (X3D_TRANSMISSION_MATERIAL_EXT)
+   #if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT) || defined (X3D_SCATTER_MATERIAL_EXT)
       mat4 modelViewMatrix = eye (x3d_ModelViewMatrix);
    #endif
 
@@ -59,11 +60,15 @@ getMaterialColor (const in vec4 fragCoord)
 
    vec3 v = normalize (-vertex);
 
-   #if defined (X3D_USE_IBL) || defined (X3D_LIGHTING)
+   #if defined (X3D_USE_IBL) || defined (X3D_LIGHTING) || defined (X3D_ANISOTROPY_MATERIAL_EXT) || defined (X3D_CLEARCOAT_MATERIAL_EXT)
       NormalInfo normalInfo = getNormalInfo (x3d_Material .normalScale);
 
       vec3  n     = normalInfo .n;
       float NdotV = clamp (dot (n, v), 0.0, 1.0);
+
+      #if defined (X3D_RETROREFLECTION_MATERIAL_EXT)
+         vec3 v_retro = reflect (-v, n);
+      #endif
    #endif
 
    MaterialInfo materialInfo;
@@ -110,12 +115,16 @@ getMaterialColor (const in vec4 fragCoord)
       materialInfo = getIridescenceInfo (materialInfo);
    #endif
 
+   #if defined (X3D_RETROREFLECTION_MATERIAL_EXT)
+      materialInfo = getRetroreflectionInfo (materialInfo);
+   #endif
+
    #if defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
       materialInfo = getDiffuseTransmissionInfo (materialInfo);
    #endif
 
-   #if defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
-      materialInfo = getVolumeScatterInfo (materialInfo);
+   #if defined (X3D_SCATTER_MATERIAL_EXT)
+      materialInfo = getScatterInfo (materialInfo);
    #endif
 
    #if defined (X3D_ANISOTROPY_MATERIAL_EXT)
@@ -149,14 +158,14 @@ getMaterialColor (const in vec4 fragCoord)
    vec3  diffuseTransmissionIBL       = vec3 (0.0);
 
    #if defined (X3D_USE_IBL) || defined (X3D_LIGHTING)
-   // Holger: Values are only used if X3D_USE_IBL or X3D_LIGHTING is defined.
-   #if defined (X3D_IRIDESCENCE_MATERIAL_EXT)
-      vec3 iridescenceFresnel_dielectric = evalIridescence (1.0, materialInfo .iridescenceIor, NdotV, materialInfo .iridescenceThickness, materialInfo .f0_dielectric);
-      vec3 iridescenceFresnel_metallic   = evalIridescence (1.0, materialInfo .iridescenceIor, NdotV, materialInfo .iridescenceThickness, baseColor .rgb);
+      // Holger: Values are only used if X3D_USE_IBL or X3D_LIGHTING is defined.
+      #if defined (X3D_IRIDESCENCE_MATERIAL_EXT)
+         vec3 iridescenceFresnel_dielectric = evalIridescence (1.0, materialInfo .iridescenceIor, NdotV, materialInfo .iridescenceThickness, materialInfo .f0_dielectric);
+         vec3 iridescenceFresnel_metallic   = evalIridescence (1.0, materialInfo .iridescenceIor, NdotV, materialInfo .iridescenceThickness, baseColor .rgb);
 
-      if (materialInfo .iridescenceThickness == 0.0)
-         materialInfo .iridescenceFactor = 0.0;
-   #endif
+         if (materialInfo .iridescenceThickness == 0.0)
+            materialInfo .iridescenceFactor = 0.0;
+      #endif
    #endif
 
    #if defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
@@ -165,9 +174,9 @@ getMaterialColor (const in vec4 fragCoord)
    #endif
    #endif
 
-   #if defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
+   #if defined (X3D_SCATTER_MATERIAL_EXT)
       // Used for weighting absorption and scattering.
-      vec3 singleScatter = multiToSingleScatter (materialInfo .multiscatterColor);
+      vec3 singleScatter = multiToSingleScatter (materialInfo .multiscatterColor, materialInfo .scatterStrength, materialInfo .scatterAnisotropy);
    #endif
 
    #if defined (X3D_CLEARCOAT_MATERIAL_EXT)
@@ -187,7 +196,7 @@ getMaterialColor (const in vec4 fragCoord)
             diffuseTransmissionIBL = applyVolumeAttenuation (diffuseTransmissionIBL, diffuseTransmissionThickness, materialInfo .attenuationColor, materialInfo .attenuationDistance);
          #endif
 
-         #if defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
+         #if defined (X3D_SCATTER_MATERIAL_EXT)
             diffuseTransmissionIBL *= (1.0 - singleScatter);
          #endif
 
@@ -208,6 +217,19 @@ getMaterialColor (const in vec4 fragCoord)
             materialInfo .attenuationColor,
             materialInfo .attenuationDistance,
             materialInfo .dispersion);
+
+         #if defined (X3D_SCATTER_MATERIAL_EXT)
+            if (materialInfo .thickness <= 0.0)
+            {
+               float forwardFraction  = (1.0 + materialInfo .scatterAnisotropy) * 0.5;
+               float backwardFraction = (1.0 - materialInfo .scatterAnisotropy) * 0.5;
+               vec3  scatterBTDF      = getDiffuseLight (-n) * materialInfo .multiscatterColor * forwardFraction;
+               vec3  scatterBRDF      = getDiffuseLight (n) * materialInfo .multiscatterColor * backwardFraction;
+               vec3  scatterLobe      = scatterBTDF + scatterBRDF;
+
+               f_specular_transmission = mix (f_specular_transmission, scatterLobe, materialInfo .scatterStrength);
+            }
+         #endif
 
          f_diffuse = mix (f_diffuse, f_specular_transmission, materialInfo .transmissionFactor);
       #endif
@@ -233,6 +255,31 @@ getMaterialColor (const in vec4 fragCoord)
       #if defined (X3D_IRIDESCENCE_MATERIAL_EXT)
          f_metal_brdf_ibl      = mix (f_metal_brdf_ibl, f_specular_metal * iridescenceFresnel_metallic, materialInfo .iridescenceFactor);
          f_dielectric_brdf_ibl = mix (f_dielectric_brdf_ibl, rgb_mix (f_diffuse, f_specular_dielectric, iridescenceFresnel_dielectric), materialInfo .iridescenceFactor);
+      #endif
+
+      #if defined (X3D_RETROREFLECTION_MATERIAL_EXT)
+         // Retroreflective variant of the metallic and dielectric BRDFs (MRM model): the specular
+         // lobe's view direction is substituted with v_retro. The Fresnel mix weight is unchanged
+         // because NdotV is invariant under the v -> v_retro substitution. Anisotropy's bent-normal
+         // reflection and iridescence's Fresnel tint are re-applied with v_retro so they compose
+         // correctly with retroreflection instead of being silently dropped from the retro lobe.
+
+         #if defined (X3D_ANISOTROPY_MATERIAL_EXT)
+            vec3 f_specular_retro = getIBLRadianceAnisotropy (n, v_retro, materialInfo .perceptualRoughness, materialInfo .anisotropyStrength, materialInfo .anisotropicB);
+         #else
+            vec3 f_specular_retro = getIBLRadianceGGX (n, v_retro, materialInfo .perceptualRoughness);
+         #endif
+
+         vec3 f_metal_brdf_retro      = f_metal_fresnel_ibl * f_specular_retro;
+         vec3 f_dielectric_brdf_retro = mix (f_diffuse, f_specular_retro, f_dielectric_fresnel_ibl);
+
+         #if defined (X3D_IRIDESCENCE_MATERIAL_EXT)
+            f_metal_brdf_retro      = mix (f_metal_brdf_retro, f_specular_retro * iridescenceFresnel_metallic, materialInfo .iridescenceFactor);
+            f_dielectric_brdf_retro = mix (f_dielectric_brdf_retro, rgb_mix (f_diffuse, f_specular_retro, iridescenceFresnel_dielectric), materialInfo .iridescenceFactor);
+         #endif
+
+         f_metal_brdf_ibl      = mix (f_metal_brdf_ibl, f_metal_brdf_retro, materialInfo .retroreflectionFactor);
+         f_dielectric_brdf_ibl = mix (f_dielectric_brdf_ibl, f_dielectric_brdf_retro, materialInfo .retroreflectionFactor);
       #endif
 
       #if defined (X3D_CLEARCOAT_MATERIAL_EXT)
@@ -284,8 +331,8 @@ getMaterialColor (const in vec4 fragCoord)
       if (distanceToLight <= light .radius || light .radius < 0.0)
       {
          // BSTF
-         vec3 l = normalize (pointToLight);   // Direction from surface point to light
-         vec3 h = normalize (l + v);          // Direction of the vector between l and v, called halfway vector
+         vec3 l = normalize (pointToLight); // Direction from surface point to light
+         vec3 h = normalize (l + v); // Direction of the vector between l and v, called halfway vector.
 
          float NdotL = clamp (dot (n, l), 0.0, 1.0);
          float NdotH = clamp (dot (n, h), 0.0, 1.0);
@@ -307,6 +354,7 @@ getMaterialColor (const in vec4 fragCoord)
          vec3  l_sheen               = vec3 (0.0);
          float l_albedoSheenScaling  = 1.0;
          vec3  l_diffuse_btdf        = vec3 (0.0);
+         vec3  l_transmission        = vec3 (0.0);
 
          #if defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
             l_diffuse *= 1.0 - materialInfo .diffuseTransmissionFactor;
@@ -317,20 +365,13 @@ getMaterialColor (const in vec4 fragCoord)
 
                l_diffuse_btdf = lightIntensity * diffuseNdotL * BRDF_lambertian (materialInfo .diffuseTransmissionColorFactor);
 
-               vec3  l_mirror     = normalize (reflect (l, n)); // Mirror light reflection vector on surface
-               float diffuseVdotH = clamp (dot (v, normalize (l_mirror + v)), 0.0, 1.0);
-
-               dielectric_fresnel = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, abs (diffuseVdotH));
-
                #if defined (X3D_VOLUME_MATERIAL_EXT)
                   l_diffuse_btdf = applyVolumeAttenuation (l_diffuse_btdf, diffuseTransmissionThickness, materialInfo .attenuationColor, materialInfo .attenuationDistance);
                #endif
 
-               #if defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
+               #if defined (X3D_SCATTER_MATERIAL_EXT)
                   l_diffuse_btdf *= (1.0 - singleScatter);
                #endif
-
-               l_diffuse += l_diffuse_btdf * materialInfo .diffuseTransmissionFactor;
             }
          #endif // X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT
 
@@ -349,7 +390,30 @@ getMaterialColor (const in vec4 fragCoord)
                transmittedLight = applyVolumeAttenuation (transmittedLight, length (transmissionRay), materialInfo .attenuationColor, materialInfo .attenuationDistance);
             #endif
 
-            l_diffuse = mix (l_diffuse, transmittedLight, materialInfo .transmissionFactor);
+            #if defined (X3D_SCATTER_MATERIAL_EXT)
+               if (materialInfo .thickness <= 0.0)
+               {
+                  float forwardFraction  = (1.0 + materialInfo .scatterAnisotropy) * 0.5;
+                  float backwardFraction = (1.0 - materialInfo .scatterAnisotropy) * 0.5;
+                  vec3  scatterLobe      = vec3 (0.0);
+
+                  if (dot (n, l) < 0.0)
+                  {
+                     float scatterNdotL = clamp (dot (-n, l), 0.0, 1.0);
+
+                     scatterLobe = lightIntensity * scatterNdotL * BRDF_lambertian (materialInfo .multiscatterColor) * forwardFraction;
+                  }
+                  else
+                  {
+                     scatterLobe = lightIntensity * NdotL * BRDF_lambertian (materialInfo .multiscatterColor) * backwardFraction;
+                  }
+
+                  transmittedLight = mix (transmittedLight, scatterLobe, materialInfo .scatterStrength);
+               }
+            #endif
+
+            l_diffuse     *= (1.0 - materialInfo .transmissionFactor);
+            l_transmission = transmittedLight;
          #endif
 
          // Calculation of analytical light
@@ -372,6 +436,37 @@ getMaterialColor (const in vec4 fragCoord)
             l_dielectric_brdf = mix (l_dielectric_brdf, rgb_mix (l_diffuse, l_specular_dielectric, iridescenceFresnel_dielectric), materialInfo .iridescenceFactor);
          #endif
 
+         #if defined (X3D_RETROREFLECTION_MATERIAL_EXT)
+            // NdotV_retro == NdotV, so only the half vector (and thus NdotH/VdotH) needs
+            // recomputing for the retroreflective specular lobe. Anisotropy and iridescence are
+            // re-applied with v_retro/h_retro so they compose correctly with retroreflection
+            // instead of being silently dropped from the retro lobe.
+
+            vec3  h_retro     = normalize (l + v_retro);
+            float NdotH_retro = clamp (dot (n, h_retro), 0.0, 1.0);
+            float VdotH_retro = clamp (dot (v_retro, h_retro), 0.0, 1.0);
+
+            vec3 dielectric_fresnel_retro = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, abs (VdotH_retro));
+            vec3 metal_fresnel_retro      = F_Schlick (baseColor .rgb, vec3 (1.0), abs (VdotH_retro));
+
+            #if defined (X3D_ANISOTROPY_MATERIAL_EXT)
+               vec3 l_specular_retro = intensity * NdotL * BRDF_specularGGXAnisotropy (materialInfo .alphaRoughness, materialInfo .anisotropyStrength, n, v_retro, l, h_retro, materialInfo .anisotropicT, materialInfo .anisotropicB);
+            #else
+               vec3 l_specular_retro = intensity * NdotL * BRDF_specularGGX (materialInfo .alphaRoughness, NdotL, NdotV, NdotH_retro);
+            #endif
+
+            vec3 l_metal_brdf_retro      = metal_fresnel_retro * l_specular_retro;
+            vec3 l_dielectric_brdf_retro = mix (l_diffuse, l_specular_retro, dielectric_fresnel_retro);
+
+            #if defined (X3D_IRIDESCENCE_MATERIAL_EXT)
+               l_metal_brdf_retro      = mix (l_metal_brdf_retro, l_specular_retro * iridescenceFresnel_metallic, materialInfo .iridescenceFactor);
+               l_dielectric_brdf_retro = mix (l_dielectric_brdf_retro, rgb_mix (l_diffuse, l_specular_retro, iridescenceFresnel_dielectric), materialInfo .iridescenceFactor);
+            #endif
+
+            l_metal_brdf      = mix (l_metal_brdf, l_metal_brdf_retro, materialInfo .retroreflectionFactor);
+            l_dielectric_brdf = mix (l_dielectric_brdf, l_dielectric_brdf_retro, materialInfo .retroreflectionFactor);
+         #endif
+
          #if defined (X3D_CLEARCOAT_MATERIAL_EXT)
             l_clearcoat_brdf = intensity * getPunctualRadianceClearCoat (materialInfo .clearcoatNormal, v, l, h, VdotH, materialInfo .clearcoatF0, materialInfo .clearcoatF90, materialInfo .clearcoatRoughness);
          #endif
@@ -379,6 +474,30 @@ getMaterialColor (const in vec4 fragCoord)
          #if defined (X3D_SHEEN_MATERIAL_EXT)
             l_sheen              = intensity * getPunctualRadianceSheen (materialInfo .sheenColorFactor, materialInfo .sheenRoughnessFactor, NdotL, NdotV, NdotH);
             l_albedoSheenScaling = min (1.0 - max3 (materialInfo .sheenColorFactor) * albedoSheenScalingLUT (NdotV, materialInfo .sheenRoughnessFactor), 1.0 - max3 (materialInfo .sheenColorFactor) * albedoSheenScalingLUT (NdotL, materialInfo .sheenRoughnessFactor));
+         #endif
+
+         #if defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT) || defined (X3D_TRANSMISSION_MATERIAL_EXT)
+            // Transmitted light exits through the front face, so it is gated by the
+            // front-face transmittance at the view angle, not by the reflection Fresnel.
+            // The reflection Fresnel approaches 1 for a light directly behind the
+            // surface (VdotH ~ 0), which would otherwise erase the transmission.
+            vec3 transmittance = 1.0 - F_Schlick(materialInfo.f0_dielectric * materialInfo.specularWeight, materialInfo.f90_dielectric, NdotV);
+         #endif
+
+         #if defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
+            // Specular transmission (KHR_materials_transmission) overrides diffuse
+            // transmission when both are present.
+            float diffuseTransmissionScale = materialInfo .diffuseTransmissionFactor;
+
+            #if defined (X3D_TRANSMISSION_MATERIAL_EXT)
+               diffuseTransmissionScale *= 1.0 - materialInfo .transmissionFactor;
+            #endif
+
+            l_dielectric_brdf += l_diffuse_btdf * diffuseTransmissionScale * transmittance;
+         #endif
+
+         #if defined (X3D_TRANSMISSION_MATERIAL_EXT)
+            l_dielectric_brdf += l_transmission * materialInfo .transmissionFactor * transmittance;
          #endif
 
          vec3 l_color = mix (l_dielectric_brdf, l_metal_brdf, materialInfo .metallic);
@@ -395,11 +514,51 @@ getMaterialColor (const in vec4 fragCoord)
    }
    #endif
 
-   #if defined (X3D_VOLUME_SCATTER_MATERIAL_EXT)
-      // Subsurface scattering is calculated based on fresnel weighted diffuse terms.
-      vec3 l_color = getSubsurfaceScattering (vertex, x3d_ProjectionMatrix, materialInfo .attenuationDistance, materialInfo .diffuseTransmissionColorFactor, materialInfo .multiscatterColor, fragCoord);
+   #if defined (X3D_SCATTER_MATERIAL_EXT) && defined (X3D_VOLUME_MATERIAL_EXT) && defined (X3D_TRANSMISSION_MATERIAL_EXT) && (defined (X3D_USE_IBL) || defined (X3D_LIGHTING))
+      if (materialInfo .scatterStrength > 0.0 && materialInfo .thickness > 0.0)
+      {
+         // Single-scattering ray march along the refracted ray through the
+         // volume (Henyey-Greenstein phase + Beer-Lambert attenuation).
+         vec3 singleScattering = getVolumeSingleScattering (
+            v,
+            n,
+            materialInfo .ior,
+            materialInfo .attenuationColor,
+            materialInfo .attenuationDistance,
+            materialInfo .multiscatterColor,
+            materialInfo .scatterStrength,
+            materialInfo .scatterAnisotropy,
+            vertex,
+            materialInfo .thickness,
+            modelViewMatrix
+         );
 
-      color += l_color * (1.0 - materialInfo .metallic) * (1.0 - clearcoatFactor * clearcoatFresnel) * (1.0 - materialInfo .iridescenceFactor) * (1.0 - materialInfo .transmissionFactor);
+         // Diffuse multiple scattering. Christensen & Burley (2015),
+         // "Approximate Reflectance Profiles for Efficient Subsurface Scattering".
+         vec3 diffuseScattering = getSubsurfaceScattering (
+            vertex,
+            x3d_ProjectionMatrix,
+            materialInfo .attenuationDistance,
+            materialInfo .multiscatterColor,
+            materialInfo .scatterStrength,
+            materialInfo .scatterAnisotropy,
+            singleScatter,
+            fragCoord
+         );
+
+         vec3  l_color         = singleScattering + diffuseScattering;
+         float iridescenceMask = 1.0;
+
+         #if defined (X3D_IRIDESCENCE_MATERIAL_EXT)
+            iridescenceMask -= materialInfo .iridescenceFactor;
+         #endif
+
+         color += l_color * (1.0 - materialInfo .metallic) * (1.0 - clearcoatFactor * clearcoatFresnel) * iridescenceMask * materialInfo .transmissionFactor;
+      }
+
+      // DEBUG: Scatter Texture
+      // vec2 uv = (gl_FragCoord .xy - vec2 (x3d_Viewport .xy)) / vec2 (x3d_Viewport .zw);
+      // return vec4 (texture (x3d_ScatterSamplerEXT, uv) .rgb, 1.0);
    #endif
 
    f_emissive = getEmissiveColor ();

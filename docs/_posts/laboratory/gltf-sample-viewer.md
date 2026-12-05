@@ -1,9 +1,10 @@
 ---
 title: glTF Sample Viewer
 date: 2023-02-21
-layout: wide
+layout: app
 categories: [Laboratory]
 tags: [glTF, Sample, Viewer, Laboratory]
+jquery: true
 ---
 <style>
 /* Viewer */
@@ -30,7 +31,7 @@ tags: [glTF, Sample, Viewer, Laboratory]
 
 .viewer-row {
   display: flex;
-  height: calc(100vh - 128px);
+  height: calc(100dvh - 128px);
 }
 
 .viewer-column1 {
@@ -98,7 +99,11 @@ x3d-canvas {
 <div class="viewer viewer-row">
   <div class="viewer-column1">
     <x3d-canvas class="buttons-tr" debug="true" contentScale="auto" update="auto" toneMapping="KHR_PBR_NEUTRAL"></x3d-canvas>
-    <div id="options">
+    <div id="options" style="display: none">
+      <div id="scenes"></div>
+      <div id="viewpoints"></div>
+      <div id="material-variants"></div>
+      <div id="animations"></div>
       <div id="lighting">
         <b>Image Based Lighting</b>
         <select id="ibl" class="select">
@@ -124,10 +129,6 @@ x3d-canvas {
         <b>Background</b>
         <button class="check" for="summer"><i id="summer" class="fa-solid fa-xmark"></i>Show Background</button>
       </div>
-      <div id="scenes"></div>
-      <div id="viewpoints"></div>
-      <div id="material-variants"></div>
-      <div id="animations"></div>
     </div>
   </div>
   <div class="viewer-column2"></div>

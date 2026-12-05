@@ -10,10 +10,13 @@ function X3DSoundDestinationNode (executionContext)
 
    this .addType (X3DConstants .X3DSoundDestinationNode);
 
+   // Private properties
+
    const audioContext = this .getBrowser () .getAudioContext ();
 
    this .childNodes       = [ ];
    this .audioDestination = new GainNode (audioContext, { gain: 0 });
+   this .soundDestination = new GainNode (audioContext, { gain: 0 });
 }
 
 Object .assign (Object .setPrototypeOf (X3DSoundDestinationNode .prototype, X3DSoundNode .prototype),
@@ -38,6 +41,10 @@ Object .assign (Object .setPrototypeOf (X3DSoundDestinationNode .prototype, X3DS
       this .set_channelInterpretation__ ();
       this .set_children__ ();
    },
+   getSoundDestination ()
+   {
+      return this .soundDestination;
+   },
    getAudioDestination ()
    {
       return this .audioDestination;
@@ -46,10 +53,20 @@ Object .assign (Object .setPrototypeOf (X3DSoundDestinationNode .prototype, X3DS
    {
       // If enabled field is FALSE, the audio signal is blocked and does not pass through.
 
-      if (this ._enabled .getValue () && this .getLive () .getValue ())
-         this .audioDestination .connect (this .getSoundDestination ());
+      const
+         browser = this .getBrowser (),
+         active  = this .getLive () .getValue () && this ._enabled .getValue ();
+
+      if (active)
+      {
+         browser .addSoundDestination (this);
+         this .audioDestination .connect (this .soundDestination);
+      }
       else
+      {
+         browser .removeSoundDestination (this);
          this .audioDestination .disconnect ();
+      }
 
       this ._isActive = this ._enabled;
    },
@@ -66,6 +83,7 @@ Object .assign (Object .setPrototypeOf (X3DSoundDestinationNode .prototype, X3DS
       const channelCountModes = new Map ([
          ["MAX",         "max"],
          ["CLAMPED-MAX", "clamped-max"],
+         ["CLAMPED_MAX", "clamped-max"],
          ["EXPLICIT",    "explicit"],
       ]);
 

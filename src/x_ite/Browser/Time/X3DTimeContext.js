@@ -37,14 +37,15 @@ Object .assign (X3DTimeContext .prototype,
    {
       const lastPosition = new Vector3 ();
 
-      return function ()
+      return function (checkFrameRate)
       {
          const
             time          = Date .now () / 1000,
             interval      = time - this [_lastTime],
+            maxFrameRate  = Math .max (this .getBrowserOption ("MaximumFrameRate"), 0) || Infinity,
             viewpointNode = this .getActiveViewpoint ();
 
-         if (interval <= 1 / Math .max (this .getBrowserOption ("MaximumFrameRate"), 1))
+         if (checkFrameRate && interval <= 1 / maxFrameRate)
             return false;
 
          this [_lastTime]         = time;

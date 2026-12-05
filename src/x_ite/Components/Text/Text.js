@@ -31,17 +31,6 @@ Object .assign (Object .setPrototypeOf (Text .prototype, X3DGeometryNode .protot
 
       this .set_fontStyle__ ();
    },
-   getMatrix ()
-   {
-      return this .textGeometry .getMatrix ();
-   },
-   getLength (index)
-   {
-      if (index < this ._length .length)
-         return Math .max (0, this ._length [index]);
-
-      return 0;
-   },
    set_live__ ()
    {
       const
@@ -72,6 +61,13 @@ Object .assign (Object .setPrototypeOf (Text .prototype, X3DGeometryNode .protot
 
       this .textGeometry = this .fontStyleNode .createTextGeometry (this);
    },
+   getLength (index)
+   {
+      if (index < this ._length .length)
+         return Math .max (0, this ._length [index]);
+
+      return 0;
+   },
    build ()
    {
       this .textGeometry .update ();
@@ -91,6 +87,14 @@ Object .assign (Object .setPrototypeOf (Text .prototype, X3DGeometryNode .protot
       renderContext .textureNode = this .textGeometry .getTextureNode ();
 
       X3DGeometryNode .prototype .display .call (this, gl, renderContext);
+
+      renderContext .textureNode = null;
+   },
+   displayInstanced (gl, renderContext, shapeNode)
+   {
+      renderContext .textureNode = this .textGeometry .getTextureNode ();
+
+      X3DGeometryNode .prototype .displayInstanced .call (this, gl, renderContext, shapeNode);
 
       renderContext .textureNode = null;
    },

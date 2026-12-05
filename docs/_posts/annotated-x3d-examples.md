@@ -1,9 +1,11 @@
 ---
-title: X3D Examples
+title: Annotated X3D Examples
 date: 2025-08-13
 nav: main
 categories: []
 tags: [X3D, Examples]
+redirect_from:
+  - /x3d-examples/
 ---
 
 This collection of X3D examples showcases how powerful and flexible the standard can be for creating interactive 3D content on the web. You’ll find demonstrations of core features, including geometry, lighting, animation, prototyping, and scripting, each designed to highlight practical techniques. Whether you’re exploring X3D for learning, prototyping new ideas, or building full applications, these examples provide a solid starting point and inspiration.
@@ -55,6 +57,12 @@ In X3D, you can create a clipped background by combining a [Background](/x_ite/c
 [![Scrolling Text](https://create3000.github.io/media/x_ite/examples/scrolling-text/screenshot.png)](/x_ite/playground/?url=https://create3000.github.io/media/x_ite/examples/scrolling-text/scrolling-text.x3d){: .left .w-25 }
 
 In X3D, scrolling text effects can be achieved by animating the position of text geometry while a [ClipPlane](/x_ite/components/rendering/clipplane/) hides the overflow outside a defined area. Combining [TimeSensor](/x_ite/components/time/timesensor/), [PositionInterpolator](/x_ite/components/interpolation/positioninterpolator/), and routing creates smooth, continuous text movement for banners, tickers, or credits.
+
+### Shadow Texture
+
+[![Shadow Texture](https://create3000.github.io/media/x_ite/examples/shadow-texture/screenshot.png)](/x_ite/playground/?url=https://create3000.github.io/media/x_ite/examples/shadow-texture/shadow-texture.x3d){: .left .w-25 }
+
+This example demonstrates shadow mapping using a [RenderedTexture](/x_ite/components/texturing/renderedtexture/) and a [TextureProjector](/x_ite/components/textureprojection/textureprojector/) node. The RenderedTexture renders the scene from the light source's point of view and produces the shadow texture. The TextureProjector then projects this texture onto the scene, creating dynamic shadows that update as the light or objects move.
 
 ---
 {: .clear }

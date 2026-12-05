@@ -109,45 +109,25 @@ Object .assign (Vector3 .prototype,
       this .z = 1 / this .z;
       return this;
    },
-   lerp ({ x: dX, y: dY, z: dZ }, t)
+   lerp ({ x, y, z }, t)
    {
-      const { x, y, z } = this;
-
-      this .x = x + t * (dX - x);
-      this .y = y + t * (dY - y);
-      this .z = z + t * (dZ - z);
+      this .x += t * (x - this .x);
+      this .y += t * (y - this .y);
+      this .z += t * (z - this .z);
       return this;
    },
-   max (... args)
+   max ({ x, y, z })
    {
-      let { x, y, z } = this;
-
-      for (const { x: argX, y: argY, z: argZ } of args)
-      {
-         x = Math .max (x, argX);
-         y = Math .max (y, argY);
-         z = Math .max (z, argZ);
-      }
-
-      this .x = x;
-      this .y = y;
-      this .z = z;
+      this .x = Math .max (this .x, x);
+      this .y = Math .max (this .y, y);
+      this .z = Math .max (this .z, z);
       return this;
    },
-   min (... args)
+   min ({ x, y, z })
    {
-      let { x, y, z } = this;
-
-      for (const { x: argX, y: argY, z: argZ } of args)
-      {
-         x = Math .min (x, argX);
-         y = Math .min (y, argY);
-         z = Math .min (z, argZ);
-      }
-
-      this .x = x;
-      this .y = y;
-      this .z = z;
+      this .x = Math .min (this .x, x);
+      this .y = Math .min (this .y, y);
+      this .z = Math .min (this .z, z);
       return this;
    },
    multiply (value)

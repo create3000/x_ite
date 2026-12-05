@@ -1,14 +1,16 @@
 ---
 title: Playground
 date: 2022-11-28
-layout: wide
+layout: app
 icon: fas fa-rocket
 order: 4
+jquery: true
 monaco: true
 ---
 <style>
 @import url(https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block);
 @import url(https://cdn.jsdelivr.net/npm/material-icons@1.13.14/iconfont/material-icons.min.css);
+
 
 .material-symbols-outlined {
   font-variation-settings:
@@ -28,8 +30,7 @@ monaco: true
 /* Table */
 .playground {
   box-sizing: border-box;
-  height: 100%;
-  height: calc(100vh - 128px);
+  height: calc(100dvh - 128px);
 }
 
 .toolbar {
@@ -95,6 +96,10 @@ monaco: true
 /* Hide monaco tooltips. */
 #editor .context-view {
   display: none !important;
+}
+
+#editor .monaco-editor .slider {
+  border-radius: 14px;
 }
 
 .content x3d-canvas, x3d-canvas {
@@ -196,10 +201,10 @@ monaco: true
 <div class="playground">
   <div class="toolbar"></div>
   <div class="viewer-row">
-     <div class="viewer-column1 viewer-column">
-       <x3d-canvas splashScreen="false" debug="true" contentScale="auto" xrSessionMode="IMMERSIVE_AR"></x3d-canvas>
-       <div class="console"></div>
-     </div>
-     <div class="viewer-column2 viewer-column"><div id="editor"></div></div>
+    <div class="viewer-column1 viewer-column">
+      <x3d-canvas splashScreen="false" debug="true" contentScale="auto" update="auto"></x3d-canvas>
+      <div class="console"></div>
+    </div>
+    <div class="viewer-column2 viewer-column"><div id="editor"></div></div>
   </div>
 </div>

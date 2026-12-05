@@ -32,18 +32,18 @@ ShaderRegistry .addIncludeFile ("SubsurfaceScattering", SubsurfaceScattering2);
  * THIS NODE IS STILL EXPERIMENTAL.
  */
 
-function VolumeScatterMaterialExtension (executionContext)
+function ScatterMaterialExtension (executionContext)
 {
    X3DMaterialExtensionNode .call (this, executionContext);
 
-   this .addType (X3DConstants .VolumeScatterMaterialExtension);
+   this .addType (X3DConstants .ScatterMaterialExtension);
 
    // Private properties
 
    this .multiscatterColorArray = new Float32Array (3);
 }
 
-Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototype, X3DMaterialExtensionNode .prototype),
+Object .assign (Object .setPrototypeOf (ScatterMaterialExtension .prototype, X3DMaterialExtensionNode .prototype),
 {
    initialize ()
    {
@@ -51,15 +51,15 @@ Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototyp
 
       this ._scatterStrength          .addInterest ("set_scatterStrength__",          this);
       this ._scatterStrengthTexture   .addInterest ("set_scatterStrengthTexture__",   this);
-      this ._scatterAnisotropy        .addInterest ("set_scatterAnisotropy__",        this);
       this ._multiscatterColor        .addInterest ("set_multiscatterColor__",        this);
       this ._multiscatterColorTexture .addInterest ("set_multiscatterColorTexture__", this);
+      this ._scatterAnisotropy        .addInterest ("set_scatterAnisotropy__",        this);
 
       this .set_scatterStrength__ ();
       this .set_scatterStrengthTexture__ ();
-      this .set_scatterAnisotropy__ ();
       this .set_multiscatterColor__ ();
       this .set_multiscatterColorTexture__ ();
+      this .set_scatterAnisotropy__ ();
    },
    set_scatterStrength__ ()
    {
@@ -71,10 +71,6 @@ Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototyp
 
       this .addTexture (0, this .scatterStrengthTextureNode);
    },
-   set_scatterAnisotropy__ ()
-   {
-      this .scatterAnisotropy = Algorithm .clamp (this ._scatterAnisotropy .getValue (), -1, 1);
-   },
    set_multiscatterColor__ ()
    {
       this .multiscatterColorArray .set (this ._multiscatterColor .getValue ());
@@ -85,13 +81,17 @@ Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototyp
 
       this .addTexture (1, this .multiscatterColorTextureNode);
    },
+   set_scatterAnisotropy__ ()
+   {
+      this .scatterAnisotropy = Algorithm .clamp (this ._scatterAnisotropy .getValue (), -1, 1);
+   },
    getExtensionKey ()
    {
       return ExtensionKeys .VOLUME_SCATTER_MATERIAL_EXTENSION;
    },
    getShaderOptions (options)
    {
-      options .push ("X3D_VOLUME_SCATTER_MATERIAL_EXT");
+      options .push ("X3D_SCATTER_MATERIAL_EXT");
       options .push (`X3D_SCATTER_SAMPLES_COUNT_EXT ${ScatterSamples .SCATTER_SAMPLES_COUNT}`);
 
       if (!+this .getTextureBits ())
@@ -106,8 +106,8 @@ Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototyp
    {
       uniforms .push ("x3d_ScatterMaterialIdEXT");
       uniforms .push ("x3d_ScatterStrengthEXT");
-      uniforms .push ("x3d_ScatterAnisotropyEXT");
       uniforms .push ("x3d_MultiscatterColorEXT");
+      uniforms .push ("x3d_ScatterAnisotropyEXT");
       uniforms .push ("x3d_ScatterSamplesEXT");
       uniforms .push ("x3d_ScatterMinRadiusEXT");
       uniforms .push ("x3d_ScatterSamplerEXT");
@@ -116,6 +116,20 @@ Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototyp
    setShaderUniforms (gl, shaderObject, textureTransformMapping, textureCoordinateMapping)
    {
       const browser = this .getBrowser ();
+
+      if (shaderObject .scatterPass)
+      {
+         gl .uniform1f (shaderObject .x3d_ScatterMaterialIdEXT, browser .getShapeId ());
+         return;
+      }
+
+      gl .uniform1f  (shaderObject .x3d_ScatterStrengthEXT,   this .scatterStrength);
+      gl .uniform3fv (shaderObject .x3d_MultiscatterColorEXT, this .multiscatterColorArray);
+      gl .uniform1f  (shaderObject .x3d_ScatterAnisotropyEXT, this .scatterAnisotropy);
+      gl .uniform3fv (shaderObject .x3d_ScatterSamplesEXT,    ScatterSamples .SCATTER_SAMPLES);
+      gl .uniform1f  (shaderObject .x3d_ScatterMinRadiusEXT,  ScatterSamples .SCATTER_MIN_RADIUS);
+
+      // Textures
 
       this .scatterStrengthTextureNode ?.setNamedShaderUniforms (gl,
          shaderObject .x3d_ScatterStrengthTextureEXT,
@@ -129,23 +143,10 @@ Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototyp
          textureTransformMapping,
          textureCoordinateMapping);
 
-      if (shaderObject .volumeScatterPass)
-      {
-         gl .uniform1f  (shaderObject .x3d_ScatterMaterialIdEXT, browser .getShapeId ());
-         gl .uniform3fv (shaderObject .x3d_MultiscatterColorEXT, this .multiscatterColorArray);
-         return;
-      }
-
-      gl .uniform1f  (shaderObject .x3d_ScatterStrengthEXT,   this .scatterStrength);
-      gl .uniform1f  (shaderObject .x3d_ScatterAnisotropyEXT, this .scatterAnisotropy);
-      gl .uniform3fv (shaderObject .x3d_MultiscatterColorEXT, this .multiscatterColorArray);
-      gl .uniform3fv (shaderObject .x3d_ScatterSamplesEXT,    ScatterSamples .SCATTER_SAMPLES);
-      gl .uniform1f  (shaderObject .x3d_ScatterMinRadiusEXT,  ScatterSamples .SCATTER_MIN_RADIUS);
-
       // Set scatter framebuffer textures.
 
       const
-         scatterSampleBuffer       = browser .getVolumeScatterBuffer (),
+         scatterSampleBuffer       = browser .getScatterBuffer (),
          scatterSampleUnit         = browser .popTextureUnit (),
          scatterDepthSampleUnit    = browser .popTextureUnit (),
          scatterSampleTexture      = scatterSampleBuffer .getColorTexture (),
@@ -161,9 +162,9 @@ Object .assign (Object .setPrototypeOf (VolumeScatterMaterialExtension .prototyp
    },
 });
 
-Object .defineProperties (VolumeScatterMaterialExtension,
+Object .defineProperties (ScatterMaterialExtension,
 {
-   ... X3DNode .getStaticProperties ("VolumeScatterMaterialExtension", "X_ITE", 1, "extensions", "4.0"),
+   ... X3DNode .getStaticProperties ("ScatterMaterialExtension", "X_ITE", 1, "extensions", "4.0"),
    fieldDefinitions:
    {
       value: new FieldDefinitionArray ([
@@ -171,13 +172,13 @@ Object .defineProperties (VolumeScatterMaterialExtension,
          new X3DFieldDefinition (X3DConstants .inputOutput, "scatterStrength",                 new Fields .SFFloat ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "scatterStrengthTextureMapping",   new Fields .SFString ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "scatterStrengthTexture",          new Fields .SFNode ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput, "scatterAnisotropy",               new Fields .SFFloat ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "multiscatterColor",               new Fields .SFColor ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "multiscatterColorTextureMapping", new Fields .SFString ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "multiscatterColorTexture",        new Fields .SFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput, "scatterAnisotropy",               new Fields .SFFloat ()),
       ]),
       enumerable: true,
    },
 });
 
-export default VolumeScatterMaterialExtension;
+export default ScatterMaterialExtension;

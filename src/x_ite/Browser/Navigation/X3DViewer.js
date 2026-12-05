@@ -2,6 +2,7 @@ import Fields         from "../../Fields.js";
 import X3DBaseNode    from "../../Base/X3DBaseNode.js";
 import X3DConstants   from "../../Base/X3DConstants.js";
 import OrthoViewpoint from "../../Components/Navigation/OrthoViewpoint.js";
+import PointingType   from "../PointingDeviceSensor/PointingType.js";
 import Vector2        from "../../../standard/Math/Numbers/Vector2.js";
 import Vector3        from "../../../standard/Math/Numbers/Vector3.js";
 import Matrix4        from "../../../standard/Math/Numbers/Matrix4.js";
@@ -51,15 +52,13 @@ Object .assign (Object .setPrototypeOf (X3DViewer .prototype, X3DBaseNode .proto
 
       return browser .getBrowserOption ("StraightenHorizon") || !! browser .getPose ();
    },
-   getButton (button)
+   getButton (button, altKey)
    {
       // If Alt key is pressed and button 0, then emulate button 1 (middle).
       if (button === 0)
       {
-         if (this .getBrowser () .getAltKey ())
-         {
+         if (altKey)
             return 1;
-         }
       }
 
       return button;
@@ -122,23 +121,25 @@ Object .assign (Object .setPrototypeOf (X3DViewer .prototype, X3DBaseNode .proto
 
       return vector .set (x, y, tbProjectToSphere (0.5, x, y));
    },
-   lookAtPoint (x, y, straightenHorizon)
+   lookAtPoint (x, y, straighten)
    {
       if (!this .touch (x, y))
          return;
 
       const
+         layerNode     = this .getActiveLayer (),
          viewpointNode = this .getActiveViewpoint (),
          hit           = this .getBrowser () .getHit ();
 
-      viewpointNode .lookAtPoint (this .getActiveLayer (), hit .point, 1, 2 - 1.618034, straightenHorizon);
+      viewpointNode .lookAtPoint ({ layerNode, point: hit .point, factor: 0.5, straighten });
    },
-   lookAtBBox (x, y, straightenHorizon)
+   lookAtBBox (x, y, straighten)
    {
       if (!this .touch (x, y))
          return;
 
       const
+         layerNode     = this .getActiveLayer (),
          viewpointNode = this .getActiveViewpoint (),
          hit           = this .getBrowser () .getHit ();
 
@@ -146,11 +147,11 @@ Object .assign (Object .setPrototypeOf (X3DViewer .prototype, X3DBaseNode .proto
          .multRight (hit .modelViewMatrix)
          .multRight (viewpointNode .getCameraSpaceMatrix ());
 
-      viewpointNode .lookAtBBox (this .getActiveLayer (), bbox, 1, 2 - 1.618034, straightenHorizon);
+      viewpointNode .lookAtBBox ({ layerNode, bbox, factor: 0.8, straighten });
    },
    touch (x, y)
    {
-      return this .getBrowser () .touch (x, y);
+      return this .getBrowser () .touch (PointingType .TOUCH, x, y);
    },
    disconnect ()
    { },

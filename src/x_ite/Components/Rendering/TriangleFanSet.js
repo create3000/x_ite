@@ -40,7 +40,7 @@ Object .assign (Object .setPrototypeOf (TriangleFanSet .prototype, X3DComposedGe
 
       for (const vertexCount of fanCount)
       {
-         const count = vertexCount - 1
+         const count = vertexCount - 1;
 
          for (let i = 1; i < count; ++ i)
          {
@@ -87,6 +87,7 @@ Object .defineProperties (TriangleFanSet,
          new X3DFieldDefinition (X3DConstants .inputOutput,    "tangent",         new Fields .SFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "normal",          new Fields .SFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "coord",           new Fields .SFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "targets",         new Fields .SFNode ()), // experimental
       ]),
       enumerable: true,
    },

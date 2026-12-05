@@ -7,7 +7,7 @@ const
 
 const handler =
 {
-   get (target, key, receiver)
+   get (target, key)
    {
       if (typeof key === "string")
       {
@@ -17,9 +17,9 @@ const handler =
             return target [_array] [index];
       }
 
-      return Reflect .get (target, key, receiver);
+      return Reflect .get (target, key);
    },
-   set (target, key, value, receiver)
+   set (target, key, value)
    {
       if (typeof key === "string")
       {
@@ -29,7 +29,7 @@ const handler =
             return false;
       }
 
-      return Reflect .set (target, key, value, receiver);
+      return Reflect .set (target, key, value);
    },
    has (target, key)
    {
@@ -57,7 +57,7 @@ const handler =
          {
             if (index < target [_array] .length)
             {
-               const propertyDescriptor = Object .getOwnPropertyDescriptor (target [_array], key);
+               const propertyDescriptor = Reflect .getOwnPropertyDescriptor (target [_array], key);
 
                if (propertyDescriptor)
                   propertyDescriptor .writable = false;
@@ -71,11 +71,19 @@ const handler =
    },
 };
 
+const properties = {
+   length: {
+      get () { return this [_array] .length; },
+   },
+};
+
 function X3DInfoArray (values, valueType)
 {
    const proxy = new Proxy (this, handler);
 
    X3DChildObject .call (this);
+
+   Object .defineProperties (this, properties);
 
    this [_array]     = [ ];
    this [_index]     = new Map ();
@@ -93,6 +101,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
    {
       yield* this [_array];
    },
+   // Public functions:
    copy ()
    {
       const copy = new (this .constructor) ();
@@ -101,6 +110,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
 
       return copy;
    },
+   // Private functions:
    clear ()
    {
       this [_array] .length = 0;
@@ -118,6 +128,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
 
       this .addEvent ();
    },
+   // Public functions:
    equals (array)
    {
       const
@@ -139,6 +150,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
 
       return true;
    },
+   // Private functions:
    has (key)
    {
       return this [_index] .has (key);
@@ -171,7 +183,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
       // TODO: update alias.
 
       if (!(value instanceof this [_valueType]))
-         throw new Error (`Couldn't update value of ${this .getTypeName ()}, value for key '${key}' has wrong type.`);
+         throw new Error (`Couldn't update value of ${this .getTypeName ()}, value for key '${newKey}' has wrong type.`);
 
       const oldValue = this [_index] .get (oldKey);
 
@@ -213,41 +225,42 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
 
       this .addEvent ();
    },
-   at: Array .prototype .at,
-   // concat: Array .prototype .concat,
-   // copyWithin: Array.prototype.copyWithin,
-   entries: Array .prototype .entries,
-   every: Array .prototype .every,
-   // fill: Array .prototype .fill,
+   // Public functions:
+   // Add all non destructive functions:
+   ... Object .fromEntries ([
+      "at",
+      "entries",
+      "every",
+      "find",
+      "findIndex",
+      "findLast",
+      "findLastIndex",
+      "flat",
+      "flatMap",
+      "forEach",
+      "includes",
+      "indexOf",
+      "join",
+      "keys",
+      "lastIndexOf",
+      "reduce",
+      "reduceRight",
+      "some",
+      "values",
+   ]
+   .map (name => [name, Array .prototype [name]])),
    filter (callbackFn, thisArg)
    {
       return new (this .constructor) (Array .prototype .filter .call (this, callbackFn, thisArg));
    },
-   find: Array .prototype .find,
-   findIndex: Array .prototype .findIndex,
-   findLast: Array .prototype .findLast,
-   findLastIndex: Array .prototype .findLastIndex,
-   flat: Array .prototype .flat,
-   flatMap: Array .prototype .flatMap,
-   forEach: Array .prototype .forEach,
-   includes: Array .prototype .includes,
-   indexOf: Array .prototype .indexOf,
-   join: Array .prototype .join,
-   keys: Array .prototype .keys,
-   lastIndexOf: Array .prototype .lastIndexOf,
    map (callbackFn, thisArg)
    {
       return new (this .constructor) (Array .prototype .map .call (this, callbackFn, thisArg));
    },
-   reduce: Array .prototype .reduce,
-   reduceRight: Array .prototype .reduceRight,
-   // reverse: Array .prototype .reverse,
    slice (start, end)
    {
       return new (this .constructor) (Array .prototype .slice .call (this, start, end));
    },
-   some: Array .prototype .some,
-   // sort: Array .prototype .sort,
    toReversed ()
    {
       return new (this .constructor) ([... this] .reverse ());
@@ -260,11 +273,10 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
    {
       const array = [... this];
 
-      array .splice (start, deleteCount, ... insertValues)
+      array .splice (start, deleteCount, ... insertValues);
 
       return new (this .constructor) (array);
    },
-   values: Array .prototype .values,
    with (index, value)
    {
       const array = [... this];
@@ -273,6 +285,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
 
       return new (this .constructor) (array);
    },
+   // Private functions:
    toVRMLStream (generator)
    {
       const proto = this .getTypeName () .includes ("Proto");
@@ -288,7 +301,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
             if (proto)
                generator .TidyBreak ();
          }
-         catch (error)
+         catch
          {
             // console .error (error);
          }
@@ -304,7 +317,7 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
 
             generator .TidyBreak ();
          }
-         catch (error)
+         catch
          {
             // console .error (error);
          }
@@ -335,13 +348,5 @@ Object .assign (Object .setPrototypeOf (X3DInfoArray .prototype, X3DChildObject 
 
 for (const key of Object .keys (X3DInfoArray .prototype))
    Object .defineProperty (X3DInfoArray .prototype, key, { enumerable: false });
-
-Object .defineProperties (X3DInfoArray .prototype,
-{
-   length:
-   {
-      get () { return this [_array] .length; },
-   },
-});
 
 export default X3DInfoArray;

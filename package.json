@@ -1,6 +1,6 @@
 {
   "name": "x_ite",
-  "version": "15.1.7",
+  "version": "16.9.0",
   "description": "X_ITE X3D Browser and VRML Viewer — View and Manipulate X3D, VRML, glTF and Other 3D Sources in HTML",
   "main": "dist/x_ite.js",
   "module": "dist/x_ite.mjs",
@@ -23,18 +23,19 @@
   ],
   "scripts": {
     "test": "cd ../x_ite-tests && npm test",
+    "test:release": "cd ../x_ite-tests && npm run test:release",
     "lint": "eslint src",
     "dist": "node build/bin/dist.js",
     "release": "node build/bin/release.js",
     "ts": "node build/bin/ts.js",
-    "predocs": "rm -f -r docs/_site/",
-    "docs": "cd docs && bundle exec jekyll serve --ssl-key ssl/server.key --ssl-cert ssl/server.crt --incremental --host=`ipconfig getifaddr en0`",
+    "predocs:server": "rm -f -r docs/_site/",
+    "docs:server": "cd docs && bundle exec jekyll serve --ssl-key ssl/server.key --ssl-cert ssl/server.crt --incremental --host=`ipconfig getifaddr en0`",
     "predocs:install": "cd docs && ln -s -f ../../ssl ./",
     "docs:install": "cd docs && gem install bundler && bundle install",
     "docs:update": "cd docs && bundle update --all",
     "docs:components": "node build/docs/components.js",
     "docs:nodes": "perl build/docs/nodes.pl",
-    "docs:browser-compatibility": "node build/docs/browser-compatibility.js",
+    "docs:compatibility": "node build/docs/compatibility.js",
     "docs:reference": "node build/docs/reference.js",
     "docs:table": "node build/docs/table.js",
     "glTF:samples": "perl build/docs/glTF-samples.pl",
@@ -48,9 +49,11 @@
   },
   "keywords": [
     "3D",
+    "3DGS",
     "Browser",
     "Electron",
     "Framework",
+    "Gaussian-Splatting",
     "GLB",
     "glTF2",
     "JavaScript",
@@ -59,6 +62,8 @@
     "Node",
     "Parser",
     "PLY",
+    "SOG",
+    "SPZ",
     "STL",
     "SVG",
     "Viewer",
@@ -104,6 +109,10 @@
     {
       "name": "Elmar",
       "url": "https://github.com/krisutofu"
+    },
+    {
+      "name": "DJAscendance",
+      "url": "https://github.com/DJAscendance"
     }
   ],
   "funding": {
@@ -113,20 +122,20 @@
   "devDependencies": {
     "@create3000/libgif": "^0.0.5",
     "@eslint/js": "^10.0.1",
+    "@khronosgroup/gltf-interactivity-engine": "^1.2.1",
     "ammojs": "^0.0.2",
     "apng-js": "^1.1.5",
     "CharLS.js": "^2.0.1",
     "dicom-parser": "^1.8.21",
-    "eslint": "^10.5.0",
-    "fast-xml-parser": "^5.9.3",
-    "globals": "^17.6.0",
+    "draco3d": "^1.5.9",
+    "eslint": "^10.16.0",
+    "fast-xml-parser": "^5.12.1",
+    "globals": "^17.15.0",
     "jpeg-js": "^0.4.4",
     "jpeg-lossless-decoder-js": "2.1.2",
-    "jquery": "^4.0.0",
-    "jquery-mousewheel": "^3.2.2",
     "libtess": "^1.2.2",
     "madge": "^8.0.0",
-    "meshoptimizer": "^1.1.1",
+    "meshoptimizer": "^1.3.0",
     "mikktspace": "^1.1.1",
     "nurbs": "^1.1.1",
     "OpenJPEG.js": "^0.10.2",
@@ -134,11 +143,13 @@
     "physx-js-webidl": "^2.9.1",
     "shell-tools": "^1.1.9",
     "string-replace-webpack-plugin": "^0.1.3",
-    "terser": "5.48.0",
-    "webpack": "^5.107.2",
-    "webpack-cli": "^7.0.3",
+    "terser": "5.51.4",
+    "terser-webpack-plugin": "^5.6.1",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.1",
     "webpack-shell-plugin-next": "^2.3.3",
     "woff2-encoder": "^2.0.0",
-    "wrapper-webpack-plugin": "^2.2.2"
+    "wrapper-webpack-plugin": "^2.2.2",
+    "yargs": "^18.2.0"
   }
 }

@@ -5,6 +5,9 @@ const
    fs                 = require ("fs"),
    { sh, systemSync } = require ("shell-tools");
 
+// curl -H "Accept-Encoding: br" -s "https://cdn.jsdelivr.net/npm/x_ite@latest/dist/x_ite.min.js" | wc -c | tr -d ' '
+const size = parseInt (sh (`brotli -q 11 dist/x_ite.min.mjs --stdout | wc -c`) .trim ()) / 1000;
+
 function bump ()
 {
    const
@@ -38,20 +41,19 @@ function readme (version)
 {
    let readme = sh (`cat 'README.md'`);
 
-   readme = readme .replace (/x_ite@[\d\.]+/sg, `x_ite@${version}`);
+   readme = readme
+      .replace (/x_ite@[\d.]+/sg, `x_ite@${version}`)
+      .replace (/[\d.]+%20kB/, `${size .toFixed (1)}%20kB`);
 
    fs .writeFileSync ("README.md", readme);
 }
 
 function docs (version)
 {
-   // curl -H "Accept-Encoding: br" -s "https://cdn.jsdelivr.net/npm/x_ite@latest/dist/x_ite.min.js" | wc -c | tr -d ' '
-   const size = Math .floor (parseInt (sh (`brotli -q 4 dist/x_ite.min.mjs --stdout | wc -c`) .trim ()) / 1000);
-
    let config = sh (`cat 'docs/_config.yml'`);
 
-   config = config .replace (/\x_ite_latest_version:\s*[\d\.]+/sg, `x_ite_latest_version: ${version}`);
-   config = config .replace (/\x_ite_compressed_size:\s*[\d\.]+/sg, `x_ite_compressed_size: ${size}`);
+   config = config .replace (/\x_ite_latest_version:\s*[\d.]+/sg, `x_ite_latest_version: ${version}`);
+   config = config .replace (/\x_ite_compressed_size:\s*[\d.]+/sg, `x_ite_compressed_size: ${size .toFixed (1)}`);
 
    fs .writeFileSync ("docs/_config.yml", config);
 }
@@ -160,16 +162,14 @@ function other ()
 
    const cwd = process .cwd ();
 
-   systemSync (`npm cache clean --force`);
-   systemSync (`countdown 60s`);
+   waitUntilOnlineAvailable (); // x_ite
 
    process .chdir (`${cwd}/../media`);
    systemSync (`npm run release`);
 
    process .chdir (`${cwd}/../x_ite-node`);
    systemSync (`npm run release`);
-   systemSync (`npm cache clean --force`);
-   systemSync (`countdown 60s`);
+   waitUntilOnlineAvailable ();
 
    process .chdir (`${cwd}/../x3d-tidy`);
    systemSync (`npm run release`);
@@ -183,6 +183,25 @@ function other ()
    process .chdir (cwd);
 }
 
+function waitUntilOnlineAvailable ()
+{
+   const
+      cwd     = process .cwd (),
+      name    = require (`${cwd}/package.json`) .name,
+      version = sh (`npm pkg get version | sed 's/"//g'`) .trim ();
+
+   let online;
+
+   do
+   {
+      systemSync (`countdown 60s`);
+      systemSync (`npm cache clean --force`);
+
+      online = sh (`npm view ${name} version`) .trim ();
+   }
+   while (version !== online);
+}
+
 function release ()
 {
    if (sh (`git branch --show-current`) !== "development\n")
@@ -191,15 +210,12 @@ function release ()
       process .exit (1);
    }
 
-   console .log ("Waiting for confirmation ...");
-
    const version = sh (`npm pkg get version | sed 's/"//g'`) .trim ();
 
    systemSync (`npm run docs:table`);
    systemSync (`npm run docs:components`);
-   systemSync (`npm run docs:nodes`);
-   systemSync (`npm run docs:reference`);
-   systemSync (`npm run glTF:samples`);
+   systemSync (`npm run docs:nodes -- --download`);
+   systemSync (`npm run docs:reference -- --download`);
 
    // docs
 
@@ -211,6 +227,8 @@ function release ()
    }
 
    // confirm
+
+   console .log ("Waiting for confirmation ...");
 
    const result = systemSync (`zenity --question '--text=Do you really want to publish X_ITE X3D v${version} now?' --ok-label=Yes --cancel-label=No`);
 
@@ -264,7 +282,8 @@ function main ()
    systemSync (`git config --global https.postBuffer 1000000000`);
 
    bump ();
-   systemSync ("npm run dist");
+   systemSync ("npm run dist -- --release");
+   if (systemSync (`npm run test:release`)) process .exit (1);
    zip ();
 
    release ();

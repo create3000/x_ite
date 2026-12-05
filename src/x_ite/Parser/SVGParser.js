@@ -11,9 +11,10 @@ import Rotation4    from "../../standard/Math/Numbers/Rotation4.js";
 import Matrix3      from "../../standard/Math/Numbers/Matrix3.js";
 import Matrix4      from "../../standard/Math/Numbers/Matrix4.js";
 import Complex      from "../../standard/Math/Numbers/Complex.js";
-import Box2         from "../../standard/Math/Geometry/Box2.js"
+import Box2         from "../../standard/Math/Geometry/Box2.js";
 import Bezier       from "../../standard/Math/Algorithms/Bezier.js";
 import MatrixStack  from "../../standard/Math/Utility/MatrixStack.js";
+import $            from "../../lib/helper.js";
 
 /*
  *  Grammar
@@ -41,7 +42,7 @@ const Grammar = Expressions ({
    scale: /scale/y,
    skewX: /skewX/y,
    skewY: /skewY/y,
-   color: /#[\da-fA-F]+|[a-zA-Z]+\([^\)]*\)|[a-zA-Z]+/y,
+   color: /#[\da-fA-F]+|[a-zA-Z]+\([^)]*\)|[a-zA-Z]+/y,
    url: /url\("?(.*?)"?\)/y,
    path: /[mMlLhHvVqQtTcCsSaAzZ]/y,
 });
@@ -109,7 +110,7 @@ function SVGParser (scene)
 
    // Constants
 
-   const browser = scene .getBrowser ()
+   const browser = scene .getBrowser ();
 
    switch (browser .getBrowserOption ("PrimitiveQuality"))
    {
@@ -145,6 +146,24 @@ function SVGParser (scene)
    this .context .canvas .height = this .GRADIENT_SIZE;
 }
 
+Object .assign (SVGParser,
+{
+   getEncoding ()
+   {
+      return "XML";
+   },
+   isValid (input)
+   {
+      if (input instanceof XMLDocument)
+         return input .documentElement .nodeName === "svg";
+
+      if (input ?.nodeName === "svg")
+         return true;
+
+      return false;
+   },
+});
+
 Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototype),
    X3DOptimizer .prototype,
 {
@@ -153,10 +172,6 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
       ["INF", Infinity],
       ["INFINITY", Infinity],
    ]),
-   getEncoding ()
-   {
-      return "XML";
-   },
    setInput (xmlElement)
    {
       try
@@ -171,19 +186,6 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
          this .input = undefined;
       }
    },
-   isValid ()
-   {
-      if (!(this .input instanceof XMLDocument))
-         return false;
-
-      if ($(this .input) .children ("svg") .length)
-         return true;
-
-      if (this .input .nodeName === "svg")
-         return true;
-
-      return false;
-   },
    parseIntoScene (resolve, reject)
    {
       this .xmlElement (this .input)
@@ -196,11 +198,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
       {
          case "#document":
          {
-            const svg = $(xmlElement) .children ("svg");
-
-            for (const xmlElement of svg)
-               await this .svgElement (xmlElement);
-
+            await this .svgElement (xmlElement .documentElement);
             break;
          }
          case "svg":
@@ -220,7 +218,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
 
       scene .setEncoding ("SVG");
       scene .setProfile (browser .getProfile ("Interchange"));
-      scene .updateComponent (browser .getComponent ("Geometry2D", 2));
+      scene .updateComponent (browser .getComponent ("Geometry2D"));
 
       await browser .loadComponents (scene);
 
@@ -255,7 +253,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
          width          = this .lengthAttribute (xmlElement .getAttribute ("width"),  viewBox [2], "width"),
          height         = this .lengthAttribute (xmlElement .getAttribute ("height"), viewBox [3], "height");
 
-      if (true) // default
+      // if (true) // default
       {
          // preserveAspectRatio = "xMidYMid meet"
 
@@ -409,7 +407,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
 
       switchNode .whichChoice = 0;
 
-      scene .addExportedNode (scene .getUniqueExportName (`Switch${++ this .numSwitchNodes}`), node);
+      scene .addExportedNode (scene .getUniqueExportName (`Switch${++ this .numSwitchNodes}`), switchNode);
 
       // Get child elements.
 
@@ -733,9 +731,8 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
 
       this .popAll ();
    },
-   textElement (xmlElement)
+   textElement ()
    {
-
    },
    imageElement (xmlElement)
    {
@@ -900,6 +897,8 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
          {
             const geometryNode = scene .createNode ("IndexedTriangleSet");
 
+            this .idAttribute (xmlElement .getAttribute ("id"), "-Fill", geometryNode, { named: true });
+
             this .fillGeometries .set (xmlElement, geometryNode);
 
             shapeNode .geometry    = geometryNode;
@@ -926,6 +925,8 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
          else
          {
             const geometryNode = scene .createNode ("IndexedLineSet");
+
+            this .idAttribute (xmlElement .getAttribute ("id"), "-Stroke", geometryNode, { named: true });
 
             this .strokeGeometries .set (xmlElement, geometryNode);
 
@@ -1155,13 +1156,13 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
       // Use PNG because image can have alpha channel.
       return this .context .canvas .toDataURL ("image/png");
    },
-   patternUrl (xmlElement)
+   patternUrl ()
    {
       //console .debug ("pattern");
    },
-   idAttribute (attribute, node)
+   idAttribute (attribute, suffix, node, { named, exported })
    {
-      if (attribute === null)
+      if (!attribute)
          return;
 
       const
@@ -1171,12 +1172,15 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
       if (!name)
          return;
 
-      scene .addNamedNode (scene .getUniqueName (name), node);
-      scene .addExportedNode (scene .getUniqueExportName (name), node);
+      if (named)
+         scene .addNamedNode (scene .getUniqueName (name + suffix), node);
+
+      if (exported)
+         scene .addExportedNode (scene .getUniqueExportName (name), node);
    },
    viewBoxAttribute (attribute, defaultValue)
    {
-      if (attribute === null)
+      if (!attribute)
          return defaultValue;
 
       this .parseValue (attribute);
@@ -1220,7 +1224,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
    {
       // Returns length in pixel.
 
-      if (attribute === null)
+      if (!attribute)
          return defaultValue;
 
       this .parseValue (attribute);
@@ -1304,7 +1308,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
    },
    pointsAttribute (attribute, points)
    {
-      if (attribute === null)
+      if (!attribute)
          return false;
 
       this .parseValue (attribute);
@@ -1336,20 +1340,20 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
    },
    dAttribute (attribute, contours)
    {
-      if (attribute === null)
+      if (!attribute)
          return false;
 
       this .parseValue (attribute);
 
       let
-         points   = [ ],
-         previous = "",
-         command  = "",
-         relative = false,
-         ax       = 0,
-         ay       = 0,
-         px       = 0,
-         py       = 0;
+         points  = [ ],
+         command = "",
+         ax      = 0,
+         ay      = 0,
+         px      = 0,
+         py      = 0;
+
+      let previous, relative;
 
       while (true)
       {
@@ -1868,7 +1872,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
    {
       const matrix = new Matrix3 ();
 
-      if (attribute === null)
+      if (!attribute)
          return matrix;
 
       this .parseValue (attribute);
@@ -2110,7 +2114,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
       this .styles .push (style);
 
       for (const attribute of xmlElement .attributes)
-         this .parseStyle (attribute .name, attribute .value)
+         this .parseStyle (attribute .name, attribute .value);
 
       // Style attribute has higher precedence.
 
@@ -2120,7 +2124,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
    },
    styleAttribute (attribute)
    {
-      if (attribute === null)
+      if (!attribute)
          return;
 
       const values = attribute .split (";");
@@ -2502,7 +2506,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
 
       // Set name.
 
-      this .idAttribute (xmlElement .getAttribute ("id"), transformNode);
+      this .idAttribute (xmlElement .getAttribute ("id"), "", transformNode, { named: true, exported: true });
 
       // Add node to parent.
 
@@ -2683,7 +2687,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, X3DParser .prototy
 
       const vertices = coordinateNode .point;
 
-      function combineCallback (coords, data, weight)
+      function combineCallback (coords)
       {
          const index = vertices .length;
 
@@ -2724,6 +2728,6 @@ Object .defineProperty (SVGParser .prototype, "style",
    {
       return this .styles .at (-1);
    },
-})
+});
 
 export default SVGParser;

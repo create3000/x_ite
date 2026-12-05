@@ -38,6 +38,7 @@ The **TimeSensor** node belongs to the [Time](/x_ite/components/overview/#time) 
 | SFBool | [in, out] | [enabled](#fields-enabled) | TRUE |
 | SFTime | [in, out] | [cycleInterval](#fields-cycleInterval) | 1 |
 | SFBool | [in, out] | [loop](#fields-loop) | FALSE |
+| SFBool | [in, out] | [reverse](#fields-reverse) | FALSE |
 | SFTime | [in, out] | [startTime](#fields-startTime) | 0 |
 | SFTime | [in, out] | [resumeTime](#fields-resumeTime) | 0 |
 | SFTime | [in, out] | [pauseTime](#fields-pauseTime) | 0 |
@@ -45,8 +46,11 @@ The **TimeSensor** node belongs to the [Time](/x_ite/components/overview/#time) 
 | SFBool | [out] | [isPaused](#fields-isPaused) |  |
 | SFBool | [out] | [isActive](#fields-isActive) |  |
 | SFTime | [out] | [cycleTime](#fields-cycleTime) |  |
-| SFTime | [out] | [elapsedTime](#fields-elapsedTime) |  |
+| SFBool | [out] | [cycleComplete](#fields-cycleComplete) |  |
+| SFTime | [out] | [cycleCompleteTime](#fields-cycleCompleteTime) |  |
+| SFInt32 | [out] | [cycleCount](#fields-cycleCount) |  |
 | SFFloat | [out] | [fraction_changed](#fields-fraction_changed) |  |
+| SFTime | [out] | [elapsedTime](#fields-elapsedTime) |  |
 | SFTime | [out] | [time](#fields-time) |  |
 {: .fields }
 
@@ -91,6 +95,11 @@ Enables/disables node operation.
 {: #fields-loop }
 
 Repeat indefinitely when *loop*=true, repeat only once when *loop*=false.
+
+### SFBool [in, out] **reverse** FALSE
+{: #fields-reverse }
+
+Reverse *fraction_changed* events.
 
 ### SFTime [in, out] **startTime** 0 <small>(-∞,∞)</small>
 {: #fields-startTime }
@@ -174,6 +183,30 @@ When *stopTime* becomes \<= time now, isActive becomes false and **TimeSensor** 
 
 - It is an error to define this transient outputOnly field in an X3D file, instead only use it a source for ROUTE events.
 
+### SFBool [out] **cycleComplete**
+{: #fields-cycleComplete }
+
+*cycleComplete* sends a `true` value when a cycle is completed.
+
+### SFTime [out] **cycleCompleteTime** <small class="blue">experimental</small>
+{: #fields-cycleCompleteTime }
+
+*cycleCompleteTime* sends the current time at the end of each cycle (useful for synchronization with other time-based objects).
+
+### SFInt32 [out] **cycleCount** <small class="blue">experimental</small>
+{: #fields-cycleCount }
+
+*cycleCount* sends the number of completed cycles since **TimeSensor** activated/running.
+
+### SFFloat [out] **fraction_changed** <small class="blue">experimental</small>
+{: #fields-fraction_changed }
+
+*fraction_changed* continuously sends value in range [0,1] showing time progress in the current cycle.
+
+#### Warning
+
+- It is an error to define this transient outputOnly field in an X3D file, instead only use it a source for ROUTE events.
+
 ### SFTime [out] **elapsedTime**
 {: #fields-elapsedTime }
 
@@ -186,15 +219,6 @@ Current elapsed time since **TimeSensor** activated/running, cumulative in secon
 #### Warnings
 
 - Not supported in VRML97.
-- It is an error to define this transient outputOnly field in an X3D file, instead only use it a source for ROUTE events.
-
-### SFFloat [out] **fraction_changed**
-{: #fields-fraction_changed }
-
-*fraction_changed* continuously sends value in range [0,1] showing time progress in the current cycle.
-
-#### Warning
-
 - It is an error to define this transient outputOnly field in an X3D file, instead only use it a source for ROUTE events.
 
 ### SFTime [out] **time**
@@ -235,4 +259,4 @@ Time continuously sends the absolute *time* (value 0.0 matches 1 January 1970) i
 ## See Also
 
 - [X3D Specification of TimeSensor Node](https://www.web3d.org/documents/specifications/19775-1/V4.0/Part01/components/time.html#TimeSensor)
-- [X_ITE VRML Viewer](/x_ite/features/#vrml-viewer)
+- [X_ITE VRML Viewer](/x_ite/tutorials/vrml-viewer/)

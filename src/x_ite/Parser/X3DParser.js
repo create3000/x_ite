@@ -66,18 +66,27 @@ Object .assign (X3DParser .prototype,
    },
    convertColor (value, defaultColor = "white")
    {
-      this .body ??= $("body");
-      this .wrap ??= $("<div></div>") .hide ();
-      this .div  ??= $("<div></div>") .appendTo (this .wrap);
+      if (!this .body)
+      {
+         this .body = document .querySelector ("body");
+         this .wrap = document .createElement ("div");
+         this .div  = document .createElement ("div");
 
-      this .wrap .css ("color", defaultColor) .appendTo (this .body);
-      this .div  .css ("color", value);
+         this .wrap .style .display = "none";
+
+         this .wrap .append (this .div);
+      }
+
+      this .body .append (this .wrap);
+
+      this .wrap .style .color = defaultColor;
+      this .div  .style .color = value;
 
       const
-         rgb    = window .getComputedStyle (this .div [0]) .color,
+         rgb    = window .getComputedStyle (this .div) .color,
          values = rgb .replace (/^rgba?\(|\)$/g, "") .split (/[\s,]+/) .map (s => parseFloat (s));
 
-      this .wrap .detach ();
+      this .wrap .remove ();
 
       values [0] /= 255;
       values [1] /= 255;
@@ -87,6 +96,11 @@ Object .assign (X3DParser .prototype,
          values [3] = 1;
 
       return values;
+   },
+   checkColorName (color, name)
+   {
+      if (color .every (v => v === 1) && name .toLowerCase () !== "white" && /^[a-zA-Z]+$/ .test (name))
+         throw new Error ("Invalid color name.");
    },
    sanitizeName (name = "")
    {
@@ -179,7 +193,7 @@ Object .assign (X3DParser .prototype,
       if (!this .isInsideProtoDeclaration ())
          nodes .forEach (node => node .setup ());
 
-      nodes .length = 0;;
+      nodes .length = 0;
    },
    rotateAxes90 (array)
    {

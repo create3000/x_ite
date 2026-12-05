@@ -3,9 +3,9 @@ import X3DBaseNode                 from "../Base/X3DBaseNode.js";
 import X3DBoundedObject            from "../Components/Grouping/X3DBoundedObject.js";
 import { getUniqueName }           from "./NamedNodesHandling.js";
 import NamedNodesArray             from "./NamedNodesArray.js";
+import X3DImportedNodeInstance     from "../Components/Core/X3DImportedNodeInstance.js";
 import X3DImportedNode             from "./X3DImportedNode.js";
 import ImportedNodesArray          from "./ImportedNodesArray.js";
-import X3DImportedNodeProxy        from "../Components/Core/X3DImportedNodeProxy.js";
 import ExternProtoDeclarationArray from "../Prototype/ExternProtoDeclarationArray.js";
 import ProtoDeclarationArray       from "../Prototype/ProtoDeclarationArray.js";
 import X3DProtoDeclaration         from "../Prototype/X3DProtoDeclaration.js";
@@ -15,6 +15,7 @@ import X3DRoute                    from "../Routing/X3DRoute.js";
 import X3DCast                     from "../Base/X3DCast.js";
 import X3DConstants                from "../Base/X3DConstants.js";
 import SFNodeCache                 from "../Fields/SFNodeCache.js";
+import $                           from "../../lib/helper.js";
 
 const
    _outerNode     = Symbol (),
@@ -28,13 +29,13 @@ function X3DExecutionContext (executionContext, outerNode = null, browser = exec
 {
    X3DBaseNode .call (this, executionContext, browser);
 
-   this .addType (X3DConstants .X3DExecutionContext)
+   this .addType (X3DConstants .X3DExecutionContext);
 
    this .addChildObjects (X3DConstants .initializeOnly, "rootNodes",          new Fields .MFNode (),
                           X3DConstants .inputOutput,    "countPrimitives",    new Fields .SFBool (true),
                           X3DConstants .outputOnly,     "worldInfos",         new Fields .MFNode (),
                           X3DConstants .outputOnly,     "sceneGraph_changed", new Fields .SFTime (),
-                          X3DConstants .outputOnly,     "bbox_changed",       new Fields .SFTime ())
+                          X3DConstants .outputOnly,     "bbox_changed",       new Fields .SFTime ());
 
    this ._rootNodes .setPrivate (false);
    this ._rootNodes .collectCloneCount = () => 1;
@@ -224,10 +225,13 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (!node)
          throw new Error ("Couldn't add named node: node must be of type X3DNode.");
 
+      if (node instanceof X3DImportedNodeInstance)
+         throw new Error ("Couldn't add named node: node cannot be of type X3DImportedNodeInstance.");
+
       if (node .getExecutionContext () !== this)
          throw new Error ("Couldn't add named node: node does not belong to this execution context.");
 
-      if (name .length === 0)
+      if (!name)
          throw new Error ("Couldn't add named node: node name is empty.");
 
       if (this [_namedNodes] .has (name))
@@ -250,10 +254,13 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (!node)
          throw new Error ("Couldn't update named node: node must be of type X3DNode.");
 
+      if (node instanceof X3DImportedNodeInstance)
+         throw new Error ("Couldn't add named node: node cannot be of type X3DImportedNodeInstance.");
+
       if (node .getExecutionContext () !== this)
          throw new Error ("Couldn't update named node: node does not belong to this execution context.");
 
-      if (name .length === 0)
+      if (!name)
          throw new Error ("Couldn't update named node: node name is empty.");
 
       // Remove named node.
@@ -322,10 +329,10 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (inlineNode .getExecutionContext () !== this)
          throw new Error ("Couldn't update imported node: Inline node does not belong to this execution context.");
 
-      if (exportedName .length === 0)
+      if (!exportedName)
          throw new Error ("Couldn't update imported node: exported name is empty.");
 
-      if (importedName .length === 0)
+      if (!importedName)
          throw new Error ("Couldn't update imported node: imported name is empty.");
 
       // Update imported node.
@@ -335,8 +342,6 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       const importedNode = new X3DImportedNode (this, inlineNode, exportedName, importedName, description);
 
       this [_importedNodes] .add (importedName, importedNode);
-
-      importedNode .updateExportedNode ();
 
       this ._sceneGraph_changed = Date .now () / 1000;
    },
@@ -350,7 +355,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (this [_importedNodes] .get (newImportedName))
          throw new Error ("Couldn't rename imported node: new imported name does already exists.");
 
-      importedNode [Symbol .for ("X_ITE.X3DImportedNode.setImportName")] (newImportedName);
+      importedNode .setImportName (newImportedName);
 
       this [_importedNodes] .update (oldImportedName, newImportedName, importedNode);
 
@@ -365,9 +370,9 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (!importedNode)
          return;
 
-      importedNode .dispose ();
-
       this [_importedNodes] .remove (importedName);
+
+      importedNode .dispose ();
 
       this ._sceneGraph_changed = Date .now () / 1000;
    },
@@ -378,7 +383,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       const importedNode = this [_importedNodes] .get (importedName);
 
       if (importedNode)
-         return importedNode .exportedNode;
+         return importedNode .instance;
 
       throw new Error (`Imported node '${importedName}' not found.`);
    },
@@ -403,7 +408,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
          const importedNode = this [_importedNodes] .get (name);
 
          if (importedNode)
-            return importedNode;
+            return importedNode .instance;
 
          throw new Error (`Unknown named or imported node '${name}'.`);
       }
@@ -413,28 +418,19 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
     * @param {SFNode|X3DNode|X3DImportedNode} node
     * @returns either an X3DImportedNode if possible or X3DNode
     */
-   getLocalizedNode (node)
+   getNodeOrImportedNode (node)
    {
-      node = X3DCast (X3DConstants .X3DNode, node, false)
-         ?? (node instanceof X3DImportedNode ? node : null);
+      node = X3DCast (X3DConstants .X3DNode, node, false);
 
       if (!node)
          throw new Error ("Couldn't get localized node: node must be of type X3DNode.");
-
-      if (node .getExecutionContext () === this)
-      {
-         if (node instanceof X3DImportedNodeProxy)
-            return node .getImportedNode ();
-
-         return node;
-      }
 
       for (const importedNode of this [_importedNodes])
       {
          try
          {
-            if (importedNode .getSharedNode () === node)
-               return importedNode;
+            if (importedNode .getExportedNode () === node)
+               return importedNode .getInstance ();
          }
          catch
          { }
@@ -475,7 +471,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (this [_protos] .get (proto .getName ()) === proto)
          throw new Error (`Couldn't add proto declaration: proto '${proto .getName ()}' already added.`);
 
-      if (name .length === 0)
+      if (!name)
          throw new Error ("Couldn't add proto declaration: proto name is empty.");
 
       if (this [_externprotos] .has (name))
@@ -499,7 +495,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (proto .getExecutionContext () !== this)
          throw new Error ("Couldn't update proto declaration: proto does not belong to this execution context.");
 
-      if (name .length === 0)
+      if (!name)
          throw new Error ("Couldn't update proto declaration: proto name is empty.");
 
       if (this [_externprotos] .has (name))
@@ -556,7 +552,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (this [_externprotos] .get (externproto .getName ()) === externproto)
          throw new Error (`Couldn't add extern proto declaration: extern proto '${externproto .getName ()}' already added.`);
 
-      if (name .length === 0)
+      if (!name)
          throw new Error ("Couldn't add extern proto declaration: extern proto name is empty.");
 
       if (this [_protos] .has (name))
@@ -580,7 +576,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (externproto .getExecutionContext () !== this)
          throw new Error ("Couldn't update extern proto declaration: extern proto does not belong to this execution context.");
 
-      if (name .length === 0)
+      if (!name)
          throw new Error ("Couldn't update extern proto declaration: extern proto name is empty.");
 
       if (this [_protos] .has (name))
@@ -612,54 +608,40 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
    },
    addRoute (sourceNode, sourceField, destinationNode, destinationField)
    {
-      try
+      // Normalize arguments.
+
+      sourceNode       = X3DCast (X3DConstants .X3DNode, sourceNode, false);
+      sourceField      = String (sourceField);
+      destinationNode  = X3DCast (X3DConstants .X3DNode, destinationNode, false);
+      destinationField = String (destinationField);
+
+      // Check nodes.
+
+      if (!sourceNode)
+         throw new Error ("Bad ROUTE specification: source node must be of type X3DNode.");
+
+      if (!destinationNode)
+         throw new Error ("Bad ROUTE specification: destination node must be of type X3DNode.");
+
+      // Resolve imported source and destination node.
+
+      sourceNode      = this .getNodeOrImportedNode (sourceNode);
+      destinationNode = this .getNodeOrImportedNode (destinationNode);
+
+      // Add route.
+      const route = this .getRoute (sourceNode, sourceField, destinationNode, destinationField);
+
+      if (route)
       {
-         // Normalize arguments.
-
-         const
-            importedSourceNode      = sourceNode      instanceof X3DImportedNode ? sourceNode      : null,
-            importedDestinationNode = destinationNode instanceof X3DImportedNode ? destinationNode : null;
-
-         sourceNode       = X3DCast (X3DConstants .X3DNode, sourceNode, false) ?? importedSourceNode;
-         sourceField      = String (sourceField);
-         destinationNode  = X3DCast (X3DConstants .X3DNode, destinationNode, false) ?? importedDestinationNode;
-         destinationField = String (destinationField);
-
-         // Check nodes.
-
-         if (!sourceNode)
-            throw new Error ("source node must be of type X3DNode.");
-
-         if (!destinationNode)
-            throw new Error ("destination node must be of type X3DNode.");
-
-         // Resolve imported source and destination node.
-
-         sourceNode      = this .getLocalizedNode (sourceNode);
-         destinationNode = this .getLocalizedNode (destinationNode);
-
-         // Add route.
-
-         const
-            id    = X3DRoute .getRouteId (sourceNode, sourceField, destinationNode, destinationField),
-            route = this [_routes] .get (id);
-
-         if (route)
-         {
-            return route;
-         }
-         else
-         {
-            const route = new X3DRoute (this, sourceNode, sourceField, destinationNode, destinationField);
-
-            this [_routes] .add (id, route);
-
-            return route;
-         }
+         return route;
       }
-      catch (error)
+      else
       {
-         throw new Error (`Bad ROUTE specification: ${error .message}`);
+         const route = new X3DRoute (this, sourceNode, sourceField, destinationNode, destinationField);
+
+         this [_routes] .add (route .getId (), route);
+
+         return route;
       }
    },
    deleteRoute (route)
@@ -671,25 +653,21 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
       if (!(route instanceof X3DRoute))
          return;
 
-      if (this [_routes] .get (route .getRouteId ()) !== route)
+      if (!this .routes .has (route .getId ()))
          return;
 
-      this [_routes] .remove (route .getRouteId ());
+      this [_routes] .remove (route .getId ());
 
       route .dispose ();
    },
-   getRoute (sourceNode, sourceField, destinationNode, destinationField)
+   getRoute (sourceNode, sourceFieldName, destinationNode, destinationFieldName)
    {
       // Normalize arguments.
 
-      const
-         importedSourceNode      = sourceNode      instanceof X3DImportedNode ? sourceNode      : null,
-         importedDestinationNode = destinationNode instanceof X3DImportedNode ? destinationNode : null;
-
-      sourceNode       = X3DCast (X3DConstants .X3DNode, sourceNode, false) ?? importedSourceNode;
-      sourceField      = String (sourceField)
-      destinationNode  = X3DCast (X3DConstants .X3DNode, destinationNode, false) ?? importedDestinationNode;
-      destinationField = String (destinationField)
+      sourceNode           = X3DCast (X3DConstants .X3DNode, sourceNode, false);
+      sourceFieldName      = String (sourceFieldName);
+      destinationNode      = X3DCast (X3DConstants .X3DNode, destinationNode, false);
+      destinationFieldName = String (destinationFieldName);
 
       // Check nodes.
 
@@ -701,12 +679,69 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
 
       // Resolve imported source and destination node.
 
-      sourceNode      = this .getLocalizedNode (sourceNode);
-      destinationNode = this .getLocalizedNode (destinationNode);
+      sourceNode      = this .getNodeOrImportedNode (sourceNode);
+      destinationNode = this .getNodeOrImportedNode (destinationNode);
+
+      // Get fields if possible.
+
+      const sourceField = sourceNode instanceof X3DImportedNodeInstance
+         ? $.try (() => sourceNode .getField (sourceFieldName))
+         : sourceNode .getField (sourceFieldName);
+
+      const destinationField = destinationNode instanceof X3DImportedNodeInstance
+         ? $.try (() => destinationNode .getField (destinationFieldName))
+         : destinationNode .getField (destinationFieldName);
+
+      X3DRoute .checkFields (sourceField, destinationField);
 
       // Return route.
 
-      return this [_routes] .get (X3DRoute .getRouteId (sourceNode, sourceField, destinationNode, destinationField));
+      return this [_routes] .find (route =>
+      {
+         if (route .getSourceNode () !== sourceNode)
+            return false;
+
+         if (route .getDestinationNode () !== destinationNode)
+            return false;
+
+         if (sourceField)
+         {
+            if ($.try (() => sourceNode .getField (route .getSourceField ())) !== sourceField)
+               return false;
+         }
+         else
+         {
+            if (sourceNode instanceof X3DImportedNodeInstance)
+            {
+               if (route .getSourceField () !== sourceFieldName)
+                  return false;
+            }
+            else
+            {
+               return false;
+            }
+         }
+
+         if (destinationField)
+         {
+            if ($.try (() => destinationNode .getField (route .getDestinationField ())) !== destinationField)
+               return false;
+         }
+         else
+         {
+            if (destinationNode instanceof X3DImportedNodeInstance)
+            {
+               if (route .getDestinationField () !== destinationFieldName)
+                  return false;
+            }
+            else
+            {
+               return false;
+            }
+         }
+
+         return true;
+      });
    },
    getRoutes ()
    {
@@ -867,6 +902,7 @@ Object .assign (Object .setPrototypeOf (X3DExecutionContext .prototype, X3DBaseN
          this .deleteRoute (route);
 
       this [_outerNode] = null;
+
       this [_namedNodes]    .clear ();
       this [_importedNodes] .clear ();
       this [_protos]        .clear ();

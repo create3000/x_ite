@@ -21,7 +21,7 @@ function MultiTexture (executionContext)
 
    const browser = this .getBrowser ();
 
-   this .maxTextures  = browser .getMaxTextures ()
+   this .maxTextures  = browser .getMaxTextures ();
    this .color        = new Float32Array (4);
    this .modes        = [ ];
    this .alphaModes   = [ ];
@@ -52,41 +52,11 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
    },
    getCount ()
    {
-      return Math .min (this .maxTextures, this .textureNodes .length);
-   },
-   getMode (index)
-   {
-      if (index < this .modes .length)
-         return this .modes [index];
-
-      return ModeType .MODULATE;
-   },
-   getAlphaMode (index)
-   {
-      if (index < this .alphaModes .length)
-         return this .alphaModes [index];
-
-      return ModeType .MODULATE;
-   },
-   getSource (index)
-   {
-      if (index < this .sources .length)
-         return this .sources [index];
-
-      return SourceType .DEFAULT;
-   },
-   getFunction (index)
-   {
-      if (index < this .functions .length)
-         return this .functions [index];
-
-      return FunctionType .DEFAULT;
+      return Math .min (this .textureNodes .length, this .maxTextures);
    },
    set_color__ ()
    {
-      this .color [0] = this ._color .r;
-      this .color [1] = this ._color .g;
-      this .color [2] = this ._color .b;
+      this .color .set (this ._color .getValue ());
    },
    set_alpha__ ()
    {
@@ -95,26 +65,23 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
    set_mode__: (() =>
    {
       const modeTypes = new Map ([
-         ["REPLACE",                   ModeType .REPLACE],
-         ["MODULATE",                  ModeType .MODULATE],
-         ["MODULATE2X",                ModeType .MODULATE2X],
-         ["MODULATE4X",                ModeType .MODULATE4X],
-         ["ADD",                       ModeType .ADD],
-         ["ADDSIGNED",                 ModeType .ADDSIGNED],
-         ["ADDSIGNED2X",               ModeType .ADDSIGNED2X],
-         ["ADDSMOOTH",                 ModeType .ADDSMOOTH],
-         ["SUBTRACT",                  ModeType .SUBTRACT],
-         ["BLENDDIFFUSEALPHA",         ModeType .BLENDDIFFUSEALPHA],
-         ["BLENDTEXTUREALPHA",         ModeType .BLENDTEXTUREALPHA],
-         ["BLENDFACTORALPHA",          ModeType .BLENDFACTORALPHA],
-         ["BLENDCURRENTALPHA",         ModeType .BLENDCURRENTALPHA],
-         ["MODULATEALPHA_ADDCOLOR",    ModeType .MODULATEALPHA_ADDCOLOR],
-         ["MODULATEINVALPHA_ADDCOLOR", ModeType .MODULATEINVALPHA_ADDCOLOR],
-         ["MODULATEINVCOLOR_ADDALPHA", ModeType .MODULATEINVCOLOR_ADDALPHA],
-         ["DOTPRODUCT3",               ModeType .DOTPRODUCT3],
-         ["SELECTARG1",                ModeType .SELECTARG1],
-         ["SELECTARG2",                ModeType .SELECTARG2],
-         ["OFF",                       ModeType .OFF],
+         ... Object .entries (ModeType),
+         // Legacy
+         ["MODULATE2X",                ModeType .MODULATE_2X],
+         ["MODULATE4X",                ModeType .MODULATE_4X],
+         ["ADDSIGNED",                 ModeType .ADD_SIGNED],
+         ["ADDSIGNED2X",               ModeType .ADD_SIGNED_2X],
+         ["ADDSMOOTH",                 ModeType .ADD_SMOOTH],
+         ["BLENDDIFFUSEALPHA",         ModeType .BLEND_DIFFUSE_ALPHA],
+         ["BLENDTEXTUREALPHA",         ModeType .BLEND_TEXTURE_ALPHA],
+         ["BLENDFACTORALPHA",          ModeType .BLEND_FACTOR_ALPHA],
+         ["BLENDCURRENTALPHA",         ModeType .BLEND_CURRENT_ALPHA],
+         ["MODULATEALPHA_ADDCOLOR",    ModeType .MODULATE_ALPHA_ADD_COLOR],
+         ["MODULATEINVALPHA_ADDCOLOR", ModeType .MODULATE_INV_ALPHA_ADD_COLOR],
+         ["MODULATEINVCOLOR_ADDALPHA", ModeType .MODULATE_INV_COLOR_ADD_ALPHA],
+         ["DOTPRODUCT3",               ModeType .DOT_PRODUCT_3],
+         ["SELECTARG1",                ModeType .SELECT_ARG1],
+         ["SELECTARG2",                ModeType .SELECT_ARG2],
       ]);
 
       return function ()
@@ -126,78 +93,46 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
          {
             const mode = modes .split (",");
 
-            for (let m = 0, l = mode .length; m < l; ++ m)
-               mode [m] = mode [m] .trim ();
-
-            if (mode .length === 0)
-               mode .push ("MODULATE");
-
             if (mode .length < 2)
                mode .push (mode [0]);
 
-            // RGB
+            // RGB, Alpha
 
-            const modeType = modeTypes .get (mode [0]);
-
-            if (modeType !== undefined)
-               this .modes .push (modeType);
-            else
-               this .modes .push (ModeType .MODULATE);
-
-            // Alpha
-
-            const alphaModeType = modeTypes .get (mode [1]);
-
-            if (alphaModeType !== undefined)
-               this .alphaModes .push (alphaModeType);
-            else
-               this .alphaModes .push (ModeType .MODULATE);
+            this .modes      .push (modeTypes .get (mode [0] .trim ()) ?? ModeType .MODULATE);
+            this .alphaModes .push (modeTypes .get (mode [1] .trim ()) ?? ModeType .MODULATE);
          }
       };
    })(),
    set_source__: (() =>
    {
-      const sourceTypes = new Map ([
-         ["DIFFUSE",  SourceType .DIFFUSE],
-         ["SPECULAR", SourceType .SPECULAR],
-         ["FACTOR",   SourceType .FACTOR],
-      ]);
+      const sourceTypes = new Map (Object .entries (SourceType));
+
+      sourceTypes .delete ("DEFAULT");
 
       return function ()
       {
          this .sources .length = 0;
 
          for (const source of this ._source)
-         {
-            const sourceType = sourceTypes .get (source);
-
-            if (sourceType !== undefined)
-               this .sources .push (sourceType);
-            else
-               this .sources .push (SourceType .DEFAULT);
-         }
+            this .sources .push (sourceTypes .get (source) ?? SourceType .DEFAULT);
       };
    })(),
    set_function__: (() =>
    {
       const functionsTypes = new Map ([
-         ["COMPLEMENT",     FunctionType .COMPLEMENT],
-         ["ALPHAREPLICATE", FunctionType .ALPHAREPLICATE],
+         ... Object .entries (FunctionType),
+         // Legacy
+         ["ALPHAREPLICATE",  FunctionType .ALPHA_REPLICATE],
       ]);
+
+      functionsTypes .delete ("DEFAULT");
 
       return function ()
       {
          this .functions .length = 0;
 
          for (const func of this ._function)
-         {
-            const functionsType = functionsTypes .get (func);
-
-            if (functionsType !== undefined)
-               this .functions .push (functionsType);
-            else
-               this .functions .push (FunctionType .DEFAULT);
-         }
+            this .functions .push (functionsTypes .get (func) ?? FunctionType .DEFAULT);
       };
    })(),
    set_texture__ ()
@@ -225,7 +160,7 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
       const
          maxTextures  = this .maxTextures,
          textureNodes = this .textureNodes,
-         channels     = Math .min (maxTextures, textureNodes .length);
+         channels     = Math .min (textureNodes .length, maxTextures);
 
       for (let i = 0; i < channels; ++ i)
          textureNodes [i] .updateTextureBits (textureBits, i);
@@ -241,7 +176,7 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
    {
       const
          textureNodes = this .textureNodes,
-         channels     = Math .min (this .maxTextures, textureNodes .length);
+         channels     = Math .min (textureNodes .length, this .maxTextures);
 
       for (let i = 0; i < channels; ++ i)
          textureNodes [i] .getShaderOptions (options, i);
@@ -250,7 +185,7 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
    {
       const
          textureNodes = this .textureNodes,
-         channels     = Math .min (this .maxTextures, textureNodes .length);
+         channels     = Math .min (textureNodes .length, this .maxTextures);
 
       gl .uniform4fv (shaderObject .x3d_MultiTextureColor, this .color);
 
@@ -260,10 +195,10 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
 
          textureNodes [i] .setShaderUniforms (gl, shaderObject .x3d_Texture [i]);
 
-         gl .uniform1i  (uniforms .mode,      this .getMode (i));
-         gl .uniform1i  (uniforms .alphaMode, this .getAlphaMode (i));
-         gl .uniform1i  (uniforms .source,    this .getSource (i));
-         gl .uniform1i  (uniforms .function,  this .getFunction (i));
+         gl .uniform1i  (uniforms .mode,      this .modes [i] ?? ModeType .MODULATE);
+         gl .uniform1i  (uniforms .alphaMode, this .alphaModes [i] ?? ModeType .MODULATE);
+         gl .uniform1i  (uniforms .source,    this .sources [i] ?? SourceType .DEFAULT);
+         gl .uniform1i  (uniforms .function,  this .functions [i] ?? FunctionType .DEFAULT);
       }
    },
 });

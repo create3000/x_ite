@@ -3,6 +3,7 @@ import X3DConstants           from "../../Base/X3DConstants.js";
 import MultiSampleFramebuffer from "../../Rendering/MultiSampleFramebuffer.js";
 import { maxClipPlanes }      from "./RenderingConfiguration.js";
 import Lock                   from "../../../standard/Utility/Lock.js";
+import $                      from "../../../lib/helper.js";
 
 const
    _session             = Symbol (),
@@ -10,6 +11,7 @@ const
    _defaultFramebuffer  = Symbol (),
    _textureBuffers      = Symbol (),
    _resizer             = Symbol (),
+   _traverse            = Symbol .for ("X_ITE.X3DBrowserContext.traverse"),
    _localObjects        = Symbol (),
    _fullscreenArray     = Symbol (),
    _fullscreenBuffer    = Symbol (),
@@ -52,38 +54,29 @@ Object .assign (X3DRenderingContext .prototype,
 
       // Observe resize and parent changes of <canvas> and configure viewport.
 
-      $(window) .on (`orientationchange.X3DRenderingContext-${this .getInstanceId ()}`, () => this .reshape ());
+      $.on (this, window, "orientationchange", () => this .reshape ());
 
-      this [_resizer] = new ResizeObserver (() =>
-      {
-         this .reshape ();
+      this [_resizer] = new ResizeObserver (() => this .reshape ());
 
-         // Unfortunately jest environment doesn't like a traverse here.
-         // TODO: figure out why.
-         if (typeof jest !== "undefined")
-            return;
-
-         this [Symbol .for ("X_ITE.X3DBrowserContext.traverse")] (performance .now ());
-      });
-
-      this [_resizer] .observe (this .getSurface () [0]);
+      this [_resizer] .observe (this .getSurface ());
 
       this .reshape ();
 
       // Observe fullscreen changes of <x3d-canvas>.
 
-      $(document) .on ([
+      const fullscreenchange = [
          "fullscreenchange",
          "webkitfullscreenchange",
          "mozfullscreenchange",
          "MSFullscreenChange",
-      ]
-      .map (event => `${event}.X3DRenderingContext-${this .getInstanceId ()}`)
-      .join (" "), () => this .onfullscreen ());
+      ];
+
+      for (const event of fullscreenchange)
+         $.on (this, document, event, () => this .onfullscreen ());
 
       // Check for WebXR support.
 
-      navigator .xr ?.addEventListener ("devicechange", () => this .xrUpdateButton ());
+      $.on (this, navigator .xr, "devicechange", () => this .xrUpdateButton ());
 
       this .xrUpdateButton ();
    },
@@ -91,7 +84,7 @@ Object .assign (X3DRenderingContext .prototype,
    {
       const gl = this .getContext ();
 
-      if (!navigator .userAgent .match (/Firefox/))
+      if (!/Firefox/ .test (navigator .userAgent))
       {
          const dbgRenderInfo = gl .getExtension ("WEBGL_debug_renderer_info");
 
@@ -105,7 +98,7 @@ Object .assign (X3DRenderingContext .prototype,
    {
       const gl = this .getContext ();
 
-      if (!navigator .userAgent .match (/Firefox/))
+      if (!/Firefox/ .test (navigator .userAgent))
       {
          const dbgRenderInfo = gl .getExtension ("WEBGL_debug_renderer_info");
 
@@ -145,6 +138,12 @@ Object .assign (X3DRenderingContext .prototype,
               gl .getParameter (gl .BLUE_BITS) +
               gl .getParameter (gl .GREEN_BITS) +
               gl .getParameter (gl .ALPHA_BITS));
+   },
+   getMaxRenderbufferSize ()
+   {
+      const gl = this .getContext ();
+
+      return gl .getParameter (gl .MAX_RENDERBUFFER_SIZE);
    },
    getViewport ()
    {
@@ -209,17 +208,18 @@ Object .assign (X3DRenderingContext .prototype,
    },
    getDepthShader (normal, numClipPlanes, shapeNode, hAnimNode)
    {
-      const geometryContext = shapeNode .getGeometryContext ();
+      const { geometryType, targetsNode } = shapeNode .getGeometryContext ();
 
       let key = "";
 
       key += normal ? 1 : 0;
       key += numClipPlanes; // Could be more than 9.
+      key += targetsNode ?.getKey () ?? "[]";
       key += hAnimNode ?.getHAnimKey () ?? "[]";
       key += shapeNode .getShapeKey ();
-      key += geometryContext .geometryType;
+      key += geometryType;
 
-      if (geometryContext .geometryType >= 2)
+      if (geometryType >= 2)
       {
          key += "0.0.0";
       }
@@ -227,7 +227,7 @@ Object .assign (X3DRenderingContext .prototype,
       {
          const appearanceNode  = shapeNode .getAppearance ();
 
-         key += appearanceNode .getStyleProperties (geometryContext .geometryType) ? 1 : 0;
+         key += appearanceNode .getStyleProperties (geometryType) ? 1 : 0;
          key += ".";
          key += appearanceNode .getTextureBits () .toString (16); // Textures for point and line.
          key += ".";
@@ -276,6 +276,7 @@ Object .assign (X3DRenderingContext .prototype,
       if (appearanceNode .getStyleProperties (geometryContext .geometryType))
          options .push ("X3D_STYLE_PROPERTIES");
 
+      geometryContext .targetsNode ?.getShaderOptions (options);
       hAnimNode ?.getShaderOptions (options);
 
       const shaderNode = shapeNode .createDepthShader ?.(options) ?? this .createShader ({
@@ -308,9 +309,13 @@ Object .assign (X3DRenderingContext .prototype,
             this ._viewport .removeFieldCallback (key);
 
             resolve ();
-         }
+         };
 
-         this .getElement () .css ({ "width": `${width}px`, "height": `${height}px` });
+         Object .assign (this .getElement () .style,
+         {
+            width: `${width}px`,
+            height: `${height}px`,
+         });
 
          this ._viewport .addFieldCallback (key, test);
 
@@ -324,26 +329,26 @@ Object .assign (X3DRenderingContext .prototype,
 
       const
          canvas = this .getCanvas (),
-         parent = canvas .parent (),
-         [width, height, contentScale] = this .limitFramebufferSize (parent .width (), parent .height ());
+         parent = canvas .parentElement,
+         [width, height, contentScale] = this .limitFramebufferSize (parent ?.offsetWidth, parent ?.offsetHeight);
 
-      this .getRenderingProperties () ._ContentScale = parent .width () ? width / parent .width () : contentScale;
+      this .getRenderingProperties () ._ContentScale = parent ?.offsetWidth ? width / parent ?.offsetWidth : contentScale;
 
       // this .println (this .getRenderingProperty ("ContentScale"), devicePixelRatio)
 
-      canvas
-         .prop ("width",  width)
-         .prop ("height", height);
+      canvas .width  = width;
+      canvas .height = height;
 
       this .reshapeFramebuffer (0, 0, 0, width, height);
+
+      if (this .getWorld ())
+         this [_traverse] (-1);
 
       this .addBrowserEvent ();
    },
    limitFramebufferSize (width, height)
    {
-      const
-         gl              = this .getContext (),
-         maxViewportDims = gl .getParameter (gl .MAX_VIEWPORT_DIMS);
+      const maxRenderbufferSize = this .getRenderingProperty ("MaxRenderbufferSize");
 
       let contentScale = this .getBrowserOption ("ContentScale");
 
@@ -353,17 +358,17 @@ Object .assign (X3DRenderingContext .prototype,
       width  *= contentScale,
       height *= contentScale;
 
-      if (width > maxViewportDims [0] || height > maxViewportDims [1])
+      if (width > maxRenderbufferSize || height > maxRenderbufferSize)
       {
          if (width > height)
          {
-            height = maxViewportDims [1] * height / width;
-            width  = maxViewportDims [0];
+            height = maxRenderbufferSize * height / width;
+            width  = maxRenderbufferSize;
          }
          else
          {
-            width  = maxViewportDims [0] * width / height;
-            height = maxViewportDims [1];
+            width  = maxRenderbufferSize * width / height;
+            height = maxRenderbufferSize;
          }
       }
 
@@ -426,10 +431,10 @@ Object .assign (X3DRenderingContext .prototype,
    {
       const element = this .getElement ();
 
-      if (document .fullscreenElement === element [0])
-         element .addClass ("x_ite-fullscreen");
+      if (document .fullscreenElement === element)
+         element .classList .add ("x_ite-fullscreen");
       else
-         element .removeClass ("x_ite-fullscreen");
+         element .classList .remove ("x_ite-fullscreen");
    },
    async xrCheckSupport ()
    {
@@ -451,10 +456,16 @@ Object .assign (X3DRenderingContext .prototype,
    {
       return Lock .acquire (this [_buttonLock], async () =>
       {
-         this .getSurface () .find (".x_ite-private-xr-button") .remove ();
 
          if (!await this .xrCheckSupport ())
+         {
+            const button = this .getSurface () .querySelector (".x_ite-private-xr-button");
+
+            if (button)
+               button .classList .add ("x_ite-private-hidden");
+
             return;
+         }
 
          await this .loadComponents (this .getComponent ("WebXR"), this .getComponent ("Geometry2D"));
 
@@ -481,8 +492,9 @@ Object .assign (X3DRenderingContext .prototype,
 
       this [_resizer] .disconnect ();
 
-      $(window)   .off (`.X3DRenderingContext-${this .getInstanceId ()}`);
-      $(document) .off (`.X3DRenderingContext-${this .getInstanceId ()}`);
+      $.off (this, window);
+      $.off (this, document);
+      $.off (this, navigator .xr);
    },
 });
 

@@ -149,6 +149,7 @@ getMaterialColor (const in vec3 vertex, const in vec3 N, const in vec3 ambientCo
       if (dL <= light .radius || light .radius < 0.0)
       {
          bool di = light .type == x3d_DirectionalLight;
+         bool si = light .type == x3d_SpotLight;
          vec3 d  = light .direction;
          vec3 c  = light .attenuation;
          vec3 L  = di ? -d : normalize (vL);      // Normalized vector from point on geometry to light source i position.
@@ -156,11 +157,11 @@ getMaterialColor (const in vec3 vertex, const in vec3 N, const in vec3 ambientCo
 
          float lightAngle     = max (dot (N, L), 0.0);      // Angle between normal and light ray.
          vec3  diffuseTerm    = diffuseColor * lightAngle;
-         float specularFactor = shininess > 0.0 ? pow (max (dot (N, H), 0.0), shininess * 128.0) : 1.0;
+         float specularFactor = pow (max (dot (N, H), 0.0), shininess * 128.0);
          vec3  specularTerm   = specularColor * specularFactor;
 
          float attenuationFactor     = di ? 1.0 : getAttenuation (c, dL);
-         float spotFactor            = light .type == x3d_SpotLight ? getSpotFactor (L, d, light .cutOffAngle, light .beamWidth) : 1.0;
+         float spotFactor            = si ? getSpotFactor (L, d, light .cutOffAngle, light .beamWidth) : 1.0;
          float attenuationSpotFactor = attenuationFactor * spotFactor;
          vec3  ambientTerm           = light .ambientIntensity * ambientColor;
          vec3  diffuseSpecularTerm   = light .intensity * (diffuseTerm + specularTerm);

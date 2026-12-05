@@ -1,7 +1,6 @@
 import PrimitiveQuality from "../Core/PrimitiveQuality.js";
 import X3DTextGeometry  from "./X3DTextGeometry.js";
 import Vector3          from "../../../standard/Math/Numbers/Vector3.js";
-import Matrix4          from "../../../standard/Math/Numbers/Matrix4.js";
 import Bezier           from "../../../standard/Math/Algorithms/Bezier.js";
 import libtess          from "../../../lib/libtess.js";
 
@@ -16,10 +15,6 @@ function PolygonText (text, fontStyle)
 
 Object .assign (Object .setPrototypeOf (PolygonText .prototype, X3DTextGeometry .prototype),
 {
-   getMatrix ()
-   {
-      return Matrix4 .IDENTITY;
-   },
    getTextureNode ()
    {
       return null;
@@ -173,8 +168,14 @@ Object .assign (Object .setPrototypeOf (PolygonText .prototype, X3DTextGeometry 
 
          if (vertices .length)
          {
-            min .assign (vertices [0]) .min (... vertices);
-            max .assign (vertices [0]) .max (... vertices);
+            min .assign (vertices [0]);
+            max .assign (vertices [0]);
+
+            for (const vertex of vertices)
+            {
+               min .min (vertex);
+               max .max (vertex);
+            }
          }
          else
          {
@@ -275,7 +276,7 @@ Object .assign (Object .setPrototypeOf (PolygonText .prototype, X3DTextGeometry 
          triangles .push (point);
       }
 
-      function combineCallback (coords, data, weight)
+      function combineCallback (coords /* , data, weight */)
       {
          return new Vector3 (... coords);
       }

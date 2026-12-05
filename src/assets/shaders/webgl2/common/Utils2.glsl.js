@@ -11,6 +11,19 @@ texelFetch (const in sampler2D _sampler, const in int index, const in int lod)
 }
 #endif
 
+#if defined (X3D_MORPH_TARGETS)
+vec4
+texelFetch (const in sampler2DArray _sampler, const in int index, const in int z, const in int lod)
+{
+   int   x = textureSize (_sampler, lod) .x;
+   ivec3 p = ivec3 (index % x, index / x, z);
+   vec4  t = texelFetch (_sampler, p, lod);
+
+   return t;
+}
+#endif
+
+// Skin2 is only loaded if HAnim component is available.
 #if !defined (X3D_SKINNING)
    #define getSkinVertex(vertex,normal,tangent) (vertex)
    #define getSkinNormal(normal) (normal)

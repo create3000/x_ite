@@ -64,7 +64,7 @@ Scripts and Prototypes
 - [Introducing Script Use](/x_ite/tutorials/introducing-script-use/)
 - [Writing Program Scripts with ECMAScript](/x_ite/tutorials/writing-program-scripts-with-ecmascript/)
 - [Creating New Node Types](/x_ite/tutorials/creating-new-node-types/)
-- [Providing Information About Your wWorld](/x_ite/tutorials/providing-information-about-your-world/)
+- [Providing Information About Your World](/x_ite/tutorials/providing-information-about-your-world/)
 
 Some words about optimizing a scene
 
@@ -72,6 +72,10 @@ Some words about optimizing a scene
   - To optimize a scene is an important task when creating an X3D scene. There are several ways to improve performance.
 - [Increasing Rendering Speed](/x_ite/tutorials/increasing-rendering-speed/)
   - Using WebGL and JavaScript needs to look at speed all the time. Learn ways to increase rendering speed.
+
+The history of X3D
+
+- [VRML Viewer](/x_ite/tutorials/vrml-viewer/)
 
 ### See Also
 

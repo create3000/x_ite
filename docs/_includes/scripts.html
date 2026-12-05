@@ -1,9 +1,32 @@
-<script defer
-   src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.slim.min.js"
-   integrity="sha384-tcspKDb5tWvyRCOWzevlAeQgHeEzYdUHJpcgnIhcP9w4CnfD7DLAcS+k9QzLbRJO"
-   crossorigin="anonymous"></script>
+<script type="module">
+document .querySelector ("a[href='/x_ite/components/']")
+   .setAttribute ("href", "/x_ite/components/overview/");
+document .querySelector ("a[href='/x_ite/reference/']")
+   .setAttribute ("href", "/x_ite/reference/ecmascript-object-and-function-definitions/");
+document .querySelector ("a[href='/x_ite/tutorials/']")
+   .setAttribute ("href", "/x_ite/tutorials/overview/");
+document .querySelector ("a[href='/x_ite/laboratory/']")
+   .setAttribute ("href", "/x_ite/laboratory/overview/");
+document .querySelector ("a[href='/x_ite/editor/']")
+   .setAttribute ("href", "/sunrize/");
+document .querySelector ("a[href='/x_ite/community/']")
+   .setAttribute ("href", "https://github.com/create3000/x_ite/discussions");
+</script>
 
-<script defer src="/x_ite/assets/js/links.js"></script>
+{% if page.reference %}
+<script type="module">
+const hierarchy = document .querySelector ("#hierarchy + div .rouge-code pre");
+
+hierarchy .innerHTML = hierarchy .textContent .replace (/(\w+)/sg, (match, p1) =>
+{
+   const a = document .querySelector (`h2[id*="${p1 .toLowerCase ()}"]`);
+
+   return `<a href="#${a .getAttribute ("id")}">${p1}</a>`;
+});
+
+hierarchy .parentElement .classList .remove ("rouge-code");
+</script>
+{% endif %}
 
 {% if content contains '<x3d-canvas' or content contains '<x3d-script-area' or page.x_ite %}
 {% if jekyll.environment == "production" %}
@@ -14,10 +37,41 @@
 {% else %}
 <script defer src="https://weiputer/x_ite/dist/x_ite.min.js"></script>
 {% endif %}
+<script type="module">
+function changeColorScheme ()
+{
+   const html = document .querySelector ("html");
+
+   const darkMode = (window .matchMedia ?.("(prefers-color-scheme: dark)") .matches
+      || html .getAttribute ("data-bs-theme") === "dark") && (html .getAttribute ("data-bs-theme") !== "light");
+
+   for (const canvas of document .querySelectorAll ("x3d-canvas"))
+      canvas .setAttribute ("theme", darkMode ? "dark" : "light");
+}
+
+const observer = new MutationObserver (changeColorScheme);
+
+observer .observe (document .querySelector ("html"),
+{
+   attributes: true,
+   attributeFilter: ["data-bs-theme"],
+   attributeOldValue: false,
+});
+
+changeColorScheme ();
+
+for (const { browser } of document .querySelectorAll ("x3d-canvas"))
+{
+   browser .addBrowserCallback ("check", X3D .X3DConstants .CONNECTION_ERROR, () =>
+   {
+      window .location .reload ();
+   });
+}
+</script>
 {% endif %}
 
 {% if content contains '<x3d-script-area' or page.monaco %}
-<script defer src="https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/loader.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/monaco-editor@0.58.0/min/vs/loader.js"></script>
 {% endif %}
 
 {% if content contains '<x3d-script-area' %}
@@ -27,3 +81,12 @@
 <script defer src="https://weiputer/x3d-script-area/src/x3d-script-area.js"></script>
 {% endif %}
 {% endif %}
+
+{% if page.jquery %}
+<script defer
+   src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.slim.min.js"
+   integrity="sha384-tcspKDb5tWvyRCOWzevlAeQgHeEzYdUHJpcgnIhcP9w4CnfD7DLAcS+k9QzLbRJO"
+   crossorigin="anonymous"></script>
+{% endif %}
+
+<link rel="stylesheet" href="/x_ite/assets/css/styles.css" crossorigin="anonymous">

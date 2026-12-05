@@ -124,7 +124,7 @@ Location and filename of image. Multiple locations are more reliable, and includ
 ### SFBool [ ] **colorSpaceConversion** TRUE
 {: #fields-colorSpaceConversion }
 
-Field *colorSpaceConversion*.
+If true, the texture is converted to the color space of the display.
 
 ### SFInt32 [out] **width**
 {: #fields-width }
@@ -168,7 +168,7 @@ Any image file format supported by the web browser, but at least:
 | JPEG     | .jpeg, .jpg     | image/jpeg | lossy           |
 | GIF      | .gif            | image/gif  | lossy           |
 | SVG      | .svg            | image/svg  | vector graphics |
-| KTX2     | .ktx2, .ktx2.gz | image/ktx2 | TEXTURE_2D      |
+| KTX2     | .ktx2           | image/ktx2 | TEXTURE_2D      |
 
 ## Advice
 
@@ -210,4 +210,4 @@ Any image file format supported by the web browser, but at least:
 ## See Also
 
 - [X3D Specification of ImageTexture Node](https://www.web3d.org/documents/specifications/19775-1/V4.0/Part01/components/texturing.html#ImageTexture)
-- [X_ITE VRML Viewer](/x_ite/features/#vrml-viewer)
+- [X_ITE VRML Viewer](/x_ite/tutorials/vrml-viewer/)

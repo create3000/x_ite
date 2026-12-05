@@ -14,6 +14,7 @@ import Vector3             from "../../../standard/Math/Numbers/Vector3.js";
 import Features            from "../../Features.js";
 import Legacy              from "../Legacy.js";
 import _                   from "../../../locale/gettext.js";
+import DEVELOPMENT         from "../../DEVELOPMENT.js";
 
 import "./Fonts.js";
 
@@ -48,73 +49,89 @@ function X3DCoreContext (element)
                           X3DConstants .outputOnly, "commandKey", new Fields .SFBool (),
                           X3DConstants .outputOnly, "altGrKey",   new Fields .SFBool ());
 
-   // Get canvas & context.
+   // Create html, canvas & context.
 
-   const
-      browser      = $("<div></div>", { class: "x_ite-private-browser", part: "browser", tabindex: 0 }),
-      surface      = $("<div></div>", { class: "x_ite-private-surface", part: "surface" }),
-      splashScreen = $("<div></div>", { class: "x_ite-private-splash-screen x_ite-private-hidden" }),
-      spinner      = $("<div></div>", { class: "x_ite-private-spinner" }),
-      progress     = $("<div></div>", { class: "x_ite-private-progress" }),
-      buttons      = $("<div></div>", { class: "x_ite-private-buttons", part: "buttons" });
+   const html = /* html */ `
+<div class="x_ite-private-browser" part="browser" tabindex="0">
+   <div class="x_ite-private-surface" part="surface">
+      <canvas class="x_ite-private-canvas" part="canvas"></canvas>
+      <div class="x_ite-private-buttons x_ite-private-fade" part="buttons"></div>
+   </div>
+   <div class="x_ite-private-splash-screen x_ite-private-fade x_ite-private-hidden">
+      <div class="x_ite-private-spinner"></div>
+      <div class="x_ite-private-progress">
+         <div class="x_ite-private-x_ite">
+            ${this .getName ()}<b>X3D</b>
+         </div>
+         <div class="x_ite-private-progressbar">
+            <div></div>
+         </div>
+         <div class="x_ite-private-spinner-text"></div>
+      </div>
+   </div>
+</div>`;
 
-   surface      .appendTo (browser);
-   splashScreen .appendTo (browser);
-   spinner      .appendTo (splashScreen);
-   progress     .appendTo (splashScreen);
-   buttons      .appendTo (surface);
-
-   if (element .prop ("nodeName") .toLowerCase () === "x3d-canvas")
+   if (element .shadowRoot)
    {
-      const shadow = $(element [0] .attachShadow ({ mode: "open", delegatesFocus: true }));
+      this [_shadow] = element .shadowRoot;
 
-      const stylesheet = new Promise (resolve =>
+      this [_shadow] .innerHTML = html;
+
+      const stylesheet = new Promise ((resolve, reject) =>
       {
-         $("<link/>",
-         {
-            on: { load: resolve },
-            integrity: "integrity-x_ite-css",
-            crossorigin: "anonymous",
-            rel: "stylesheet",
-            href: new URL ("x_ite.css", URLs .getScriptURL ()),
-         })
-         .appendTo (shadow);
+         const link = document .createElement ("link");
+
+         if (!DEVELOPMENT)
+            link .integrity = "integrity:x_ite.css";
+
+         link .rel         = "stylesheet";
+         link .crossOrigin = "anonymous";
+         link .onload      = resolve;
+         link .onerror     = reject;
+         link .href        = new URL ("x_ite.css", URLs .getScriptURL ());
+
+         this [_shadow] .prepend (link);
       });
 
-      this [_shadow] = shadow .append (browser .hide ());
+      const browser = this [_shadow] .querySelector (".x_ite-private-browser");
 
-      stylesheet .then (() => browser .show ());
+      // Must use display, because Firefox doesn't like visibility.
+      browser .style .display = "none";
+
+      stylesheet .then (() => browser .style .display = "");
    }
    else
    {
-      this [_shadow] = element .prepend (browser);
+      // Legacy
+
+      element .insertAdjacentHTML ("afterbegin", html);
+
+      this [_shadow] = element;
    }
 
-   $("<div></div>", { class: "x_ite-private-x_ite" }) .html (`${this .getName ()}<b>X3D</b>`) .appendTo (progress);
-   $("<div></div>", { class: "x_ite-private-progressbar" })  .appendTo (progress) .append ($("<div></div>"));
-   $("<div></div>", { class: "x_ite-private-spinner-text" }) .appendTo (progress);
-
    this [_instanceId]   = ++ instanceId;
-   this [_localStorage] = new DataStorage (localStorage, `X_ITE.X3DBrowser(${this [_instanceId]}).`);
    this [_element]      = element;
-   this [_surface]      = surface;
-   this [_canvas]       = $("<canvas></canvas>", { part: "canvas", class: "x_ite-private-canvas" }) .prependTo (surface);
-   this [_context]      = Context .create (this [_canvas] [0], element .attr ("preserveDrawingBuffer") === "true");
-   this [_splashScreen] = splashScreen;
+   this [_surface]      = this [_shadow] .querySelector (".x_ite-private-surface");
+   this [_splashScreen] = this [_shadow] .querySelector (".x_ite-private-splash-screen");
+   this [_canvas]       = this [_shadow] .querySelector ("canvas");
+   this [_context]      = Context .create (this [_canvas], element .getAttribute ("preserveDrawingBuffer") === "true");
+   this [_localStorage] = new DataStorage (localStorage, `X_ITE.X3DBrowser(${this [_instanceId]}).`);
 
-   this [_renderingProperties] = new RenderingProperties (this .getPrivateScene ());
-   this [_browserOptions]      = new BrowserOptions      (this .getPrivateScene ());
-   this [_browserProperties]   = new BrowserProperties   (this .getPrivateScene ());
-   this [_browserTimings]      = new BrowserTimings      (this .getPrivateScene ());
-   this [_notification]        = new Notification        (this .getPrivateScene ());
-   this [_contextMenu]         = new ContextMenu         (this .getPrivateScene ());
+   const privateScene = this .getPrivateScene ();
+
+   this [_renderingProperties] = new RenderingProperties (privateScene);
+   this [_browserOptions]      = new BrowserOptions      (privateScene);
+   this [_browserProperties]   = new BrowserProperties   (privateScene);
+   this [_browserTimings]      = new BrowserTimings      (privateScene);
+   this [_notification]        = new Notification        (privateScene);
+   this [_contextMenu]         = new ContextMenu         (privateScene);
 }
 
 Object .assign (X3DCoreContext .prototype,
 {
    initialize ()
    {
-      const element = this .getElement ();
+      const element = this [_element];
 
       // Setup browser nodes.
 
@@ -127,7 +144,7 @@ Object .assign (X3DCoreContext .prototype,
 
       // Define properties of X3DCanvasElement.
 
-      Object .defineProperties (element [0],
+      Object .defineProperties (element,
       {
          browser:
          {
@@ -140,11 +157,11 @@ Object .assign (X3DCoreContext .prototype,
             {
                get: () =>
                {
-                  return element .attr ("src");
+                  return element .getAttribute ("src");
                },
                set: (value) =>
                {
-                  element .attr ("src", value);
+                  element .setAttribute ("src", value);
                },
                enumerable: true,
             },
@@ -152,11 +169,11 @@ Object .assign (X3DCoreContext .prototype,
             {
                get: () =>
                {
-                  return this .parseUrlAttribute (element .attr ("url"));
+                  return this .parseUrlAttribute (element .getAttribute ("url"));
                },
                set: (value) =>
                {
-                  element .attr ("url", [... value] .map (src => `"${src}"`) .join (", "));
+                  element .setAttribute ("url", [... value] .map (src => `"${src}"`) .join (", "));
                },
                enumerable: true,
             },
@@ -165,16 +182,15 @@ Object .assign (X3DCoreContext .prototype,
 
       // Configure browser event handlers.
 
-      element
-         .on ("keydown.X3DCoreContext", this [_keydown] .bind (this))
-         .on ("keyup.X3DCoreContext",   this [_keyup]   .bind (this));
+      element .addEventListener ("keydown", this [_keydown] .bind (this));
+      element .addEventListener ("keyup",   this [_keyup]   .bind (this));
 
       // Workaround for a bug in Chrome (v135) where attributeChangedCallback is not
       // initially called for attributes set in XHTML.
 
       (() =>
       {
-         if (element .prop ("nodeName") .toUpperCase () !== "X3D-CANVAS")
+         if (element .nodeName .toUpperCase () !== "X3D-CANVAS")
             return;
 
          if (document .contentType !== "application/xhtml+xml")
@@ -185,7 +201,7 @@ Object .assign (X3DCoreContext .prototype,
 
          setTimeout (() =>
          {
-            for (const { name, value } of element [0] .attributes)
+            for (const { name, value } of element .attributes)
                this .attributeChangedCallback (name, undefined, value);
          });
       })();
@@ -294,7 +310,7 @@ Object .assign (X3DCoreContext .prototype,
          }
          case "colorspace":
          {
-            this .setBrowserOption ("ColorSpace", newValue);
+            this .setBrowserOption ("ColorSpace", newValue || "LINEAR_WHEN_PHYSICAL_MATERIAL");
             break;
          }
          case "contentscale":
@@ -314,7 +330,7 @@ Object .assign (X3DCoreContext .prototype,
          }
          case "displaycolorspace":
          {
-            this .setBrowserOption ("DisplayColorSpace", newValue);
+            this .setBrowserOption ("DisplayColorSpace", newValue || "SRGB");
             break;
          }
          case "exposure":
@@ -334,7 +350,7 @@ Object .assign (X3DCoreContext .prototype,
          }
          case "multisampling":
          {
-            this .setBrowserOption ("Multisampling", samples);
+            this .setBrowserOption ("Multisampling", newValue);
             break;
          }
          case "notifications":
@@ -347,7 +363,7 @@ Object .assign (X3DCoreContext .prototype,
          {
             try
             {
-               this .getElement () [0] [name] = new Function ("event", newValue);
+               this [_element] [name] = new Function ("event", newValue);
             }
             catch (error)
             {
@@ -366,13 +382,7 @@ Object .assign (X3DCoreContext .prototype,
             this .setBrowserOption ("SplashScreen", this .parseBooleanAttribute (newValue) ?? true);
 
             if (!this .getBrowserOption ("SplashScreen"))
-            {
-               this .getCanvas () .show ();
-
-               this .getSplashScreen ()
-                  .removeClass ("x_ite-private-fade-out-splash-screen")
-                  .addClass ("x_ite-private-hidden");
-            }
+               this .getSplashScreen () .classList .add ("x_ite-private-hidden");
 
             break;
          }
@@ -388,7 +398,7 @@ Object .assign (X3DCoreContext .prototype,
          }
          case "textcompression":
          {
-            this .setBrowserOption ("TextCompression", newValue || "CHAR_SPACINGS");
+            this .setBrowserOption ("TextCompression", newValue || "CHAR_SPACING");
             break;
          }
          case "timings":
@@ -455,7 +465,7 @@ Object .assign (X3DCoreContext .prototype,
 
          return url;
       }
-      catch (error)
+      catch
       {
          throw new Error ("Couldn't parse url attribute.");
       }
@@ -466,7 +476,7 @@ Object .assign (X3DCoreContext .prototype,
 
       return function (events)
       {
-         const element = this .getElement () [0];
+         const element = this [_element];
 
          for (const name of events .split (" "))
          {
@@ -741,11 +751,11 @@ Object .assign (X3DCoreContext .prototype,
 
                // Copy to clipboard.
 
-               this .copyToClipboard (text) .then (() =>
+               navigator .clipboard .writeText (text) .then (() =>
                {
                   this .setDescription (_("Viewpoint copied to clipboard."));
 
-                  console .log ("Viewpoint copied to clipboard.");
+                  console .info ("Viewpoint copied to clipboard.");
                   console .debug (text);
                });
             }
@@ -787,28 +797,10 @@ Object .assign (X3DCoreContext .prototype,
          }
       }
    },
-   async copyToClipboard (text)
-   {
-      try
-      {
-         await navigator .clipboard .writeText (text);
-      }
-      catch
-      {
-         // The textarea must be visible to make copy work.
-         const tmp = $("<textarea></textarea>");
-         this .getShadow () .find (".x_ite-private-browser") .prepend (tmp);
-         tmp .text (text) .trigger ("select");
-         document .execCommand ("copy");
-         tmp .remove ();
-      }
-   },
    dispose ()
    {
-      this .getElement () .off (".X3DCoreContext .ContextMenu");
-
       this [_context] .getExtension ("WEBGL_lose_context") ?.loseContext ?.();
-      this [_shadow] .find ("*") .remove ();
+      this [_element] .remove ();
    },
 });
 

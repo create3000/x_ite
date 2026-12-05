@@ -1,17 +1,22 @@
 import X3DField                  from "../Base/X3DField.js";
 import X3DBaseNode               from "../Base/X3DBaseNode.js";
 import X3DNode                   from "../Components/Core/X3DNode.js";
+import X3DImportedNodeInstance   from "../Components/Core/X3DImportedNodeInstance.js";
 import X3DPrototypeInstance      from "../Components/Core/X3DPrototypeInstance.js";
 import Fields                    from "../Fields.js";
 import X3DParser                 from "./X3DParser.js";
 import VRMLParser                from "./VRMLParser.js";
 import HTMLSupport               from "./HTMLSupport.js";
-import X3DImportedNode           from "../Execution/X3DImportedNode.js";
 import X3DExternProtoDeclaration from "../Prototype/X3DExternProtoDeclaration.js";
 import X3DProtoDeclaration       from "../Prototype/X3DProtoDeclaration.js";
 import X3DConstants              from "../Base/X3DConstants.js";
 import Placeholder               from "./Placeholder.js";
+import $                         from "../../lib/helper.js";
 import DEVELOPMENT               from "../DEVELOPMENT.js";
+
+const
+   _x3d  = Symbol .for ("X_ITE.X3DElement"),
+   _node = Symbol .for ("X_ITE.NodeElement");
 
 const AccessType =
 {
@@ -35,12 +40,32 @@ function XMLParser (scene)
    this .parser .setUnits (!!scene);
 }
 
-Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototype),
+Object .assign (XMLParser,
 {
    getEncoding ()
    {
       return "XML";
    },
+   isValid (input)
+   {
+      if (input instanceof XMLDocument)
+         return input .documentElement .nodeName === "X3D";
+
+      if (input instanceof HTMLElement)
+         return true;
+
+      if (input === null)
+         return true;
+
+      if (input === "")
+         return true;
+
+      return false;
+   },
+});
+
+Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototype),
+{
    setInput (xmlElement)
    {
       try
@@ -56,128 +81,61 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
       }
       catch
       {
-         this .input = undefined;
+         this .input = null;
       }
-   },
-   isValid ()
-   {
-      return (this .input instanceof XMLDocument) || (this .input instanceof HTMLElement) || (this .input === null);
    },
    isXML (element)
    {
       if (element instanceof HTMLElement)
          return false;
-      else
-         return true;
+
+      return true;
    },
    parseIntoScene (resolve, reject)
+   {
+      this .xmlElement (this .input)
+         .then (resolve)
+         .catch (reject);
+   },
+   async xmlElement (xmlElement)
    {
       const
          browser = this .getBrowser (),
          scene   = this .getScene ();
-
-      this .resolve = resolve;
-      this .reject  = reject;
 
       scene .setEncoding ("XML");
       scene .setProfile (browser .getProfile ("Full"));
 
-      this .xmlElement (this .input);
-   },
-   xmlElement (xmlElement)
-   {
-      const
-         browser = this .getBrowser (),
-         scene   = this .getScene ();
-
       if (xmlElement === null)
-         return this .resolve ?.(scene);
-
-      switch (xmlElement .nodeName)
       {
-         case "#document":
+         await browser .loadComponents (scene);
+      }
+      else
+      {
+         switch (xmlElement .nodeName)
          {
-            const X3D = $(xmlElement) .children ("X3D");
-
-            if (X3D .length)
+            case "#document":
             {
-               for (const xmlElement of X3D)
-                  this .x3dElement (xmlElement);
+               await this .x3dElement (xmlElement .documentElement);
+               break;
             }
-            else
+            case "X3D":
             {
-               if (this .resolve)
-               {
-                  browser .loadComponents (scene) .then (() =>
-                  {
-                     this .childrenElements (xmlElement);
-                     this .setupNodes ();
-                     this .resolve (scene);
-                  })
-                  .catch (this .reject);
-               }
-               else
-               {
-                  this .childrenElements (xmlElement);
-                  this .setupNodes ();
-               }
+               await this .x3dElement (xmlElement);
+               break;
             }
-
-            break;
-         }
-         case "X3D":
-         {
-            this .x3dElement (xmlElement);
-            break;
-         }
-         case "Scene":
-         case "SCENE":
-         {
-            if (this .resolve)
-            {
-               browser .loadComponents (scene) .then (() =>
-               {
-                  this .sceneElement (xmlElement);
-                  this .setupNodes ();
-                  this .resolve (scene);
-               })
-               .catch (this .reject);
-            }
-            else
-            {
-               this .sceneElement (xmlElement);
-               this .setupNodes ();
-            }
-
-            break;
-         }
-         default:
-         {
-            if (this .resolve)
-            {
-               browser .loadComponents (scene) .then (() =>
-               {
-                  this .childrenElements (xmlElement);
-                  this .setupNodes ();
-                  this .resolve (scene);
-               })
-               .catch (this .reject);
-            }
-            else
-            {
-               this .childrenElements (xmlElement);
-               this .setupNodes ();
-            }
-
-            break;
          }
       }
+
+      return scene;
    },
-   x3dElement (xmlElement)
+   async x3dElement (xmlElement)
    {
       const
          browser = this .getBrowser (),
          scene   = this .getScene ();
+
+      scene [_x3d] = xmlElement;
 
       try
       {
@@ -186,8 +144,6 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
          const
             profileNameId = xmlElement .getAttribute ("profile"),
             profile       = browser .getProfile (profileNameId || "Full");
-
-         $.data (this .scene, "X3D", xmlElement);
 
          scene .setProfile (profile);
       }
@@ -206,30 +162,17 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
       // Process child nodes
 
       for (const childNode of xmlElement .childNodes)
-         this .x3dElementChildHead (childNode)
+         this .x3dElementChildHead (childNode);
 
       if (!this .xml)
          this .headElement (xmlElement);
 
-      if (this .resolve)
-      {
-         browser .loadComponents (scene) .then (() =>
-         {
-            for (const childNode of xmlElement .childNodes)
-               this .x3dElementChildScene (childNode)
+      await browser .loadComponents (scene);
 
-            this .setupNodes ();
-            this .resolve (scene);
-         })
-         .catch (this .reject);
-      }
-      else
-      {
-         for (const childNode of xmlElement .childNodes)
-            this .x3dElementChildScene (childNode)
+      for (const childNode of xmlElement .childNodes)
+         this .x3dElementChildScene (childNode);
 
-         this .setupNodes ();
-      }
+      this .setupNodes ();
    },
    x3dElementChildHead (xmlElement)
    {
@@ -331,7 +274,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
    },
    sceneElement (xmlElement)
    {
-      $.data (xmlElement, "node", this .scene);
+      xmlElement [_node] = this .scene;
 
       this .childrenElements (xmlElement);
    },
@@ -663,7 +606,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
                throw new Error (`Unknown proto or externproto type '${name}'.`);
 
             ///DOMIntegration: attach node to DOM xmlElement for access from DOM.
-            $.data (xmlElement, "node", node);
+            xmlElement [_node] = node;
 
             this .defAttribute (xmlElement, node);
             this .addNode (xmlElement, node);
@@ -738,7 +681,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
             throw new Error (`Unknown node type '${xmlElement .nodeName}'. You probably have insufficient component/profile statements and/or an inappropriate specification version.`);
 
          ///DOMIntegration: attach node to DOM xmlElement for access from DOM.
-         $.data (xmlElement, "node", node);
+         xmlElement [_node] = node;
 
          //DOMIntegration: Script node support for HTML.
          if (xmlElement .nodeName === "SCRIPT")
@@ -774,7 +717,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
    scriptElement (element)
    {
       const
-         scriptDocument = $.parseXML (element .outerHTML, "application/xml"),
+         scriptDocument = $.parseXML (element .outerHTML),
          childNodes     = scriptDocument .children [0] .childNodes;
 
       element .textContent = "// Content moved into childNodes.";
@@ -783,7 +726,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
       {
          // Add elements and cdata.
          if (childNode .nodeType === 1 || childNode .nodeType === 4)
-            element .appendChild (childNode);
+            element .append (childNode);
       }
    },
    routeElement (xmlElement)
@@ -797,16 +740,16 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
             destinationField    = xmlElement .getAttribute ("toField");
 
          if (sourceNodeName === null)
-            throw new Error ("Bad ROUTE statement: Expected fromNode attribute.");
+            throw new Error ("Bad ROUTE specification: Expected fromNode attribute.");
 
          if (sourceField === null)
-            throw new Error ("Bad ROUTE statement: Expected fromField attribute.");
+            throw new Error ("Bad ROUTE specification: Expected fromField attribute.");
 
          if (destinationNodeName === null)
-            throw new Error ("Bad ROUTE statement: Expected toNode attribute.");
+            throw new Error ("Bad ROUTE specification: Expected toNode attribute.");
 
          if (destinationField === null)
-            throw new Error ("Bad ROUTE statement: Expected toField attribute.");
+            throw new Error ("Bad ROUTE specification: Expected toField attribute.");
 
          const
             executionContext = this .getExecutionContext (),
@@ -815,7 +758,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
             route            = executionContext .addRoute (sourceNode, sourceField, destinationNode, destinationField);
 
          ///DOMIntegration: attach node to DOM xmlElement for access from DOM.
-         $.data (xmlElement, "node", route);
+         xmlElement [_node] = route;
       }
       catch (error)
       {
@@ -920,11 +863,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
 
          try
          {
-            const localNode = this .getExecutionContext () .getLocalNode (name);
-
-            const node = localNode instanceof X3DImportedNode
-               ? localNode .getExportedNode (type)
-               : localNode .getValue ();
+            const node = this .getExecutionContext () .getLocalNode (name) .getValue ();
 
             this .checkNodeType (node, name, type, typeName);
             this .addNode (xmlElement, node);
@@ -953,6 +892,9 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
    },
    checkNodeType (node, name, type, typeName)
    {
+      if (node instanceof X3DImportedNodeInstance)
+         return;
+
       if (type === X3DNode)
          return;
 
@@ -1007,7 +949,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
          if (field .isInitializable ())
             this .fieldValue (field, xmlAttribute .value);
       }
-      catch (error)
+      catch
       {
          // console .error (error);
       }
@@ -1110,9 +1052,9 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
       }
    },
    // Overloaded by HTMLParser.
-   addProtoName (name)
+   addProtoName ()
    { },
-   addProtoFieldNames (protoNode)
+   addProtoFieldNames ()
    { },
    protoNameToCamelCase (typeName)
    {

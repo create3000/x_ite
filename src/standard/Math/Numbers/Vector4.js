@@ -113,50 +113,28 @@ Object .assign (Vector4 .prototype,
       this .w = 1 / this .w;
       return this;
    },
-   lerp ({ x: dX, y: dY, z: dZ, w: dW }, t)
+   lerp ({ x, y, z, w }, t)
    {
-      const { x, y, z, w } = this;
-
-      this .x = x + t * (dX - x);
-      this .y = y + t * (dY - y);
-      this .z = z + t * (dZ - z);
-      this .w = w + t * (dW - w);
+      this .x += t * (x - this .x);
+      this .y += t * (y - this .y);
+      this .z += t * (z - this .z);
+      this .w += t * (w - this .w);
       return this;
    },
-   max (... args)
+   max ({ x, y, z, w })
    {
-      let { x, y, z, w } = this;
-
-      for (const { x: argX, y: argY, z: argZ, w: argW } of args)
-      {
-         x = Math .max (x, argX);
-         y = Math .max (y, argY);
-         z = Math .max (z, argZ);
-         w = Math .max (w, argW);
-      }
-
-      this .x = x;
-      this .y = y;
-      this .z = z;
-      this .w = w;
+      this .x = Math .max (this .x, x);
+      this .y = Math .max (this .y, y);
+      this .z = Math .max (this .z, z);
+      this .w = Math .max (this .w, w);
       return this;
    },
-   min (... args)
+   min ({ x, y, z, w })
    {
-      let { x, y, z, w } = this;
-
-      for (const { x: argX, y: argY, z: argZ, w: argW } of args)
-      {
-         x = Math .min (x, argX);
-         y = Math .min (y, argY);
-         z = Math .min (z, argZ);
-         w = Math .min (w, argW);
-      }
-
-      this .x = x;
-      this .y = y;
-      this .z = z;
-      this .w = w;
+      this .x = Math .min (this .x, x);
+      this .y = Math .min (this .y, y);
+      this .z = Math .min (this .z, z);
+      this .w = Math .min (this .w, w);
       return this;
    },
    multiply (value)

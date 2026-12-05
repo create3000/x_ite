@@ -14,6 +14,8 @@ import MatrixStack   from "../../standard/Math/Utility/MatrixStack.js";
 import Plane3        from "../../standard/Math/Geometry/Plane3.js";
 import StopWatch     from "../../standard/Time/StopWatch.js";
 
+const _hAnimNodes = Symbol .for ("X_ITE.HAnim.hAnimNodes");
+
 const DEPTH_BUFFER_SIZE = 16;
 
 function X3DRenderObject (executionContext)
@@ -34,9 +36,10 @@ function X3DRenderObject (executionContext)
    this .viewMatrixArray          = new Float32Array (16);
    this .cameraSpaceMatrixArray   = new Float32Array (16);
    this .hitRay                   = new Line3 ();
-   this .path                     = [ ];
+   this .hierarchy                = [ ];
    this .sensors                  = [[ ]];
    this .viewpointGroups          = [ ];
+   this .path                     = [ ];
    this .lights                   = new Map ();
    this .globalLightsKeys         = [ ];
    this .globalLights             = [ ];
@@ -48,7 +51,6 @@ function X3DRenderObject (executionContext)
    this .localFogs                = [ null ];
    this .layouts                  = [ ];
    this .layoutRectangles         = [ ];
-   this .hAnimNode                = [ null ];
    this .invHumanoidMatrix        = new MatrixStack (Matrix4);
    this .renderedTextures         = new Set ();
    this .collisions               = [ ];
@@ -85,7 +87,7 @@ Object .assign (X3DRenderObject .prototype,
       browser .getBrowserOptions () ._OrderIndependentTransparency .addInterest ("set_renderKey__", this);
       browser .getBrowserOptions () ._ToneMapping                  .addInterest ("set_renderKey__", this);
 
-      this .getViewpointStack ()  .addInterest ("set_renderKey__", this);
+      this .getViewpointStack () .addInterest ("set_renderKey__", this);
 
       this .set_renderKey__ ();
    },
@@ -121,7 +123,7 @@ Object .assign (X3DRenderObject .prototype,
             break;
       }
 
-      switch (browser .getBrowserOption ("ToneMapping"))
+      switch (this .isIndependent () ? browser .getBrowserOption ("ToneMapping") : "NONE")
       {
          default: // NONE
             renderKey += 0;
@@ -168,7 +170,7 @@ Object .assign (X3DRenderObject .prototype,
             renderCount = 0;
 
          this .renderCount = ++ renderCount;
-      }
+      };
    })(),
    getFramebuffers ()
    {
@@ -222,9 +224,9 @@ Object .assign (X3DRenderObject .prototype,
    {
       return this .hitRay;
    },
-   getPath ()
+   getHierarchy ()
    {
-      return this .path;
+      return this .hierarchy;
    },
    getSensors ()
    {
@@ -233,6 +235,10 @@ Object .assign (X3DRenderObject .prototype,
    getViewpointGroups ()
    {
       return this .viewpointGroups;
+   },
+   getPath ()
+   {
+      return this .path;
    },
    getLights ()
    {
@@ -280,14 +286,14 @@ Object .assign (X3DRenderObject .prototype,
 
       return function (fogNode)
       {
+         // Index 0 in localFogs is reserved for the global fog.
+
          if (fogNode .getFogType ())
          {
-            const fogContainer = this .localFogs [0] || fogNode .getFogs () .pop ();
+            const fogContainer = this .localFogs [0] ??= fogNode .getFogs () .pop ();
 
             modelViewMatrix .assign (fogNode .getModelMatrix ()) .multRight (this .getViewMatrix () .get ());
             fogContainer .set (fogNode, modelViewMatrix);
-
-            this .localFogs [0] = fogContainer;
          }
          else
          {
@@ -306,10 +312,6 @@ Object .assign (X3DRenderObject .prototype,
    getLayoutRectangles ()
    {
       return this .layoutRectangles;
-   },
-   getHAnimNode ()
-   {
-      return this .hAnimNode;
    },
    getInvHumanoidMatrix ()
    {
@@ -425,6 +427,7 @@ Object .assign (X3DRenderObject .prototype,
          projectionMatrix     = new Matrix4 (),
          viewProjectionMatrix = new Matrix4 (),
          viewMatrix           = new Matrix4 (),
+         userPosition         = new Vector3 (),
          localOrientation     = new Rotation4 (),
          rotation             = new Rotation4 ();
 
@@ -469,7 +472,7 @@ Object .assign (X3DRenderObject .prototype,
 
          viewMatrix
             .assign (viewpointNode .getModelMatrix ())
-            .translate (viewpointNode .getUserPosition ())
+            .translate (viewpointNode .getUserPosition (userPosition))
             .rotate (rotation)
             .inverse ()
             .multLeft (viewpointNode .getCameraSpaceMatrix ());
@@ -586,7 +589,7 @@ Object .assign (X3DRenderObject .prototype,
          bboxSize   = new Vector3 (),
          bboxCenter = new Vector3 ();
 
-      return function (shapeNode)
+      return function (shapeNode, geometryContext)
       {
          const modelViewMatrix = this .getModelViewMatrix () .get ();
 
@@ -600,28 +603,21 @@ Object .assign (X3DRenderObject .prototype,
          if (!viewVolume .intersectsSphere (radius, bboxCenter))
             return false;
 
-         const num = this .numPointingShapes ++;
-
-         if (num === this .pointingShapes .length)
-         {
-            const renderContext = {
-               renderObject: this,
-               modelViewMatrix: new Float32Array (16),
-               viewport: new Vector4 (),
-               clipPlanes: [ ],
-               sensors: [ ],
-               get renderContext () { return this; },
-            };
-
-            this .pointingShapes .push (renderContext);
-         }
-
-         const renderContext = this .pointingShapes [num];
+         const renderContext = this .pointingShapes [this .numPointingShapes ++] ??= {
+            renderObject: this,
+            modelViewMatrix: new Float32Array (16),
+            viewport: new Vector4 (),
+            clipPlanes: [ ],
+            sensors: [ ],
+            get renderContext () { return this; },
+         };
 
          renderContext .viewport .assign (viewVolume .getViewport ());
          renderContext .modelViewMatrix .set (modelViewMatrix);
-         renderContext .hAnimNode = this .hAnimNode .at (-1);
-         renderContext .shapeNode = shapeNode;
+
+         renderContext .hAnimNode  = geometryContext .getCoord () ?.[_hAnimNodes] ?.at (-1);
+         renderContext .parentNode = this .hierarchy .at (-1);
+         renderContext .shapeNode  = shapeNode;
 
          // Clip planes & sensors
 
@@ -637,7 +633,7 @@ Object .assign (X3DRenderObject .prototype,
          bboxSize   = new Vector3 (),
          bboxCenter = new Vector3 ();
 
-      return function (shapeNode)
+      return function (shapeNode, geometryContext)
       {
          const modelViewMatrix = this .getModelViewMatrix () .get ();
 
@@ -651,27 +647,18 @@ Object .assign (X3DRenderObject .prototype,
          if (!viewVolume .intersectsSphere (radius, bboxCenter))
             return false;
 
-         const num = this .numCollisionShapes ++;
-
-         if (num === this .collisionShapes .length)
-         {
-            const renderContext = {
-               renderObject: this,
-               viewport: new Vector4 (),
-               clipPlanes: [ ],
-               collisions: [ ],
-               modelViewMatrix: new Float32Array (16),
-               get renderContext () { return this; },
-            };
-
-            this .collisionShapes .push (renderContext);
-         }
-
-         const renderContext = this .collisionShapes [num];
+         const renderContext = this .collisionShapes [this .numCollisionShapes ++] ??= {
+            renderObject: this,
+            viewport: new Vector4 (),
+            clipPlanes: [ ],
+            collisions: [ ],
+            modelViewMatrix: new Float32Array (16),
+            get renderContext () { return this; },
+         };
 
          renderContext .viewport .assign (viewVolume .getViewport ());
          renderContext .modelViewMatrix .set (modelViewMatrix);
-         renderContext .hAnimNode = this .hAnimNode .at (-1);
+         renderContext .hAnimNode = geometryContext .getCoord () ?.[_hAnimNodes] ?.at (-1);
          renderContext .shapeNode = shapeNode;
 
          // Clip planes & Collision nodes
@@ -688,7 +675,7 @@ Object .assign (X3DRenderObject .prototype,
          bboxSize   = new Vector3 (),
          bboxCenter = new Vector3 ();
 
-      return function (shapeNode)
+      return function (shapeNode, geometryContext)
       {
          const modelViewMatrix = this .getModelViewMatrix () .get ();
 
@@ -702,26 +689,17 @@ Object .assign (X3DRenderObject .prototype,
          if (!viewVolume .intersectsSphere (radius, bboxCenter))
             return false;
 
-         const num = this .numDepthShapes ++;
-
-         if (num === this .depthShapes .length)
-         {
-            const renderContext = {
-               renderObject: this,
-               viewport: new Vector4 (),
-               clipPlanes: [ ],
-               modelViewMatrix: new Float32Array (16),
-               get renderContext () { return this; },
-            };
-
-            this .depthShapes .push (renderContext);
-         }
-
-         const renderContext = this .depthShapes [num];
+         const renderContext = this .depthShapes [this .numDepthShapes ++] ??= {
+            renderObject: this,
+            viewport: new Vector4 (),
+            clipPlanes: [ ],
+            modelViewMatrix: new Float32Array (16),
+            get renderContext () { return this; },
+         };
 
          renderContext .viewport .assign (viewVolume .getViewport ());
          renderContext .modelViewMatrix .set (modelViewMatrix);
-         renderContext .hAnimNode = this .hAnimNode .at (-1);
+         renderContext .hAnimNode = geometryContext .getCoord () ?.[_hAnimNodes] ?.at (-1);
          renderContext .shapeNode = shapeNode;
 
          // Clip planes
@@ -737,7 +715,7 @@ Object .assign (X3DRenderObject .prototype,
          bboxSize   = new Vector3 (),
          bboxCenter = new Vector3 ();
 
-      return function (shapeNode)
+      return function (shapeNode, geometryContext)
       {
          const modelViewMatrix = this .getModelViewMatrix () .get ();
 
@@ -755,23 +733,15 @@ Object .assign (X3DRenderObject .prototype,
 
          if (shapeNode .isTransparent ())
          {
-            const num = this .numTransparentShapes ++;
-
-            if (num === this .transparentShapes .length)
-               this .transparentShapes .push (this .createRenderContext (true));
-
-            renderContext = this .transparentShapes [num];
+            renderContext = this .transparentShapes [this .numTransparentShapes ++]
+               ??= this .createRenderContext (true);
 
             renderContext .distance = bboxCenter .z;
          }
          else
          {
-            const num = this .numOpaqueShapes ++;
-
-            if (num === this .opaqueShapes .length)
-               this .opaqueShapes .push (this .createRenderContext (false));
-
-            renderContext = this .opaqueShapes [num];
+            renderContext = this .opaqueShapes [this .numOpaqueShapes ++]
+               ??= this .createRenderContext (false);
          }
 
          this .renderPasses |= shapeNode .getRenderPasses ();
@@ -781,7 +751,7 @@ Object .assign (X3DRenderObject .prototype,
 
          renderContext .shadows        = this .localShadows .at (-1);
          renderContext .fogNode        = this .localFogs .at (-1);
-         renderContext .hAnimNode      = this .hAnimNode .at (-1);
+         renderContext .hAnimNode      = geometryContext .getCoord () ?.[_hAnimNodes] ?.at (-1);
          renderContext .shapeNode      = shapeNode;
          renderContext .appearanceNode = shapeNode .getAppearance ();
 
@@ -830,10 +800,10 @@ Object .assign (X3DRenderObject .prototype,
       {
          const
             { renderContext, viewport, modelViewMatrix, shapeNode, hAnimNode, clipPlanes } = shapes [s],
+            { geometryType, targetsNode } = shapeNode .getGeometryContext (),
             appearanceNode      = shapeNode .getAppearance (),
-            geometryContext     = shapeNode .getGeometryContext (),
             depthModeNode       = appearanceNode .getDepthMode (),
-            stylePropertiesNode = appearanceNode .getStyleProperties (geometryContext .geometryType),
+            stylePropertiesNode = appearanceNode .getStyleProperties (geometryType),
             shaderNode          = browser .getPointingShader (clipPlanes .length, shapeNode, hAnimNode),
             id                  = browser .addPointingShape (renderContext);
 
@@ -853,6 +823,7 @@ Object .assign (X3DRenderObject .prototype,
 
          depthModeNode       ?.enable (gl);
          stylePropertiesNode ?.setShaderUniforms (gl, shaderNode);
+         targetsNode         ?.setShaderUniforms (gl, shaderNode);
          hAnimNode           ?.setShaderUniforms (gl, shaderNode);
 
          shapeNode .displaySimple (gl, renderContext, shaderNode);
@@ -939,6 +910,7 @@ Object .assign (X3DRenderObject .prototype,
       const
          projectionMatrix     = new Matrix4 (),
          viewProjectionMatrix = new Matrix4 (),
+         userPosition         = new Vector3 (),
          translation          = new Vector3 (),
          rotation             = new Rotation4 ();
 
@@ -986,7 +958,7 @@ Object .assign (X3DRenderObject .prototype,
 
          viewProjectionMatrix
             .assign (viewpointNode .getModelMatrix ())
-            .translate (viewpointNode .getUserPosition ())
+            .translate (viewpointNode .getUserPosition (userPosition))
             .rotate (down)
             .inverse ()
             .multRight (projectionMatrix)
@@ -1074,9 +1046,9 @@ Object .assign (X3DRenderObject .prototype,
       {
          const
             { renderContext, clipPlanes, modelViewMatrix, shapeNode, hAnimNode } = shapes [s],
+            { geometryType, targetsNode } = shapeNode .getGeometryContext (),
             appearanceNode      = shapeNode .getAppearance (),
-            geometryContext     = shapeNode .getGeometryContext (),
-            stylePropertiesNode = appearanceNode .getStyleProperties (geometryContext .geometryType),
+            stylePropertiesNode = appearanceNode .getStyleProperties (geometryType),
             shaderNode          = browser .getDepthShader (normal, clipPlanes .length, shapeNode, hAnimNode);
 
          // Cannot change viewport here, because the viewport is special here.
@@ -1092,6 +1064,7 @@ Object .assign (X3DRenderObject .prototype,
          gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,  false, modelViewMatrix);
 
          stylePropertiesNode ?.setShaderUniforms (gl, shaderNode);
+         targetsNode         ?.setShaderUniforms (gl, shaderNode);
          hAnimNode           ?.setShaderUniforms (gl, shaderNode);
 
          shapeNode .displaySimple (gl, renderContext, shaderNode);
@@ -1181,16 +1154,16 @@ Object .assign (X3DRenderObject .prototype,
          {
             // Render to volume scatter buffer.
 
-            if (this .renderPasses & RenderPass .VOLUME_SCATTER_BIT)
+            if (this .renderPasses & RenderPass .SCATTER_BIT)
             {
                browser .resetShapeId ();
 
-               this .renderPass = RenderPass .VOLUME_SCATTER_KEY;
+               this .renderPass = RenderPass .SCATTER_KEY;
                this .renderKey  = `.${this .partialRenderKey}.${this .renderPass}.${globalLightsKey}.`;
 
-               const volumeScatterBuffer = browser .getVolumeScatterBuffer ();
+               const volumeScatterBuffer = browser .getScatterBuffer ();
 
-               this .drawShapes (RenderPass .VOLUME_SCATTER_KEY, gl, volumeScatterBuffer, gl .COLOR_BUFFER_BIT, viewport);
+               this .drawShapes (RenderPass .SCATTER_KEY, gl, volumeScatterBuffer, gl .COLOR_BUFFER_BIT, viewport);
             }
 
             // Render to transmission buffer.

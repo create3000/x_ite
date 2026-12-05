@@ -95,7 +95,7 @@ The *gain* field is a factor that represents the amount of linear amplification 
 
 *tailTime* is duration of time that a node continues to provide output signal after the input signal becomes silent.
 
-### SFFloat [in, out] **detune** 0 <small>[0,∞)</small>
+### SFFloat [in, out] **detune** 0 <small>(-∞,∞)</small>
 {: #fields-detune }
 
 The *detune* field, measured in cents, modulates the speed at which the the audio stream is rendered. It forms a compound field together with playbackRate that together determine a computedPlaybackRate value.
@@ -153,7 +153,7 @@ The *detune* field, measured in cents, modulates the speed at which the the audi
 
 - [W3C Web Audio API](https://www.w3.org/TR/webaudio/#dom-audionode-channelcount)
 
-### SFString [in, out] **channelCountMode** "MAX" <small>["MAX", "CLAMPED-MAX", "EXPLICIT"]</small>
+### SFString [in, out] **channelCountMode** "MAX" <small>["MAX", "CLAMPED_MAX", "EXPLICIT"]</small>
 {: #fields-channelCountMode }
 
 *channelCountMode* determines how individual channels are counted when up-mixing and down-mixing connections to any inputs.

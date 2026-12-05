@@ -27,6 +27,7 @@ Object .assign (Object .setPrototypeOf (IndexedLineSet .prototype, X3DLineGeomet
       this ._tangent  .addInterest ("set_tangent__",  this);
       this ._normal   .addInterest ("set_normal__",   this);
       this ._coord    .addInterest ("set_coord__",    this);
+      this ._targets  .addInterest ("set_targets__",  this);
 
       this .set_attrib__ ();
       this .set_fogCoord__ ();
@@ -34,20 +35,7 @@ Object .assign (Object .setPrototypeOf (IndexedLineSet .prototype, X3DLineGeomet
       this .set_tangent__ ();
       this .set_normal__ ();
       this .set_coord__ ();
-   },
-   getColorPerVertexIndex (index)
-   {
-      if (index < this ._colorIndex .length)
-         return this ._colorIndex [index];
-
-      return this ._coordIndex [index];
-   },
-   getColorIndex (index)
-   {
-      if (index < this ._colorIndex .length)
-         return this ._colorIndex [index];
-
-      return index;
+      this .set_targets__ ();
    },
    getPolylineIndices ()
    {
@@ -59,7 +47,9 @@ Object .assign (Object .setPrototypeOf (IndexedLineSet .prototype, X3DLineGeomet
 
       if (coordIndex .length)
       {
-         for (let i = 0, length = coordIndex .length; i < length; ++ i)
+         const length = coordIndex .length;
+
+         for (let i = 0; i < length; ++ i)
          {
             const index = coordIndex [i];
 
@@ -77,10 +67,8 @@ Object .assign (Object .setPrototypeOf (IndexedLineSet .prototype, X3DLineGeomet
             }
          }
 
-         if (coordIndex [coordIndex .length - 1] >= 0)
-         {
+         if (coordIndex [length - 1] >= 0)
             polylines .push (polyline);
-         }
       }
 
       return polylines;
@@ -91,7 +79,8 @@ Object .assign (Object .setPrototypeOf (IndexedLineSet .prototype, X3DLineGeomet
          return;
 
       const
-         coordIndex        = this ._coordIndex,
+         colorIndex        = this ._colorIndex .shrinkToFit (),
+         coordIndex        = this ._coordIndex .getValue (),
          polylines         = this .getPolylineIndices (),
          colorPerVertex    = this ._colorPerVertex .getValue (),
          coordIndicesArray = this .getCoordIndices (),
@@ -119,9 +108,13 @@ Object .assign (Object .setPrototypeOf (IndexedLineSet .prototype, X3DLineGeomet
 
          if (polyline .length > 1)
          {
-            for (let line = 0, l_end = polyline .length - 1; line < l_end; ++ line)
+            const l_end = polyline .length - 1;
+
+            for (let line = 0; line < l_end; ++ line)
             {
-               for (let l = line, i_end = line + 2; l < i_end; ++ l)
+               const i_end = line + 2;
+
+               for (let l = line; l < i_end; ++ l)
                {
                   const
                      i     = polyline [l],
@@ -133,9 +126,7 @@ Object .assign (Object .setPrototypeOf (IndexedLineSet .prototype, X3DLineGeomet
                      attribNodes [a] .addValue (index, attribArrays [a]);
 
                   fogCoordNode ?.addDepth (index, fogDepthArray);
-
-                  colorNode ?.addColor (colorPerVertex ? this .getColorPerVertexIndex (i) : this .getColorIndex (face), colorArray);
-
+                  colorNode ?.addColor (colorPerVertex ? (colorIndex [i] ?? coordIndex [i]) : (colorIndex [face] ?? face), colorArray);
                   tangentNode ?.addVector (index, tangentArray);
                   normalNode  ?.addVector (index, normalArray);
 
@@ -167,6 +158,7 @@ Object .defineProperties (IndexedLineSet,
          new X3DFieldDefinition (X3DConstants .inputOutput,    "tangent",        new Fields .SFNode ()), // experimental
          new X3DFieldDefinition (X3DConstants .inputOutput,    "normal",         new Fields .SFNode ()),
          new X3DFieldDefinition (X3DConstants .inputOutput,    "coord",          new Fields .SFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "targets",        new Fields .SFNode ()), // experimental
       ]),
       enumerable: true,
    },

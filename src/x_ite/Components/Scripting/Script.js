@@ -33,6 +33,7 @@ import X3DScriptNode               from "./X3DScriptNode.js";
 import FileLoader                  from "../../InputOutput/FileLoader.js";
 import X3DConstants                from "../../Base/X3DConstants.js";
 import SFNodeCache                 from "../../Fields/SFNodeCache.js";
+import $                           from "../../../lib/helper.js";
 
 function Script (executionContext)
 {
@@ -85,16 +86,13 @@ Object .assign (Object .setPrototypeOf (Script .prototype, X3DScriptNode .protot
    },
    async unloadData ()
    {
-      // Call shutdown.
+      // Call shutdown and disconnect.
 
-      const shutdown = this .context ?.get ("shutdown");
+      this .shutdown ?.();
 
-      if (typeof shutdown === "function")
-         this .call__ (shutdown, "shutdown");
+      window .removeEventListener ("unload", this .shutdown);
 
-      // Disconnect shutdown.
-
-      $(window) .off (`.Script-${this .getId ()}`);
+      this .shutdown = null;
 
       // Disconnect prepareEvents.
 
@@ -135,7 +133,7 @@ Object .assign (Object .setPrototypeOf (Script .prototype, X3DScriptNode .protot
 
       const handler =
       {
-         get (target, key, receiver)
+         get (target, key)
          {
             switch (key)
             {
@@ -144,7 +142,7 @@ Object .assign (Object .setPrototypeOf (Script .prototype, X3DScriptNode .protot
                case "currentScene":
                   return getScriptNode () .getExecutionContext ();
                default:
-                  return Reflect .get (target, key, receiver);
+                  return Reflect .get (target, key);
             }
          },
       };
@@ -326,7 +324,15 @@ Object .assign (Object .setPrototypeOf (Script .prototype, X3DScriptNode .protot
       const shutdown = this .context .get ("shutdown");
 
       if (typeof shutdown === "function")
-         $(window) .on (`unload.Script-${this .getId ()}`, () => this .call__ (shutdown, "shutdown"));
+      {
+         this .shutdown = () =>
+         {
+            if (!browser .isContextLost ())
+               this .call__ (shutdown, "shutdown");
+         };
+
+         window .addEventListener ("unload", this .shutdown, { once: true });
+      }
 
       // Connect prepareEvents.
 

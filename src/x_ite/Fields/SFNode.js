@@ -8,53 +8,63 @@ const
 
 const handler =
 {
-   get (target, key, receiver)
+   get (target, key)
    {
-      if (typeof key === "string")
+      try
       {
-         const
-            node  = target .getValue (),
-            field = node ?.getField (key, false);
-
-         if (field)
+         if (typeof key === "string")
          {
-            // Specification conform would be: accessType & X3DConstants .outputOnly.
-            // But we allow read access to plain fields, too.
-            if (field .getAccessType () === X3DConstants .inputOnly)
-               return undefined;
+            const
+               node  = target .getValue (),
+               field = node ?.getField (key);
 
-            return field .valueOf ();
+            // Specification conform would be: `accessType & X3DConstants .outputOnly`.
+            // However, we also allow read access to initializeOnly fields.
+            if (field .isReadable ())
+               return field .valueOf ();
+
+            return;
          }
       }
+      catch
+      { }
 
-      return Reflect .get (target, key, receiver);
+      return Reflect .get (target, key);
    },
-   set (target, key, value, receiver)
+   set (target, key, value)
    {
-      if (typeof key === "string")
+      try
       {
-         const
-            node  = target .getValue (),
-            field = node ?.getField (key, false);
-
-         if (field)
+         if (typeof key === "string")
          {
-            const accessType = field .getAccessType ();
+            const
+               node  = target .getValue (),
+               field = node ?.getField (key);
 
-            if (accessType === X3DConstants .outputOnly)
-               return false;
+            if (field .isWritable ())
+            {
+               field .setValue (value);
+               return true;
+            }
 
-            field .setValue (value);
-            return true;
+            return false;
          }
       }
+      catch
+      { }
 
-      return Reflect .set (target, key, value, receiver);
+      return Reflect .set (target, key, value);
    },
    has (target, key)
    {
-      return Boolean (target .getValue () .getField (key, false))
-         || Reflect .has (target, key);
+      try
+      {
+         return Boolean (target .getValue () ?.getField (key));
+      }
+      catch
+      {
+         return Reflect .has (target, key);
+      }
    },
    ownKeys (target)
    {
@@ -147,16 +157,14 @@ Object .assign (Object .setPrototypeOf (SFNode .prototype, X3DField .prototype),
    {
       const target = this [_target];
 
-      if (node)
-         return target .getValue () === node .getValue ();
+      if (node instanceof SFNode)
+         return target .getValue () === node [_target] .getValue ();
 
-      return target .getValue () === null;
+      return target .getValue () === node;
    },
    isDefaultValue ()
    {
-      const target = this [_target];
-
-      return target .getValue () === null;
+      return this [_target] .getValue () === null;
    },
    set (node)
    {
@@ -225,12 +233,11 @@ Object .assign (Object .setPrototypeOf (SFNode .prototype, X3DField .prototype),
    },
    getFieldDefinition (name)
    {
-      const fieldDefinition = this .getFieldDefinitions () .get (name);
+      const
+         target = this [_target],
+         node   = target .getValue ();
 
-      if (fieldDefinition)
-         return fieldDefinition;
-
-      throw new Error (`Unknown field '${name}' in node class ${this .getNodeTypeName ()}.`);
+      return node .getFieldDefinition (name);
    },
    getFieldDefinitions ()
    {
@@ -260,7 +267,7 @@ Object .assign (Object .setPrototypeOf (SFNode .prototype, X3DField .prototype),
 
             Error .captureStackTrace (target, this .getField);
 
-            console .warn ("The use of sfnode.getField(name) is deprecated. Future versions of X_ITE may remove this feature. Instead, use the sfnode.{fieldName} syntax or sfnode.addFieldCallback(key, fieldName, callback).", target .stack);
+            console .warn ("The use of sfnode.getField(name) is deprecated. Future versions of X_ITE may remove this feature. Instead, use the sfnode.{fieldName} property syntax or sfnode.addFieldCallback(key, fieldName, callback).", target .stack);
          }
 
          const
@@ -270,7 +277,7 @@ Object .assign (Object .setPrototypeOf (SFNode .prototype, X3DField .prototype),
          if (node)
             return node .getField (name);
 
-         throw new Error ("SFNode is disposed.")
+         throw new Error ("SFNode is disposed.");
       };
    })(),
    addFieldCallback (... args)
@@ -408,7 +415,15 @@ Object .assign (Object .setPrototypeOf (SFNode .prototype, X3DField .prototype),
    },
    dispose ()
    {
-      const target = this [_target];
+      const
+         target = this [_target],
+         node   = target .getValue ();
+
+      if (node)
+      {
+         if (SFNodeCache .get (node) === this)
+            node .dispose ();
+      }
 
       target .set (null);
       target .processInterests ();

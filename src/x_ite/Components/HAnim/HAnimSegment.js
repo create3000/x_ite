@@ -3,10 +3,13 @@ import X3DFieldDefinition   from "../../Base/X3DFieldDefinition.js";
 import FieldDefinitionArray from "../../Base/FieldDefinitionArray.js";
 import X3DNode              from "../Core/X3DNode.js";
 import X3DGroupingNode      from "../Grouping/X3DGroupingNode.js";
-import TraverseType         from "../../Rendering/TraverseType.js";
+import X3DCoordinateNode    from "../Rendering/X3DCoordinateNode.js";
 import X3DConstants         from "../../Base/X3DConstants.js";
 import X3DCast              from "../../Base/X3DCast.js";
+import TraverseType         from "../../Rendering/TraverseType.js";
 import Matrix4              from "../../../standard/Math/Numbers/Matrix4.js";
+
+const _hAnimNodes = Symbol .for ("X_ITE.HAnim.hAnimNodes");
 
 function HAnimSegment (executionContext)
 {
@@ -14,8 +17,19 @@ function HAnimSegment (executionContext)
 
    this .addType (X3DConstants .HAnimSegment);
 
-   this .addChildObjects (X3DConstants .outputOnly, "displacementsTexture",       new Fields .SFTime (),
-                          X3DConstants .outputOnly, "displacementWeightsTexture", new Fields .SFTime ());
+   if (executionContext .getSpecificationVersion () >= 4.1)
+   {
+      this .setAllowedTypes ([
+         X3DConstants .HAnimSite,
+         X3DConstants .Inline,
+         X3DConstants .Shape,
+         X3DConstants .X3DGroupingNode,
+      ]);
+   }
+   else
+   {
+      this .setAllowedTypes ([ ]);
+   }
 
    // Units
 
@@ -23,13 +37,8 @@ function HAnimSegment (executionContext)
 
    // Private properties
 
-   const size = Math .ceil (Math .sqrt (1 * 8));
-
-   this .numJoints           = 0;
-   this .numDisplacements    = 0;
-   this .displacerNodes      = [ ];
-   this .displacementWeights = [ ];
-   this .jointMatricesArray  = new Float32Array (size * size * 4);
+   this .displacerNodes = [ ];
+   this .jointMatrix    = new Matrix4 ();
 }
 
 Object .assign (Object .setPrototypeOf (HAnimSegment .prototype, X3DGroupingNode .prototype),
@@ -37,6 +46,172 @@ Object .assign (Object .setPrototypeOf (HAnimSegment .prototype, X3DGroupingNode
    initialize ()
    {
       X3DGroupingNode .prototype .initialize .call (this);
+
+      // Events
+
+      this ._displacers .addInterest ("set_displacers__", this);
+      this ._coord      .addInterest ("set_coord__",      this);
+
+      this .set_displacers__ ();
+      this .set_coord__ ();
+   },
+   getHAnimKey ()
+   {
+      return this .coordNode .getHAnimKey ();
+   },
+   getDisplacers ()
+   {
+      return this .displacerNodes;
+   },
+   getJointMatrix ()
+   {
+      return this .jointMatrix;
+   },
+   set_displacers__ ()
+   {
+      const displacerNodes = this .displacerNodes;
+
+      for (const displacerNode of displacerNodes)
+      {
+         displacerNode ._coordIndex    .removeInterest ("set_displacementsTexture__",       this);
+         displacerNode ._displacements .removeInterest ("set_displacementsTexture__",       this);
+         displacerNode ._coordIndex    .removeInterest ("set_displacementWeightsTexture__", this);
+         displacerNode ._weight        .removeInterest ("set_displacementWeightsTexture__", this);
+      }
+
+      displacerNodes .length = 0;
+
+      for (const node of this ._displacers)
+      {
+         const displacerNode = X3DCast (X3DConstants .HAnimDisplacer, node);
+
+         if (displacerNode)
+            displacerNodes .push (displacerNode);
+      }
+
+      for (const displacerNode of displacerNodes)
+      {
+         displacerNode ._coordIndex    .addInterest ("set_displacementsTexture__",       this);
+         displacerNode ._displacements .addInterest ("set_displacementsTexture__",       this);
+         displacerNode ._coordIndex    .addInterest ("set_displacementWeightsTexture__", this);
+         displacerNode ._weight        .addInterest ("set_displacementWeightsTexture__", this);
+      }
+
+      this .set_displacementsTexture__ ();
+      this .set_displacementWeightsTexture__ ();
+   },
+   set_displacementsTexture__ ()
+   {
+      this .coordNode ?._displacementsTexture .addEvent ();
+   },
+   set_displacementWeightsTexture__ ()
+   {
+      this .coordNode ?._displacementWeightsTexture .addEvent ();
+   },
+   set_coord__ ()
+   {
+      this .coordNode ?.removeHAnimDisplacers (this);
+
+      this .coordNode = X3DCast (X3DConstants .Coordinate, this ._coord)
+         ?? X3DCast (X3DConstants .CoordinateDouble, this ._coord);
+
+      this .coordNode ?.addHAnimDisplacers (this);
+
+      this .set_displacementsTexture__ ();
+      this .set_displacementWeightsTexture__ ();
+   },
+   traverse (type, renderObject)
+   {
+      if (this .coordNode ?.getNumDisplacements ())
+      {
+         if (type === TraverseType .DISPLAY)
+         {
+            const invHumanoidMatrix = renderObject .getInvHumanoidMatrix () .get ();
+
+            this .jointMatrix
+               .assign (renderObject .getModelViewMatrix () .get ())
+               .multRight (invHumanoidMatrix);
+
+            this .coordNode .updateSkin ();
+         }
+
+         const hAnimNodes = this .coordNode [_hAnimNodes] ??= [ ];
+
+         hAnimNodes .push (this);
+
+         X3DGroupingNode .prototype .traverse .call (this, type, renderObject);
+
+         hAnimNodes .pop ();
+      }
+      else
+      {
+         X3DGroupingNode .prototype .traverse .call (this, type, renderObject);
+      }
+   },
+   getShaderOptions (options)
+   {
+      this .coordNode .getHAnimShaderOptions (options);
+   },
+   setShaderUniforms (gl, shaderObject)
+   {
+      this .coordNode .setHAnimShaderUniforms (gl, shaderObject);
+   },
+});
+
+Object .defineProperties (HAnimSegment,
+{
+   ... X3DNode .getStaticProperties ("HAnimSegment", "HAnim", 1, "children", "3.0"),
+   fieldDefinitions:
+   {
+      value: new FieldDefinitionArray ([
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "metadata",         new Fields .SFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "description",      new Fields .SFString ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "name",             new Fields .SFString ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "mass",             new Fields .SFFloat ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "centerOfMass",     new Fields .SFVec3f ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "momentsOfInertia", new Fields .MFFloat (0, 0, 0, 0, 0, 0, 0, 0, 0)),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "displacers",       new Fields .MFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "coord",            new Fields .SFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "visible",          new Fields .SFBool (true)),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "bboxDisplay",      new Fields .SFBool ()),
+         new X3DFieldDefinition (X3DConstants .initializeOnly, "bboxSize",         new Fields .SFVec3f (-1, -1, -1)),
+         new X3DFieldDefinition (X3DConstants .initializeOnly, "bboxCenter",       new Fields .SFVec3f ()),
+         new X3DFieldDefinition (X3DConstants .inputOnly,      "addChildren",      new Fields .MFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOnly,      "removeChildren",   new Fields .MFNode ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput,    "children",         new Fields .MFNode ()),
+      ]),
+      enumerable: true,
+   },
+});
+
+export default HAnimSegment;
+
+Object .assign (X3DCoordinateNode .prototype,
+{
+   getHAnimKey ()
+   {
+      return this .humanoidKey;
+   },
+   set_humanoidKey__ ()
+   {
+      this .humanoidKey = `[${this .numJoints}.${this .numDisplacements}]`;
+   },
+   getNumDisplacements ()
+   {
+      return this .numDisplacements;
+   },
+   initHAnimDisplacers ()
+   {
+      this .addChildObjects (X3DConstants .outputOnly, "displacementsTexture",       new Fields .SFTime (),
+                             X3DConstants .outputOnly, "displacementWeightsTexture", new Fields .SFTime ());
+
+      // Private properties
+
+      this .jointNodes = new Set (); // HAnimSegment, HAnimSite
+
+      this .numJoints           = 0;
+      this .numDisplacements    = 0;
+      this .displacementWeights = [ ];
 
       // Textures
 
@@ -58,53 +233,41 @@ Object .assign (Object .setPrototypeOf (HAnimSegment .prototype, X3DGroupingNode
          gl .texParameteri (gl .TEXTURE_2D, gl .TEXTURE_MIN_FILTER, gl .NEAREST);
       }
 
-      // Events
-
-      this ._displacers .addInterest ("set_displacers__", this);
-      this ._coord      .addInterest ("set_coord__",      this);
-
       this ._displacementsTexture       .addInterest ("set_displacementsTexture__",       this);
       this ._displacementWeightsTexture .addInterest ("set_displacementWeightsTexture__", this);
+   },
+   addHAnimDisplacers (hAnimNode)
+   {
+      if (!this .jointNodes)
+         this .initHAnimDisplacers ();
 
-      this .set_displacers__ ();
-      this .set_coord__ ();
-   },
-   getHAnimKey ()
-   {
-      return this .humanoidKey;
-   },
-   set_humanoidKey__ ()
-   {
-      this .humanoidKey = `[${this .numJoints}.${this .numDisplacements}]`;
-   },
-   set_displacers__ ()
-   {
-      const displacerNodes = this .displacerNodes;
+      this .jointNodes .add (hAnimNode);
 
-      for (const displacerNode of displacerNodes)
+      const size = Math .ceil (Math .sqrt (this .jointNodes .size * 8));
+
+      this .jointMatricesArray = new Float32Array (size * size * 4);
+
+      if (this .jointNodes .size === 1)
       {
-         displacerNode ._coordIndex    .removeInterest ("addEvent", this ._displacementsTexture);
-         displacerNode ._displacements .removeInterest ("addEvent", this ._displacementsTexture);
-         displacerNode ._coordIndex    .removeInterest ("addEvent", this ._displacementWeightsTexture);
-         displacerNode ._weight        .removeInterest ("addEvent", this ._displacementWeightsTexture);
+         this .addInterest ("addEvent", this ._displacementsTexture);
+         this .addInterest ("addEvent", this ._displacementWeightsTexture);
       }
 
-      displacerNodes .length = 0;
+      this ._displacementsTexture       .addEvent ();
+      this ._displacementWeightsTexture .addEvent ();
+   },
+   removeHAnimDisplacers (hAnimNode)
+   {
+      this .jointNodes .delete (hAnimNode);
 
-      for (const node of this ._displacers)
+      const size = Math .ceil (Math .sqrt (this .jointNodes .size * 8));
+
+      this .jointMatricesArray = new Float32Array (size * size * 4);
+
+      if (!this .jointNodes .size)
       {
-         const displacerNode = X3DCast (X3DConstants .HAnimDisplacer, node);
-
-         if (displacerNode)
-            displacerNodes .push (displacerNode);
-      }
-
-      for (const displacerNode of displacerNodes)
-      {
-         displacerNode ._coordIndex    .addInterest ("addEvent", this ._displacementsTexture);
-         displacerNode ._displacements .addInterest ("addEvent", this ._displacementsTexture);
-         displacerNode ._coordIndex    .addInterest ("addEvent", this ._displacementWeightsTexture);
-         displacerNode ._weight        .addInterest ("addEvent", this ._displacementWeightsTexture);
+         this .removeInterest ("addEvent", this ._displacementsTexture);
+         this .removeInterest ("addEvent", this ._displacementWeightsTexture);
       }
 
       this ._displacementsTexture       .addEvent ();
@@ -115,25 +278,30 @@ Object .assign (Object .setPrototypeOf (HAnimSegment .prototype, X3DGroupingNode
       // Create array.
 
       const
-         length        = this .coordNode ?._point .length || 1,
+         length        = this ._point .length || 1,
          displacements = Array .from ({ length }, () => [ ]);
 
-      let displacer = 0;
+      let jointIndex = 0, displacer = 0;
 
       this .displacementWeights .length = 0;
 
-      for (const { _weight, _coordIndex, _displacements } of this .displacerNodes)
+      for (const jointNode of this .jointNodes)
       {
-         if (!_coordIndex .length)
-            continue;
+         for (const { _weight, _coordIndex, _displacements } of jointNode .getDisplacers ())
+         {
+            if (!_coordIndex .length)
+               continue;
 
-         // Store reference to weight SFFloat.
-         this .displacementWeights .push (_weight, 0, 0, 0);
+            // Store reference to weight SFFloat.
+            this .displacementWeights .push (_weight, 0, 0, 0);
 
-         for (const [i, index] of _coordIndex .entries ())
-            displacements [index] ?.push (... _displacements [i], 0, displacer, 0, 0, 0);
+            for (const [i, index] of _coordIndex .entries ())
+               displacements [index] ?.push (... _displacements [i], jointIndex, displacer, 0, 0, 0);
 
-         ++ displacer;
+            ++ displacer;
+         }
+
+         ++ jointIndex;
       }
 
       const
@@ -180,87 +348,13 @@ Object .assign (Object .setPrototypeOf (HAnimSegment .prototype, X3DGroupingNode
       gl .bindTexture (gl .TEXTURE_2D, this .displacementWeightsTexture);
       gl .texImage2D (gl .TEXTURE_2D, 0, gl .RGBA32F, size, size, 0, gl .RGBA, gl .FLOAT, array);
    },
-   set_coord__ ()
-   {
-      if (this .coordNode)
-      {
-         this .coordNode .removeInterest ("addEvent", this ._displacementsTexture);
-         this .coordNode .removeInterest ("addEvent", this ._displacementWeightsTexture);
-      }
-
-      this .coordNode = X3DCast (X3DConstants .Coordinate, this ._coord)
-         ?? X3DCast (X3DConstants .CoordinateDouble, this ._coord);
-
-      if (this .coordNode)
-      {
-         delete this .skinning;
-
-         this .coordNode .addInterest ("addEvent", this ._displacementsTexture);
-         this .coordNode .addInterest ("addEvent", this ._displacementWeightsTexture);
-      }
-      else
-      {
-         this .skinning = Function .prototype;
-      }
-
-      this ._displacementsTexture       .addEvent ();
-      this ._displacementWeightsTexture .addEvent ();
-   },
-   traverse (type, renderObject)
-   {
-      if (this .coordNode && this .numDisplacements)
-      {
-         renderObject .getHAnimNode () .push (this);
-
-         X3DGroupingNode .prototype .traverse .call (this, type, renderObject);
-
-         this .skinning (type, renderObject);
-
-         renderObject .getHAnimNode () .pop ();
-      }
-      else
-      {
-         X3DGroupingNode .prototype .traverse .call (this, type, renderObject);
-      }
-   },
-   skinning: (() =>
-   {
-      const modelViewMatrix = new Matrix4 ();
-
-      return function (type, renderObject)
-      {
-         if (type !== TraverseType .DISPLAY)
-            return;
-
-         // Create joint matrices.
-
-         const
-            invHumanoidMatrix  = renderObject .getInvHumanoidMatrix () .get (),
-            jointMatricesArray = this .jointMatricesArray,
-            size               = Math .ceil (Math .sqrt (1 * 8));
-
-         const jointMatrix = modelViewMatrix .assign (renderObject .getModelViewMatrix () .get ()) .multRight (invHumanoidMatrix);
-
-         jointMatricesArray .set (jointMatrix, 0);
-         // No need for jointNormalMatrix.
-
-         // Upload textures.
-
-         const
-            browser = this .getBrowser (),
-            gl      = browser .getContext ();
-
-         gl .bindTexture (gl .TEXTURE_2D, this .jointMatricesTexture);
-         gl .texImage2D (gl .TEXTURE_2D, 0, gl .RGBA32F, size, size, 0, gl .RGBA, gl .FLOAT, jointMatricesArray);
-      };
-   })(),
-   getShaderOptions (options)
+   getHAnimShaderOptions (options)
    {
       options .push ("X3D_SKINNING");
       options .push (`X3D_NUM_JOINT_SETS ${this .numJoints / 4}`);
       options .push (`X3D_NUM_DISPLACEMENTS ${this .numDisplacements}`);
    },
-   setShaderUniforms (gl, shaderObject)
+   setHAnimShaderUniforms (gl, shaderObject)
    {
       const
          browser                               = this .getBrowser (),
@@ -272,6 +366,8 @@ Object .assign (Object .setPrototypeOf (HAnimSegment .prototype, X3DGroupingNode
       gl .bindTexture (gl .TEXTURE_2D, this .jointMatricesTexture);
       gl .uniform1i (shaderObject .x3d_JointMatricesTexture, jointMatricesTextureUnit);
 
+      this .skinning ();
+
       gl .activeTexture (gl .TEXTURE0 + displacementsTextureTextureUnit);
       gl .bindTexture (gl .TEXTURE_2D, this .displacementsTexture);
       gl .uniform1i (shaderObject .x3d_DisplacementsTexture, displacementsTextureTextureUnit);
@@ -280,32 +376,39 @@ Object .assign (Object .setPrototypeOf (HAnimSegment .prototype, X3DGroupingNode
       gl .bindTexture (gl .TEXTURE_2D, this .displacementWeightsTexture);
       gl .uniform1i (shaderObject .x3d_DisplacementWeightsTexture, displacementWeightsTextureTextureUnit);
    },
-});
-
-Object .defineProperties (HAnimSegment,
-{
-   ... X3DNode .getStaticProperties ("HAnimSegment", "HAnim", 1, "children", "3.0"),
-   fieldDefinitions:
+   skinning ()
    {
-      value: new FieldDefinitionArray ([
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "metadata",         new Fields .SFNode ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "description",      new Fields .SFString ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "name",             new Fields .SFString ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "mass",             new Fields .SFFloat ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "centerOfMass",     new Fields .SFVec3f ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "momentsOfInertia", new Fields .MFFloat (0, 0, 0, 0, 0, 0, 0, 0, 0)),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "displacers",       new Fields .MFNode ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "coord",            new Fields .SFNode ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "visible",          new Fields .SFBool (true)),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "bboxDisplay",      new Fields .SFBool ()),
-         new X3DFieldDefinition (X3DConstants .initializeOnly, "bboxSize",         new Fields .SFVec3f (-1, -1, -1)),
-         new X3DFieldDefinition (X3DConstants .initializeOnly, "bboxCenter",       new Fields .SFVec3f ()),
-         new X3DFieldDefinition (X3DConstants .inputOnly,      "addChildren",      new Fields .MFNode ()),
-         new X3DFieldDefinition (X3DConstants .inputOnly,      "removeChildren",   new Fields .MFNode ()),
-         new X3DFieldDefinition (X3DConstants .inputOutput,    "children",         new Fields .MFNode ()),
-      ]),
-      enumerable: true,
+      if (!this .updateSkinTexture)
+         return;
+
+      this .updateSkinTexture = false;
+
+      // Create joint matrices.
+
+      const
+         jointMatricesArray = this .jointMatricesArray,
+         size               = Math .ceil (Math .sqrt (this .jointNodes .size * 8));
+
+      let i = 0;
+
+      for (const jointNode of this .jointNodes)
+      {
+         jointMatricesArray .set (jointNode .getJointMatrix (), i * 32);
+         // No need for jointNormalMatrix.
+         ++ i;
+      }
+
+      // Upload textures.
+
+      const
+         browser = this .getBrowser (),
+         gl      = browser .getContext ();
+
+      gl .bindTexture (gl .TEXTURE_2D, this .jointMatricesTexture);
+      gl .texImage2D (gl .TEXTURE_2D, 0, gl .RGBA32F, size, size, 0, gl .RGBA, gl .FLOAT, jointMatricesArray);
+   },
+   updateSkin ()
+   {
+      this .updateSkinTexture = true;
    },
 });
-
-export default HAnimSegment;

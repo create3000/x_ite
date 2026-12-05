@@ -50,6 +50,8 @@ Object .assign (Object .setPrototypeOf (GeoLOD .prototype, X3DChildNode .prototy
       X3DBoundedObject    .prototype .initialize .call (this);
       X3DGeospatialObject .prototype .initialize .call (this);
 
+      this .getLive () .addInterest ("set_live__", this);
+
       this ._rootNode .addFieldInterest (this .rootGroupNode ._children);
 
       this .rootGroupNode ._children = this ._rootNode;
@@ -125,6 +127,11 @@ Object .assign (Object .setPrototypeOf (GeoLOD .prototype, X3DChildNode .prototy
          }
       }
    },
+   set_live__ ()
+   {
+      for (const childInlineNode of this .childInlineNodes)
+         childInlineNode .setLive (this .isLive ());
+   },
    set_rootLoadState__ ()
    {
       if (this ._level_changed .getValue () !== 0)
@@ -149,7 +156,7 @@ Object .assign (Object .setPrototypeOf (GeoLOD .prototype, X3DChildNode .prototy
          return previous + (childInlineNode .checkLoadState () === X3DConstants .COMPLETE_STATE ||
             childInlineNode .checkLoadState () === X3DConstants .FAILED_STATE);
       },
-      0)
+      0);
 
       if (loaded !== 4)
          return;
@@ -187,7 +194,7 @@ Object .assign (Object .setPrototypeOf (GeoLOD .prototype, X3DChildNode .prototy
 
       return function (modelViewMatrix)
       {
-         modelViewMatrix .translate (this .getCoord (this ._center .getValue (), center));
+         modelViewMatrix .translate (this .getLocalCoord (this ._center .getValue (), center));
 
          const distance = modelViewMatrix .origin .norm ();
 
@@ -215,14 +222,7 @@ Object .assign (Object .setPrototypeOf (GeoLOD .prototype, X3DChildNode .prototy
             case 0:
             {
                for (const childInlineNode of this .childInlineNodes)
-               {
-                  childInlineNode ._isBoundedObject   .removeInterest ("set_childBoundedObject__",   this);
-                  childInlineNode ._isPointingObject  .removeInterest ("set_childPointingObject__",  this);
-                  childInlineNode ._isCameraObject    .removeInterest ("set_childCameraObject__",    this);
-                  childInlineNode ._isPickableObject  .removeInterest ("set_childPickableObject__",  this);
-                  childInlineNode ._isCollisionObject .removeInterest ("set_childCollisionObject__", this);
-                  childInlineNode ._isShadowObject    .removeInterest ("set_childShadowObject__",    this);
-               }
+                  childInlineNode ._childFlags .removeInterest ("set_childShadowObject__", this);
 
                if (this ._rootNode .length)
                {
@@ -258,14 +258,7 @@ Object .assign (Object .setPrototypeOf (GeoLOD .prototype, X3DChildNode .prototy
                   this .disconnectChildNode (this .rootInlineNode);
 
                for (const childInlineNode of this .childInlineNodes)
-               {
-                  childInlineNode ._isBoundedObject   .addInterest ("set_childBoundedObject__",   this);
-                  childInlineNode ._isPointingObject  .addInterest ("set_childPointingObject__",  this);
-                  childInlineNode ._isCameraObject    .addInterest ("set_childCameraObject__",    this);
-                  childInlineNode ._isPickableObject  .addInterest ("set_childPickableObject__",  this);
-                  childInlineNode ._isCollisionObject .addInterest ("set_childCollisionObject__", this);
-                  childInlineNode ._isShadowObject    .addInterest ("set_childShadowObject__",    this);
-               }
+                  childInlineNode ._childFlags .addInterest ("set_childShadowObject__", this);
 
                this .set_childBoundedObject__ ();
                this .set_childPointingObject__ ();

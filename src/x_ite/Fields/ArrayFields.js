@@ -10,12 +10,11 @@ import SFRotation          from "./SFRotation.js";
 import SFVec2              from "./SFVec2.js";
 import SFVec3              from "./SFVec3.js";
 import SFVec4              from "./SFVec4.js";
-import X3DField            from "../Base/X3DField.js";
+import X3DArrayField       from "../Base/X3DArrayField.js";
 import X3DObjectArrayField from "../Base/X3DObjectArrayField.js";
 import X3DTypedArrayField  from "../Base/X3DTypedArrayField.js";
 import Matrix3             from "../../standard/Math/Numbers/Matrix3.js";
 import Matrix4             from "../../standard/Math/Numbers/Matrix4.js";
-import Quaternion          from "../../standard/Math/Numbers/Quaternion.js";
 import Rotation4           from "../../standard/Math/Numbers/Rotation4.js";
 import Vector4             from "../../standard/Math/Numbers/Vector4.js";
 
@@ -246,7 +245,7 @@ Object .assign (Object .setPrototypeOf (MFNode .prototype, X3DObjectArrayField .
 for (const key of Object .keys (MFNode .prototype))
    Object .defineProperty (MFNode .prototype, key, { enumerable: false });
 
-X3DField .addStaticProperties (MFNode, "MFNode");
+X3DArrayField .addStaticProperties (MFNode, "MFNode");
 
 function MFString (... args)
 {
@@ -288,7 +287,7 @@ Object .assign (Object .setPrototypeOf (MFString .prototype, X3DObjectArrayField
 for (const key of Object .keys (MFString .prototype))
    Object .defineProperty (MFString .prototype, key, { enumerable: false });
 
-X3DField .addStaticProperties (MFString, "MFString");
+X3DArrayField .addStaticProperties (MFString, "MFString");
 
 /**
  * MFImage
@@ -305,12 +304,55 @@ Object .assign (Object .setPrototypeOf (MFImage .prototype, X3DObjectArrayField 
    {
       return SFImage;
    },
+   setValue (value)
+   {
+      if (value .length && !(value [0] instanceof SFImage))
+      {
+         const
+            target = this .getTarget (),
+            array  = target .getValue ();
+
+         this .length = 0;
+
+         while (value .length)
+         {
+            const
+               width  = value .shift (),
+               height = value .shift (),
+               comp   = value .shift (),
+               pixels = value .splice (0, width * height),
+               field  = new SFImage (width, height, comp, pixels);
+
+            target .addChildObject (field);
+            array .push (field);
+         }
+
+         target .addEvent ();
+      }
+      else
+      {
+         X3DObjectArrayField .prototype .setValue .call (this, value);
+      }
+   },
+   flat ()
+   {
+      return Array .from (this, element => Array .from (element)) .flat ();
+   },
+   sort (compareFn)
+   {
+      const target = this .getTarget ();
+
+      target .getValue () .sort (compareFn);
+      target .addEvent ();
+
+      return this;
+   },
 });
 
 for (const key of Object .keys (MFImage .prototype))
    Object .defineProperty (MFImage .prototype, key, { enumerable: false });
 
-X3DField .addStaticProperties (MFImage, "MFImage");
+X3DArrayField .addStaticProperties (MFImage, "MFImage");
 
 function TypedArrayTemplate (TypeName, SingleType, ValueType, ArrayType, Components, singleValue)
 {
@@ -346,7 +388,7 @@ function TypedArrayTemplate (TypeName, SingleType, ValueType, ArrayType, Compone
    for (const key of Object .keys (ArrayField .prototype))
       Object .defineProperty (ArrayField .prototype, key, { enumerable: false });
 
-   X3DField .addStaticProperties (ArrayField, TypeName);
+   X3DArrayField .addStaticProperties (ArrayField, TypeName);
 
    return ArrayField;
 }
@@ -367,7 +409,7 @@ const ArrayFields =
    MFMatrix4d:   TypedArrayTemplate ("MFMatrix4d",   SFMatrix4d,   SFMatrix4d,   Float64Array, 16, Matrix4 .IDENTITY),
    MFMatrix4f:   TypedArrayTemplate ("MFMatrix4f",   SFMatrix4f,   SFMatrix4f,   Float32Array, 16, Matrix4 .IDENTITY),
    MFNode,
-   MFQuaternion: TypedArrayTemplate ("MFQuaternion", SFQuaternion, SFQuaternion, Float64Array, 4,  Quaternion .ZERO),
+   MFQuaternion: TypedArrayTemplate ("MFQuaternion", SFQuaternion, SFQuaternion, Float64Array, 4),
    MFRotation:   TypedArrayTemplate ("MFRotation",   SFRotation,   SFRotation,   Float64Array, 4,  Rotation4  .IDENTITY),
    MFString,
    MFTime:       TypedArrayTemplate ("MFTime",       SFTime,       Value,        Float64Array, 1,  -1),

@@ -7,17 +7,18 @@ tags: [Getting Started, X3D, VRML, glTF, Viewer]
 permalink: /
 ---
 
->**Latest News:** Now comes with [3D Gaussian Splatting](/x_ite/what-s-new/#x_ite-v151-series) support.
+>**Latest News:** Now comes with basic ⚡ [KHR_interactivity](/x_ite/what-s-new/#x_ite-v168-series) and ✨ [3D Gaussian Splatting](/x_ite/what-s-new/#x_ite-v151-series) support.
 {: .prompt-tip }
 
 [![npm Version](https://img.shields.io/npm/v/x_ite)](https://www.npmjs.com/package/x_ite){: .badge-link }
-[![Build Size](https://img.shields.io/bundlephobia/minzip/x_ite)](https://bundlephobia.com/package/x_ite){: .badge-link }
+[![Build Size](https://badgen.net/static/minified%20size%20(Brotli)/{{ site.x_ite_compressed_size }}%20kB/blue)](https://bundlephobia.com/package/x_ite){: .badge-link }
 [![jsDelivr Hits](https://data.jsdelivr.com/v1/package/npm/x_ite/badge?style=rounded)](https://create3000.github.io/jsdelivr-download-stats/?username=create3000&repository=x_ite){: .badge-link }
 [![npm Downloads](https://img.shields.io/npm/dm/x_ite)](https://npmtrends.com/x_ite){: .badge-link }
 [![DeepScan Grade](https://deepscan.io/api/teams/23540/projects/26814/branches/855447/badge/grade.svg)](https://deepscan.io/dashboard#view=project&tid=23540&pid=26814&bid=855447){: .badge-link }
 
 <!--
 [![npm Version](https://badgen.net/npm/v/x_ite)](https://www.npmjs.com/package/x_ite){: .badge-link }
+[![Build Size](https://img.shields.io/bundlephobia/minzip/x_ite)](https://bundlephobia.com/package/x_ite){: .badge-link }
 [![Build Size](https://badgen.net/bundlephobia/minzip/x_ite)](https://bundlephobia.com/package/x_ite){: .badge-link }
 [![jsDelivr Hits](https://data.jsdelivr.com/v1/package/npm/x_ite/badge?style=rounded)](https://create3000.github.io/jsdelivr-download-stats/?username=create3000&repository=x_ite){: .badge-link }
 [![npm Downloads](https://badgen.net/npm/dm/x_ite)](https://npmtrends.com/x_ite){: .badge-link }
@@ -57,7 +58,7 @@ permalink: /
 
 ## Overview
 
-X_ITE is a comprehensive 3D library entirely written in JavaScript and uses WebGL for 3D rendering. Authors can publish X3D, VRML, glTF and other 3D file formats online within an HTML5 page with X_ITE that works with web browsers **without** prior plug-in installation. This gives authors the ability to displays content in 3D, using WebGL 3D graphics technology to display X3D and glTF content in several different browsers across several different operating systems. Since X3D is backwardly compatible, X_ITE can also be used as a VRML viewer.
+X_ITE is a comprehensive 3D library entirely written in JavaScript and uses WebGL for 3D rendering. Authors can publish X3D, VRML, glTF and other 3D file formats online within an HTML5 page with X_ITE that works with web browsers by just adding **one** JavaScript file. This gives authors the ability to displays content in 3D, using WebGL 3D graphics technology to display X3D and glTF content in several different browsers across several different operating systems. Since X3D is backwardly compatible, X_ITE can also be used as a VRML viewer.
 
 X3D is an ISO-ratified, royalty-free open standards file format and run-time architecture to represent and communicate 3D scenes and objects specified by the [Web3D® Consortium](https://www.web3d.org). X3D has evolved from its beginnings as the Virtual Reality Modeling Language (VRML) to the considerably more mature and refined ISO X3D standard. X3D provides a system for the storage, retrieval and playback of real time 3D scene in multiple applications, all within an open architecture to support a wide array of domains and user scenarios.
 
@@ -118,8 +119,6 @@ That's wonderful! Your support is important to keep X_ITE maintained, independen
 [![WaterQuality](https://create3000.github.io/media/examples/X3D/WaterQuality/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/X3D/WaterQuality/WaterQuality.x3d){: title="X3D » WaterQuality" componentName="X3D" typeName="WaterQuality" doc="false" buttonsPosition="cr" }
 [![QuadSet](https://create3000.github.io/media/examples/CADGeometry/QuadSet/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/CADGeometry/QuadSet/QuadSet.x3d){: title="CADGeometry » QuadSet" componentName="CADGeometry" typeName="QuadSet" doc="true" buttonsPosition="br" }
 [![OBJ](https://create3000.github.io/media/examples/Core/OBJ/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Core/OBJ/OBJ.x3d){: title="Core » OBJ" componentName="Core" typeName="OBJ" doc="false" buttonsPosition="tr" }
-[![SOG](https://create3000.github.io/media/examples/Core/SOG/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Core/SOG/SOG.x3d){: title="Core » SOG" componentName="Core" typeName="SOG" doc="false" buttonsPosition="br" }
-[![SPZ](https://create3000.github.io/media/examples/Core/SPZ/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Core/SPZ/SPZ.x3d){: title="Core » SPZ" componentName="Core" typeName="SPZ" doc="false" buttonsPosition="br" }
 [![STL](https://create3000.github.io/media/examples/Core/STL/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Core/STL/STL.x3d){: title="Core » STL" componentName="Core" typeName="STL" doc="false" buttonsPosition="tr" }
 [![glTF](https://create3000.github.io/media/examples/Core/glTF/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Core/glTF/glTF.x3d){: title="Core » glTF" componentName="Core" typeName="glTF" doc="false" buttonsPosition="br" }
 [![ComposedCubeMapTexture](https://create3000.github.io/media/examples/CubeMapTexturing/ComposedCubeMapTexture/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/CubeMapTexturing/ComposedCubeMapTexture/ComposedCubeMapTexture.x3d){: title="CubeMapTexturing » ComposedCubeMapTexture" componentName="CubeMapTexturing" typeName="ComposedCubeMapTexture" doc="true" buttonsPosition="br" }
@@ -137,6 +136,8 @@ That's wonderful! Your support is important to keep X_ITE maintained, independen
 [![CoordinateChaser](https://create3000.github.io/media/examples/Followers/CoordinateChaser/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Followers/CoordinateChaser/CoordinateChaser.x3d){: title="Followers » CoordinateChaser" componentName="Followers" typeName="CoordinateChaser" doc="true" buttonsPosition="br" }
 [![ScalarChaser](https://create3000.github.io/media/examples/Followers/ScalarChaser/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Followers/ScalarChaser/ScalarChaser.x3d){: title="Followers » ScalarChaser" componentName="Followers" typeName="ScalarChaser" doc="true" buttonsPosition="tr" }
 [![GaussianSplats](https://create3000.github.io/media/examples/GaussianSplats/GaussianSplats/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/GaussianSplats/GaussianSplats/GaussianSplats.x3d){: title="GaussianSplats » GaussianSplats" componentName="GaussianSplats" typeName="GaussianSplats" doc="true" buttonsPosition="br" }
+[![SOG](https://create3000.github.io/media/examples/GaussianSplats/SOG/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/GaussianSplats/SOG/SOG.x3d){: title="GaussianSplats » SOG" componentName="GaussianSplats" typeName="SOG" doc="false" buttonsPosition="br" }
+[![SPZ](https://create3000.github.io/media/examples/GaussianSplats/SPZ/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/GaussianSplats/SPZ/SPZ.x3d){: title="GaussianSplats » SPZ" componentName="GaussianSplats" typeName="SPZ" doc="false" buttonsPosition="br" }
 [![Arc2D](https://create3000.github.io/media/examples/Geometry2D/Arc2D/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Geometry2D/Arc2D/Arc2D.x3d){: title="Geometry2D » Arc2D" componentName="Geometry2D" typeName="Arc2D" doc="true" buttonsPosition="br" }
 [![ArcClose2D](https://create3000.github.io/media/examples/Geometry2D/ArcClose2D/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Geometry2D/ArcClose2D/ArcClose2D.x3d){: title="Geometry2D » ArcClose2D" componentName="Geometry2D" typeName="ArcClose2D" doc="true" buttonsPosition="br" }
 [![Circle2D](https://create3000.github.io/media/examples/Geometry2D/Circle2D/screenshot-small.avif){: width="110" height="62" }](https://create3000.github.io/media/examples/Geometry2D/Circle2D/Circle2D.x3d){: title="Geometry2D » Circle2D" componentName="Geometry2D" typeName="Circle2D" doc="true" buttonsPosition="br" }
@@ -261,7 +262,7 @@ That's wonderful! Your support is important to keep X_ITE maintained, independen
 
 <!-- EXAMPLES END -->
 
->**Tip:** If you still haven't had enough and would like to see even more models, then take a look at the [glTF Sample Viewer](/x_ite/laboratory/gltf-sample-viewer/). There are a lot of models from simple to advanced.
+>**Tip:** If you still haven't had enough and would like to see even more models, then take a look at the [glTF Sample Viewer](/x_ite/laboratory/gltf-sample-viewer/), which showcases a wide range of models and features — from simple assets to highly detailed, advanced scenes. It provides an excellent overview of what glTF can achieve, including complex materials, lighting, animations, and other advanced rendering features.
 ><br><br>[![Teaser1](/assets/laboratory/gltf-sample-viewer/teaser/light-image1.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/ChronographWatch/glTF/ChronographWatch.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser2](/assets/laboratory/gltf-sample-viewer/teaser/light-image2.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/BoomBox/glTF/BoomBox.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser3](/assets/laboratory/gltf-sample-viewer/teaser/light-image3.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/SunglassesKhronos/glTF/SunglassesKhronos.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser4](/assets/laboratory/gltf-sample-viewer/teaser/light-image4.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/IridescentDishWithOlives/glTF/IridescentDishWithOlives.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser5](/assets/laboratory/gltf-sample-viewer/teaser/light-image5.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/SheenWoodLeatherSofa/glTF/SheenWoodLeatherSofa.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser6](/assets/laboratory/gltf-sample-viewer/teaser/light-image6.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/DiffuseTransmissionTeacup/glTF/DiffuseTransmissionTeacup.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser7](/assets/laboratory/gltf-sample-viewer/teaser/light-image7.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/CommercialRefrigerator/glTF/CommercialRefrigerator.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser8](/assets/laboratory/gltf-sample-viewer/teaser/light-image8.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/CarConcept/glTF/CarConcept.gltf){: .light .img-link .w-25 width="400" height="240" }[![Teaser1](/assets/laboratory/gltf-sample-viewer/teaser/dark-image1.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/ChronographWatch/glTF/ChronographWatch.gltf){: .dark .img-link .w-25 width="400" height="240" }[![Teaser2](/assets/laboratory/gltf-sample-viewer/teaser/dark-image2.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/BoomBox/glTF/BoomBox.gltf){: .dark .img-link .w-25 width="400" height="240" }[![Teaser3](/assets/laboratory/gltf-sample-viewer/teaser/dark-image3.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/SunglassesKhronos/glTF/SunglassesKhronos.gltf){: .dark .img-link .w-25 width="400" height="240" }[![Teaser4](/assets/laboratory/gltf-sample-viewer/teaser/dark-image4.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/IridescentDishWithOlives/glTF/IridescentDishWithOlives.gltf){: .dark .img-link .w-25 width="400" height="240" }[![Teaser5](/assets/laboratory/gltf-sample-viewer/teaser/dark-image5.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/SheenWoodLeatherSofa/glTF/SheenWoodLeatherSofa.gltf){: .dark .img-link .w-25 width="400" height="240" }[![Teaser6](/assets/laboratory/gltf-sample-viewer/teaser/dark-image6.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/DiffuseTransmissionTeacup/glTF/DiffuseTransmissionTeacup.gltf){: .dark .img-link .w-25 width="400" height="240" }[![Teaser7](/assets/laboratory/gltf-sample-viewer/teaser/dark-image7.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/CommercialRefrigerator/glTF/CommercialRefrigerator.gltf){: .dark .img-link .w-25 width="400" height="240" }[![Teaser8](/assets/laboratory/gltf-sample-viewer/teaser/dark-image8.avif)](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/master/Models/CarConcept/glTF/CarConcept.gltf){: .dark .img-link .w-25 width="400" height="240" }
 {: .prompt-tip }
 
@@ -309,16 +310,16 @@ You can find more information about X_ITE on its [npm page](https://www.npmjs.co
 
 To install, use the following command:
 
-```console
-$ npm install x_ite
+```sh
+npm install x_ite
 ```
 
 Maybe you are curious now [how to use X_ITE with Electron](/x_ite/how-to-use-x-ite-with-electron/)?
 
 Also try [x_ite-node](https://www.npmjs.com/package/x_ite-node), a pure Node.js version, without any dependencies on Electron or any browser. Suitable for just reading 3D files, analyzing, processing them and generating X3D again.
 
-```console
-$ npm install x_ite-node
+```sh
+npm install x_ite-node
 ```
 
 ### VS Code and Open VSX Extensions
@@ -362,32 +363,35 @@ To get X_ITE working you need to include the JavaScript file »x_ite.min.js«. O
 
 X_ITE can load several file formats, either directly as the source of the \<x3d-canvas\> element or as the source of an Inline node, as well as using API methods of the [Browser object](/x_ite/reference/browser-services/). Foreign formats such as glTF are converted internally to X3D and then made available to the scene graph.
 
-| Encoding         | File Extension | MIME Type         | Comment                         |
-|------------------|----------------|-------------------|---------------------------------|
-| X3D XML          | .x3d, .x3dz    | model/x3d+xml     | [X3D Encoding: XML][1]          |
-| X3D JSON         | .x3dj, .x3djz  | model/x3d+json    | [X3D Encoding: JSON][2]         |
-| X3D Classic VRML | .x3dv, .x3dvz  | model/x3d+vrml    | [X3D Encoding: Classic VRML][3] |
-| VRML 2.0         | .wrl, .wrz     | model/vrml        | [VRML Viewer][4]                |
-| glTF             | .gltf, .glb    | model/gltf+json   | [glTF Support][5]               |
-| VRM              | .vrm           | model/vrm         | [About VRM][6]                  |
-| Wavefront OBJ    | .obj           | model/obj         |                                 |
-| STL              | .stl           | model/stl         | ASCII & Binary                  |
-| PLY              | .ply           | model/ply         | ASCII & Binary, [3DGS][7]       |
-| SOG              | .sog           | model/sog         | [By Using an Extension][8]      |
-| SPZ              | .spz           | model/spz         | [By Using an Extension][9]      |
-| OFF              | .off           | model/off         | [By Using an Extension][10]     |
-| SVG Document     | .svg, .svgz    | image/svg+xml     |                                 |
+| Encoding         | File Extension | MIME Type         | Comment                            |
+|------------------|----------------|-------------------|------------------------------------|
+| X3D XML          | .x3d, .x3dz    | model/x3d+xml     | [X3D Encoding: XML][X3D]           |
+| X3D JSON         | .x3dj, .x3djz  | model/x3d+json    | [X3D Encoding: JSON][X3DJ]         |
+| X3D Classic VRML | .x3dv, .x3dvz  | model/x3d+vrml    | [X3D Encoding: Classic VRML][X3DV] |
+| VRML 2.0         | .wrl, .wrz     | model/vrml        | [VRML Viewer][VRML2]               |
+| VRML 1.0         | .wrl, .vrml    | model/vrml        | <i class="fa-solid fa-puzzle-piece"></i> [By Using an Extension][VRML1] |
+| glTF 2.0, 2.1    | .gltf          | model/gltf+json   | [glTF Support][glTF]               |
+| GLBv2, GLBv3     | .glb           | model/gltf-binary | [glTF Support][glTF]               |
+| VRM              | .vrm           | model/vrm         | [About VRM][VRM]                   |
+| Wavefront OBJ    | .obj           | model/obj         |                                    |
+| STL              | .stl           | model/stl         | ASCII & Binary                     |
+| PLY              | .ply           | model/ply         | ASCII & Binary, [3DGS][3DGS]       |
+| SOG              | .sog           | model/sog         | <i class="fa-solid fa-puzzle-piece"></i> [By Using an Extension][SOG] |
+| SPZ              | .spz           | model/spz         | <i class="fa-solid fa-puzzle-piece"></i> [By Using an Extension][SPZ] |
+| OFF              | .off           | model/off         | <i class="fa-solid fa-puzzle-piece"></i> [By Using an Extension][OFF] |
+| SVG Document     | .svg, .svgz    | image/svg+xml     | Basic Support                      |
 
-  [1]: https://www.web3d.org/documents/specifications/19776-1/V3.3/index.html
-  [2]: https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19776-5v4.0-WD1/Part05/X3D_JSON.html
-  [3]: https://www.web3d.org/documents/specifications/19776-2/V3.3/index.html
-  [4]: /x_ite/features/#vrml-viewer
-  [5]: /x_ite/features/#gltf-support
-  [6]: https://vrm.dev/en/vrm/vrm_about/
-  [7]: https://en.wikipedia.org/wiki/Gaussian_splatting
-  [8]: https://www.npmjs.com/package/x_ite-sog-parser
-  [9]: https://www.npmjs.com/package/x_ite-spz-parser
-  [10]: https://www.npmjs.com/package/x_ite-off-parser
+  [X3D]: https://www.web3d.org/documents/specifications/19776-1/V3.3/index.html
+  [X3DJ]: https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19776-5v4.0-WD1/Part05/X3D_JSON.html
+  [X3DV]: https://www.web3d.org/documents/specifications/19776-2/V3.3/index.html
+  [VRML2]: /x_ite/tutorials/vrml-viewer/
+  [VRML1]: https://www.npmjs.com/package/x_ite-vrml1-parser
+  [glTF]: /x_ite/features/#gltf-support
+  [VRM]: https://vrm.dev/en/vrm/vrm_about/
+  [3DGS]: https://en.wikipedia.org/wiki/Gaussian_splatting
+  [SOG]: https://www.npmjs.com/package/x_ite-sog-parser
+  [SPZ]: https://www.npmjs.com/package/x_ite-spz-parser
+  [OFF]: https://www.npmjs.com/package/x_ite-off-parser
 
 All files, including media files, can be compressed using GZip compression (usually denoted by a `z` at the end of the filename suffix or by appending `.gz`). This saves bandwidth and speeds up download times.
 
@@ -418,7 +422,7 @@ For example, we could provide a text description of the X3D element or provide a
 
 ## Attributes of the \<x3d-canvas\> Element
 
-The HTML **\<x3d-canvas\>** element defines the main content of the X3D document. The \<x3d-canvas\> element has several attributes that define different behaviors. All of these attributes are optional and all can be changed during runtime except *preserveDrawingBuffer*.
+The HTML **\<x3d-canvas\>** element defines the main content of the X3D document. The \<x3d-canvas\> element has several attributes that define different behaviors.
 
 antialiased
 : A Boolean value (`true` or `false`) to indicate whether rendering should use hardware antialiasing if available. The default value for the *antialiased* attribute is `true`.
@@ -445,7 +449,7 @@ debug
 : A Boolean value (`true` or `false`) to indicate whether additional debug message should be printed into the web browsers console and whether additional context menu items should be enabled. The default value for the *debug* attribute is `false`.
 
 displayColorSpace
-: A String value that specifies the color space which is used for the framebuffer and when textures are converted. You may want to set the `colorSpace` attribute to `LINEAR` if you use `DISPLAY_P3`. The default value for the *colorSpace* attribute is `SRGB`. For a list of possible values see [browser options](/x_ite/reference/browser-services/#browser-options).
+: A String value that specifies the color space which is used for the framebuffer and when textures are converted. You may want to set the `colorSpace` attribute to `LINEAR` if you use `DISPLAY_P3`. The default value for the *displayColorSpace* attribute is `SRGB`. For a list of possible values see [browser options](/x_ite/reference/browser-services/#browser-options).
 
 exposure
 : A Float value that describes the amount of light that is captured. The default value for the *exposure* attribute is `1`.
@@ -454,7 +458,7 @@ logarithmicDepthBuffer
 : A Boolean value (`true` or `false`) to indicate whether logarithmic depth buffer rendering technique should be used. The default value for the *logarithmicDepthBuffer* attribute is `false`.
 
 maximumFrameRate
-: A Float value that caps the rendering frequency to reduce CPU usage and improve overall browser responsiveness. Animations will run at this controlled maximum FPS instead of the full device refresh rate. The default value for the *maximumFrameRate* attribute is `80`.
+: A Float value that caps the rendering frequency to reduce CPU usage and improve overall browser responsiveness. Animations will run at this controlled maximum FPS instead of the full device refresh rate. A maximum frame rate of 0 means no cap. The default value for the *maximumFrameRate* attribute is `0`.
 
 multisampling
 : An Integer value that specifies the number of samples used by multisampling. The default value is 4, which is sufficient for most cases. A higher value increases the effect of anti-aliasing. Check the [rendering property](/x_ite/reference/browser-services/#rendering-properties) »MaxSamples«, which is browser dependent.
@@ -474,7 +478,7 @@ onshutdown
 : Type: script code. This event handler will be called on the \<x3d-canvas\> element when a scene is unloaded or replaced by another world.
 
 preserveDrawingBuffer
-: A Boolean value (`true` or `false`). If the value is true the drawing buffers will not be cleared and will preserve their values. The default value for the *preserveDrawingBuffer* attribute is `false`. Set *preserveDrawingBuffer* to `true` if you want to save images from the internal canvas. Keep in mind setting *preserveDrawingBuffer* to true can have performance implications.
+: A Boolean value (`true` or `false`). If the value is true the drawing buffers will not be cleared and will preserve their values. The default value for the *preserveDrawingBuffer* attribute is `false`. Set *preserveDrawingBuffer* to `true` if you want to save images from the internal canvas. Keep in mind setting *preserveDrawingBuffer* to true can have performance implications. This attribute must be set at initialization and cannot be changed during runtime.
 
 orderIndependentTransparency
 : A Boolean value (`true` or `false`) to indicate whether order independent transparency rendering technique should be used. The default value for the *orderIndependentTransparency* attribute is `false`.
@@ -519,7 +523,7 @@ Set cache to `false` for testing purposes and update to `auto` to disable animat
 
 ### More Options
 
-More options can be adjusted using the [Browser object](/x_ite/reference/browser-services/#browser-object) and [browser options](/x_ite/reference/browser-services/#browser-options) for scene specific adjustments.
+More options can be adjusted using the [Browser object](/x_ite/reference/browser-services/#x3dbrowser-object) and [browser options](/x_ite/reference/browser-services/#browser-options) for scene specific adjustments.
 
 ## Keyboard Shortcuts
 
@@ -543,7 +547,7 @@ If the \<x3d-canvas\> element is focused, the following keyboard shortcuts are a
 <kbd>Shift</kbd>+<kbd>F8</kbd>
 : Copy the the current viewpoint of the active layer to clipboard.
 
-<kbd>Ctrl</kbd>+<kbd>s</kbd>
+<kbd>Ctrl</kbd>+<kbd>S</kbd>
 : If \<x3d-canvas\> attribute *debug* is `true`, toggle begin/end update of browser.
 
 <kbd>Ctrl</kbd>+<kbd>1</kbd>

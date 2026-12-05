@@ -33,35 +33,36 @@ Object .assign (Object .setPrototypeOf (TextureCoordinateGenerator .prototype, X
    set_mode__: (() =>
    {
       const modes = new Map ([
-         ["SPHERE",                      ModeType .SPHERE],
-         ["CAMERASPACENORMAL",           ModeType .CAMERASPACENORMAL],
-         ["CAMERASPACEPOSITION",         ModeType .CAMERASPACEPOSITION],
-         ["CAMERASPACEREFLECTIONVECTOR", ModeType .CAMERASPACEREFLECTIONVECTOR],
+         ... Object .entries (ModeType),
+         // Legacy Enums
+         ["CAMERASPACENORMAL",           ModeType .CAMERA_SPACE_NORMAL],
+         ["CAMERASPACEPOSITION",         ModeType .CAMERA_SPACE_POSITION],
+         ["CAMERASPACEREFLECTIONVECTOR", ModeType .CAMERA_SPACE_REFLECTION_VECTOR],
          ["SPHERE-LOCAL",                ModeType .SPHERE_LOCAL],
-         ["COORD",                       ModeType .COORD],
          ["COORD-EYE",                   ModeType .COORD_EYE],
-         ["NOISE",                       ModeType .NOISE],
          ["NOISE-EYE",                   ModeType .NOISE_EYE],
          ["SPHERE-REFLECT",              ModeType .SPHERE_REFLECT],
          ["SPHERE-REFLECT-LOCAL",        ModeType .SPHERE_REFLECT_LOCAL],
       ]);
 
+      modes .delete ("NONE");
+
       return function ()
       {
-         this .mode = modes .get (this ._mode .getValue ());
-
-         if (this .mode === undefined)
-            this .mode = ModeType .SPHERE;
+         this .mode = modes .get (this ._mode .getValue ())
+            ?? ModeType .SPHERE;
       };
    })(),
    set_parameter__ ()
    {
-      const length = Math .min (this .parameter .length, this ._parameter .length)
+      const
+         parameter = this .parameter,
+         length    = Math .min (parameter .length, this ._parameter .length);
 
       for (let i = 0; i < length; ++ i)
-         this .parameter [i] = this ._parameter [i];
+         parameter [i] = this ._parameter [i];
 
-      this .parameter .fill (0, length);
+      parameter .fill (0, length);
    },
    addPointToChannel (index, array)
    {

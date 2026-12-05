@@ -49,11 +49,11 @@ The **BufferAudioSource** node belongs to the [Sound](/x_ite/components/overview
 | SFFloat | [in, out] | [gain](#fields-gain) | 1 |
 | SFFloat | [in, out] | [detune](#fields-detune) | 0 |
 | SFFloat | [in, out] | [playbackRate](#fields-playbackRate) | 1 |
-| SFTime | [in, out] | [loopStart](#fields-loopStart) | 0 |
-| SFTime | [in, out] | [loopEnd](#fields-loopEnd) | 0 |
 | SFInt32 | [in, out] | [channelCount](#fields-channelCount) |  |
 | SFString | [in, out] | [channelCountMode](#fields-channelCountMode) | "MAX" |
 | SFString | [in, out] | [channelInterpretation](#fields-channelInterpretation) | "SPEAKERS" |
+| SFTime | [in, out] | [loopStart](#fields-loopStart) | 0 |
+| SFTime | [in, out] | [loopEnd](#fields-loopEnd) | 0 |
 | SFBool | [in, out] | [loop](#fields-loop) | FALSE |
 | SFTime | [in, out] | [startTime](#fields-startTime) | 0 |
 | SFTime | [in, out] | [resumeTime](#fields-resumeTime) | 0 |
@@ -192,7 +192,7 @@ The *gain* field is a factor that represents the amount of linear amplification 
 
 - Decibel values shall not be used for this multiplicative factor.
 
-### SFFloat [in, out] **detune** 0 <small>[0,∞)</small>
+### SFFloat [in, out] **detune** 0 <small>(-∞,∞)</small>
 {: #fields-detune }
 
 The *detune* field, measured in cents, modulates the speed at which the the audio stream is rendered. It forms a compound field together with playbackRate that together determine a computedPlaybackRate value.
@@ -212,6 +212,33 @@ The *detune* field, measured in cents, modulates the speed at which the the audi
 
 - Negative values play in reverse.
 
+### SFInt32 [in, out] **channelCount**
+{: #fields-channelCount }
+
+*channelCount* reports number of channels provided by input nodes.
+
+#### Hint
+
+- [W3C Web Audio API](https://www.w3.org/TR/webaudio/#dom-audionode-channelcount)
+
+### SFString [in, out] **channelCountMode** "MAX" <small>["MAX", "CLAMPED_MAX", "EXPLICIT"]</small>
+{: #fields-channelCountMode }
+
+*channelCountMode* determines how individual channels are counted when up-mixing and down-mixing connections to any inputs.
+
+#### Hint
+
+- [W3C Web Audio API](https://www.w3.org/TR/webaudio/#dom-audionode-channelcountmode)
+
+### SFString [in, out] **channelInterpretation** "SPEAKERS" <small>["SPEAKERS", "DISCRETE"]</small>
+{: #fields-channelInterpretation }
+
+*channelInterpretation* determines how individual channels are treated when up-mixing and down-mixing connections to any inputs.
+
+#### Hint
+
+- [W3C Web Audio API](https://www.w3.org/TR/webaudio/#dom-audionode-channelinterpretation)
+
 ### SFTime [in, out] **loopStart** 0 <small>[0,∞)</small>
 {: #fields-loopStart }
 
@@ -229,33 +256,6 @@ The *detune* field, measured in cents, modulates the speed at which the the audi
 #### Hint
 
 - *loopEnd* represents a nonnegative SFTime duration interval, not an absolute clock time.
-
-### SFInt32 [in, out] **channelCount**
-{: #fields-channelCount }
-
-*channelCount* reports number of channels provided by input nodes.
-
-#### Hint
-
-- [W3C Web Audio API](https://www.w3.org/TR/webaudio/#dom-audionode-channelcount)
-
-### SFString [in, out] **channelCountMode** "MAX" <small>["MAX", "CLAMPED-MAX", "EXPLICIT"]</small>
-{: #fields-channelCountMode }
-
-*channelCountMode* determines how individual channels are counted when up-mixing and down-mixing connections to any inputs.
-
-#### Hint
-
-- [W3C Web Audio API](https://www.w3.org/TR/webaudio/#dom-audionode-channelcountmode)
-
-### SFString [in, out] **channelInterpretation** "SPEAKERS" <small>["SPEAKERS", "DISCRETE"]</small>
-{: #fields-channelInterpretation }
-
-*channelInterpretation* determines how individual channels are treated when up-mixing and down-mixing connections to any inputs.
-
-#### Hint
-
-- [W3C Web Audio API](https://www.w3.org/TR/webaudio/#dom-audionode-channelinterpretation)
 
 ### SFBool [in, out] **loop** FALSE
 {: #fields-loop }

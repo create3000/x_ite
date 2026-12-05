@@ -323,6 +323,9 @@ Any video file format supported by the web browser, but at least:
   [Animated PNG]: /x_ite/playground/?url=https://create3000.github.io/Library/Tests/Components/Texturing/AnimatedPNG.x3d
   [Animated GIF]: /x_ite/playground/?url=https://create3000.github.io/Library/Tests/Components/Texturing/AnimatedGIF.x3d
 
+>Tip: Set the [Appearance](/x_ite/components/shape/appearance/) *alphaMode* to `BLEND` for transparent animated PNG or GIF images.
+{: .prompt-tip }
+
 ## Advice
 
 ### Hints
@@ -363,4 +366,4 @@ Any video file format supported by the web browser, but at least:
 ## See Also
 
 - [X3D Specification of MovieTexture Node](https://www.web3d.org/documents/specifications/19775-1/V4.0/Part01/components/texturing.html#MovieTexture)
-- [X_ITE VRML Viewer](/x_ite/features/#vrml-viewer)
+- [X_ITE VRML Viewer](/x_ite/tutorials/vrml-viewer/)

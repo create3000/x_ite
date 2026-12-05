@@ -61,19 +61,23 @@ function PLYAParser (scene)
    ]);
 }
 
-Object .assign (Object .setPrototypeOf (PLYAParser .prototype, X3DParser .prototype),
+Object .assign (PLYAParser,
 {
    getEncoding ()
    {
       return "STRING";
    },
+   isValid (input)
+   {
+      return /^ply\r?\nformat ascii 1.0/ .test (input);
+   },
+});
+
+Object .assign (Object .setPrototypeOf (PLYAParser .prototype, X3DParser .prototype),
+{
    setInput (input)
    {
       this .input = input;
-   },
-   isValid ()
-   {
-      return this .input .match (/^ply\r?\nformat ascii 1.0/);
    },
    parseIntoScene (resolve, reject)
    {
@@ -119,9 +123,10 @@ Object .assign (Object .setPrototypeOf (PLYAParser .prototype, X3DParser .protot
       {
          const value = this .result [0] .trim ();
 
-         this .comments .push (value);
+         if (value)
+            this .comments .push (value);
 
-         this .mustRotateAxes ||= !! value .match (/\b(?:Blender|Artec|Polycam)\b/i);
+         this .mustRotateAxes ||= /\b(?:Blender|Artec|Polycam)\b/i .test (value);
 
          return true;
       }
@@ -305,7 +310,9 @@ Object .assign (Object .setPrototypeOf (PLYAParser .prototype, X3DParser .protot
          transform .rotation = new Rotation4 (1, 0, 0, Math .PI);
          transform .children .push (gaussianSplats);
 
-         scene .rootNodes .push (transform);
+         scene .getRootNodes () .push (transform);
+         scene .addNamedNode (scene .getUniqueName ("GaussianSplats"), gaussianSplats);
+         scene .addExportedNode (scene .getUniqueExportName ("GaussianSplats"), gaussianSplats);
       }
       else if (this .coordIndex) // IndexedFaceSet
       {
@@ -371,6 +378,8 @@ Object .assign (Object .setPrototypeOf (PLYAParser .prototype, X3DParser .protot
          shape .geometry      = geometry;
 
          scene .getRootNodes () .push (shape);
+         scene .addNamedNode (scene .getUniqueName ("Shape"), shape);
+         scene .addExportedNode (scene .getUniqueExportName ("Shape"), shape);
       }
       else // PointSet
       {
@@ -406,6 +415,8 @@ Object .assign (Object .setPrototypeOf (PLYAParser .prototype, X3DParser .protot
          shape .geometry      = geometry;
 
          scene .getRootNodes () .push (shape);
+         scene .addNamedNode (scene .getUniqueName ("Shape"), shape);
+         scene .addExportedNode (scene .getUniqueExportName ("Shape"), shape);
       }
    },
    createColor ()
@@ -532,7 +543,7 @@ Object .assign (Object .setPrototypeOf (PLYAParser .prototype, X3DParser .protot
 
       // Geometric properties
 
-      this .alpha     = properties .some (p => p .name .match (/^(?:alpha|a)$/));
+      this .alpha     = properties .some (p => /^(?:alpha|a)$/ .test (p .name));
       this .colors    = colors;
       this .texCoords = texCoords;
       this .normals   = normals;

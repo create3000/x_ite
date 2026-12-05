@@ -9,74 +9,61 @@ function X3DArrayField (value)
 
 Object .assign (Object .setPrototypeOf (X3DArrayField .prototype, X3DField .prototype),
 {
-   // Implement all function also in TypedArray, if possible.
-   at: Array .prototype .at,
-   concat: Array .prototype .concat,
-   // copyWithin: Array.prototype.copyWithin,
-   entries: Array .prototype .entries,
-   every: Array .prototype .every,
-   fill: Array .prototype .fill,
-   filter (/* callbackFn, thisArg */)
+   // Add all function possible in Array and TypedArray:
+   ... Object .fromEntries ([
+      "at",
+      "concat",
+      "entries",
+      "every",
+      "fill",
+      "find",
+      "findIndex",
+      "findLast",
+      "findLastIndex",
+      "flat",
+      "flatMap",
+      "forEach",
+      "includes",
+      "indexOf",
+      "join",
+      "keys",
+      "lastIndexOf",
+      "reduce",
+      "reduceRight",
+      "reverse",
+      "some",
+      "sort",
+      "values",
+   ]
+   .map (name => [name, Array .prototype [name]])),
+   filter (... args)
    {
-      const array = new (this .constructor) ();
-
-      for (const v of Array .prototype .filter .call (this, ... arguments))
-         array .push (v);
-
-      return array;
+      return this .constructor .from (Array .prototype .filter .call (this, ... args));
    },
-   find: Array .prototype .find,
-   findIndex: Array .prototype .findIndex,
-   findLast: Array .prototype .findLast,
-   findLastIndex: Array .prototype .findLastIndex,
-   flat: Array .prototype .flat,
-   flatMap: Array .prototype .flatMap,
-   forEach: Array .prototype .forEach,
-   includes: Array .prototype .includes,
-   indexOf: Array .prototype .indexOf,
-   join: Array .prototype .join,
-   keys: Array .prototype .keys,
-   lastIndexOf: Array .prototype .lastIndexOf,
-   map (/* callbackFn, thisArg */)
+   map (... args)
    {
-      const array = new (this .constructor) ();
-
-      for (const v of Array .prototype .map .call (this, ... arguments))
-         array .push (v);
-
-      return array;
+      return this .constructor .from (this, ... args);
    },
-   reduce: Array .prototype .reduce,
-   reduceRight: Array .prototype .reduceRight,
-   reverse: Array .prototype .reverse,
-   slice (/* start, end */)
+   slice (... args)
    {
-      const array = new (this .constructor) ();
-
-      for (const v of Array .prototype .slice .call (this, ... arguments))
-         array .push (v);
-
-      return array;
+      return this .constructor .from (Array .prototype .slice .call (this, ... args));
    },
-   some: Array .prototype .some,
-   sort: Array .prototype .sort,
    toReversed ()
    {
       return this .copy () .reverse ();
    },
-   toSorted (/* compareFn */)
+   toSorted (... args)
    {
-      return this .copy () .sort (... arguments);
+      return this .copy () .sort (... args);
    },
-   toSpliced (/* start, deleteCount, ... insertValues */)
+   toSpliced (... args)
    {
       const copy = this .copy ();
 
-      copy .splice (... arguments);
+      copy .splice (... args);
 
       return copy;
    },
-   values: Array .prototype .values,
    with (index, value)
    {
       const copy = this .copy ();
@@ -89,5 +76,45 @@ Object .assign (Object .setPrototypeOf (X3DArrayField .prototype, X3DField .prot
 
 for (const key of Object .keys (X3DArrayField .prototype))
    Object .defineProperty (X3DArrayField .prototype, key, { enumerable: false });
+
+Object .defineProperties (X3DArrayField,
+{
+   addStaticProperties:
+   {
+      value (constructor, typeName)
+      {
+         X3DField .addStaticProperties (constructor, typeName);
+
+         Object .defineProperties (constructor,
+         {
+            from:
+            {
+               value (... args)
+               {
+                  const
+                     array  = new constructor (),
+                     target = array .getTarget ();
+
+                  for (const v of Array .from (... args))
+                     target .push (v);
+
+                  return array;
+               },
+            },
+            fromArray:
+            {
+               value (values)
+               {
+                  const array = new constructor ();
+
+                  array .setValue (values);
+
+                  return array;
+               },
+            },
+         });
+      },
+   },
+});
 
 export default X3DArrayField;

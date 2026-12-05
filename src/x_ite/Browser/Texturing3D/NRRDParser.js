@@ -1,5 +1,5 @@
 import Expressions from "../../Parser/Expressions.js";
-import $           from "../../../lib/jquery.js";
+import $           from "../../../lib/helper.js";
 
 // Grammar
 
@@ -406,7 +406,7 @@ Object .assign (NRRDParser .prototype,
       }
       catch (error)
       {
-         throw new Error (`Invalid NRRD data: ${error}.`);
+         throw new Error (`Invalid NRRD data.`, { cause: error });
       }
    },
 });

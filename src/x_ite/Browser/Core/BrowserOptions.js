@@ -8,6 +8,7 @@ import Shading              from "./Shading.js";
 import TextureQuality       from "./TextureQuality.js";
 import TextCompression      from "./TextCompression.js";
 import Algorithm            from "../../../standard/Math/Algorithm.js";
+import $                    from "../../../lib/helper.js";
 
 // https://www.web3d.org/documents/specifications/19775-1/V4.0/Part01/components/networking.html#BrowserProperties
 // String values are considered to be case insensitive.
@@ -21,7 +22,7 @@ function BrowserOptions (executionContext)
    const browser = this .getBrowser ();
 
    this .localStorage     = browser .getLocalStorage () .addNameSpace ("BrowserOptions.");
-   this .textureQuality   = TextureQuality .MEDIUM
+   this .textureQuality   = TextureQuality .MEDIUM;
    this .primitiveQuality = PrimitiveQuality .MEDIUM;
    this .shading          = Shading .GOURAUD;
 }
@@ -52,13 +53,15 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
       this ._Exposure                     .addInterest ("set_Exposure__",                     this);
       this ._LogarithmicDepthBuffer       .addInterest ("set_LogarithmicDepthBuffer__",       this);
       this ._Multisampling                .addInterest ("set_Multisampling__",                this);
-      this ._Mute                         .addInterest ("set_Mute__",                         this);
+      this ._Mute                         .addInterest ("set_SoundIntensity__",               this);
       this ._OrderIndependentTransparency .addInterest ("set_OrderIndependentTransparency__", this);
+      this ._SoundIntensity               .addInterest ("set_SoundIntensity__",               this);
       this ._Timings                      .addInterest ("set_Timings__",                      this);
       this ._XRSessionMode                .addInterest ("set_XRSessionMode__",                this);
 
       this .set_Antialiased__                  (this ._Antialiased);
       this .set_Shading__                      (this ._Shading);
+      this .set_SoundIntensity__               ();
       this .set_AutoUpdate__                   (this ._AutoUpdate);
       this .set_ContentScale__                 (this ._ContentScale);
       this .set_DisplayColorSpace              (this ._DisplayColorSpace);
@@ -122,9 +125,9 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
             {
                const
                   attribute = mappings .get (name) ?? $.toLowerCaseFirst (name),
-                  value     = browser .getElement () .attr (attribute);
+                  value     = browser .getElement () .getAttribute (attribute);
 
-               if (value !== undefined)
+               if (value !== null)
                {
                   browser .attributeChangedCallback (attribute, null, value);
                   continue;
@@ -158,7 +161,7 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
    },
    getQualityWhenMoving ()
    {
-      const qualityWhenMoving = this ._QualityWhenMoving .getValue () .toUpperCase ();
+      const qualityWhenMoving = this ._QualityWhenMoving .getValue ();
 
       return PrimitiveQuality .get (qualityWhenMoving);
    },
@@ -172,7 +175,7 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
    },
    getTextCompression ()
    {
-      switch (this ._TextCompression .getValue () .toUpperCase ())
+      switch (this ._TextCompression .getValue ())
       {
          default: // CHAR_SPACING
             return TextCompression .CHAR_SPACING;
@@ -192,7 +195,7 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
    {
       const
          browser          = this .getBrowser (),
-         primitiveQuality = value .getValue () .toUpperCase ();
+         primitiveQuality = value .getValue ();
 
       this .localStorage .PrimitiveQuality = primitiveQuality;
       this .primitiveQuality               = PrimitiveQuality .get (primitiveQuality) ?? PrimitiveQuality .MEDIUM;
@@ -204,7 +207,7 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
    {
       const
          browser        = this .getBrowser (),
-         textureQuality = value .getValue () .toUpperCase ();
+         textureQuality = value .getValue ();
 
       this .localStorage .TextureQuality = textureQuality;
       this .textureQuality               = TextureQuality .get (textureQuality) ?? TextureQuality .MEDIUM;
@@ -219,7 +222,7 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
       {
          const
             browser = this .getBrowser (),
-            shading = value .getValue () .toUpperCase () .replace ("POINTSET", "POINT");
+            shading = value .getValue () .replace ("POINTSET", "POINT");
 
          this .shading = Shading .get (shading) ?? Shading .GOURAUD;
 
@@ -227,33 +230,29 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
          browser .setShading (this .shading);
       };
    })(),
-   set_StraightenHorizon__ (straightenHorizon)
-   {
-      this .localStorage .StraightenHorizon = straightenHorizon .getValue ();
-
-      if (straightenHorizon .getValue ())
-         this .getBrowser () .getActiveLayer () ?.straightenView ();
-   },
    set_AutoUpdate__ (autoUpdate)
    {
-      const
-         browser = this .getBrowser (),
-         element = browser .getElement () [0];
-
-      const documentEvents = ["visibilitychange"]
-         .map (event => `${event}.${this .getTypeName ()}${this .getId ()}`)
-         .join (" ");
-
-      $(document) .off (documentEvents);
+      document .removeEventListener ("visibilitychange", this .checkUpdateListener);
 
       this .intersectionObserver ?.disconnect ();
 
       if (!autoUpdate .getValue ())
+      {
+         this .wasLive = undefined;
          return;
+      }
 
-      $(document) .on (documentEvents, () => this .checkUpdate ());
+      const
+         browser = this .getBrowser (),
+         element = browser .getElement ();
 
-      this .intersectionObserver ??= new IntersectionObserver (entries =>
+      this .wasLive ??= browser .isLive ();
+
+      this .checkUpdateListener = () => this .checkUpdate ();
+
+      document .addEventListener ("visibilitychange", this .checkUpdateListener);
+
+      this .intersectionObserver = new IntersectionObserver (entries =>
       {
          this .isIntersecting = entries .some (entry => entry .isIntersecting);
 
@@ -267,17 +266,30 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
       if (!this ._AutoUpdate .getValue ())
          return;
 
-      const browser = this .getBrowser ();
+      if (this .isIntersecting === undefined)
+         return;
 
-      if ((!document .hidden && this .isIntersecting) || browser .getPose ())
+      const
+         browser = this .getBrowser (),
+         hidden  = document .webkitHidden ?? document .hidden;
+
+      // 👆 Only webkitHidden is reliable in Electron.
+      // https://github.com/electron/electron/issues/28677
+
+      if ((!hidden && this .isIntersecting) || browser .getPose ())
       {
-         if (!browser .isLive ())
+         if (this .wasLive)
             browser .beginUpdate ();
+
+         this .wasLive = undefined;
       }
       else
       {
-         if (browser .isLive ())
-            browser .endUpdate ();
+         // If this branch is processed a second time, ignore browser is live state,
+         // because isLive is now false.
+         this .wasLive ??= browser .isLive ();
+
+         browser .endUpdate ();
       }
    },
    set_ContentScale__ (contentScale)
@@ -354,20 +366,25 @@ Object .assign (Object .setPrototypeOf (BrowserOptions .prototype, X3DBaseNode .
 
       browser .reshape ();
    },
-   set_Mute__ (mute)
-   {
-      const
-         browser      = this .getBrowser (),
-         audioContext = browser .getAudioContext ();
-
-      if (mute .getValue ())
-         browser .stopAudioElement (audioContext, "suspend");
-      else
-         browser .startAudioElement (audioContext, "resume");
-   },
    set_OrderIndependentTransparency__ ()
    {
       this .getBrowser () .reshape ();
+   },
+   set_SoundIntensity__ ()
+   {
+      const
+         unmute = !this ._Mute .getValue (),
+         gain   = unmute * Algorithm .clamp (this ._SoundIntensity .getValue (), 0, 1);
+
+      for (const soundNode of this .getBrowser () .getSoundDestinations ())
+         soundNode .getSoundDestination () .gain .value = gain;
+   },
+   set_StraightenHorizon__ (straightenHorizon)
+   {
+      this .localStorage .StraightenHorizon = straightenHorizon .getValue ();
+
+      if (straightenHorizon .getValue ())
+         this .getBrowser () .getActiveLayer () ?.straightenView ();
    },
    set_Timings__ (timings)
    {
@@ -415,11 +432,11 @@ Object .defineProperties (BrowserOptions,
          new X3DFieldDefinition (X3DConstants .inputOutput, "LogarithmicDepthBuffer",       new Fields .SFBool ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "MaximumFrameRate",             new Fields .SFDouble (80)),
          // A string, which is set to the *reference* field of metadata nodes, when they are created.
-         new X3DFieldDefinition (X3DConstants .inputOutput, "MetadataReference",            new Fields .SFString ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "Multisampling",                new Fields .SFInt32 (4)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "Mute",                         new Fields .SFBool ()),
          new X3DFieldDefinition (X3DConstants .inputOutput, "Notifications",                new Fields .SFBool (true)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "OrderIndependentTransparency", new Fields .SFBool ()),
+         new X3DFieldDefinition (X3DConstants .inputOutput, "SoundIntensity",               new Fields .SFFloat (1)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "StraightenHorizon",            new Fields .SFBool (true)),
          new X3DFieldDefinition (X3DConstants .inputOutput, "TextCompression",              new Fields .SFString ("CHAR_SPACING")),
          new X3DFieldDefinition (X3DConstants .inputOutput, "Timings",                      new Fields .SFBool ()),

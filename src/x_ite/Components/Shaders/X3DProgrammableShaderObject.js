@@ -4,10 +4,11 @@ import X3DConstants     from "../../Base/X3DConstants.js";
 import X3DCast          from "../../Base/X3DCast.js";
 import Matrix3          from "../../../standard/Math/Numbers/Matrix3.js";
 import MaterialTextures from "../../../assets/shaders/MaterialTextures.js";
+import $                from "../../../lib/helper.js";
 
 const _uniformLocation = Symbol .for ("X_ITE.X3DField.uniformLocation");
 
-function X3DProgrammableShaderObject (executionContext)
+function X3DProgrammableShaderObject (/* executionContext */)
 {
    this .addType (X3DConstants .X3DProgrammableShaderObject);
 
@@ -15,12 +16,12 @@ function X3DProgrammableShaderObject (executionContext)
 
    // Private properties
 
-   this .attributeNames         = [ ];
-   this .uniformNames           = [ ];
-   this .environmentLightNodes  = [ ];
-   this .lightNodes             = [ ];
-   this .textureProjectorNodes  = [ ];
-   this .textures               = new Set ();
+   this .attributeNames        = [ ];
+   this .uniformNames          = [ ];
+   this .environmentLightNodes = [ ];
+   this .lightNodes            = [ ];
+   this .textureProjectorNodes = [ ];
+   this .textures              = new Set ();
 
    this .x3d_ClipPlane                  = [ ];
    this .x3d_EnvironmentLight           = [ ];
@@ -168,18 +169,21 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          "x3d_NormalMatrix",
          "x3d_ViewMatrix",
          "x3d_CameraSpaceMatrix",
-         // ParticleSystem and Skinning
-         "x3d_TexCoordRamp",
-         "x3d_JointsTexture",
-         "x3d_DisplacementsTexture",
-         "x3d_DisplacementWeightsTexture",
-         "x3d_JointMatricesTexture",
          // Common
          "x3d_Id", // Pointing ID
          "x3d_AlphaCutoff",
          "x3d_Exposure",
          "x3d_LogarithmicFarFactor1_2",
          "x3d_MultiTextureColor",
+         // Morph Targets
+         "x3d_MorphWeights",
+         "x3d_MorphTargetsTexture",
+         // ParticleSystem and Skinning
+         "x3d_TexCoordRamp",
+         "x3d_JointsTexture",
+         "x3d_DisplacementsTexture",
+         "x3d_DisplacementWeightsTexture",
+         "x3d_JointMatricesTexture",
       ];
 
       for (const name of commonUniforms)
@@ -202,7 +206,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
             texture2D: gl .getUniformLocation (program, `x3d_Texture2D[${i}]`),
             texture3D: gl .getUniformLocation (program, `x3d_Texture3D[${i}]`),
             textureCube: this .getUniformLocation (gl, program, `x3d_TextureCube[${i}]`, `x3d_CubeMapTexture[${i}]`),
-         }
+         };
 
          this .x3d_MultiTexture [i] = {
             mode:      gl .getUniformLocation (program, `x3d_MultiTexture[${i}].mode`),
@@ -218,7 +222,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
             params:    gl .getUniformLocation (program, `x3d_TextureProjector[${i}].params`),
             matrix:    gl .getUniformLocation (program, `x3d_TextureProjector[${i}].matrix`),
             texture:   gl .getUniformLocation (program, `x3d_TextureProjectorTexture[${i}]`),
-         }
+         };
       }
 
       for (let i = 0; i < maxTextureTransforms; ++ i)
@@ -628,12 +632,12 @@ Object .assign (X3DProgrammableShaderObject .prototype,
             {
                return;
             }
+            case X3DConstants .SFColor:
+            case X3DConstants .SFColorRGBA:
             case X3DConstants .SFVec2d:
             case X3DConstants .SFVec2f:
-            case X3DConstants .SFColor:
             case X3DConstants .SFVec3d:
             case X3DConstants .SFVec3f:
-            case X3DConstants .SFColorRGBA:
             case X3DConstants .SFVec4d:
             case X3DConstants .SFVec4f:
             {
@@ -749,12 +753,12 @@ Object .assign (X3DProgrammableShaderObject .prototype,
             {
                return;
             }
+            case X3DConstants .MFColor:
+            case X3DConstants .MFColorRGBA:
             case X3DConstants .MFVec2d:
             case X3DConstants .MFVec2f:
-            case X3DConstants .MFColor:
             case X3DConstants .MFVec3d:
             case X3DConstants .MFVec3f:
-            case X3DConstants .MFColorRGBA:
             case X3DConstants .MFVec4d:
             case X3DConstants .MFVec4f:
             {
@@ -860,8 +864,10 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       {
          const { renderObject, viewport, modelViewMatrix, fogNode, appearanceNode, hAnimNode, textureNode: geometryTextureNode, localObjects } = renderContext;
 
+         const { geometryType, textureCoordinateMapping, textureCoordinateNode, targetsNode } = geometryContext;
+
          const
-            stylePropertiesNode = appearanceNode .getStyleProperties (geometryContext .geometryType),
+            stylePropertiesNode = appearanceNode .getStyleProperties (geometryType),
             materialNode        = front ? appearanceNode .getMaterial () : appearanceNode .getBackMaterial (),
             textureNode         = geometryTextureNode ?? appearanceNode .getTexture (),
             renderCount         = renderObject .getRenderCount ();
@@ -958,17 +964,17 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
          // Material
 
-         materialNode .setShaderUniforms (gl, this, appearanceNode .getTextureTransformMapping (), geometryContext .getTextureCoordinateMapping (), front);
+         materialNode .setShaderUniforms (gl, this, appearanceNode .getTextureTransformMapping (), textureCoordinateMapping, front);
 
          // Texture
 
          textureNode ?.setShaderUniforms (gl, this .x3d_Texture [0], this);
+         appearanceNode .getTextureTransform () .setShaderUniforms (gl, this);
+         textureCoordinateNode .setShaderUniforms (gl, this);
 
-         appearanceNode  .getTextureTransform ()  .setShaderUniforms (gl, this);
-         geometryContext .getTextureCoordinate () .setShaderUniforms (gl, this);
+         // Morph Targets & Skinning
 
-         // Skinning
-
+         targetsNode ?.setShaderUniforms (gl, this);
          hAnimNode ?.setShaderUniforms (gl, this);
       };
    })(),
@@ -1086,7 +1092,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
       gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor)
+      gl .vertexAttribDivisor (location, divisor);
    },
    enableTexCoordAttribute (gl, buffers, stride, offset, divisor = 0)
    {

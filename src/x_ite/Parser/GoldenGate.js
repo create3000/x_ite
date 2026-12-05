@@ -3,30 +3,29 @@ import JSONParser  from "./JSONParser.js";
 import VRMLParser  from "./VRMLParser.js";
 import XMLParser   from "./XMLParser.js";
 import GLTF2Parser from "./GLTF2Parser.js";
-import GLB2Parser  from "./GLB2Parser.js";
+import GLBParser   from "./GLBParser.js";
 import OBJParser   from "./OBJParser.js";
 import STLAParser  from "./STLAParser.js";
 import STLBParser  from "./STLBParser.js";
 import PLYAParser  from "./PLYAParser.js";
 import PLYBParser  from "./PLYBParser.js";
 import SVGParser   from "./SVGParser.js";
+import $           from "../../lib/helper.js";
 
 class GoldenGate extends X3DParser
 {
-   #inputs = new Map ();
-
    static #parsers = [
-      SVGParser,
       XMLParser,
-      GLTF2Parser,
-      GLB2Parser,
-      JSONParser,
       VRMLParser,
+      JSONParser,
+      GLTF2Parser,
+      GLBParser,
       OBJParser,
       STLAParser,
       STLBParser,
       PLYAParser,
       PLYBParser,
+      SVGParser,
    ];
 
    static addParsers (... args)
@@ -44,29 +43,27 @@ class GoldenGate extends X3DParser
       return this .#parsers .slice ();
    }
 
-   /**
-    * @deprecated Use `GoldenGate.add/remove/getParsers`.
-    */
-   static get Parser () { return this .#parsers; }
+   #inputs = new Map ();
 
    parseIntoScene (x3dSyntax, resolve, reject)
    {
+      const scene = this .getScene ();
+
       for (const Parser of GoldenGate .#parsers)
       {
          try
          {
-            const
-               parser = new Parser (this .getScene ()),
-               input  = this .getInput (parser .getEncoding (), x3dSyntax);
+            const input = this .getInput (Parser .getEncoding (), x3dSyntax);
 
             if (Array .isArray (input) ? input .some (i => i === undefined) : input === undefined)
                continue;
 
-            parser .setInput (input);
-
-            if (!parser .isValid ())
+            if (!Parser .isValid (input, scene))
                continue;
 
+            const parser = new Parser (scene);
+
+            parser .setInput (input);
             parser .pushExecutionContext (this .getExecutionContext ());
             parser .parseIntoScene (resolve, reject);
             return;
@@ -84,8 +81,8 @@ class GoldenGate extends X3DParser
 
       if (this .getScene () .worldURL .startsWith ("data:"))
          throw new Error ("Couldn't parse X3D. No suitable file handler found for 'data:' URL.");
-      else
-         throw new Error (`Couldn't parse X3D. No suitable file handler found for '${this .getScene () .worldURL}'.`);
+
+      throw new Error (`Couldn't parse X3D. No suitable file handler found for '${this .getScene () .worldURL}'.`);
    }
 
    getInput (encoding, x3dSyntax)
@@ -96,14 +93,7 @@ class GoldenGate extends X3DParser
       }
       else
       {
-         if (this .#inputs .has (encoding))
-            return this .#inputs .get (encoding);
-
-         const input = this .createInput (encoding, x3dSyntax);
-
-         this .#inputs .set (encoding, input);
-
-         return input;
+         return this .#inputs .getOrInsertComputed (encoding, () => this .createInput (encoding, x3dSyntax));
       }
    }
 
@@ -115,12 +105,12 @@ class GoldenGate extends X3DParser
          {
             case "STRING":
             {
-               const string = $.decodeText (x3dSyntax);;
+               const string = $.decodeText (x3dSyntax);
 
                if (x3dSyntax instanceof ArrayBuffer)
                {
                   if (x3dSyntax .byteLength && !string .length)
-                     return undefined;
+                     return;
                }
 
                return string;
@@ -129,23 +119,41 @@ class GoldenGate extends X3DParser
             {
                const string = this .getInput ("STRING", x3dSyntax);
 
-               return string === undefined ? undefined : $.parseXML (string);
+               if (string === undefined)
+                  return;
+
+               // An empty string should result in an empty XML (encoding) scene.
+               if (/^\s*$/ .test (string))
+                  return "";
+
+               // XML must start with markup. Do not try DOMParser on other input, because
+               // some browsers (Firefox) log a parsing error to the console when it fails.
+               if (!/^\s*</ .test (string))
+                  return;
+
+               return $.parseXML (string);
             }
             case "JSON":
             {
                const string = this .getInput ("STRING", x3dSyntax);
 
-               return string === undefined ? undefined : JSON .parse (string);
+               if (string === undefined)
+                  return;
+
+               return JSON .parse (string);
             }
             case "ARRAY_BUFFER":
             {
-               return x3dSyntax instanceof ArrayBuffer ? x3dSyntax : undefined;
+               if (x3dSyntax instanceof ArrayBuffer)
+                  return x3dSyntax;
+
+               return;
             }
          }
       }
       catch
       {
-         return undefined;
+         return;
       }
    }
 }

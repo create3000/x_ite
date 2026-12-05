@@ -34,13 +34,10 @@ function X3DViewpointNode (executionContext)
 
    // Private properties
 
-   this .descriptions         = [ ];
-   this .userPosition         = new Vector3 ();
-   this .userOrientation      = new Rotation4 ();
-   this .userCenterOfRotation = new Vector3 ();
-   this .modelMatrix          = new Matrix4 ();
-   this .cameraSpaceMatrix    = new Matrix4 (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0,  10, 1);
-   this .viewMatrix           = new Matrix4 (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -10, 1);
+   this .descriptions      = [ ];
+   this .modelMatrix       = new Matrix4 ();
+   this .cameraSpaceMatrix = new Matrix4 (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0,  10, 1);
+   this .viewMatrix        = new Matrix4 (1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -10, 1);
 
    const
       browser      = this .getBrowser (),
@@ -188,36 +185,52 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
    {
       this ._centerOfRotation = value;
    },
-   getUserPosition ()
+   getUserPosition (value = new Vector3 ())
    {
-      return this .userPosition .assign (this .getPosition ())
+      return value .assign (this .getPosition ())
          .add (this ._positionOffset .getValue ());
    },
-   setUserPosition (userPosition)
+   setUserPosition: (() =>
    {
-      this ._positionOffset = this .userPosition .assign (userPosition)
-         .subtract (this .getPosition ());
-   },
-   getUserOrientation ()
+      const positionOffset = new Vector3 ();
+
+      return function (value)
+      {
+         this ._positionOffset = positionOffset .assign (value)
+            .subtract (this .getPosition ());
+      };
+   })(),
+   getUserOrientation (value = new Rotation4 ())
    {
-      return this .userOrientation .assign (this .getOrientation ())
+      return value .assign (this .getOrientation ())
          .multRight (this ._orientationOffset .getValue ());
    },
-   setUserOrientation (userOrientation)
+   setUserOrientation: (() =>
    {
-      this ._orientationOffset = this .userOrientation .assign (this .getOrientation ()) .inverse ()
-         .multRight (userOrientation);
-   },
-   getUserCenterOfRotation ()
+      const orientationOffset = new Rotation4 ();
+
+      return function (value)
+      {
+         this ._orientationOffset = orientationOffset .assign (this .getOrientation ())
+            .inverse ()
+            .multRight (value);
+      };
+   })(),
+   getUserCenterOfRotation (value = new Vector3 ())
    {
-      return this .userCenterOfRotation .assign (this .getCenterOfRotation ())
+      return value .assign (this .getCenterOfRotation ())
          .add (this ._centerOfRotationOffset .getValue ());
    },
-   setUserCenterOfRotation (userCenterOfRotation)
+   setUserCenterOfRotation: (() =>
    {
-      this ._centerOfRotationOffset = this .userCenterOfRotation .assign (userCenterOfRotation)
-         .subtract (this .getCenterOfRotation ());
-   },
+      const centerOfRotationOffset = new Vector3 ();
+
+      return function (value)
+      {
+         this ._centerOfRotationOffset = centerOfRotationOffset .assign (value)
+            .subtract (this .getCenterOfRotation ());
+      };
+   })(),
    getFieldOfViewScale ()
    {
       return this ._fieldOfViewScale .getValue ();
@@ -228,7 +241,7 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
    },
    getNearDistance (navigationInfoNode)
    {
-      return this .nearDistance ?? navigationInfoNode ?.getNearValue ();
+      return this .nearDistance ?? navigationInfoNode .getNearValue ();
    },
    setNearDistance (value)
    {
@@ -236,8 +249,7 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
    },
    getFarDistance (navigationInfoNode)
    {
-      return this .farDistance
-         ?? (navigationInfoNode ? navigationInfoNode .getFarValue () || this .getMaxFarValue () : undefined);
+      return this .farDistance ?? (navigationInfoNode .getFarValue () || this .getMaxFarValue ());
    },
    setFarDistance (value)
    {
@@ -309,7 +321,7 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
             this .resetUserOffsets ();
 
          if (this ._viewAll .getValue ())
-            this .viewAll (layerNode .getBBox (new Box3 ()));
+            this .viewAll (layerNode, layerNode .getBBox (new Box3 ()));
 
          // Handle NavigationInfo.
 
@@ -413,6 +425,8 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
 
       this .set_nearDistance__ ();
       this .set_farDistance__ ();
+
+      this .update ();
    },
    getRelativeTransformation: (() =>
    {
@@ -462,38 +476,32 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
          return r;
       };
    })(),
-   lookAtPoint (layerNode, point, transitionTime = 1, factor = 1, straighten = false)
+   lookAtPoint ({ layerNode, point, transitionTime = 1, factor = 1, straighten = false })
    {
       this .getCameraSpaceMatrix () .multVecMatrix (point);
       this .getModelMatrix () .copy () .inverse () .multVecMatrix (point);
 
-      this .lookAt (layerNode, point, 0.5, transitionTime, factor, straighten);
+      this .lookAt ({ layerNode, point, distance: 0.5, transitionTime, factor, straighten });
    },
-   lookAtBBox (layerNode, bbox, transitionTime = 1, factor = 1, straighten = false)
+   lookAtBBox ({ layerNode, bbox, transitionTime, factor, straighten })
    {
       if (bbox .size .equals (Vector3 .ZERO))
          return;
 
-      bbox = bbox .copy () .multRight (this .getModelMatrix () .copy () .inverse ());
+      const
+         point     = bbox .copy () .multRight (this .getModelMatrix () .copy () .inverse ()) .center .copy (),
+         localBBox = bbox .copy () .multRight (this .getViewMatrix ()),
+         distance  = this .getLookAtDistance (layerNode, localBBox);
 
-      this .lookAt (layerNode, bbox .center, this .getLookAtDistance (bbox), transitionTime, factor, straighten);
+      this .lookAt ({ layerNode, point, distance, transitionTime, factor, straighten });
+
+      return localBBox;
    },
-   lookAt (layerNode, point, distance, transitionTime = 1, factor = 1, straighten = false)
+   lookAt ({ layerNode, point, distance, transitionTime = 1, factor = 1, straighten = false })
    {
       this .timeSensor ._description = "lookAt";
 
-      const
-         offset = point .copy () .add (this .getUserOrientation () .multVecRot (new Vector3 (0, 0, distance))) .subtract (this .getPosition ());
-
-      layerNode .getNavigationInfo () ._transitionStart = true;
-
-      this .timeSensor ._cycleInterval = transitionTime;
-      this .timeSensor ._stopTime      = Date .now () / 1000;
-      this .timeSensor ._startTime     = Date .now () / 1000;
-
-      this .timeSensor ._isActive .addInterest ("set_active__", this, layerNode .getNavigationInfo ());
-
-      this .easeInEaseOut ._easeInEaseOut = new Fields .MFVec2f (new Fields .SFVec2f (0, 1), new Fields .SFVec2f (1, 0));
+      const offset = point .copy () .add (this .getUserOrientation () .multVecRot (new Vector3 (0, 0, distance))) .subtract (this .getPosition ());
 
       const
          translation = this ._positionOffset .getValue () .copy () .lerp (offset, factor),
@@ -506,24 +514,33 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
          rotation = this .getOrientation () .copy () .inverse () .multRight (this .straightenHorizon (this .getOrientation () .copy () .multRight (rotation)));
       }
 
+      layerNode .getNavigationInfo () ._transitionStart = true;
+
+      this .timeSensor ._cycleInterval = transitionTime;
+      this .timeSensor ._stopTime      = Date .now () / 1000;
+      this .timeSensor ._startTime     = Date .now () / 1000;
+
+      this .timeSensor ._isActive .addInterest ("set_active__", this, layerNode .getNavigationInfo ());
+
+      this .easeInEaseOut ._easeInEaseOut = new Fields .MFVec2f (new Fields .SFVec2f (0, 1), new Fields .SFVec2f (1, 0));
+
       this .positionInterpolator         ._keyValue = new Fields .MFVec3f (this ._positionOffset, translation);
       this .orientationInterpolator      ._keyValue = new Fields .MFRotation (this ._orientationOffset, rotation);
       this .scaleInterpolator            ._keyValue = new Fields .MFVec3f (this ._scaleOffset, Vector3 .ONE);
       this .scaleOrientationInterpolator ._keyValue = new Fields .MFRotation (this ._scaleOrientationOffset, this ._scaleOrientationOffset);
 
-      const relative = this .getRelativeTransformation (this);
-
-      this ._fieldOfViewScale       = 1;
       this ._centerOfRotationOffset = point .copy () .subtract (this .getCenterOfRotation ());
       this .nearDistance            = distance * (0.125 / 10);
       this .farDistance             = this .nearDistance * this .getMaxFarValue () / 0.125;
 
-      this .setInterpolators (this, relative);
+      this .setInterpolators (this, this .getRelativeTransformation (this));
    },
    straightenView (layerNode)
    {
       if (this .checkTransition ("straightenView"))
          return;
+
+      const rotation = this .getOrientation () .copy () .inverse () .multRight (this .straightenHorizon (this .getUserOrientation ()));
 
       layerNode .getNavigationInfo () ._transitionStart = true;
 
@@ -535,26 +552,20 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
 
       this .easeInEaseOut ._easeInEaseOut = new Fields .MFVec2f (new Fields .SFVec2f (0, 1), new Fields .SFVec2f (1, 0));
 
-      const rotation = this .getOrientation () .copy () .inverse () .multRight (this .straightenHorizon (this .getUserOrientation ()));
-
       this .positionInterpolator         ._keyValue = new Fields .MFVec3f (this ._positionOffset, this ._positionOffset);
       this .orientationInterpolator      ._keyValue = new Fields .MFRotation (this ._orientationOffset, rotation);
       this .scaleInterpolator            ._keyValue = new Fields .MFVec3f (this ._scaleOffset, this ._scaleOffset);
       this .scaleOrientationInterpolator ._keyValue = new Fields .MFRotation (this ._scaleOrientationOffset, this ._scaleOrientationOffset);
 
-      const relative = this .getRelativeTransformation (this);
-
-      this ._fieldOfViewScale = 1;
-
-      this .setInterpolators (this, relative);
+      this .setInterpolators (this, this .getRelativeTransformation (this));
    },
    straightenHorizon (orientation, upVector = this .getUpVector (true))
    {
       return orientation .straighten (upVector);
    },
-   viewAll (bbox)
+   viewAll (layerNode, bbox)
    {
-      bbox .copy () .multRight (this .modelMatrix .copy () .inverse ());
+      const center = bbox .copy () .multRight (this .getModelMatrix () .copy () .inverse ()) .center .copy ();
 
       if (bbox .size .equals (Vector3 .ZERO))
       {
@@ -564,17 +575,20 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
       else
       {
          const
-            direction       = this .getUserPosition () .copy () .subtract (bbox .center) .normalize (),
-            distance        = this .getLookAtDistance (bbox),
-            userPosition    = bbox .center .copy () .add (direction .multiply (distance)),
-            userOrientation = this .getLookAtRotation (userPosition, bbox .center);
+            localBBox       = bbox .copy () .multRight (this .getViewMatrix ()),
+            direction       = this .getUserPosition () .subtract (center) .normalize (),
+            distance        = this .getLookAtDistance (layerNode, localBBox),
+            userPosition    = center .copy () .add (direction .multiply (distance)),
+            userOrientation = this .getLookAtRotation (userPosition, center);
 
          this ._positionOffset         = userPosition .subtract (this .getPosition ());
          this ._orientationOffset      = this .getOrientation () .copy () .inverse () .multRight (userOrientation);
-         this ._centerOfRotationOffset = bbox .center .copy () .subtract (this .getCenterOfRotation ());
+         this ._centerOfRotationOffset = center .copy () .subtract (this .getCenterOfRotation ());
          this ._fieldOfViewScale       = 1;
          this .nearDistance            = distance * (0.125 / 10);
          this .farDistance             = this .nearDistance * this .getMaxFarValue () / 0.125;
+
+         return localBBox;
       }
    },
    traverse (type, renderObject)
@@ -611,17 +625,24 @@ Object .assign (Object .setPrototypeOf (X3DViewpointNode .prototype, X3DBindable
 
       this .modelMatrix .assign (renderObject .getModelViewMatrix () .get ());
    },
-   update ()
+   update: (() =>
    {
-      this .cameraSpaceMatrix .setTransform (this .getUserPosition (),
-                                             this .getUserOrientation (),
-                                             this ._scaleOffset .getValue (),
-                                             this ._scaleOrientationOffset .getValue ());
+      const
+         userPosition    = new Vector3 (),
+         userOrientation = new Rotation4 ();
 
-      this .cameraSpaceMatrix .multRight (this .modelMatrix);
+      return function ()
+      {
+         this .cameraSpaceMatrix .setTransform (this .getUserPosition (userPosition),
+                                                this .getUserOrientation (userOrientation),
+                                                this ._scaleOffset .getValue (),
+                                                this ._scaleOrientationOffset .getValue ());
 
-      this .viewMatrix .assign (this .cameraSpaceMatrix) .inverse ();
-   }
+         this .cameraSpaceMatrix .multRight (this .modelMatrix);
+
+         this .viewMatrix .assign (this .cameraSpaceMatrix) .inverse ();
+      };
+   })()
 });
 
 Object .defineProperties (X3DViewpointNode, X3DNode .getStaticProperties ("X3DViewpointNode", "Navigation", 1));

@@ -43,10 +43,6 @@ Object .assign (Object .setPrototypeOf (ComposedCubeMapTexture .prototype, X3DEn
 
       this .frameBuffer = gl .createFramebuffer ();
 
-      // Upload default data.
-
-      this .clearTexture ();
-
       // Initialize.
 
       this ._frontTexture  .addInterest ("set_texture__", this, 0);
@@ -140,7 +136,6 @@ Object .assign (Object .setPrototypeOf (ComposedCubeMapTexture .prototype, X3DEn
 
             // Copy color texture.
 
-            gl .bindTexture (gl .TEXTURE_2D, textureNode .getTexture ());
             gl .framebufferTexture2D (gl .FRAMEBUFFER, gl .COLOR_ATTACHMENT0, gl .TEXTURE_2D, textureNode .getTexture (), 0);
             gl .bindTexture (this .getTarget (), this .getTexture ());
 
@@ -165,7 +160,6 @@ Object .assign (Object .setPrototypeOf (ComposedCubeMapTexture .prototype, X3DEn
       else
       {
          this .clearTexture ();
-         this .addNodeEvent ();
       }
    },
    getRenderedTextures (renderedTextures)

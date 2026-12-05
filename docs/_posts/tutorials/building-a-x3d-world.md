@@ -81,12 +81,12 @@ Shape {
 - utf8 is an international character set standard
 - utf8 stands for:
   - UCS (Universal Character Set) Transformation Format, 8-bit
-  - Can encodes up to 2,164,864 characters for many languages
+  - Can encode up to 2,164,864 characters for many languages
   - ASCII is a subset
 
 ## Understanding Profiles and Components
 
-- **PROFILE Interchange:** File uses nodes from the `Interchange` profile
+- **PROFILE Interchange:** File uses nodes from the [Interchange](/x_ite/profiles/overview/#interchange) profile
 - Nodes are grouped into components
 - Components are grouped into profiles
 - Browsers can load components on demand to reduce initial load times and improve performance by only fetching what is necessary when it’s needed
@@ -122,25 +122,29 @@ What profiles and components are there:
 - [Profiles](/x_ite/profiles/overview/)
 - [Components](/x_ite/components/overview/)
 
-## Header Statements
+## Head Statements
 
-There are a few other header statements, but always add a **PROFILE** statement. If there is no profile declared, profile **Full** is assumed and all components will be loaded, but this is probably not always desired.
+There are a few other head statements, but always add a **PROFILE** statement. If there is no profile declared, profile **Full** is assumed and all components will be loaded, but this is probably not always desired.
 
-There are three header statements:
+There are three head statements:
 
 1. **COMPONENT** statements
 2. **UNIT** statements
 3. **META** statements
 
-Order of header statements is important!
+Order of head statements is important!
 
 ### XML Encoding
+
+- **head** - can contain component, unit, and meta statements
+- **Scene** - contains the scene content, such as nodes, routes, imports, and exports
 
 ```x3d
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D {{ site.x3d_latest_version }}/EN" "https://www.web3d.org/specifications/x3d-{{ site.x3d_latest_version }}.dtd">
 <X3D profile='Interchange' version='{{ site.x3d_latest_version }}' xmlns:xsd='http://www.w3.org/2001/XMLSchema-instance' xsd:noNamespaceSchemaLocation='https://www.web3d.org/specifications/x3d-{{ site.x3d_latest_version }}.xsd'>
   <head>
+    <!-- zero or more component, unit, meta statements in arbitrary order -->
     <component name='CubeMapTexturing' level='3'/>
     <component name='Scripting' level='1'/>
     <unit category='angle' name='degree' conversionFactor='0.017453292519943295'/>
@@ -156,6 +160,17 @@ Order of header statements is important!
 ```
 
 ### Classic VRML Encoding
+
+#### Order of Statements
+
+1. Header statement (#X3D V{{ site.x3d_latest_version }} utf8)
+2. **PROFILE** statement (**required**)
+3. **COMPONENT** statements (optional)
+4. **UNIT** statements (optional)
+5. **META** statements (optional)
+6. Node statements (e.g., WorldInfo, Shape, etc.)
+7. **IMPORT** and **EXPORT** statements (optional)
+8. **ROUTE** statements (optional)
 
 ```vrml
 #X3D V{{ site.x3d_latest_version }} utf8

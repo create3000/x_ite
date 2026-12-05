@@ -2,6 +2,7 @@ import VRMLGenerator from "../InputOutput/VRMLGenerator.js";
 import XMLGenerator  from "../InputOutput/XMLGenerator.js";
 import JSONGenerator from "../InputOutput/JSONGenerator.js";
 import Features      from "../Features.js";
+import $             from "../../lib/helper.js";
 
 const
    _id            = Symbol (),
@@ -30,13 +31,13 @@ Object .assign (X3DObject .prototype,
    {
       return this .constructor .typeName;
    },
-   setName (value)
-   {
-      this [_name] = value;
-   },
    getName ()
    {
       return this [_name];
+   },
+   setName (value)
+   {
+      this [_name] = value;
    },
    getDisplayName ()
    {
@@ -188,12 +189,15 @@ Object .defineProperties (X3DObject .prototype,
    {
       get () { return this .getTypeName (); },
    },
-   // using and Symbol.dispose are not yet supported by Safari.
+   // using keyword and Symbol.dispose are not yet supported by Safari.
    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/using
-   // [Symbol .dispose]:
-   // {
-   //    get () { this .dispose (); },
-   // },
+   ... (Symbol .dispose &&
+   {
+      [Symbol .dispose]:
+      {
+         value () { this .dispose (); },
+      },
+   }),
 });
 
 Object .assign (X3DObject,

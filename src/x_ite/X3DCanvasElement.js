@@ -6,9 +6,11 @@ class X3DCanvasElement extends HTMLElement
 
    constructor ()
    {
+      super ();
+
       try
       {
-         super ();
+         this .attachShadow ({ mode: "open", delegatesFocus: true });
 
          new X3DBrowser (this);
       }
@@ -16,9 +18,13 @@ class X3DCanvasElement extends HTMLElement
       {
          console .error (error);
 
-         $(this .shadowRoot)
-            .append ($("<slot></slot>"))
-            .children (".x_ite-private-browser") .remove ();
+         for (const child of Array .from (this .shadowRoot .children))
+         {
+            if (child .matches (".x_ite-private-browser"))
+               child .remove ();
+         }
+
+         this .shadowRoot .append (document .createElement ("slot"));
       }
    }
 
@@ -72,17 +78,17 @@ class X3DCanvasElement extends HTMLElement
 
    captureStream (... args)
    {
-      return this .browser ?.getCanvas () [0] .captureStream (... args);
+      return this .browser ?.getCanvas () .captureStream (... args);
    }
 
    toBlob (... args)
    {
-      return this .browser ?.getCanvas () [0] .toBlob (... args);
+      return this .browser ?.getCanvas () .toBlob (... args);
    }
 
    toDataURL (... args)
    {
-      return this .browser ?.getCanvas () [0] .toDataURL (... args);
+      return this .browser ?.getCanvas () .toDataURL (... args);
    }
 
    get [Symbol .toStringTag] ()

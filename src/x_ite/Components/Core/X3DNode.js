@@ -3,6 +3,7 @@ import X3DBaseNode  from "../../Base/X3DBaseNode.js";
 import X3DConstants from "../../Base/X3DConstants.js";
 import X3DField     from "../../Base/X3DField.js";
 import SFNodeCache  from "../../Fields/SFNodeCache.js";
+import $            from "../../../lib/helper.js";
 
 const _metaDataCallbacks = Symbol ();
 
@@ -35,6 +36,8 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
    {
       if (instance ?.getType () .includes (X3DConstants .X3DExecutionContext) ?? true)
       {
+         // Make flat copy:
+
          const copy = this .create (instance);
 
          for (const field of this .getPredefinedFields ())
@@ -50,16 +53,20 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
       }
       else
       {
+         // Make a copy for a X3DPrototypeInstance.
+
          const executionContext = instance .getBody ();
 
          // First try to get a named node with the node's name.
 
-         if (this .getName () .length)
+         if (this .getName ())
          {
-            const namedNode = executionContext .getNamedNodes () .get (this .getName ());
-
-            if (namedNode)
-               return namedNode .getValue ();
+            try
+            {
+               return executionContext .getLocalNode (this .getName ()) .getValue ();
+            }
+            catch
+            { }
          }
 
          // Create copy.
@@ -70,7 +77,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
          if (this .getNeedsName ())
             this .getExecutionContext () .updateNamedNode (this .getExecutionContext () .getUniqueName (), this);
 
-         if (this .getName () .length)
+         if (this .getName ())
             executionContext .updateNamedNode (this .getName (), copy);
 
          // Default fields
@@ -152,7 +159,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
                   {
                      destinationField .addReference (instance .getField (originalReference .getName ()));
                   }
-                  catch (error)
+                  catch
                   {
                      console .error (`No reference '${originalReference .getName ()}' inside execution context ${instance .getTypeName ()} '${instance .getName ()}'.`);
                   }
@@ -171,7 +178,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
    },
    getNeedsName ()
    {
-      if (this .getName () .length)
+      if (this .getName ())
          return false;
 
       if (this .getCloneCount () > 1)
@@ -180,7 +187,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
       if (this .hasRoutes ())
          return true;
 
-      const executionContext = this .getExecutionContext ()
+      const executionContext = this .getExecutionContext ();
 
       for (const importedNode of executionContext .getImportedNodes ())
       {
@@ -286,6 +293,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
             case X3DConstants .SFMatrix3f:
             case X3DConstants .SFMatrix4d:
             case X3DConstants .SFMatrix4f:
+            case X3DConstants .SFQuaternion:
             case X3DConstants .SFRotation:
             case X3DConstants .SFVec2d:
             case X3DConstants .SFVec2f:
@@ -345,6 +353,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
             case X3DConstants .MFMatrix3f:
             case X3DConstants .MFMatrix4d:
             case X3DConstants .MFMatrix4f:
+            case X3DConstants .MFQuaternion:
             case X3DConstants .MFRotation:
             case X3DConstants .MFVec2d:
             case X3DConstants .MFVec2f:
@@ -421,16 +430,16 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
 
       return metadataObject ? Array .from (metadataObject .value) : [ ];
    },
-   setMetaData (path, value)
+   setMetaData (path, reference, value)
    {
       const names = path .split ("/");
 
       if (names .length < 2)
-         return;
+         throw new Error ("Couldn't set metadata value: Key must consist of at least two parts.");
 
       const
          last        = names .pop (),
-         metadataSet = this .getMetadataSet (names, true);
+         metadataSet = this .getMetadataSet (names, reference, true);
 
       if (value instanceof X3DField)
       {
@@ -467,6 +476,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
             case X3DConstants .SFDouble:
             case X3DConstants .SFMatrix3d:
             case X3DConstants .SFMatrix4d:
+            case X3DConstants .SFQuaternion:
             case X3DConstants .SFRotation:
             case X3DConstants .SFTime:
             case X3DConstants .SFVec2d:
@@ -475,6 +485,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
             case X3DConstants .MFDouble:
             case X3DConstants .MFMatrix3d:
             case X3DConstants .MFMatrix4d:
+            case X3DConstants .MFQuaternion:
             case X3DConstants .MFRotation:
             case X3DConstants .MFTime:
             case X3DConstants .MFVec2d:
@@ -520,7 +531,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
          value .type = "double";
       }
 
-      metadataSet .getValue () .setMetaValue (last, value);
+      metadataSet .getValue () .setMetaValue (last, reference, value);
 
       this .processMetaDataCallback (path);
    },
@@ -549,7 +560,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
       if (removeMetaData (this .getMetadataSet ([names .shift ()]), names))
          this ._metadata = null;
    },
-   getMetadataSet (names, create = false)
+   getMetadataSet (names, reference, create = false)
    {
       const name = names .shift ();
 
@@ -560,24 +571,26 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
          if (!create)
             return null;
 
-         this ._metadata = this .getExecutionContext () .createNode ("MetadataSet");
+         const executionContext = this .getExecutionContext ();
+
+         this ._metadata = executionContext .createNode ("MetadataSet");
          metadataSet     = this ._metadata .valueOf ();
 
-         this .getExecutionContext () .addNamedNode (this .getExecutionContext () .getUniqueName (name), metadataSet);
+         executionContext .addNamedNode (executionContext .getUniqueName (name), metadataSet);
 
-         metadataSet .reference = this .getBrowser () .getBrowserOption ("MetadataReference");
+         metadataSet .reference = reference;
          metadataSet .name      = name;
       }
 
       for (const name of names)
-         metadataSet = metadataSet .getValue () .getMetadataObject ("MetadataSet", name, create);
+         metadataSet = metadataSet .getValue () .getMetadataObject ("MetadataSet", name, reference, create);
 
       return metadataSet;
    },
    [_metaDataCallbacks]: new Map (),
    addMetaDataCallback (key, path, callback)
    {
-      if (!this .hasOwnProperty (_metaDataCallbacks))
+      if (!Object .hasOwn (this, _metaDataCallbacks))
          this [_metaDataCallbacks] = new Map ();
 
       let map = this [_metaDataCallbacks] .get (path);
@@ -608,6 +621,24 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
 
       for (const callback of map .values ())
          callback ();
+   },
+   getNodeFlag (field, index)
+   {
+      return !! (field .getValue () & (1 << index));
+   },
+   setNodeFlag (field, index, value)
+   {
+      const mask = 1 << index;
+
+      let flags = field .getValue ();
+
+      if (value)
+         flags |= mask;
+      else
+         flags &= ~mask;
+
+      if (flags !== field .getValue ())
+         field .setValue (flags);
    },
    toStream (generator)
    {
@@ -893,7 +924,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
       if (cdata ?.length === 0)
          cdata = null;
 
-      if (!cdata ?.some (string => string .match (/^\s*(?:data|ecmascript|javascript|vrmlscript)\:/s)))
+      if (!cdata ?.some (string => /^\s*(?:data|ecmascript|javascript|vrmlscript):/ .test (string)))
          cdata = null;
 
       generator .IncIndent ();
@@ -1172,7 +1203,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
       if (sourceText ?.length !== 1)
          sourceText = null;
 
-      if (!sourceText ?.some (string => string .match (/^\s*(?:data|ecmascript|javascript|vrmlscript)\:/s)))
+      if (!sourceText ?.some (string => /^\s*(?:data|ecmascript|javascript|vrmlscript):/ .test (string)))
          sourceText = null;
 
       // Predefined fields
@@ -1387,26 +1418,51 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
       // Remove named node if any.
 
       if (this .getName ())
-         executionContext .removeNamedNode (this .getName ())
+         executionContext .removeNamedNode (this .getName ());
 
       if (executionContext .isScene)
       {
-         // Remove exported node if any.
+         // Collect imported nodes in parent context.
+         // This must be done before the exported nodes are removed.
 
-         for (const exportedNode of Array .from (executionContext .getExportedNodes ()))
-         {
-            if (exportedNode .getLocalNode () === this)
-               executionContext .removeExportedNode (exportedNode .getExportedName ());
-         }
-
-         // Remove imported node if any.
-
-         const parentContext = executionContext .getExecutionContext ();
+         const
+            parentContext = executionContext .getExecutionContext (),
+            importedNodes = [ ];
 
          if (parentContext)
          {
             for (const importedNode of parentContext .getImportedNodes ())
-               importedNode .getExportedNode () .update ();
+            {
+               if ($.try (() => importedNode .getExportedNode ()) === this)
+                  importedNodes .push (importedNode);
+            }
+         }
+
+         // Remove exported nodes if any.
+
+         for (const exportedNode of Array .from (executionContext .getExportedNodes ()))
+         {
+            if (exportedNode .getLocalNode () !== this)
+               continue;
+
+            executionContext .removeExportedNode (exportedNode .getExportedName ());
+         }
+
+         // Update imported node instances in parent context if any.
+         // This must be done after the exported nodes are removed.
+
+         for (const importedNode of importedNodes)
+            importedNode .getInstance () .update ();
+
+         // Update routes after the exported nodes are removed.
+
+         for (const field of this .getFields ())
+         {
+            for (const route of Array .from (field .getInputRoutes ()))
+               route .reconnect ();
+
+            for (const route of Array .from (field .getOutputRoutes ()))
+               route .reconnect ();
          }
       }
 
@@ -1422,7 +1478,7 @@ Object .assign (Object .setPrototypeOf (X3DNode .prototype, X3DBaseNode .prototy
             if (!(secondParent instanceof Fields .MFNode))
                continue;
 
-            secondParent .setValue (Array .from (secondParent) .filter (node => node ?.getValue () !== this))
+            secondParent .setValue (Array .from (secondParent) .filter (node => node ?.getValue () !== this));
          }
       }
 
@@ -1481,7 +1537,7 @@ Object .defineProperties (X3DNode,
          };
       },
    },
-})
+});
 
 Object .defineProperties (X3DNode, X3DNode .getStaticProperties ("X3DNode", "Core", 1));
 

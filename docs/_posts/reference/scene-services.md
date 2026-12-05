@@ -4,6 +4,7 @@ date: 2022-11-28
 nav: reference
 categories: [Reference]
 tags: [X3DScene, ECMAScript, Javascript]
+reference: true
 ---
 
 ## Hierarchy
@@ -11,6 +12,16 @@ tags: [X3DScene, ECMAScript, Javascript]
 ```
 + X3DExecutionContext
   + X3DScene
++ ProfileInfo
++ ComponentInfo
++ UnitInfo
++ X3DImportedNode
++ X3DExportedNode
++ ProfileInfoArray
++ ComponentInfoArray
++ UnitInfoArray
++ ImportedNodesArray
++ ExportedNodesArray
 ```
 
 ## X3DExecutionContext
@@ -267,13 +278,13 @@ Adds the metadata with *name* and *values.* There must be at least one value in 
 
 Removes the metadata *name.*
 
-#### **addRootNode** (*node: SFNode*): void
+#### **addRootNode** (*node: SFNode | null*): void
 
 Adds *node* to the list of root nodes. If the node already exists, the function silently returns.
 
-#### **removeRootNode** (*node: SFNode*): void
+#### **removeRootNode** (*node: SFNode | null*): void
 
-Removes *node* from the list of root nodes.
+Removes all occurrences of *node* from the list of root nodes.
 
 #### **getExportedNode** (*exportedName: string*): SFNode
 
@@ -484,6 +495,10 @@ The SFNode object of the exported node. This property is read-only.
 #### **importedName**: string
 
 A string of the imported name. This property is read-only.
+
+#### **instance**: SFNode
+
+The SFNode object of the instance node. This node can be added to the scene graph. This property is read-only.
 
 #### **description**: string
 

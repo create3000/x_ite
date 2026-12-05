@@ -1,11 +1,14 @@
 import X3DViewer from "./X3DViewer.js";
+import Vector2   from "../../../standard/Math/Numbers/Vector2.js";
 import Vector3   from "../../../standard/Math/Numbers/Vector3.js";
+import $         from "../../../lib/helper.js";
 
-void (typeof jquery_mousewheel); // import plugin
+import DEVELOPMENT from "../../DEVELOPMENT.js";
 
-const macOS = /Mac OS X/i .test (navigator .userAgent)
 
-const SCROLL_FACTOR = macOS ? 1 / 160 : 1 / 20;
+const
+   SLOW_SCROLL   = /Mac OS X|OculusBrowser/i .test (navigator .userAgent),
+   SCROLL_FACTOR = SLOW_SCROLL ? 1 / 160 : 1 / 20;
 
 const
    vector                 = new Vector3 (),
@@ -19,6 +22,9 @@ function PlaneViewer (executionContext, navigationInfo)
    this .button    = -1;
    this .fromPoint = new Vector3 ();
    this .toPoint   = new Vector3 ();
+   this .touchMode = 0;
+   this .touch1    = new Vector2 ();
+   this .touch2    = new Vector2 ();
 }
 
 Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .prototype),
@@ -29,25 +35,48 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
 
       const
          browser = this .getBrowser (),
-         element = browser .getSurface ();
+         surface = browser .getSurface ();
 
-      element .on ("mousedown.PlaneViewer",  this .mousedown  .bind (this));
-      element .on ("mouseup.PlaneViewer",    this .mouseup    .bind (this));
-      element .on ("mousemove.PlaneViewer",  this .mousemove  .bind (this));
-      element .on ("mousewheel.PlaneViewer", this .mousewheel .bind (this));
+      $.on (this, surface, "mousedown", event => this .mousedown (event));
+      $.on (this, surface, "mouseup",   event => this .mouseup   (event));
+      $.on (this, surface, "dblclick",  event => this .dblclick  (event));
+      $.on (this, surface, "wheel",     event => this .wheel     (event));
+
+      $.on (this, surface, "touchstart", event => this .touchstart (event));
+      $.on (this, surface, "touchend",   event => this .touchend   (event));
    },
    mousedown (event)
    {
       if (this .button >= 0)
          return;
 
-      const { x, y } = this .getBrowser () .getPointerFromEvent (event);
+      const browser = this .getBrowser ();
+
+      const { x, y } = browser .getPointerFromEvent (event);
 
       if (!this .isPointerInRectangle (x, y))
          return;
 
-      switch (this .getButton (event .button))
+      this .altKey = browser .getAltKey ();
+
+      const button = this .getButton (event .button, this .altKey);
+
+      switch (button)
       {
+         case 0:
+         {
+            // Stop event propagation.
+
+            event .preventDefault ();
+
+            // Start move.
+
+            this .button = button;
+
+            $.on (this, document, "mouseup",  event => this .mouseup   (event));
+            $.on (this, document, "touchend", event => this .touchend  (event));
+            break;
+         }
          case 1:
          {
             // Stop event propagation.
@@ -56,14 +85,15 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
 
             // Start move.
 
-            this .button = event .button;
+            this .button = button;
 
-            this .getBrowser () .getSurface () .off ("mousemove.PlaneViewer");
-            $(document) .on ("mouseup.PlaneViewer"   + this .getId (), this .mouseup .bind (this));
-            $(document) .on ("mousemove.PlaneViewer" + this .getId (), this .mousemove .bind (this));
+            $.on (this, document, "mouseup",   event => this .mouseup   (event));
+            $.on (this, document, "mousemove", event => this .mousemove (event));
+            $.on (this, document, "touchend",  event => this .touchend  (event));
+            $.on (this, document, "touchmove", event => this .touchmove (event));
 
             this .getActiveViewpoint () .transitionStop ();
-            this .getBrowser () .setCursor ("MOVE");
+            browser .setCursor ("MOVE");
 
             this .getPointOnCenterPlane (x, y, this .fromPoint);
 
@@ -74,7 +104,9 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
    },
    mouseup (event)
    {
-      if (event .button !== this .button)
+      const button = this .getButton (event .button, this .altKey);
+
+      if (button !== this .button)
          return;
 
       // Stop event propagation.
@@ -85,18 +117,47 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
 
       this .button = -1;
 
-      $(document) .off (".PlaneViewer" + this .getId ());
-      this .getBrowser () .getSurface () .on ("mousemove.PlaneViewer", this .mousemove .bind (this));
+      $.off (this, document);
 
       this .getBrowser () .setCursor ("DEFAULT");
 
       this ._isActive = false;
    },
+   dblclick (event)
+   {
+      // Stop event propagation.
+
+      event .preventDefault ();
+
+      if (!DEVELOPMENT)
+         return;
+
+      // Look at.
+
+      const browser = this .getBrowser ();
+
+      if (!browser .getHit () .dblclick)
+         return;
+
+      const { x, y } = browser .getPointerFromEvent (event);
+
+      this .disconnect ();
+
+      if (browser .getAltKey ())
+         this .lookAtPoint (x, y, this .getStraightenHorizon ());
+      else
+         this .lookAtBBox (x, y, this .getStraightenHorizon ());
+   },
    mousemove (event)
    {
+      const button  = this .getButton (this .button, this .altKey);
+
+      if (button !== this .button)
+         return;
+
       const { x, y } = this .getBrowser () .getPointerFromEvent (event);
 
-      switch (this .getButton (this .button))
+      switch (button)
       {
          case 1:
          {
@@ -119,7 +180,7 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
          }
       }
    },
-   mousewheel (event)
+   wheel (event)
    {
       const { x, y } = this .getBrowser () .getPointerFromEvent (event);
 
@@ -138,13 +199,17 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
 
       viewpoint .transitionStop ();
 
-      if (event .deltaY > 0) // Move backwards.
+      const
+         fieldOfViewScale = viewpoint ._fieldOfViewScale .getValue (),
+         zoomFactor       = event .zoomFactor || SCROLL_FACTOR;
+
+      if (event .deltaY < 0) // Move backwards.
       {
-         viewpoint ._fieldOfViewScale = Math .max (0.00001, viewpoint ._fieldOfViewScale .getValue () * (1 - SCROLL_FACTOR));
+         viewpoint ._fieldOfViewScale = Math .max (0.00001, fieldOfViewScale * (1 - zoomFactor));
       }
-      else if (event .deltaY < 0) // Move forwards.
+      else if (event .deltaY > 0) // Move forwards.
       {
-         viewpoint ._fieldOfViewScale = viewpoint ._fieldOfViewScale .getValue () * (1 + SCROLL_FACTOR);
+         viewpoint ._fieldOfViewScale = fieldOfViewScale * (1 + zoomFactor);
 
          this .constrainFieldOfViewScale ();
       }
@@ -156,11 +221,172 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
       viewpoint ._positionOffset         = positionOffset         .assign (viewpoint ._positionOffset         .getValue ()) .add (translation);
       viewpoint ._centerOfRotationOffset = centerOfRotationOffset .assign (viewpoint ._centerOfRotationOffset .getValue ()) .add (translation);
    },
+   touchstart (event)
+   {
+      event = this .getBrowser () .copyEvent (event);
+
+      const touches = event .touches;
+
+      switch (touches .length)
+      {
+         case 1:
+         {
+            // Start tab (button 0).
+
+            event .button = 0;
+            event .pageX  = touches [0] .pageX;
+            event .pageY  = touches [0] .pageY;
+
+            this .mousedown (event);
+
+            // Remember tap.
+
+            this .touch1 .set (touches [0] .pageX, touches [0] .pageY);
+            break;
+         }
+         case 2:
+         {
+            // End tab (button 0).
+
+            this .touchend (event);
+
+            // Start move (button 1).
+
+            event .button = 1;
+            event .pageX  = (touches [0] .pageX + touches [1] .pageX) / 2;
+            event .pageY  = (touches [0] .pageY + touches [1] .pageY) / 2;
+
+            this .mousedown (event);
+
+            // Start zoom (mouse wheel).
+
+            this .touch1 .set (touches [0] .pageX, touches [0] .pageY);
+            this .touch2 .set (touches [1] .pageX, touches [1] .pageY);
+            break;
+         }
+      }
+   },
+   touchend (event)
+   {
+      event = this .getBrowser () .copyEvent (event);
+
+      switch (this .button)
+      {
+         case 0:
+         {
+            // End tab (button 0).
+
+            event .button = 0;
+            event .pageX  = this .touch1 .x;
+            event .pageY  = this .touch1 .y;
+
+            this .mouseup (event);
+
+            // Start dblclick (button 0).
+
+            if (this .tapedTwice)
+            {
+               this .dblclick (event);
+            }
+            else
+            {
+               this .tapedTwice = true;
+
+               setTimeout (() => this .tapedTwice = false, 300);
+            }
+
+            break;
+         }
+         case 1:
+         {
+            // End move (button 0).
+
+            this .touchMode = 0;
+            event .button   = 1;
+
+            this .mouseup (event);
+            break;
+         }
+      }
+   },
+   touchmove: (() =>
+   {
+      const
+         MOVE_ANGLE   = 0.7,
+         ZOOM_ANGLE   = -0.7,
+         touch1Change = new Vector2 (),
+         touch2Change = new Vector2 ();
+
+      return function (event)
+      {
+         event = this .getBrowser () .copyEvent (event);
+
+         const touches = event .touches;
+
+         switch (touches .length)
+         {
+            case 2:
+            {
+               touch1Change .set (touches [0] .pageX, touches [0] .pageY) .subtract (this .touch1) .normalize ();
+               touch2Change .set (touches [1] .pageX, touches [1] .pageY) .subtract (this .touch2) .normalize ();
+
+               const
+                  move = touch1Change .dot (touch2Change) > MOVE_ANGLE,
+                  zoom = touch1Change .dot (touch2Change) < ZOOM_ANGLE,
+                  mode = this .touchMode || (move ? 1 : (zoom ? 2 : 0));
+
+               switch (mode)
+               {
+                  case 1:
+                  {
+                     // Move (button 1).
+
+                     this .touchMode = 1;
+
+                     event .pageX = (touches [0] .pageX + touches [1] .pageX) / 2;
+                     event .pageY = (touches [0] .pageY + touches [1] .pageY) / 2;
+
+                     this .mousemove (event);
+                     break;
+                  }
+                  case 2:
+                  {
+                     // Zoom (mouse wheel).
+
+                     this .touchMode = 2;
+
+                     const distance1 = this .touch1 .distance (this .touch2);
+
+                     this .touch1 .set (touches [0] .pageX, touches [0] .pageY);
+                     this .touch2 .set (touches [1] .pageX, touches [1] .pageY);
+
+                     const
+                        distance2 = this .touch1 .distance (this .touch2),
+                        delta     = distance1 - distance2;
+
+                     event .deltaY     = delta;
+                     event .zoomFactor = Math .abs (delta) / window .innerWidth;
+
+                     event .pageX = (touches [0] .pageX + touches [1] .pageX) / 2;
+                     event .pageY = (touches [0] .pageY + touches [1] .pageY) / 2;
+
+                     this .wheel (event);
+                     break;
+                  }
+               }
+
+               this .touch1 .set (touches [0] .pageX, touches [0] .pageY);
+               this .touch2 .set (touches [1] .pageX, touches [1] .pageY);
+               break;
+            }
+         }
+      };
+   })(),
    constrainFieldOfViewScale ()
    {
       const viewpoint = this .getActiveViewpoint ();
 
-      if (viewpoint .getTypeName () .match (/^(?:Viewpoint|GeoViewpoint)$/))
+      if (/^(?:Viewpoint|GeoViewpoint)$/ .test (viewpoint .getTypeName ()))
       {
          if (viewpoint ._fieldOfView .getValue () * viewpoint ._fieldOfViewScale .getValue () >= Math .PI)
             viewpoint ._fieldOfViewScale = (Math .PI - 0.001) / viewpoint ._fieldOfView .getValue ();
@@ -168,8 +394,8 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
    },
    dispose ()
    {
-      this .getBrowser () .getSurface () .off (".PlaneViewer");
-      $(document) .off (".PlaneViewer" + this .getId ());
+      $.off (this, this .getBrowser () .getSurface ());
+      $.off (this, document);
    },
 });
 

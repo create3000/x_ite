@@ -1,6 +1,5 @@
 import X3DGeometryNode from "../../Components/Rendering/X3DGeometryNode.js";
 import AlphaMode       from "../Shape/AlphaMode.js";
-import Matrix4         from "../../../standard/Math/Numbers/Matrix4.js";
 
 function GeometryContext (options = { })
 {
@@ -17,24 +16,16 @@ function GeometryContext (options = { })
       textureCoordinateMapping: new Map (),
       textureCoordinateNode: null,
    },
-   options)
+   options);
 
    this .updateGeometryKey ();
 }
 
 Object .assign (GeometryContext .prototype,
 {
-   getMatrix ()
+   getCoord ()
    {
-      return Matrix4 .IDENTITY;
-   },
-   getTextureCoordinateMapping ()
-   {
-      return this .textureCoordinateMapping;
-   },
-   getTextureCoordinate ()
-   {
-      return this .textureCoordinateNode;
+      return null;
    },
    updateGeometryKey: X3DGeometryNode .prototype .updateGeometryKey,
 });

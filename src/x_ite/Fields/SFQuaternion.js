@@ -35,9 +35,13 @@ Object .assign (Object .setPrototypeOf (SFQuaternion .prototype, X3DField .proto
    {
       return SFQuaternion .fromValue (this .getValue () .copy () .add (quaternion .getValue ()));
    },
+   conjugate ()
+   {
+      return SFQuaternion .fromValue (this .getValue () .copy () .conjugate ());
+   },
    divide (value)
    {
-      return SFQuaternion .fromValue (this .getValue () .copy () .divide (value));
+      return SFQuaternion .fromValue (this .getValue () .copy () .divide (+value));
    },
    dot (quaternion)
    {
@@ -57,13 +61,21 @@ Object .assign (Object .setPrototypeOf (SFQuaternion .prototype, X3DField .proto
    },
    multiply (value)
    {
-      return SFQuaternion .fromValue (this .getValue () .copy () .multiply (value));
+      return SFQuaternion .fromValue (this .getValue () .copy () .multiply (+value));
    },
-   multQuat (quaternion)
+   multLeft (quaternion)
+   {
+      return SFQuaternion .fromValue (this .getValue () .copy () .multLeft (quaternion .getValue ()));
+   },
+   multQuatVec (vector)
+   {
+      return vector .constructor .fromValue (this .getValue () .multQuatVec (vector .getValue () .copy ()));
+   },
+   multRight (quaternion)
    {
       return SFQuaternion .fromValue (this .getValue () .copy () .multRight (quaternion .getValue ()));
    },
-   multVec (vector)
+   multVecQuat (vector)
    {
       return vector .constructor .fromValue (this .getValue () .multVecQuat (vector .getValue () .copy ()));
    },
@@ -82,7 +94,7 @@ Object .assign (Object .setPrototypeOf (SFQuaternion .prototype, X3DField .proto
    },
    slerp (quaternion, t)
    {
-      return SFQuaternion .fromValue (this .getValue () .copy () .slerp (quaternion .getValue (), t));
+      return SFQuaternion .fromValue (this .getValue () .copy () .slerp (quaternion .getValue (), +t));
    },
    subtract (quaternion)
    {
@@ -192,6 +204,10 @@ Object .defineProperties (SFQuaternion .prototype,
    1: y,
    2: z,
    3: w,
+   i: x,
+   j: y,
+   k: z,
+   real: w,
    x: Object .assign ({ enumerable: true }, x),
    y: Object .assign ({ enumerable: true }, y),
    z: Object .assign ({ enumerable: true }, z),

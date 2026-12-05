@@ -46,7 +46,6 @@ Object .assign (X3DLightingContext .prototype,
          texture           = new ImageTexture (this .getPrivateScene ()),
          textureProperties = new TextureProperties (this .getPrivateScene ());
 
-      textureProperties ._generateMipMaps     = false;
       textureProperties ._minificationFilter  = "AVG_PIXEL";
       textureProperties ._magnificationFilter = "AVG_PIXEL";
       textureProperties ._boundaryModeS       = "CLAMP_TO_BOUNDARY";
@@ -60,7 +59,7 @@ Object .assign (X3DLightingContext .prototype,
 
       texture .setup ();
 
-      this [_textures] .set (name, texture)
+      this [_textures] .set (name, texture);
 
       return texture;
    },
@@ -113,24 +112,23 @@ Object .assign (X3DLightingContext .prototype,
          ],
       });
    },
-   filterEnvironmentTexture ({ name, texture, distribution, sampleCount, roughness, flipX, cachedNode })
+   filterEnvironmentTexture ({ name, texture, distribution, sampleCount, roughnesses, flipX, cachedNode })
    {
       // Render the texture.
 
       const
-         gl                 = this .getContext (),
-         executionContext   = texture .getExecutionContext (),
-         currentFramebuffer = gl .getParameter (gl .FRAMEBUFFER_BINDING),
-         currentProgram     = gl .getParameter (gl .CURRENT_PROGRAM),
-         shaderNode         = this .getEnvironmentTextureShader (),
-         framebuffer        = this [_filterFrameBuffer] ??= gl .createFramebuffer (),
-         size               = texture .getSize (),
-         filtered           = cachedNode ?? executionContext .createNode ("ImageCubeMapTexture", false);
+         gl               = this .getContext (),
+         executionContext = texture .getExecutionContext (),
+         shaderNode       = this .getEnvironmentTextureShader (),
+         framebuffer      = this [_filterFrameBuffer] ??= gl .createFramebuffer (),
+         size             = texture .getSize (),
+         filtered         = cachedNode ?? executionContext .createNode ("ImageCubeMapTexture", false);
 
       // Setup texture.
 
       if (!cachedNode)
       {
+         filtered .updateTextureParameters = Function .prototype;
          filtered .setName (name);
          filtered .setPrivate (true);
          filtered .setLinear (true);
@@ -148,11 +146,16 @@ Object .assign (X3DLightingContext .prototype,
       for (const target of filtered .getTargets ())
          gl .texImage2D (target, 0, gl .RGBA, size, size, 0, gl .RGBA, gl .UNSIGNED_BYTE, data);
 
-      if (roughness .length > 1)
+      if (roughnesses .length > 1)
       {
-         gl .generateMipmap (gl .TEXTURE_CUBE_MAP);
-         gl .texParameteri (gl .TEXTURE_CUBE_MAP, gl .TEXTURE_MIN_FILTER, gl .LINEAR_MIPMAP_LINEAR);
-         gl .texParameteri (gl .TEXTURE_CUBE_MAP, gl .TEXTURE_MAG_FILTER, gl .LINEAR);
+         gl .generateMipmap (filtered .getTarget ());
+         gl .texParameteri (filtered .getTarget (), gl .TEXTURE_MIN_FILTER, gl .LINEAR_MIPMAP_LINEAR);
+         gl .texParameteri (filtered .getTarget (), gl .TEXTURE_MAG_FILTER, gl .LINEAR);
+      }
+      else
+      {
+         gl .texParameteri (filtered .getTarget (), gl .TEXTURE_MIN_FILTER, gl .LINEAR);
+         gl .texParameteri (filtered .getTarget (), gl .TEXTURE_MAG_FILTER, gl .LINEAR);
       }
 
       // Setup defaults.
@@ -161,14 +164,13 @@ Object .assign (X3DLightingContext .prototype,
       gl .disable (gl .DEPTH_TEST);
       gl .enable (gl .CULL_FACE);
       gl .frontFace (gl .CCW);
-      gl .clearColor (0, 0, 0, 0);
       gl .bindVertexArray (this .getFullscreenVertexArrayObject ());
 
       // Setup specular texture uniforms.
 
       gl .useProgram (shaderNode .getProgram ());
       gl .activeTexture (gl .TEXTURE0);
-      gl .bindTexture (gl .TEXTURE_CUBE_MAP, texture .getTexture ());
+      gl .bindTexture (texture .getTarget (), texture .getTexture ());
       gl .uniform1i (shaderNode .x3d_TextureEXT, 0);
       gl .uniform1i (shaderNode .x3d_TextureSizeEXT, size);
       gl .uniform1i (shaderNode .x3d_TextureLinearEXT, texture .isLinear ());
@@ -178,34 +180,29 @@ Object .assign (X3DLightingContext .prototype,
       gl .uniform1f (shaderNode .x3d_IntensityEXT, 1);
       gl .uniform3f (shaderNode .x3d_FlipEXT, flipX ? -1 : 1, 1, 1);
 
-      for (const [level, r] of roughness .entries ())
+      for (const [level, roughness] of roughnesses .entries ())
       {
          const mipSize = size >> level;
 
          // console .log (level, mipSize, r, filtered .getLevels ());
 
-         // Setup mip level uniforms.
-
-         gl .uniform1f (shaderNode .x3d_RoughnessEXT, r);
-
-         // Generate images.
+         // Setup values for each mip level.
 
          gl .viewport (0, 0, mipSize, mipSize);
          gl .scissor  (0, 0, mipSize, mipSize);
+         gl .uniform1f (shaderNode .x3d_RoughnessEXT, roughness);
 
-         for (let i = 0; i < 6; ++ i)
+         // Generate images.
+
+         for (const [face, target] of filtered .getTargets () .entries ())
          {
-            gl .framebufferTexture2D (gl .FRAMEBUFFER, gl .COLOR_ATTACHMENT0, filtered .getTargets () [i], filtered .getTexture (), level);
-
-            gl .clear (gl .COLOR_BUFFER_BIT);
-            gl .uniform1i (shaderNode .x3d_CurrentFaceEXT, i);
+            gl .framebufferTexture2D (gl .FRAMEBUFFER, gl .COLOR_ATTACHMENT0, target, filtered .getTexture (), level);
+            gl .uniform1i (shaderNode .x3d_CurrentFaceEXT, face);
             gl .drawArrays (gl .TRIANGLES, 0, 6);
          }
       }
 
       gl .enable (gl .DEPTH_TEST);
-      gl .useProgram (currentProgram);
-      gl .bindFramebuffer (gl .FRAMEBUFFER, currentFramebuffer);
 
       return filtered;
    },

@@ -4,7 +4,15 @@ date: 2022-11-28
 nav: reference
 categories: [Reference]
 tags: [X3DConstants, ECMAScript, Javascript]
+reference: true
 ---
+
+## Hierarchy
+
+```
++ X3DConstants
+```
+
 ## X3DConstants
 
 The X3DConstants object is used to define constants values used throughout this language binding. Each property is defined as a numeric, read-only value. The individual values are not specified; these are implementation-dependent. These constants can be used anywhere that a service request wishes to return some fixed value such as if or switch statements. The list of known values are defined in the table below.
@@ -100,6 +108,7 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - AudioDestination
 - Background
 - BallJoint
+- BehaviorEngine
 - Billboard
 - BiquadFilter
 - BlendedVolumeStyle
@@ -149,6 +158,7 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - CoordinateDamper
 - CoordinateDouble
 - CoordinateInterpolator
+- CoordinateInterpolator1D
 - CoordinateInterpolator2D
 - Cylinder
 - CylinderSensor
@@ -199,6 +209,7 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - HAnimPose
 - HAnimSegment
 - HAnimSite
+- HoverabilityExtension
 - ImageCubeMapTexture
 - ImageTexture
 - ImageTexture3D
@@ -240,6 +251,8 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - MetadataSet
 - MetadataString
 - MicrophoneSource
+- MorphTarget
+- MorphTargets
 - MotorJoint
 - MovieTexture
 - MultiTexture
@@ -295,15 +308,18 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - ReceiverPdu
 - Rectangle2D
 - RenderedTexture
+- RetroreflectionMaterialExtension
 - RigidBody
 - RigidBodyCollection
 - ScalarChaser
 - ScalarDamper
 - ScalarInterpolator
+- ScatterMaterialExtension
 - ScreenFontStyle
 - ScreenGroup
 - Script
 - SegmentedVolumeData
+- SelectabilityExtension
 - ShadedVolumeStyle
 - ShaderPart
 - ShaderProgram
@@ -368,7 +384,6 @@ All concrete node types from *AcousticProperties, Analyser, …* to *WorldInfo.*
 - VolumeEmitter
 - VolumeMaterialExtension
 - VolumePickSensor
-- VolumeScatterMaterialExtension
 - WaveShaper
 - WindPhysicsModel
 - WorldInfo
@@ -404,6 +419,7 @@ All abstract node types from *X3DAppearanceChildNode, X3DAppearanceNode,* … to
 - X3DGeometryNode
 - X3DGroupingNode
 - X3DInfoNode
+- X3DInteractivitySensorNode
 - X3DInterpolatorNode
 - X3DKeyDeviceSensorNode
 - X3DLayerNode

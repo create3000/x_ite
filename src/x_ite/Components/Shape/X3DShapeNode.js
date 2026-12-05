@@ -126,6 +126,8 @@ Object .assign (Object .setPrototypeOf (X3DShapeNode .prototype, X3DChildNode .p
    },
    getShapes (shapes, modelMatrix)
    {
+      // This function is used by StaticGroup.
+
       if (this .isVisibleObject ())
          shapes .push ({ modelMatrix, shapeNode: this });
 
@@ -152,23 +154,23 @@ Object .assign (Object .setPrototypeOf (X3DShapeNode .prototype, X3DChildNode .p
    {
       if (this .appearanceNode)
       {
-         this .appearanceNode ._alphaMode     .removeInterest ("set_transparent__",   this);
-         this .appearanceNode ._transparent   .removeInterest ("set_transparent__",   this);
-         this .appearanceNode ._transmission  .removeInterest ("set_transmission__",  this);
-         this .appearanceNode ._volumeScatter .removeInterest ("set_volumeScatter__", this);
+         this .appearanceNode ._alphaMode     .removeInterest ("set_transparent__",  this);
+         this .appearanceNode ._materialFlags .removeInterest ("set_transparent__",  this);
+         this .appearanceNode ._materialFlags .removeInterest ("set_transmission__", this);
+         this .appearanceNode ._materialFlags .removeInterest ("set_scatter__",      this);
       }
 
       this .appearanceNode = X3DCast (X3DConstants .X3DAppearanceNode, this ._appearance)
          ?? this .getBrowser () .getDefaultAppearance ();
 
-      this .appearanceNode ._alphaMode     .addInterest ("set_transparent__",   this);
-      this .appearanceNode ._transparent   .addInterest ("set_transparent__",   this);
-      this .appearanceNode ._transmission  .addInterest ("set_transmission__",  this);
-      this .appearanceNode ._volumeScatter .addInterest ("set_volumeScatter__", this);
+      this .appearanceNode ._alphaMode     .addInterest ("set_transparent__",  this);
+      this .appearanceNode ._materialFlags .addInterest ("set_transparent__",  this);
+      this .appearanceNode ._materialFlags .addInterest ("set_transmission__", this);
+      this .appearanceNode ._materialFlags .addInterest ("set_scatter__",      this);
 
       this .set_transparent__ ();
       this .set_transmission__ ();
-      this .set_volumeScatter__ ();
+      this .set_scatter__ ();
    },
    set_geometry__ ()
    {
@@ -213,11 +215,11 @@ Object .assign (Object .setPrototypeOf (X3DShapeNode .prototype, X3DChildNode .p
 
       this [RenderPass .TRANSMISSION_KEY] = this .appearanceNode .isTransmission () ? null : this;
    },
-   set_volumeScatter__ ()
+   set_scatter__ ()
    {
-      this .set_renderPass__ (this .appearanceNode .isVolumeScatter (), RenderPass .VOLUME_SCATTER_BIT);
+      this .set_renderPass__ (this .appearanceNode .isScatter (), RenderPass .SCATTER_BIT);
 
-      this [RenderPass .VOLUME_SCATTER_KEY] = this .appearanceNode .isVolumeScatter () ? this : null;
+      this [RenderPass .SCATTER_KEY] = this .appearanceNode .isScatter () ? this : null;
    },
    set_renderPass__ (value, bit)
    {
@@ -273,7 +275,7 @@ Object .assign (Object .setPrototypeOf (X3DShapeNode .prototype, X3DChildNode .p
       {
          case TraverseType .POINTER:
          {
-            renderObject .addPointingShape (this);
+            renderObject .addPointingShape (this, geometryContext);
             break;
          }
          case TraverseType .PICKING:
@@ -283,20 +285,20 @@ Object .assign (Object .setPrototypeOf (X3DShapeNode .prototype, X3DChildNode .p
          }
          case TraverseType .COLLISION:
          {
-            renderObject .addCollisionShape (this);
+            renderObject .addCollisionShape (this, geometryContext);
             break;
          }
          case TraverseType .DEPTH:
          case TraverseType .SHADOW:
          {
-            renderObject .addDepthShape (this);
+            renderObject .addDepthShape (this, geometryContext);
             break;
          }
          case TraverseType .DISPLAY:
          {
             // X3DAppearanceNode traverse is needed for rendered textures.
 
-            if (renderObject .addDisplayShape (this))
+            if (renderObject .addDisplayShape (this, geometryContext))
                this .appearanceNode .traverse (type, renderObject);
 
             break;
