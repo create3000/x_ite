@@ -2173,13 +2173,12 @@ function eventsProcessed ()
          primitive .material = this .materials [primitive .material];
 
       this .primitiveExtensionsObject (primitive .extensions, primitive);
+      this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
 
       const
          shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras),
          variantsNode = this .khrMaterialsVariantsExtension (primitive .extensions ?.KHR_materials_variants, shapeNode),
          meshNode     = variantsNode ?? shapeNode;
-
-      this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
 
       const
          scene = this .getScene (),
@@ -3416,7 +3415,7 @@ function eventsProcessed ()
          {
             const
                point = points [index],
-               skin  = skinPoints [index] ??= point .copy ();
+               skin  = skinPoints [index] ??= point ?.copy ();
 
             skin ?.add (jointMatrix .multVecMatrix (point .copy ()) .subtract (point) .multiply (skinCoordWeight [c]));
          }
@@ -3425,7 +3424,7 @@ function eventsProcessed ()
       // Set bbox for all Shape nodes.
 
       const
-         bbox       = Box3 .fromPoints (Object .values (skinPoints)),
+         bbox       = Box3 .fromPoints (Object .values (skinPoints) .filter (point => point)),
          bboxSize   = bbox .size,
          bboxCenter = bbox .center;
 
@@ -3606,27 +3605,19 @@ function eventsProcessed ()
 
       let geometryNode;
 
-      if (primitive .targets)
+      if (primitive .targets || !primitive .geometryNode)
       {
          geometryNode = this .createGeometry (primitive);
 
          this .targetsArray (geometryNode, primitive .targets, weights, extras);
-         this .skinGeometry (shapeNode .getGeometry (), skin);
+         this .skinGeometry (geometryNode, skin);
 
          geometryNode .setup ();
 
          primitive .material ?.pointers .push (geometryNode);
-      }
-      else if (!primitive .geometryNode)
-      {
-         geometryNode = primitive .geometryNode = this .createGeometry (primitive);
 
-         this .targetsArray (geometryNode, primitive .targets, weights, extras);
-         this .skinGeometry (shapeNode .getGeometry (), skin);
-
-         geometryNode .setup ();
-
-         primitive .material ?.pointers .push (geometryNode);
+         if (!primitive .targets)
+            primitive .geometryNode = geometryNode;
       }
       else
       {
