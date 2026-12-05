@@ -30,13 +30,13 @@ Object .assign (Image .prototype,
              this .comp   === image .comp &&
              this .array .equals (image .array);
    },
-   assign (image)
+   set (image)
    {
       this .width  = image .width;
       this .height = image .height;
       this .comp   = image .comp;
 
-      this .array .assign (image .array);
+      this .array .set (image .array .getValue (), image .array .length);
    },
    getWidth ()
    {
@@ -118,7 +118,7 @@ Object .assign (Object .setPrototypeOf (SFImage .prototype, X3DField .prototype)
    },
    set (image)
    {
-      this .getValue () .assign (image);
+      this .getValue () .set (image);
    },
    toStream (generator)
    {
