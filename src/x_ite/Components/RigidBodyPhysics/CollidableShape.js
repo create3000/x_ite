@@ -76,7 +76,7 @@ Object .assign (Object .setPrototypeOf (CollidableShape .prototype, X3DNBodyColl
          this .parentMatrix .assign (parentMatrix);
 
          if (this .isRoot ())
-            this .offsetMatrix .set () .scale (this ._scale .getValue ()) .multRight (parentMatrix);
+            this .offsetMatrix .setTransform () .scale (this ._scale .getValue ()) .multRight (parentMatrix);
          else
             this .offsetMatrix .assign (this .getMatrix ()) .multRight (parentMatrix);
 
@@ -87,7 +87,7 @@ Object .assign (Object .setPrototypeOf (CollidableShape .prototype, X3DNBodyColl
 
          const { p, q } = pose;
 
-         this .offsetMatrix .get (translation, rotation, this .scale);
+         this .offsetMatrix .getTransform (translation, rotation, this .scale);
 
          rotation .getQuaternion (quaternion);
 
