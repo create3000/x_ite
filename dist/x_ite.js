@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 744
+/***/ 952
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 850
+/***/ 458
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 722
+/***/ 794
 (module) {
 
 /**
@@ -31261,7 +31261,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(722);
+/* provided dependency */ var libtess = __webpack_require__(794);
 
 
 const Triangle3 =
@@ -40761,30 +40761,28 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
          return;
 
       const
-         browser = this .getBrowser (),
-         scene   = this .getScene ();
+         browser    = this .getBrowser (),
+         scene      = this .getScene (),
+         components = new Set ();
 
-      // Set profile and components.
+      // Get components and extensions.
+
+      this .mainObject (glTF, components);
+      this .assetObject (glTF .asset, glTF .extensions);
+      await this .extensionsArray (glTF .extensionsRequired, this .extensions, components);
+      await this .extensionsArray (glTF .extensionsUsed,     this .extensions, components);
+
+      // Load profile and components.
 
       scene .setEncoding ("GLTF");
       scene .setProfile (browser .getProfile ("Interchange"));
 
-      if (glTF .skins)
-         scene .updateComponent (browser .getComponent ("HAnim"));
+      for (const component of components)
+         scene .updateComponent (browser .getComponent (component));
 
-      if (glTF .asset .version >= 2.1)
-      {
-         // Animation channel `visible` uses a BooleanSequencer.
-         if (glTF .animations)
-            scene .updateComponent (browser .getComponent ("EventUtilities", 1));
-      }
-
-      // Parse root objects.
-
-      this .assetObject (glTF .asset, glTF .extensions);
-      await this .extensionsArray (glTF .extensionsRequired, this .extensions);
-      await this .extensionsArray (glTF .extensionsUsed, this .extensions);
       await browser .loadComponents (scene);
+
+      // Create scene nodes.
 
       this .extensionsObject (glTF, glTF .extensions);
 
@@ -40822,6 +40820,41 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
       this .materialVariantsSwitch ();
 
       return scene;
+   },
+   mainObject (glTF, components)
+   {
+      if (glTF .skins)
+         components .add ("HAnim");
+
+      if (glTF .asset .version < 2.1)
+         return;
+
+      if (Array .isArray (glTF .materials))
+      {
+         for (const material of glTF .materials)
+         {
+            // glTF 2.1: Promoted Extension Functionality
+            // https://github.com/KhronosGroup/glTF/issues/2592
+
+            if (material ?.emissiveStrength === undefined)
+               continue;
+
+            if (material ?.extensions ?.KHR_materials_emissive_strength)
+               continue;
+
+            material .extensions ??= { };
+
+            material .extensions .KHR_materials_emissive_strength = {
+               emissiveStrength: material .emissiveStrength,
+            };
+
+            components .add ("X_ITE");
+         }
+      }
+
+      // Animation channel `visible` uses a BooleanSequencer.
+      if (glTF .animations)
+         components .add ("EventUtilities");
    },
    assetObject (asset, extensions)
    {
@@ -40870,28 +40903,25 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
          }
       }
    },
-   async extensionsArray (extensions, set)
+   async extensionsArray (extensions, extensionSet, components)
    {
       if (!Array .isArray (extensions))
          return;
 
-      const
-         browser    = this .getBrowser (),
-         scene      = this .getScene (),
-         components = [ ];
+      const browser = this .getBrowser ();
 
       for (const extension of extensions)
       {
          if (!GLTFExtensions .has (extension))
-            console .warn (`glTF extension'${extension}' is not supported by ${browser .name}. It will be ignored.`);
+            console .warn (`glTF extension '${extension}' is not supported by ${browser .name} and is being ignored.`);
 
-         set .add (extension);
+         extensionSet .add (extension);
 
          switch (extension)
          {
             case "EXT_lights_image_based":
             {
-               components .push (browser .getComponent ("CubeMapTexturing", 3));
+               components .add ("CubeMapTexturing");
                break;
             }
             // https://github.com/KhronosGroup/glTF/pull/1956
@@ -40917,29 +40947,34 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
             case "KHR_node_hoverability":
             case "KHR_node_selectability":
             {
-               components .push (browser .getComponent ("X_ITE", 1));
+               components .add ("X_ITE");
                break;
             }
             case "KHR_animation_pointer":
             {
-               components .push (browser .getComponent ("EventUtilities", 1));
-               components .push (browser .getComponent ("Scripting",      1));
+               components .add ("EventUtilities");
+               components .add ("Scripting");
+               break;
+            }
+            case "KHR_gaussian_splatting":
+            {
+               components .add ("GaussianSplats");
+               break;
+            }
+            case "KHR_interactivity":
+            {
+               components .add ("X_ITE");
+               components .add ("Scripting");
+               break;
+            }
+            case "KHR_texture_transform":
+            {
+               components .add ("Texturing3D");
                break;
             }
             case "KHR_draco_mesh_compression":
             {
                this .draco ??= await this .getLibrary ("draco_decoder_gltf.js");
-               break;
-            }
-            case "KHR_gaussian_splatting":
-            {
-               components .push (browser .getComponent ("GaussianSplats", 1));
-               break;
-            }
-            case "KHR_interactivity":
-            {
-               components .push (browser .getComponent ("X_ITE",     1));
-               components .push (browser .getComponent ("Scripting", 1));
                break;
             }
             case "KHR_meshopt_compression":
@@ -40949,29 +40984,26 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
                await this .MeshoptDecoder .ready;
                break;
             }
-            case "KHR_texture_transform":
-            {
-               components .push (browser .getComponent ("Texturing3D", 2));
-               break;
-            }
          }
       }
-
-      for (const component of components)
-         scene .updateComponent (component);
    },
-   getLibrary (file)
+   getLibrary: (() =>
    {
-      return this .constructor [file] ??= (async () =>
-      {
-         const
-            response = await fetch (Networking_URLs .getLibraryURL (file)),
-            text     = await response .text (),
-            library  = await new Function (text) ();
+      const libraries = new Map ();
 
-         return library;
-      })();
-   },
+      return function (file)
+      {
+         return libraries .getOrInsertComputed (file, async () =>
+         {
+            const
+               response = await fetch (Networking_URLs .getLibraryURL (file)),
+               text     = await response .text (),
+               library  = await new Function (text) ();
+
+            return library;
+         });
+      };
+   })(),
    extensionsObject (glTF, extensions)
    {
       if (!(extensions instanceof Object))
@@ -42041,16 +42073,6 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
       materialNode ._emissiveTexture        = this .textureInfo    (material .emissiveTexture);
       materialNode ._emissiveTextureMapping = this .textureMapping (material .emissiveTexture);
 
-      // glTF 2.1: Promoted Extension Functionality
-      // https://github.com/KhronosGroup/glTF/issues/2592
-      if (material .emissiveStrength !== undefined && !material .extensions ?.KHR_materials_emissive_strength)
-      {
-         material .extensions ??= { };
-         material .extensions .KHR_materials_emissive_strength = {
-            emissiveStrength: material .emissiveStrength,
-         };
-      }
-
       this .occlusionTextureInfo (material .occlusionTexture, materialNode);
       this .normalTextureInfo    (material .normalTexture,    materialNode);
       this .materialExtensions   (material .extensions,       materialNode);
@@ -42711,55 +42733,27 @@ function eventsProcessed ()
       if (!(mesh instanceof Object))
          return [ ];
 
-      if (mesh .meshNodes && !EXT_mesh_gpu_instancing)
-      {
-         const primitives = mesh .primitives;
-
-         if (!Array .isArray (primitives))
-            return mesh .meshNodes;
-
-         for (const primitive of primitives)
-            this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
-
-         this .meshPointers (mesh, weights, pointers);
-
-         return mesh .meshNodes;
-      }
-
       // meshNodes are Shape, InstancedShape, Switch from variants, or GaussianSplats nodes.
-      const meshNodes = this .primitivesArray (mesh .primitives, skin, weights ?? mesh .weights, EXT_mesh_gpu_instancing, mesh .extras, mesh .pointers = [ ]);
+      const meshNodes = this .primitivesArray (mesh, weights, skin, EXT_mesh_gpu_instancing);
 
-      // Name Shape nodes.
+      // Add node pointers.
 
-      const
-         scene = this .getScene (),
-         name  = this .sanitizeName (mesh .name);
+      const targetNodes = meshNodes
+         .map (meshNode => meshNode .getGeometry ?.() .getTargets ())
+         .filter (node => node);
 
-      if (name)
-      {
-         for (const [i, meshNode] of meshNodes .entries ())
-         {
-            scene .addNamedNode (scene .getUniqueName (name), meshNode);
+      this .nodePointers (weights ?? mesh .weights, targetNodes, pointers);
 
-            const geometryNode = meshNode .getGeometry ?.();
-
-            if (geometryNode && !geometryNode .getName ())
-               scene .addNamedNode (scene .getUniqueName (`${name}-Mesh-${i}`), geometryNode);
-         }
-      }
-
-      this .meshPointers (mesh, weights, pointers);
-
-      return mesh .meshNodes = meshNodes;
+      return meshNodes;
    },
-   meshPointers (mesh, weights, pointers)
+   nodePointers (weights, targetNodes, pointers)
    {
       const
          scene       = this .getScene (),
          weightsNode = scene .createNode ("MetadataFloat", false);
 
       weightsNode ._name  = "weights";
-      weightsNode ._value = weights ?? mesh .weights ?? [ ];
+      weightsNode ._value = weights ?? [ ];
       weightsNode .setup ();
 
       scene .addNamedNode (scene .getUniqueName ("Weights"), weightsNode);
@@ -42767,44 +42761,73 @@ function eventsProcessed ()
       pointers .push (weightsNode);
       this .pointersProxies .push (weightsNode);
 
-      // mesh.pointer currently only contains MorphTarget nodes.
-      for (const targetsNode of mesh .pointers)
+      for (const targetsNode of targetNodes)
          scene .addRoute (weightsNode, "value", targetsNode, "weights");
    },
-   primitivesArray (primitives, skin, weights, EXT_mesh_gpu_instancing, extras, pointers)
+   primitivesArray ({ name, primitives, weights, extras }, nodeWeights, skin, EXT_mesh_gpu_instancing)
    {
       if (!Array .isArray (primitives))
          return [ ];
 
-      const meshNodes = [ ];
-
-      for (const primitive of primitives)
-         this .primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers, meshNodes);
+      const meshNodes = primitives .map ((primitive, index) =>
+      {
+         return this .primitiveObject (index, name, primitive, nodeWeights ?? weights, skin, EXT_mesh_gpu_instancing, extras);
+      });
 
       return meshNodes;
    },
-   primitiveObject (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers, meshNodes)
+   primitiveObject (index, meshName, primitive, weights, skin, EXT_mesh_gpu_instancing, extras)
    {
       if (!(primitive instanceof Object))
          return;
 
+      if (primitive .meshNode && !primitive .targets && !EXT_mesh_gpu_instancing)
+      {
+         this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
+
+         return primitive .meshNode;
+      }
+
       this .attributesObject (primitive .attributes);
 
       if (primitive .extensions ?.KHR_gaussian_splatting)
-         return this .khrGaussianSplatting (primitive, meshNodes);
+         return this .khrGaussianSplatting (primitive);
 
-      primitive .indices  = this .accessors [primitive .indices];
-      primitive .material = this .materials [primitive .material];
+      if (!primitive .x_ite)
+      {
+         primitive .x_ite    = true;
+         primitive .indices  = this .accessors [primitive .indices];
+         primitive .material = this .materials [primitive .material];
+      }
 
       this .primitiveExtensionsObject (primitive .extensions, primitive);
+      this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
 
       const
-         shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers),
-         variantsNode = this .khrMaterialsVariantsExtension (primitive .extensions ?.KHR_materials_variants, shapeNode);
+         shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras),
+         variantsNode = this .khrMaterialsVariantsExtension (primitive .extensions ?.KHR_materials_variants, shapeNode),
+         meshNode     = variantsNode ?? shapeNode;
 
-      meshNodes .push (primitive .meshNode = variantsNode ?? shapeNode);
+      const
+         scene = this .getScene (),
+         name  = this .sanitizeName (meshName);
+
+      if (name)
+      {
+         scene .addNamedNode (scene .getUniqueName (name), meshNode);
+
+         const geometryNode = shapeNode .getGeometry ();
+
+         if (!geometryNode .getName ())
+            scene .addNamedNode (scene .getUniqueName (`${name}-Mesh-${index}`), geometryNode);
+      }
+
+      if (!primitive .targets)
+         primitive .meshNode = meshNode;
+
+      return meshNode;
    },
-   khrGaussianSplatting (primitive, meshNodes)
+   khrGaussianSplatting (primitive)
    {
       const
          scene                  = this .getScene (),
@@ -42849,15 +42872,19 @@ function eventsProcessed ()
 
       gaussianSplats .setup ();
 
-      meshNodes .push (primitive .meshNode = gaussianSplats);
+      return primitive .meshNode = gaussianSplats;
    },
    attributesObject (attributes)
    {
       if (!(attributes instanceof Object))
          return;
 
+      if (attributes .x_ite)
+         return;
+
       const entries = Object .entries (attributes);
 
+      attributes .x_ite    = true;
       attributes .TEXCOORD = [ ];
       attributes .COLOR    = [ ];
       attributes .JOINTS   = [ ];
@@ -42883,6 +42910,272 @@ function eventsProcessed ()
             case "WEIGHTS":
                attributes [match [1]] [match [2]] = attributes [key];
                break;
+         }
+      }
+   },
+   attributesJointsArray (skin, joints_n, weights_n)
+   {
+      if (!(skin instanceof Object))
+         return;
+
+      if (!Array .isArray (joints_n))
+         return;
+
+      if (!Array .isArray (weights_n))
+         return;
+
+      this .normalizeWeights (weights_n);
+
+      for (const [i, joint] of joints_n .entries ())
+         this .attributesJointsObject (skin, joint, weights_n [i]);
+   },
+   normalizeWeights (weights_n)
+   {
+      const sums = [ ];
+
+      for (const weights of weights_n)
+      {
+         if (weights ?.type !== "VEC4")
+            continue;
+
+         const
+            weightsArray = weights .array,
+            numWeights   = weightsArray .length;
+
+         for (let i = 0, s = 0; i < numWeights; i += 4, ++ s)
+         {
+            const
+               w0  = weightsArray [i],
+               w1  = weightsArray [i + 1],
+               w2  = weightsArray [i + 2],
+               w3  = weightsArray [i + 3],
+               sum = w0 + w1 + w2 + w3;
+
+            sums [s] = (sums [s] ?? 0) + sum;
+         }
+      }
+
+      for (const weights of weights_n)
+      {
+         if (weights ?.type !== "VEC4")
+            continue;
+
+         const
+            weightsArray = weights .array,
+            numWeights   = weightsArray .length;
+
+         for (let i = 0, s = 0; i < numWeights; i += 4, ++ s)
+         {
+            const sum = sums [s];
+
+            weightsArray [i]     /= sum;
+            weightsArray [i + 1] /= sum;
+            weightsArray [i + 2] /= sum;
+            weightsArray [i + 3] /= sum;
+         }
+      }
+   },
+   attributesJointsObject (skin, joints, weights)
+   {
+      if (joints ?.type !== "VEC4")
+         return;
+
+      if (weights ?.type !== "VEC4")
+         return;
+
+      const
+         start        = skin .sharedNodes .coordinateNode ?._point .length ?? 0,
+         jointsArray  = joints .array,
+         weightsArray = weights .array,
+         numPoints    = jointsArray .length / 4;
+
+      for (let p = 0; p < numPoints; ++ p)
+      {
+         for (let i = 0; i < 4; ++ i)
+         {
+            const
+               j = p * 4 + i,
+               w = weightsArray [j];
+
+            if (w === 0)
+               continue;
+
+            const
+               index     = skin .joints [jointsArray [j]],
+               jointNode = this .nodes [index] ?.transformNode;
+
+            if (jointNode ?.getType () .at (-1) !== Base_X3DConstants .HAnimJoint)
+               continue;
+
+            jointNode ._skinCoordIndex  .push (p + start);
+            jointNode ._skinCoordWeight .push (w);
+         }
+      }
+   },
+   skinGeometry (geometryNode, skin)
+   {
+      if (!geometryNode)
+         return;
+
+      if (!(skin instanceof Object))
+         return;
+
+      const
+         colorNode             = geometryNode ._color ?.getValue (),
+         textureCoordinateNode = geometryNode ._texCoord ?.getValue (),
+         tangentNode           = geometryNode ._tangent ?.getValue (),
+         normalNode            = geometryNode ._normal ?.getValue (),
+         coordinateNode        = geometryNode ._coord ?.getValue (),
+         sharedNodes           = skin .sharedNodes,
+         start                 = sharedNodes .coordinateNode ?._point .length ?? 0;
+
+      geometryNode ._coordIndex &&= geometryNode ._coordIndex
+         .shrinkToFit ()
+         .map (index => index < 0 ? -1 : start + index);
+
+      geometryNode ._index &&= geometryNode ._index
+         .shrinkToFit ()
+         .map (index => index < 0 ? -1 : start + index);
+
+      function addPadding (field, start)
+      {
+         const padding = field .create ();
+
+         padding .length = start;
+
+         field .assign (padding .concat (field));
+      }
+
+      if (colorNode)
+      {
+         // TODO: Handle different color types.
+
+         const skinColorNode = sharedNodes .colorNode;
+
+         if (skinColorNode)
+         {
+            if (colorNode .getType () .at (-1) === skinColorNode .getType () .at (-1))
+            {
+               skinColorNode ._color .length = start;
+               skinColorNode ._color         = skinColorNode ._color .concat (colorNode ._color);
+
+               geometryNode ._color = skinColorNode;
+            }
+         }
+         else
+         {
+            if (start)
+               addPadding (colorNode ._color, start);
+
+            sharedNodes .colorNode = colorNode;
+         }
+      }
+
+      if (textureCoordinateNode)
+      {
+         switch (textureCoordinateNode .getType () .at (-1))
+         {
+            case Base_X3DConstants .TextureCoordinate:
+            {
+               const skinTextureCoordinateNode = sharedNodes [textureCoordinateNode ._mapping .getValue ()];
+
+               if (skinTextureCoordinateNode)
+               {
+                  skinTextureCoordinateNode ._point .length = start;
+                  skinTextureCoordinateNode ._point         = skinTextureCoordinateNode ._point .concat (textureCoordinateNode ._point);
+
+                  geometryNode ._texCoord = skinTextureCoordinateNode;
+               }
+               else
+               {
+                  if (start)
+                     addPadding (textureCoordinateNode ._point, start);
+
+                  sharedNodes [textureCoordinateNode ._mapping .getValue ()] = textureCoordinateNode;
+               }
+
+               break;
+            }
+            case Base_X3DConstants .MultiTextureCoordinate:
+            {
+               for (const [i, texCoordNode] of textureCoordinateNode ._texCoord .entries ())
+               {
+                  const skinTextureCoordinateNode = sharedNodes [texCoordNode .mapping];
+
+                  if (skinTextureCoordinateNode)
+                  {
+                     skinTextureCoordinateNode ._point .length = start;
+                     skinTextureCoordinateNode ._point         = skinTextureCoordinateNode ._point .concat (texCoordNode .point);
+
+                     textureCoordinateNode ._texCoord [i] = skinTextureCoordinateNode;
+                  }
+                  else
+                  {
+                     if (start)
+                        addPadding (texCoordNode .point, start);
+
+                     sharedNodes [texCoordNode .mapping] = texCoordNode .getValue ();
+                  }
+               }
+
+               break;
+            }
+         }
+      }
+
+      if (tangentNode)
+      {
+         const skinTangentNode = sharedNodes .tangentNode;
+
+         if (skinTangentNode)
+         {
+            skinTangentNode ._vector .length = start;
+            skinTangentNode ._vector         = skinTangentNode ._vector .concat (tangentNode ._vector);
+
+            geometryNode ._tangent = skinTangentNode;
+         }
+         else
+         {
+            if (start)
+               addPadding (tangentNode ._vector, start);
+
+            sharedNodes .tangentNode = tangentNode;
+         }
+      }
+
+      if (normalNode)
+      {
+         const skinNormalNode = sharedNodes .normalNode;
+
+         if (skinNormalNode)
+         {
+            skinNormalNode ._vector .length = start;
+            skinNormalNode ._vector         = skinNormalNode ._vector .concat (normalNode ._vector);
+
+            geometryNode ._normal = skinNormalNode;
+         }
+         else
+         {
+            if (start)
+               addPadding (normalNode ._vector, start);
+
+            sharedNodes .normalNode = normalNode;
+         }
+      }
+
+      if (coordinateNode)
+      {
+         const skinCoordinateNode = sharedNodes .coordinateNode;
+
+         if (skinCoordinateNode)
+         {
+            skinCoordinateNode ._point = skinCoordinateNode ._point .concat (coordinateNode ._point);
+
+            geometryNode ._coord = skinCoordinateNode;
+         }
+         else
+         {
+            sharedNodes .coordinateNode = coordinateNode;
          }
       }
    },
@@ -43750,7 +44043,7 @@ function eventsProcessed ()
          {
             const
                point = points [index],
-               skin  = skinPoints [index] ??= point .copy ();
+               skin  = skinPoints [index] ??= point ?.copy ();
 
             skin ?.add (jointMatrix .multVecMatrix (point .copy ()) .subtract (point) .multiply (skinCoordWeight [c]));
          }
@@ -43759,7 +44052,7 @@ function eventsProcessed ()
       // Set bbox for all Shape nodes.
 
       const
-         bbox       = Geometry_Box3 .fromPoints (Object .values (skinPoints)),
+         bbox       = Geometry_Box3 .fromPoints (Object .values (skinPoints) .filter (point => point)),
          bboxSize   = bbox .size,
          bboxCenter = bbox .center;
 
@@ -43922,126 +44215,6 @@ function eventsProcessed ()
 
       scene .getRootNodes () .push (switchNode);
    },
-   animationsArray (animations)
-   {
-      if (!Array .isArray (animations))
-         return;
-
-      for (const [i, animation] of animations .entries ())
-         this .animationObject (i, animation);
-   },
-   animationObject (index, animation)
-   {
-      if (!(animation instanceof Object))
-         return null;
-
-      const
-         scene          = this .getScene (),
-         timeSensorNode = scene .createNode ("TimeSensor", false),
-         channelNodes   = this .animationChannelsArray (animation .channels, animation .samplers, timeSensorNode);
-
-      if (!channelNodes .length)
-         return;
-
-      const
-         groupNode = scene .createNode ("Group", false),
-         name      = this .sanitizeName (animation .name);
-
-      scene .addNamedNode (scene .getUniqueName (name || `Animation${index + 1}`), groupNode);
-      scene .addNamedNode (scene .getUniqueName (`Timer${index + 1}`), timeSensorNode);
-      scene .addExportedNode (scene .getUniqueExportName (name || `Animation${index + 1}`), groupNode);
-      scene .addExportedNode (scene .getUniqueExportName (`Timer${index + 1}`), timeSensorNode);
-
-      timeSensorNode ._description = this .description (animation .name) || `Animation ${index + 1}`;
-
-      groupNode ._children .push (timeSensorNode, ... channelNodes);
-
-      timeSensorNode .setup ();
-      groupNode .setup ();
-
-      animation .node = groupNode;
-
-      if (this .behavior)
-      {
-         timeSensorNode .setMetaData ("Interactivity/animation", REFERENCE, index);
-         this .behaviorNodes .add (timeSensorNode);
-      }
-   },
-   animationChannelsArray (channels, samplers, timeSensorNode)
-   {
-      if (!Array .isArray (channels))
-         return [ ];
-
-      if (!Array .isArray (samplers))
-         return [ ];
-
-      // Determine cycleInterval.
-
-      const cycleInterval = channels .map (channel => samplers [channel .sampler])
-         .map (sampler => this .accessors [sampler ?.input])
-         .filter (input => input ?.max .length)
-         .reduce ((value, input) => Math .max (value, input .max [0]), 0);
-
-      timeSensorNode ._cycleInterval = cycleInterval;
-
-      // Get interpolators.
-
-      channels = channels
-         .flatMap (channel => this .animationChannelObject (channel, samplers, timeSensorNode));
-
-      // Insert Script nodes after last interpolator.
-
-      for (const scriptNode of this .animationScripts)
-      {
-         const index = channels .findLastIndex (node => node .getFields ()
-            .some (field => Array .from (field .getOutputRoutes ())
-               .some (route => route .getDestinationNode () === scriptNode)));
-
-         channels .splice (index + 1, 0, scriptNode);
-      }
-
-      this .animationScripts .length = 0;
-
-      return channels;
-   },
-   animationChannelObject (channel, samplers, timeSensorNode)
-   {
-      if (!(channel instanceof Object))
-         return [ ];
-
-      const target = channel .target;
-
-      if (!(target instanceof Object))
-         return [ ];
-
-      const node = this .nodes [target .node] ?.transformNode;
-
-      if (!node && target .path !== "pointer")
-         return [ ];
-
-      const sampler = samplers [channel .sampler];
-
-      if (!sampler)
-         return [ ];
-
-      const input = this .accessors [sampler .input];
-
-      if (!input)
-         return [ ];
-
-      if (!input .array .length)
-         return [ ];
-
-      const output = this .accessors [sampler .output];
-
-      if (!output)
-         return [ ];
-
-      if (!output .array .length)
-         return [ ];
-
-      return this .createInterpolator (timeSensorNode, node, target, sampler .interpolation, input .array, output, timeSensorNode ._cycleInterval .getValue ());
-   },
    purgePointerProxies ()
    {
       for (const node of this .pointersProxies)
@@ -44050,21 +44223,38 @@ function eventsProcessed ()
             node .dispose ();
       }
    },
-   createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras, pointers)
+   createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras)
    {
       const
          scene     = this .getScene (),
          shapeNode = this .meshInstancing (EXT_mesh_gpu_instancing) ?? scene .createNode ("Shape", false);
 
       primitive .appearanceNode ??= this .materialObject (primitive);
-      primitive .geometryNode   ??= this .createGeometry (primitive, weights, skin, extras, pointers);
+
+      let geometryNode;
+
+      if (!primitive .geometryNode || primitive .targets)
+      {
+         geometryNode = this .createGeometry (primitive);
+
+         this .targetsArray (geometryNode, primitive .targets, weights, extras);
+         this .skinGeometry (geometryNode, skin);
+
+         geometryNode .setup ();
+
+         primitive .material ?.pointers .push (geometryNode);
+
+         if (!primitive .targets)
+            primitive .geometryNode = geometryNode;
+      }
+      else
+      {
+         geometryNode = primitive .geometryNode;
+      }
 
       shapeNode ._appearance = primitive .appearanceNode;
-      shapeNode ._geometry   = primitive .geometryNode;
-
+      shapeNode ._geometry   = geometryNode;
       shapeNode .setup ();
-
-      primitive .material ?.pointers .push (primitive .geometryNode);
 
       return shapeNode;
    },
@@ -44121,6 +44311,81 @@ function eventsProcessed ()
       instancedShapeNode .setup ();
 
       return instancedShapeNode;
+   },
+   targetsArray (geometryNode, targets, weights, extras)
+   {
+      if (!Array .isArray (targets))
+         return;
+
+      if (!targets .length)
+         return;
+
+      const
+         scene       = this .getScene (),
+         targetsNode = scene .createNode ("MorphTargets", false);
+
+      if (Array .isArray (weights))
+         targetsNode ._weights = weights;
+      else
+         targetsNode ._weights .length = targets .length;
+
+      if (!targets .nodes)
+      {
+         targets .nodes = [ ];
+
+         for (const [i, target] of targets .entries ())
+         {
+            const
+               scene             = this .getScene (),
+               targetNode        = scene .createNode ("MorphTarget", false),
+               name              = this .sanitizeName (extras ?.targetNames ?.[i]),
+               texCoords         = [ ],
+               displacementNodes = [ ];
+
+            if (name)
+               scene .addNamedNode (scene .getUniqueName (name), targetNode);
+
+            targetNode ._description = extras ?.targetNames ?.[i] ?? "";
+
+            for (const [key, accessorIndex] of Object .entries (target))
+            {
+               const
+                  arrayKey = key .match (/^(TEXCOORD)_(\d+)$/),
+                  accessor = this .accessors [accessorIndex];
+
+               switch (arrayKey ?.[1] ?? key)
+               {
+                  case "COLOR_0":
+                     displacementNodes .push (this .createColor (accessor));
+                     break;
+                  case "TEXCOORD":
+                     texCoords [arrayKey ?.[2]] = accessor;
+                     break;
+                  case "TANGENT":
+                     displacementNodes .push (this .createTangent (accessor, "VEC3"));
+                     break;
+                  case "NORMAL":
+                     displacementNodes .push (this .createNormal (accessor));
+                     break;
+                  case "POSITION":
+                     displacementNodes .push (this .createCoordinate (accessor));
+                     break;
+               }
+            }
+
+            displacementNodes .push (this .createMultiTextureCoordinate (texCoords));
+
+            targetNode ._displacements = displacementNodes .filter (node => node);
+            targetNode .setup ();
+
+            targets .nodes .push (targetNode);
+         }
+      }
+
+      targetsNode ._targets .push (... targets .nodes);
+      targetsNode .setup ();
+
+      geometryNode ._targets = targetsNode;
    },
    getDefaultAppearance ()
    {
@@ -44198,54 +44463,54 @@ function eventsProcessed ()
          }
       }
    },
-   createGeometry (primitive, weights, skin, extras, pointers)
+   createGeometry (primitive)
    {
       switch (primitive .mode)
       {
          case 0: // POINTS
          {
-            return this .createPointSet (primitive, weights, skin, extras, pointers);
+            return this .createPointSet (primitive);
          }
          case 1: // LINES
          {
             if (primitive .indices)
-               return this .createIndexedLineSet (primitive, weights, skin, 1, extras, pointers);
+               return this .createIndexedLineSet (primitive, 1);
 
-            return this .createLineSet (primitive, weights, skin, extras, pointers);
+            return this .createLineSet (primitive);
          }
          case 2: // LINE_LOOP
          {
-            return this .createIndexedLineSet (primitive, weights, skin, 2, extras, pointers);
+            return this .createIndexedLineSet (primitive, 2);
          }
          case 3: // LINE_STRIP
          {
-            return this .createIndexedLineSet (primitive, weights, skin, 3, extras, pointers);
+            return this .createIndexedLineSet (primitive, 3);
          }
          default:
          case 4: // TRIANGLES
          {
             if (primitive .indices)
-               return this .createIndexedTriangleSet (primitive, weights, skin, extras, pointers);
+               return this .createIndexedTriangleSet (primitive);
 
-            return this .createTriangleSet (primitive, weights, skin, extras, pointers);
+            return this .createTriangleSet (primitive);
          }
          case 5: // TRIANGLE_STRIP
          {
             if (primitive .indices)
-               return this .createIndexedTriangleStripSet (primitive, weights, skin, extras, pointers);
+               return this .createIndexedTriangleStripSet (primitive);
 
-            return this .createTriangleStripSet (primitive, weights, skin, extras, pointers);
+            return this .createTriangleStripSet (primitive);
          }
          case 6: // TRIANGLE_FAN
          {
             if (primitive .indices)
-               return this .createIndexedTriangleFanSet (primitive, weights, skin, extras, pointers);
+               return this .createIndexedTriangleFanSet (primitive);
 
-            return this .createTriangleFanSet (primitive, weights, skin, extras, pointers);
+            return this .createTriangleFanSet (primitive);
          }
       }
    },
-   createPointSet ({ attributes, targets }, weights, skin, extras, pointers)
+   createPointSet ({ attributes })
    {
       const
          scene        = this .getScene (),
@@ -44256,13 +44521,9 @@ function eventsProcessed ()
       geometryNode ._tangent = this .createTangent (attributes .TANGENT);
       geometryNode ._coord   = this .createCoordinate (attributes .POSITION);
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createIndexedLineSet ({ attributes, indices, targets }, weights, skin, mode, extras, pointers)
+   createIndexedLineSet ({ attributes, indices }, mode)
    {
       const
          scene        = this .getScene (),
@@ -44280,9 +44541,9 @@ function eventsProcessed ()
             const
                coordIndex = geometryNode ._coordIndex,
                array      = indices .array,
-               length     = array .length;
+               numIndices = array .length;
 
-            for (let i = 0; i < length; i += 2)
+            for (let i = 0; i < numIndices; i += 2)
                coordIndex .push (array [i], array [i + 1], -1);
 
             break;
@@ -44341,13 +44602,9 @@ function eventsProcessed ()
          }
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createLineSet ({ attributes, targets }, weights, skin, extras, pointers)
+   createLineSet ({ attributes })
    {
       const
          scene        = this .getScene (),
@@ -44358,13 +44615,9 @@ function eventsProcessed ()
       geometryNode ._tangent = this .createTangent (attributes .TANGENT);
       geometryNode ._coord   = this .createCoordinate (attributes .POSITION);
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createIndexedTriangleSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
+   createIndexedTriangleSet ({ attributes, indices, material })
    {
       const
          scene        = this .getScene (),
@@ -44379,13 +44632,9 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createTriangleSet ({ attributes, material, targets }, weights, skin, extras, pointers)
+   createTriangleSet ({ attributes, material })
    {
       const
          scene        = this .getScene (),
@@ -44399,13 +44648,9 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createIndexedTriangleStripSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
+   createIndexedTriangleStripSet ({ attributes, indices, material })
    {
       const
          scene        = this .getScene (),
@@ -44420,13 +44665,9 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createTriangleStripSet ({ attributes, material, targets }, weights, skin, extras, pointers)
+   createTriangleStripSet ({ attributes, material })
    {
       const
          scene        = this .getScene (),
@@ -44448,13 +44689,9 @@ function eventsProcessed ()
             geometryNode ._stripCount = [coord .point .length];
       }
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createIndexedTriangleFanSet ({ attributes, indices, material, targets }, weights, skin, extras, pointers)
+   createIndexedTriangleFanSet ({ attributes, indices, material })
    {
       const
          scene        = this .getScene (),
@@ -44469,13 +44706,9 @@ function eventsProcessed ()
       geometryNode ._coord           = this .createCoordinate (attributes .POSITION);
       geometryNode ._normalPerVertex = !! geometryNode ._normal .getValue ();
 
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
-
       return geometryNode;
    },
-   createTriangleFanSet ({ attributes, material, targets }, weights, skin, extras, pointers)
+   createTriangleFanSet ({ attributes, material })
    {
       const
          scene        = this .getScene (),
@@ -44496,10 +44729,6 @@ function eventsProcessed ()
          if (coord .point .length)
             geometryNode ._fanCount = [coord .point .length];
       }
-
-      this .targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers);
-
-      geometryNode .setup ();
 
       return geometryNode;
    },
@@ -44660,345 +44889,125 @@ function eventsProcessed ()
 
       return position .coordinateNode = coordinateNode;
    },
-   targetsAndSkinning (geometryNode, targets, weights, skin, attributes, extras, pointers)
+   animationsArray (animations)
    {
-      this .targetsArray (geometryNode, targets, weights, extras, pointers);
-      this .attributesJointsArray (skin, attributes .JOINTS, attributes .WEIGHTS);
-      this .skinGeometry (geometryNode, skin);
-   },
-   targetsArray (geometryNode, targets, weights, extras, pointers)
-   {
-      if (!Array .isArray (targets))
+      if (!Array .isArray (animations))
          return;
 
-      if (!targets .length)
+      for (const [i, animation] of animations .entries ())
+         this .animationObject (i, animation);
+   },
+   animationObject (index, animation)
+   {
+      if (!(animation instanceof Object))
+         return null;
+
+      const
+         scene          = this .getScene (),
+         timeSensorNode = scene .createNode ("TimeSensor", false),
+         channelNodes   = this .animationChannelsArray (animation .channels, animation .samplers, timeSensorNode);
+
+      if (!channelNodes .length)
          return;
 
       const
-         scene            = this .getScene (),
-         morphTargetsNode = scene .createNode ("MorphTargets", false);
+         groupNode = scene .createNode ("Group", false),
+         name      = this .sanitizeName (animation .name);
 
-      if (Array .isArray (weights))
-         morphTargetsNode ._weights = weights;
-      else
-         morphTargetsNode ._weights .length = targets .length;
+      scene .addNamedNode (scene .getUniqueName (name || `Animation${index + 1}`), groupNode);
+      scene .addNamedNode (scene .getUniqueName (`Timer${index + 1}`), timeSensorNode);
+      scene .addExportedNode (scene .getUniqueExportName (name || `Animation${index + 1}`), groupNode);
+      scene .addExportedNode (scene .getUniqueExportName (`Timer${index + 1}`), timeSensorNode);
 
-      for (const [i, target] of targets .entries ())
+      timeSensorNode ._description = this .description (animation .name) || `Animation ${index + 1}`;
+
+      groupNode ._children .push (timeSensorNode, ... channelNodes);
+
+      timeSensorNode .setup ();
+      groupNode .setup ();
+
+      animation .node = groupNode;
+
+      if (this .behavior)
       {
-         const
-            scene             = this .getScene (),
-            morphTargetNode   = scene .createNode ("MorphTarget", false),
-            name              = this .sanitizeName (extras ?.targetNames ?.[i]),
-            texCoords         = [ ],
-            displacementNodes = [ ];
-
-         if (name)
-            scene .addNamedNode (scene .getUniqueName (name), morphTargetNode);
-
-         morphTargetNode ._description = extras ?.targetNames ?.[i] ?? "";
-
-         for (const [key, accessorIndex] of Object .entries (target))
-         {
-            const
-               arrayKey = key .match (/^(TEXCOORD)_(\d+)$/),
-               accessor = this .accessors [accessorIndex];
-
-            switch (arrayKey ?.[1] ?? key)
-            {
-               case "COLOR_0":
-                  displacementNodes .push (this .createColor (accessor));
-                  break;
-               case "TEXCOORD":
-                  texCoords [arrayKey ?.[2]] = accessor;
-                  break;
-               case "TANGENT":
-                  displacementNodes .push (this .createTangent (accessor, "VEC3"));
-                  break;
-               case "NORMAL":
-                  displacementNodes .push (this .createNormal (accessor));
-                  break;
-               case "POSITION":
-                  displacementNodes .push (this .createCoordinate (accessor));
-                  break;
-            }
-         }
-
-         displacementNodes .push (this .createMultiTextureCoordinate (texCoords));
-
-         morphTargetNode ._displacements = displacementNodes .filter (node => node);
-         morphTargetNode .setup ();
-
-         morphTargetsNode ._targets .push (morphTargetNode);
-      }
-
-      morphTargetsNode .setup ();
-
-      geometryNode ._targets = morphTargetsNode;
-
-      pointers .push (morphTargetsNode);
-   },
-   attributesJointsArray (skin, joints_n, weights_n)
-   {
-      if (!(skin instanceof Object))
-         return;
-
-      if (!Array .isArray (joints_n))
-         return;
-
-      if (!Array .isArray (weights_n))
-         return;
-
-      this .normalizeWeights (weights_n);
-
-      for (const [i, joint] of joints_n .entries ())
-         this .attributesJointsObject (skin, joint, weights_n [i]);
-   },
-   normalizeWeights (weights_n)
-   {
-      const sums = [ ];
-
-      for (const weights of weights_n)
-      {
-         if (weights ?.type !== "VEC4")
-            continue;
-
-         const
-            weightsArray = weights .array,
-            numWeights   = weightsArray .length;
-
-         for (let i = 0, s = 0; i < numWeights; i += 4, ++ s)
-         {
-            const
-               w0  = weightsArray [i],
-               w1  = weightsArray [i + 1],
-               w2  = weightsArray [i + 2],
-               w3  = weightsArray [i + 3],
-               sum = w0 + w1 + w2 + w3;
-
-            sums [s] = (sums [s] ?? 0) + sum;
-         }
-      }
-
-      for (const weights of weights_n)
-      {
-         if (weights ?.type !== "VEC4")
-            continue;
-
-         const
-            weightsArray = weights .array,
-            numWeights   = weightsArray .length;
-
-         for (let i = 0, s = 0; i < numWeights; i += 4, ++ s)
-         {
-            const sum = sums [s];
-
-            weightsArray [i]     /= sum;
-            weightsArray [i + 1] /= sum;
-            weightsArray [i + 2] /= sum;
-            weightsArray [i + 3] /= sum;
-         }
+         timeSensorNode .setMetaData ("Interactivity/animation", REFERENCE, index);
+         this .behaviorNodes .add (timeSensorNode);
       }
    },
-   attributesJointsObject (skin, joints, weights)
+   animationChannelsArray (channels, samplers, timeSensorNode)
    {
-      if (joints ?.type !== "VEC4")
-         return;
+      if (!Array .isArray (channels))
+         return [ ];
 
-      if (weights ?.type !== "VEC4")
-         return;
+      if (!Array .isArray (samplers))
+         return [ ];
 
-      const
-         start        = skin .sharedNodes .coordinateNode ?._point .length ?? 0,
-         jointsArray  = joints .array,
-         weightsArray = weights .array,
-         numPoints    = jointsArray .length / 4;
+      // Determine cycleInterval.
 
-      for (let p = 0; p < numPoints; ++ p)
+      const cycleInterval = channels .map (channel => samplers [channel .sampler])
+         .map (sampler => this .accessors [sampler ?.input])
+         .filter (input => input ?.max .length)
+         .reduce ((value, input) => Math .max (value, input .max [0]), 0);
+
+      timeSensorNode ._cycleInterval = cycleInterval;
+
+      // Get interpolators.
+
+      channels = channels
+         .flatMap (channel => this .animationChannelObject (channel, samplers, timeSensorNode));
+
+      // Insert Script nodes after last interpolator.
+
+      for (const scriptNode of this .animationScripts)
       {
-         for (let i = 0; i < 4; ++ i)
-         {
-            const
-               j = p * 4 + i,
-               w = weightsArray [j];
+         const index = channels .findLastIndex (node => node .getFields ()
+            .some (field => Array .from (field .getOutputRoutes ())
+               .some (route => route .getDestinationNode () === scriptNode)));
 
-            if (w === 0)
-               continue;
-
-            const
-               index     = skin .joints [jointsArray [j]],
-               jointNode = this .nodes [index] ?.transformNode;
-
-            if (jointNode ?.getType () .at (-1) !== Base_X3DConstants .HAnimJoint)
-               continue;
-
-            jointNode ._skinCoordIndex  .push (p + start);
-            jointNode ._skinCoordWeight .push (w);
-         }
+         channels .splice (index + 1, 0, scriptNode);
       }
+
+      this .animationScripts .length = 0;
+
+      return channels;
    },
-   skinGeometry (geometryNode, skin)
+   animationChannelObject (channel, samplers, timeSensorNode)
    {
-      if (!(skin instanceof Object))
-         return;
+      if (!(channel instanceof Object))
+         return [ ];
 
-      const
-         colorNode             = geometryNode ._color ?.getValue (),
-         textureCoordinateNode = geometryNode ._texCoord ?.getValue (),
-         tangentNode           = geometryNode ._tangent ?.getValue (),
-         normalNode            = geometryNode ._normal ?.getValue (),
-         coordinateNode        = geometryNode ._coord ?.getValue (),
-         sharedNodes           = skin .sharedNodes,
-         start                 = sharedNodes .coordinateNode ?._point .length ?? 0;
+      const target = channel .target;
 
-      geometryNode ._coordIndex &&= geometryNode ._coordIndex
-         .shrinkToFit ()
-         .map (index => index < 0 ? -1 : start + index);
+      if (!(target instanceof Object))
+         return [ ];
 
-      geometryNode ._index &&= geometryNode ._index
-         .shrinkToFit ()
-         .map (index => index < 0 ? -1 : start + index);
+      const node = this .nodes [target .node] ?.transformNode;
 
-      function addPadding (field, start)
-      {
-         const padding = field .create ();
+      if (!node && target .path !== "pointer")
+         return [ ];
 
-         padding .length = start;
+      const sampler = samplers [channel .sampler];
 
-         field .assign (padding .concat (field));
-      }
+      if (!sampler)
+         return [ ];
 
-      if (colorNode)
-      {
-         // TODO: Handle different color types.
+      const input = this .accessors [sampler .input];
 
-         const skinColorNode = sharedNodes .colorNode;
+      if (!input)
+         return [ ];
 
-         if (skinColorNode)
-         {
-            if (colorNode .getType () .at (-1) === skinColorNode .getType () .at (-1))
-            {
-               skinColorNode ._color .length = start;
-               skinColorNode ._color         = skinColorNode ._color .concat (colorNode ._color);
+      if (!input .array .length)
+         return [ ];
 
-               geometryNode ._color = skinColorNode;
-            }
-         }
-         else
-         {
-            if (start)
-               addPadding (colorNode ._color, start);
+      const output = this .accessors [sampler .output];
 
-            sharedNodes .colorNode = colorNode;
-         }
-      }
+      if (!output)
+         return [ ];
 
-      if (textureCoordinateNode)
-      {
-         switch (textureCoordinateNode .getType () .at (-1))
-         {
-            case Base_X3DConstants .TextureCoordinate:
-            {
-               const skinTextureCoordinateNode = sharedNodes [textureCoordinateNode ._mapping .getValue ()];
+      if (!output .array .length)
+         return [ ];
 
-               if (skinTextureCoordinateNode)
-               {
-                  skinTextureCoordinateNode ._point .length = start;
-                  skinTextureCoordinateNode ._point         = skinTextureCoordinateNode ._point .concat (textureCoordinateNode ._point);
-
-                  geometryNode ._texCoord = skinTextureCoordinateNode;
-               }
-               else
-               {
-                  if (start)
-                     addPadding (textureCoordinateNode ._point, start);
-
-                  sharedNodes [textureCoordinateNode ._mapping .getValue ()] = textureCoordinateNode;
-               }
-
-               break;
-            }
-            case Base_X3DConstants .MultiTextureCoordinate:
-            {
-               for (const [i, texCoordNode] of textureCoordinateNode ._texCoord .entries ())
-               {
-                  const skinTextureCoordinateNode = sharedNodes [texCoordNode .mapping];
-
-                  if (skinTextureCoordinateNode)
-                  {
-                     skinTextureCoordinateNode ._point .length = start;
-                     skinTextureCoordinateNode ._point         = skinTextureCoordinateNode ._point .concat (texCoordNode .point);
-
-                     textureCoordinateNode ._texCoord [i] = skinTextureCoordinateNode;
-                  }
-                  else
-                  {
-                     if (start)
-                        addPadding (texCoordNode .point, start);
-
-                     sharedNodes [texCoordNode .mapping] = texCoordNode .getValue ();
-                  }
-               }
-
-               break;
-            }
-         }
-      }
-
-      if (tangentNode)
-      {
-         const skinTangentNode = sharedNodes .tangentNode;
-
-         if (skinTangentNode)
-         {
-            skinTangentNode ._vector .length = start;
-            skinTangentNode ._vector         = skinTangentNode ._vector .concat (tangentNode ._vector);
-
-            geometryNode ._tangent = skinTangentNode;
-         }
-         else
-         {
-            if (start)
-               addPadding (tangentNode ._vector, start);
-
-            sharedNodes .tangentNode = tangentNode;
-         }
-      }
-
-      if (normalNode)
-      {
-         const skinNormalNode = sharedNodes .normalNode;
-
-         if (skinNormalNode)
-         {
-            skinNormalNode ._vector .length = start;
-            skinNormalNode ._vector         = skinNormalNode ._vector .concat (normalNode ._vector);
-
-            geometryNode ._normal = skinNormalNode;
-         }
-         else
-         {
-            if (start)
-               addPadding (normalNode ._vector, start);
-
-            sharedNodes .normalNode = normalNode;
-         }
-      }
-
-      if (coordinateNode)
-      {
-         const skinCoordinateNode = sharedNodes .coordinateNode;
-
-         if (skinCoordinateNode)
-         {
-            skinCoordinateNode ._point = skinCoordinateNode ._point .concat (coordinateNode ._point);
-
-            geometryNode ._coord = skinCoordinateNode;
-         }
-         else
-         {
-            sharedNodes .coordinateNode = coordinateNode;
-         }
-      }
+      return this .createInterpolator (timeSensorNode, node, target, sampler .interpolation, input .array, output, timeSensorNode ._cycleInterval .getValue ());
    },
    createInterpolator (timeSensorNode, node, target, interpolation, times, keyValues, cycleInterval)
    {
@@ -48639,7 +48648,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(722);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(794);
 
 
 
@@ -48860,7 +48869,7 @@ Object .assign (Object .setPrototypeOf (SVGParser .prototype, Parser_X3DParser .
 
       scene .setEncoding ("SVG");
       scene .setProfile (browser .getProfile ("Interchange"));
-      scene .updateComponent (browser .getComponent ("Geometry2D", 2));
+      scene .updateComponent (browser .getComponent ("Geometry2D"));
 
       await browser .loadComponents (scene);
 
@@ -51426,6 +51435,8 @@ class GoldenGate extends Parser_X3DParser
 
    parseIntoScene (x3dSyntax, resolve, reject)
    {
+      const scene = this .getScene ();
+
       for (const Parser of GoldenGate .#parsers)
       {
          try
@@ -51435,10 +51446,10 @@ class GoldenGate extends Parser_X3DParser
             if (Array .isArray (input) ? input .some (i => i === undefined) : input === undefined)
                continue;
 
-            if (!Parser .isValid (input))
+            if (!Parser .isValid (input, scene))
                continue;
 
-            const parser = new Parser (this .getScene ());
+            const parser = new Parser (scene);
 
             parser .setInput (input);
             parser .pushExecutionContext (this .getExecutionContext ());
@@ -92887,8 +92898,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(744);
-/* provided dependency */ var APNG = __webpack_require__(850);
+/* provided dependency */ var SuperGif = __webpack_require__(952);
+/* provided dependency */ var APNG = __webpack_require__(458);
 
 
 
@@ -95532,7 +95543,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(722);
+/* provided dependency */ var libtess_libtess = __webpack_require__(794);
 const libtess_default_ = libtess_libtess;
 ;
 
