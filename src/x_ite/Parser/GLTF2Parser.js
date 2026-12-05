@@ -2108,7 +2108,7 @@ function eventsProcessed ()
       // meshNodes are Shape, InstancedShape, Switch from variants, or GaussianSplats nodes.
       const meshNodes = this .primitivesArray (mesh, weights, skin, EXT_mesh_gpu_instancing);
 
-      // Name Shape nodes.
+      // Add node pointers.
 
       const targetNodes = meshNodes
          .map (meshNode => meshNode .getGeometry ?.() .getTargets ())
