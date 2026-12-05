@@ -2120,30 +2120,21 @@ function eventsProcessed ()
    },
    nodePointers (weights, targetNodes, pointers)
    {
-      if (targetNodes .length === 1)
-      {
-         targetNodes [0] ._weights = weights ?? [ ];
+      const
+         scene       = this .getScene (),
+         weightsNode = scene .createNode ("MetadataFloat", false);
 
-         pointers .push (targetNodes [0]);
-      }
-      else
-      {
-         const
-            scene       = this .getScene (),
-            weightsNode = scene .createNode ("MetadataFloat", false);
+      weightsNode ._name  = "weights";
+      weightsNode ._value = weights ?? [ ];
+      weightsNode .setup ();
 
-         weightsNode ._name  = "weights";
-         weightsNode ._value = weights ?? [ ];
-         weightsNode .setup ();
+      scene .addNamedNode (scene .getUniqueName ("Weights"), weightsNode);
 
-         scene .addNamedNode (scene .getUniqueName ("Weights"), weightsNode);
+      pointers .push (weightsNode);
+      this .pointersProxies .push (weightsNode);
 
-         pointers .push (weightsNode);
-         this .pointersProxies .push (weightsNode);
-
-         for (const targetsNode of targetNodes)
-            scene .addRoute (weightsNode, "value", targetsNode, "weights");
-      }
+      for (const targetsNode of targetNodes)
+         scene .addRoute (weightsNode, "value", targetsNode, "weights");
    },
    primitivesArray ({ name, primitives, weights, extras }, nodeWeights, skin, EXT_mesh_gpu_instancing)
    {
