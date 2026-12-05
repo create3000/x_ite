@@ -2155,7 +2155,11 @@ function eventsProcessed ()
          return;
 
       if (!primitive .targets && !EXT_mesh_gpu_instancing && primitive .meshNode)
+      {
+         this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
+
          return primitive .meshNode;
+      }
 
       this .attributesObject (primitive .attributes);
 
@@ -2171,12 +2175,11 @@ function eventsProcessed ()
       this .primitiveExtensionsObject (primitive .extensions, primitive);
 
       const
-         shapeNode    = this .createShape (primitive, weights, EXT_mesh_gpu_instancing, extras),
+         shapeNode    = this .createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras),
          variantsNode = this .khrMaterialsVariantsExtension (primitive .extensions ?.KHR_materials_variants, shapeNode),
          meshNode     = variantsNode ?? shapeNode;
 
       this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
-      this .skinGeometry (shapeNode .getGeometry (), skin);
 
       const
          scene = this .getScene (),
@@ -3593,7 +3596,7 @@ function eventsProcessed ()
             node .dispose ();
       }
    },
-   createShape (primitive, weights, EXT_mesh_gpu_instancing, extras)
+   createShape (primitive, weights, skin, EXT_mesh_gpu_instancing, extras)
    {
       const
          scene     = this .getScene (),
@@ -3608,6 +3611,7 @@ function eventsProcessed ()
          geometryNode = this .createGeometry (primitive);
 
          this .targetsArray (geometryNode, primitive .targets, weights, extras);
+         this .skinGeometry (shapeNode .getGeometry (), skin);
 
          geometryNode .setup ();
 
@@ -3618,6 +3622,7 @@ function eventsProcessed ()
          geometryNode = primitive .geometryNode = this .createGeometry (primitive);
 
          this .targetsArray (geometryNode, primitive .targets, weights, extras);
+         this .skinGeometry (shapeNode .getGeometry (), skin);
 
          geometryNode .setup ();
 
