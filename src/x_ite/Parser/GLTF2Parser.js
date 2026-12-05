@@ -2154,7 +2154,7 @@ function eventsProcessed ()
       if (!(primitive instanceof Object))
          return;
 
-      if (!primitive .targets && !EXT_mesh_gpu_instancing && primitive .meshNode)
+      if (primitive .meshNode && !primitive .targets && !EXT_mesh_gpu_instancing)
       {
          this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
 
@@ -3606,7 +3606,7 @@ function eventsProcessed ()
 
       let geometryNode;
 
-      if (primitive .targets || !primitive .geometryNode)
+      if (!primitive .geometryNode || primitive .targets)
       {
          geometryNode = this .createGeometry (primitive);
 
