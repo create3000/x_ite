@@ -3913,9 +3913,9 @@ function eventsProcessed ()
             const
                coordIndex = geometryNode ._coordIndex,
                array      = indices .array,
-               length     = array .length;
+               numIndices = array .length;
 
-            for (let i = 0; i < length; i += 2)
+            for (let i = 0; i < numIndices; i += 2)
                coordIndex .push (array [i], array [i + 1], -1);
 
             break;
