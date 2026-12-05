@@ -2111,14 +2111,14 @@ function eventsProcessed ()
       // Name Shape nodes.
 
       const targetNodes = meshNodes
-         .map (meshNode => meshNode .getGeometry ?.() ?._targets ?.getValue ())
+         .map (meshNode => meshNode .getGeometry ?.() .getTargets ())
          .filter (node => node);
 
-      this .meshPointers (weights ?? mesh .weights, targetNodes, pointers);
+      this .nodePointers (weights ?? mesh .weights, targetNodes, pointers);
 
       return mesh .meshNodes = meshNodes;
    },
-   meshPointers (weights, targetNodes, pointers)
+   nodePointers (weights, targetNodes, pointers)
    {
       const
          scene       = this .getScene (),
