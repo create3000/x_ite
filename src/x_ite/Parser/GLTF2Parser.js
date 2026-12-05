@@ -2166,11 +2166,12 @@ function eventsProcessed ()
       if (primitive .extensions ?.KHR_gaussian_splatting)
          return this .khrGaussianSplatting (primitive);
 
-      if (typeof primitive .indices === "number")
-         primitive .indices = this .accessors [primitive .indices];
-
-      if (typeof primitive .material === "number")
+      if (!primitive .x_ite)
+      {
+         primitive .x_ite    = true;
+         primitive .indices  = this .accessors [primitive .indices];
          primitive .material = this .materials [primitive .material];
+      }
 
       this .primitiveExtensionsObject (primitive .extensions, primitive);
       this .attributesJointsArray (skin, primitive .attributes ?.JOINTS, primitive .attributes ?.WEIGHTS);
