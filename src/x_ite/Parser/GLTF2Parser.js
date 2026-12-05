@@ -2133,7 +2133,6 @@ function eventsProcessed ()
       pointers .push (weightsNode);
       this .pointersProxies .push (weightsNode);
 
-      // mesh.pointer currently only contains MorphTarget nodes.
       for (const targetsNode of targetNodes)
          scene .addRoute (weightsNode, "value", targetsNode, "weights");
    },
