@@ -66,7 +66,7 @@ Object .assign (Object .setPrototypeOf (RigidBodyCollection .prototype, X3DChild
    getBBox (bbox, shadows)
    {
       if (this .isDefaultBBoxSize ())
-         return bbox .set ();
+         return this .colliderNode ?.getBBox (bbox, shadows) ?? bbox .set ();
 
       return bbox .set (this ._bboxSize .getValue (), this ._bboxCenter .getValue ());
    },
@@ -309,6 +309,10 @@ Object .assign (Object .setPrototypeOf (RigidBodyCollection .prototype, X3DChild
       {
          console .error (error);
       }
+   },
+   traverse (type, renderObject)
+   {
+      this .colliderNode ?.traverse (type, renderObject);
    },
    dispose ()
    {

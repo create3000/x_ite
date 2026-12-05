@@ -23,9 +23,8 @@ function CollisionCollection (executionContext)
 
    // Private properties
 
-   this .appliedParameters   = new Set ();
-   this .collidableNodes     = [ ];
-   this .collisionSpaceNodes = [ ];
+   this .appliedParameters = new Set ();
+   this .collidableNodes   = [ ];
 }
 
 Object .assign (Object .setPrototypeOf (CollisionCollection .prototype, X3DChildNode .prototype),
@@ -45,7 +44,12 @@ Object .assign (Object .setPrototypeOf (CollisionCollection .prototype, X3DChild
    getBBox (bbox, shadows)
    {
       if (this .isDefaultBBoxSize ())
-         return bbox .set ();
+      {
+         for (const collidableNode of this .collidableNodes)
+            bbox .add (collidableNode .getBBox (this .childBBox, shadows));
+
+         return bbox;
+      }
 
       return bbox .set (this ._bboxSize .getValue (), this ._bboxCenter .getValue ());
    },
@@ -76,34 +80,9 @@ Object .assign (Object .setPrototypeOf (CollisionCollection .prototype, X3DChild
    })(),
    set_collidables__ ()
    {
-      const collisionSpaceNodes = this .collisionSpaceNodes;
+      const collidableNodes = this .collidableNodes;
 
-      for (const collisionSpaceNode of collisionSpaceNodes)
-         collisionSpaceNode .removeInterest ("collect", this);
-
-      collisionSpaceNodes .length = 0;
-
-      for (const node of this ._collidables)
-      {
-         const collisionSpaceNode = X3DCast (X3DConstants .X3DNBodyCollisionSpaceNode, node);
-
-         if (collisionSpaceNode)
-            collisionSpaceNodes .push (collisionSpaceNode);
-      }
-
-      for (const collisionSpaceNode of collisionSpaceNodes)
-         collisionSpaceNode .addInterest ("collect", this);
-
-      this .collect ();
-   },
-   collect ()
-   {
-      const
-         collidableNodes     = this .collidableNodes,
-         collisionSpaceNodes = this .collisionSpaceNodes;
-
-      collidableNodes     .length = 0;
-      collisionSpaceNodes .length = 0;
+      collidableNodes .length = 0;
 
       for (const node of this ._collidables)
       {
@@ -119,12 +98,15 @@ Object .assign (Object .setPrototypeOf (CollisionCollection .prototype, X3DChild
 
          if (collisionSpaceNode)
          {
-            Array .prototype .push .apply (collidableNodes, collisionSpaceNode .getCollidables ());
+            collidableNodes .push (collisionSpaceNode);
             continue;
          }
       }
-
-      this .addNodeEvent ();
+   },
+   traverse (type, renderObject)
+   {
+      for (const collidableNode of this .collidableNodes)
+         collidableNode .traverse (type, renderObject);
    },
    dispose ()
    {
