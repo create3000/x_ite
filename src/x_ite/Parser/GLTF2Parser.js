@@ -41,8 +41,6 @@ function GLTF2Parser (scene)
    // Globals
 
    this .extensions            = new Set ();
-   this .materialVariants      = [ ];
-   this .materialVariantNodes  = [ ];
    this .buffers               = [ ];
    this .bufferViews           = [ ];
    this .accessors             = [ ];
@@ -863,7 +861,8 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       if (!Array .isArray (variants))
          return;
 
-      this .materialVariants = variants;
+      this .materialVariants     = variants;
+      this .materialVariantNodes = [ ];
    },
    khrXmpJsonLdObject (index, KHR_xmp_json_ld)
    {
@@ -2685,6 +2684,9 @@ function eventsProcessed ()
    {
       // https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_variants/README.md
 
+      if (!this .materialVariants)
+         return;
+
       if (!(KHR_materials_variants instanceof Object))
          return;
 
@@ -3565,7 +3567,7 @@ function eventsProcessed ()
    },
    materialVariantsSwitch ()
    {
-      if (!this .materialVariantNodes .length)
+      if (!this .materialVariantNodes ?.length)
          return;
 
       const
