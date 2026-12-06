@@ -55,7 +55,6 @@ function GLTF2Parser (scene)
    this .joints                = new Set ();
    this .animationScripts      = [ ];
    this .pointersProxies       = [ ];
-   this .physicsNodes          = [ ];
 }
 
 Object .assign (GLTF2Parser,
