@@ -25,7 +25,7 @@ import $                  from "../../lib/helper.js";
 
 const
    REFERENCE          = URLs .getProviderURL (),
-   SAMPLES_PER_SECOND = 30; // in 1/s
+   SAMPLES_PER_SECOND = 10; // in 1/s, for cubic spline
 
 function GLTF2Parser (scene)
 {
