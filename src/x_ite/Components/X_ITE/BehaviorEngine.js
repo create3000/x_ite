@@ -1308,13 +1308,19 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
             this .engine .hoverOn (parentIndex, 0);
             break;
          }
+         case PointingType .PRESS:
+         {
+            // Prevent cursor changes.
+            hit .interactivity = true;
+            break;
+         }
          case PointingType .RELEASE:
          {
             if (parentIndex === undefined)
                break;
 
             // Prevent dblclick.
-            hit .dblclick = false;
+            hit .interactivity = true;
 
             const selectionPoint = this .Matrix4
                .assign (hit .modelViewMatrix)

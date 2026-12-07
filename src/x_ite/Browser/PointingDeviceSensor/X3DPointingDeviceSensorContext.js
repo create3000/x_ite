@@ -48,7 +48,7 @@ function X3DPointingDeviceSensorContext ()
 
    this [_hit] = {
       id: 0,
-      dblclick: true,
+      interactivity: false,
       pointer: new Vector2 (),
       ray: new Line3 (),
       sensors: new Map (),
@@ -64,7 +64,7 @@ function X3DPointingDeviceSensorContext ()
       {
          return {
             id: this .id,
-            dblclick: true,
+            interactivity: false,
             pointer: this .pointer .copy (),
             ray: this .ray .copy (),
             sensors: new Map (this .sensors),
@@ -295,8 +295,8 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
 
       // Pick.
 
-      hit .type     = type;
-      hit .dblclick = true;
+      hit .type          = type;
+      hit .interactivity = false;
 
       this [_currentHit]    = hit;
       this [_inputSource]   = inputSource;

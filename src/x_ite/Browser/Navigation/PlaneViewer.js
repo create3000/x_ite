@@ -93,9 +93,10 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
             $.on (this, document, "touchmove", event => this .touchmove (event));
 
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
-
             this .getPointOnCenterPlane (x, y, this .fromPoint);
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;
@@ -136,7 +137,7 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
 
       const browser = this .getBrowser ();
 
-      if (!browser .getHit () .dblclick)
+      if (browser .getHit () .interactivity)
          return;
 
       const { x, y } = browser .getPointerFromEvent (event);

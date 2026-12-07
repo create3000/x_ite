@@ -149,8 +149,10 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
             this .startRotate (x, y, 0);
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;
@@ -227,7 +229,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
       const browser = this .getBrowser ();
 
-      if (!browser .getHit () .dblclick)
+      if (browser .getHit () .interactivity)
          return;
 
       const { x, y } = browser .getPointerFromEvent (event);

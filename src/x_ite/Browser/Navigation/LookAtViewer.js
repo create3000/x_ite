@@ -125,7 +125,7 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, X3DViewer .prot
 
       const browser = this .getBrowser ();
 
-      if (!browser .getHit () .dblclick)
+      if (browser .getHit () .interactivity)
          return;
 
       const { x, y } = browser .getPointerFromEvent (event);

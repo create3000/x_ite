@@ -97,7 +97,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             if (this .controlKey || this .lookAround)
             {
@@ -137,7 +139,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             this .fromVector .set (x, y, 0);
             this .toVector   .assign (this .fromVector);
