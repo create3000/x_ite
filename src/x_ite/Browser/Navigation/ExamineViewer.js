@@ -10,8 +10,9 @@ import $                 from "../../../lib/helper.js";
 
 const
    SLOW_SCROLL       = /Mac OS X|OculusBrowser/i .test (navigator .userAgent),
-   SPIN_RELEASE_TIME = 20,
-   SPIN_ANGLE        = Algorithm .radians (2),
+   SPIN_DISTANCE     = 10, // pixels
+   SPIN_RELEASE_TIME = 20, // ms
+   SPIN_ANGLE        = Algorithm .radians (0.5),
    SPIN_FACTOR       = 0.3,
    SCROLL_FACTOR     = SLOW_SCROLL ? 1 / 120 : 1 / 20,
    MOVE_TIME         = 0.2,
@@ -27,6 +28,7 @@ function ExamineViewer (executionContext, navigationInfo)
    this .orientationOffset        = new Rotation4 ();
    this .fromVector               = new Vector3 ();
    this .toVector                 = new Vector3 ();
+   this .startPointer             = new Vector2 ();
    this .fromPointer              = new Vector2 ();
    this .fromPoint                = new Vector3 ();
    this .toPoint                  = new Vector3 ();
@@ -140,6 +142,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
             this .button     = button;
             this .motionTime = Date .now ();
 
+            this .startPointer .set (x, y);
             this .deltaRotation .assign (Rotation4 .IDENTITY);
 
             $.on (this, document, "mouseup",   event => this .mouseup   (event));
@@ -174,8 +177,10 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
             this .startPan (x, y);
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;
@@ -189,6 +194,10 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
       if (button !== this .button)
          return;
 
+      const browser = this .getBrowser ();
+
+      const { x, y } = browser .getPointerFromEvent (event);
+
       // Stop event propagation.
 
       event .preventDefault ();
@@ -199,7 +208,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
 
       $.off (this, document);
 
-      this .getBrowser () .setCursor ("DEFAULT");
+      browser .setCursor ("DEFAULT");
 
       this ._isActive = false;
 
@@ -212,9 +221,16 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
             if (!spin)
                break;
 
-            if (Math .abs (this .deltaRotation .angle) > SPIN_ANGLE && Date .now () - this .motionTime < SPIN_RELEASE_TIME)
-               this .addSpinning (this .deltaRotation);
+            if (this .startPointer .distance (new Vector2 (x, y)) < SPIN_DISTANCE)
+               break;
 
+            if (Math .abs (this .deltaRotation .angle) < SPIN_ANGLE)
+               break;
+
+            if (Date .now () - this .motionTime > SPIN_RELEASE_TIME)
+               break;
+
+            this .addSpinning (this .deltaRotation);
             break;
          }
       }
