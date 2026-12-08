@@ -1310,6 +1310,9 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, X3DChildNode 
          }
          case PointingType .PRESS:
          {
+            if (parentIndex === undefined)
+               break;
+
             // Prevent cursor changes.
             hit .interactivity = true;
             break;
