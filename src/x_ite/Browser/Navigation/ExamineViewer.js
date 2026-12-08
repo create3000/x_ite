@@ -179,8 +179,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, X3DViewer .pro
             this .getActiveViewpoint () .transitionStop ();
             this .startPan (x, y);
 
-            if (!browser .getHit () .interactivity)
-               browser .setCursor ("MOVE");
+            browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;

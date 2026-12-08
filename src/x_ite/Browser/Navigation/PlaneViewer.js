@@ -95,8 +95,7 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, X3DViewer .proto
             this .getActiveViewpoint () .transitionStop ();
             this .getPointOnCenterPlane (x, y, this .fromPoint);
 
-            if (!browser .getHit () .interactivity)
-               browser .setCursor ("MOVE");
+            browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;
