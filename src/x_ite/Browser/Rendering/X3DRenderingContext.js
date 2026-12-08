@@ -54,9 +54,9 @@ Object .assign (X3DRenderingContext .prototype,
 
       // Observe resize and parent changes of <canvas> and configure viewport.
 
-      $.on (this, window, "orientationchange", () => this .reshape ());
+      $.on (this, window, "orientationchange", () => this .reshape (true));
 
-      this [_resizer] = new ResizeObserver (() => this .reshape ());
+      this [_resizer] = new ResizeObserver (() => this .reshape (true));
 
       this [_resizer] .observe (this .getSurface ());
 
@@ -322,7 +322,7 @@ Object .assign (X3DRenderingContext .prototype,
          test ();
       });
    },
-   reshape ()
+   reshape (traverse = false)
    {
       if (this .getSession () !== window)
          return;
@@ -341,7 +341,7 @@ Object .assign (X3DRenderingContext .prototype,
 
       this .reshapeFramebuffer (0, 0, 0, width, height);
 
-      if (this .getWorld ())
+      if (traverse && this .getWorld ())
          this [_traverse] (-1);
 
       this .addBrowserEvent ();
