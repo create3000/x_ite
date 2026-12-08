@@ -13,7 +13,7 @@ weight (const in float z, const in float a)
 }
 
 void
-oit (in vec4 finalColor)
+setFragColor (in vec4 finalColor)
 {
    float a = finalColor .a;
    float w = weight (gl_FragCoord .z, a);
@@ -23,6 +23,15 @@ oit (in vec4 finalColor)
 
    x3d_FragData0 = vec4 (finalColor .rgb, a);
    x3d_FragData1 = vec4 (finalColor .a);
+}
+#else
+
+layout(location = 0) out vec4 x3d_FragColor;
+
+void
+setFragColor (in vec4 finalColor)
+{
+   x3d_FragColor = finalColor;
 }
 #endif
 #endif

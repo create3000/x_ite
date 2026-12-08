@@ -34,15 +34,13 @@ in vec3 conic;
       layout(location = 1) out vec4 x3d_FragData1;
    #endif
 #else
-   #if !defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-      out vec4 x3d_FragColor;
-   #endif
+#include <FragColor>
 #endif
 
 #include <ToneMapping>
 #include <ClipPlanes>
 #include <Fog>
-#include <OIT>
+
 #include <Logarithmic>
 
 void
@@ -83,11 +81,7 @@ main ()
 
       finalColor .rgb = toneMap (finalColor .rgb);
 
-      #if defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-         oit (finalColor);
-      #else
-         x3d_FragColor = finalColor;
-      #endif
+      setFragColor (finalColor);
 
       #if defined (X3D_LOGARITHMIC_DEPTH_BUFFER)
          logarithmic ();

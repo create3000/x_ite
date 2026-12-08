@@ -55,10 +55,6 @@ in vec3 vertex;
    in vec3 localVertex;
 #endif
 
-#if !defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-   out vec4 x3d_FragColor;
-#endif
-
 // There is a bug with Mali GPU when gl_FrontFacing is accessed often or in a deep nested function,
 // but assigning it to a global variable in a top level function fixes this issue.
 bool frontFacing;
@@ -71,7 +67,7 @@ bool frontFacing;
 #include <Stipple>
 #include <Hatch>
 #include <Fog>
-#include <OIT>
+#include <FragColor>
 #include <Logarithmic>
 
 vec4
@@ -125,11 +121,7 @@ main ()
 
    finalColor .rgb = toneMap (finalColor .rgb);
 
-   #if defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-      oit (finalColor);
-   #else
-      x3d_FragColor = finalColor;
-   #endif
+   setFragColor (finalColor);
 
    #if defined (X3D_LOGARITHMIC_DEPTH_BUFFER)
       logarithmic ();
