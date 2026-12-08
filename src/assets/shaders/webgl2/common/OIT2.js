@@ -1,6 +1,6 @@
 export default () => /* glsl */ `
-#if defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
 #if defined (X3D_FRAGMENT_SHADER)
+#if defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
 
 layout(location = 0) out vec4 x3d_FragData0;
 layout(location = 1) out vec4 x3d_FragData1;
