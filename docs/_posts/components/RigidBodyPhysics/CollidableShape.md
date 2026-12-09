@@ -76,6 +76,11 @@ Orientation (axis, angle in radians) of children relative to local coordinate sy
 
 - The order of operation is first apply the center offset, then scaleOrientation and scale, then *rotation*, then restore the center offset, then translation.
 
+### SFBool [in, out] **convexHull** TRUE
+{: #fields-convexHull }
+
+Whether or not the shape is represented as a convex hull.
+
 ### SFBool [in, out] **visible** TRUE
 {: #fields-visible }
 
