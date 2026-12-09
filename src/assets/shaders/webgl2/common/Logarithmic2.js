@@ -8,7 +8,7 @@ out float depth;
 void
 logarithmic (const in vec4 position)
 {
-   depth = 1.0 + gl_Position .w;
+   depth = 1.0 + position .w;
 }
 #endif
 #if defined (X3D_FRAGMENT_SHADER)
