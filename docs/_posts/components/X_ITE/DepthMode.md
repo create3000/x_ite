@@ -61,7 +61,8 @@ The first value is *factor*, a GLfloat which sets the scale factor for the varia
 
 The second value is *units*, a GLfloat which sets the multiplier by which an implementation-specific value is multiplied with to create a constant depth offset. The default value is 0.
 
-Has no effect if [browser option](/x_ite/reference/browser-services/#browser-options) `LogarithmicDepthBuffer` is enabled.
+>**Attention:** Has no effect if [browser option](/x_ite/reference/browser-services/#browser-options) `LogarithmicDepthBuffer` is enabled.
+{: .prompt-danger }
 
 ### SFVec2f [in, out] **depthRange** 0 1 <small>[0,1]</small>
 {: #fields-depthRange }
