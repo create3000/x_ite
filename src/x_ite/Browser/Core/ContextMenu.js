@@ -60,11 +60,11 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, X3DBaseNode .pro
          menu  = this .build (),
          level = 1;
 
-      event .preventDefault ();
-      this .hide ();
-
       if (!menu)
          return;
+
+      event .preventDefault ();
+      this .hide ();
 
       // Layer
 
