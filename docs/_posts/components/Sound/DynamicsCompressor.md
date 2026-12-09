@@ -162,6 +162,10 @@ Absolute time: number of seconds since January 1, 1970, 00:00:00 GMT.
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
 
+#### Warning
+
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
+
 ### SFTime [in, out] **resumeTime** 0 <small>(-∞,∞)</small>
 {: #fields-resumeTime }
 
@@ -171,6 +175,10 @@ When *resumeTime* becomes \<= time now, isPaused becomes false and [AudioClip](/
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
 
+#### Warning
+
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
+
 ### SFTime [in, out] **pauseTime** 0 <small>(-∞,∞)</small>
 {: #fields-pauseTime }
 
@@ -179,6 +187,10 @@ When time now \>= *pauseTime*, isPaused becomes true and [AudioClip](/x_ite/comp
 #### Hint
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
+
+#### Warning
+
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ### SFTime [in, out] **stopTime** 0 <small>(-∞,∞)</small>
 {: #fields-stopTime }
@@ -193,6 +205,7 @@ Absolute time: number of seconds since January 1, 1970, 00:00:00 GMT.
 
 - An active [TimeSensor](/x_ite/components/time/timesensor/) node ignores set_cycleInterval and set_startTime events.
 - An active [TimeSensor](/x_ite/components/time/timesensor/) node ignores set_stopTime event values less than or equal to startTime.
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ### SFBool [out] **isPaused**
 {: #fields-isPaused }

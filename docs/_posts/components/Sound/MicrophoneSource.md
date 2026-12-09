@@ -99,6 +99,10 @@ Absolute time: number of seconds since January 1, 1970, 00:00:00 GMT.
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
 
+#### Warning
+
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
+
 ### SFTime [in, out] **resumeTime** 0 <small>(-∞,∞)</small>
 {: #fields-resumeTime }
 
@@ -108,6 +112,10 @@ When *resumeTime* becomes \<= time now, isPaused becomes false and [AudioClip](/
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
 
+#### Warning
+
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
+
 ### SFTime [in, out] **pauseTime** 0 <small>(-∞,∞)</small>
 {: #fields-pauseTime }
 
@@ -116,6 +124,10 @@ When time now \>= *pauseTime*, isPaused becomes true and [AudioClip](/x_ite/comp
 #### Hint
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
+
+#### Warning
+
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ### SFTime [in, out] **stopTime** 0 <small>(-∞,∞)</small>
 {: #fields-stopTime }
@@ -158,9 +170,10 @@ Current elapsed time since [AudioClip](/x_ite/components/sound/audioclip/) activ
 
 - *elapsedTime* is a nonnegative SFTime duration interval, not an absolute clock time.
 
-#### Warning
+#### Warnings
 
 - It is an error to define this transient outputOnly field in an X3D file, instead only use it a source for ROUTE events.
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ## Advice
 

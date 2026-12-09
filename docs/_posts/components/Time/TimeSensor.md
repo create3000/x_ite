@@ -110,6 +110,10 @@ When time now \>= *startTime*, isActive becomes true and **TimeSensor** becomes 
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
 
+#### Warning
+
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
+
 ### SFTime [in, out] **resumeTime** 0 <small>(-∞,∞)</small>
 {: #fields-resumeTime }
 
@@ -119,9 +123,10 @@ When *resumeTime* becomes \<= time now, isPaused becomes false and **TimeSensor*
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
 
-#### Warning
+#### Warnings
 
 - Not supported in VRML97.
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ### SFTime [in, out] **pauseTime** 0 <small>(-∞,∞)</small>
 {: #fields-pauseTime }
@@ -132,9 +137,10 @@ When time now \>= *pauseTime*, isPaused becomes true and **TimeSensor** becomes 
 
 - ROUTE a time value matching system clock to this field, such as output event from [TouchSensor](/x_ite/components/pointingdevicesensor/touchsensor/) touchTime or [TimeTrigger](/x_ite/components/eventutilities/timetrigger/) triggerTime.
 
-#### Warning
+#### Warnings
 
 - Not supported in VRML97.
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ### SFTime [in, out] **stopTime** 0 <small>(-∞,∞)</small>
 {: #fields-stopTime }
@@ -149,6 +155,7 @@ When *stopTime* becomes \<= time now, isActive becomes false and **TimeSensor** 
 
 - An active **TimeSensor** node ignores set_cycleInterval and set_startTime events.
 - An active **TimeSensor** node ignores set_stopTime event values less than or equal to startTime.
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ### SFBool [out] **isPaused**
 {: #fields-isPaused }

@@ -112,9 +112,10 @@ Duration in seconds for animating a pose transition.
 
 *set_startTime* is an input event that commences the animation of Joint objects in the parent Humanoid object.
 
-#### Warning
+#### Warnings
 
 - It is an error to define this transient inputOnly field in an X3D file, instead only use it a destination for ROUTE events.
+- Avoid setting any initial value in an X3D model since timestamps always vary at user runtime.
 
 ### SFFloat [in] **set_fraction**
 {: #fields-set_fraction }
