@@ -328,6 +328,12 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
                components .add ("Scripting");
                break;
             }
+            case "KHR_physics_rigid_bodies":
+            {
+               components .add ("RigidBodyPhysics");
+               components .add ("Scripting");
+               break;
+            }
             case "KHR_texture_transform":
             {
                components .add ("Texturing3D");
@@ -374,6 +380,9 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       {
          switch (key)
          {
+            case "KHR_implicit_shapes":
+               this .khrImplicitShapes (value);
+               break;
             case "KHR_interactivity":
                this .hhrInteractivity (glTF, value);
                break;
@@ -392,6 +401,131 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
                break;
          }
       }
+   },
+   khrImplicitShapes ({ shapes })
+   {
+      if (!Array .isArray (shapes))
+         return;
+
+      this .implicitShapes = shapes .map (shape => this .implicitShape (shape));
+   },
+   implicitShape (shape)
+   {
+      const
+         scene     = this .getScene (),
+         shapeNode = scene .createNode ("Shape", false);
+
+      switch (shape ?.type)
+      {
+         case "box":
+         {
+            const
+               geometryNode = scene .createNode ("Box", false),
+               size         = new Vector3 (1);
+
+            this .vectorValue (shape .box ?.size, size);
+
+            geometryNode ._size  = size;
+            shapeNode ._geometry = geometryNode;
+
+            geometryNode .setup ();
+            break;
+         }
+         case "capsule":
+         {
+            // TODO: create Capsule.
+
+            const geometryNode = scene .createNode ("Cylinder", false);
+
+            geometryNode ._height = this .numberValue (shape .capsule ?.height, 0.5);
+            geometryNode ._radius = Math .max (this .numberValue (shape .capsule ?.radiusBottom, 0.25),
+               this .numberValue (shape .capsule ?.radiusTop, 0.25));
+
+            shapeNode ._geometry = geometryNode;
+
+            geometryNode .setup ();
+            break;
+         }
+         case "cylinder":
+         {
+            const geometryNode = scene .createNode ("Cylinder", false);
+
+            geometryNode ._height = this .numberValue (shape .cylinder ?.height, 0.5);
+            geometryNode ._radius = Math .max (this .numberValue (shape .cylinder ?.radiusBottom, 0.25),
+               this .numberValue (shape .cylinder ?.radiusTop, 0.25));
+
+            shapeNode ._geometry = geometryNode;
+
+            geometryNode .setup ();
+            break;
+         }
+         case "plane":
+         {
+            const
+               geometryNode   = scene .createNode ("IndexedTriangleSet", false),
+               coordinateNode = scene .createNode ("Coordinate", false);
+
+            const
+               x = this .numberValue (shape .sphere ?.sizeX, 1) / 2,
+               z = this .numberValue (shape .sphere ?.sizeZ, 1) / 2;
+
+            /* 3---2
+             * | / |
+             * 0---1
+             */
+
+            coordinateNode ._point = [
+               -x, 0,  z,
+                x, 0,  z,
+                x, 0, -z,
+               -x, 0, -z,
+            ];
+
+            geometryNode ._index = [0, 1, 2, 0, 2, 3];
+            geometryNode ._coord = coordinateNode;
+            shapeNode ._geometry = geometryNode;
+
+            coordinateNode .setup ();
+            geometryNode .setup ();
+            break;
+         }
+         case "sphere":
+         {
+            const geometryNode = scene .createNode ("Sphere", false);
+
+            geometryNode ._radius = this .numberValue (shape .sphere ?.radius, 0.5);
+            shapeNode ._geometry  = geometryNode;
+
+            geometryNode .setup ();
+            break;
+         }
+      }
+
+      shapeNode .setup ();
+
+      return shapeNode;
+   },
+   physicsMaterialObject (index)
+   {
+      const physicsMaterial = this .input .extensions ?.KHR_physics_rigid_bodies ?.physicsMaterials ?.[index]
+         ?? (this .defaultPhysicsMaterial ??= { });
+
+      return physicsMaterial .node ??= (() =>
+      {
+         const
+            scene                   = this .getScene (),
+            collisionCollectionNode = scene .createNode ("CollisionCollection", false);
+
+         collisionCollectionNode ._appliedParameters    = ["BOUNCE", "FRICTION_COEFFICIENT_2"];
+         collisionCollectionNode ._bounce               = this .numberValue (physicsMaterial .restitution, 0);
+         collisionCollectionNode ._bounceCombine        = this .stringValue (physicsMaterial .restitutionCombine, "MINIMUM") ?.toUpperCase ();
+         collisionCollectionNode ._frictionCoefficients = new Vector2 (this .numberValue (physicsMaterial .staticFriction, 0.5), this .numberValue (physicsMaterial .dynamicFriction, 0.5));
+         collisionCollectionNode ._frictionCombine      = this .stringValue (physicsMaterial .frictionCombine, "MAXIMUM").toUpperCase ();
+
+         this .collisionCollections .push (collisionCollectionNode);
+
+         return collisionCollectionNode;
+      })();
    },
    hhrInteractivity (glTF, KHR_interactivity)
    {
