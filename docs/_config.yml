@@ -25,13 +25,13 @@ x3d_latest_version: 4.1 # x3d latest version
 
 # x_ite settings
 x_ite_teaser: stars-dance-in-galaxy
-x_ite_latest_version: 16.9.0 # x_ite latest version
+x_ite_latest_version: 16.9.1 # x_ite latest version
 x_ite_compressed_size: 223.2 # size in kb
-x_ite_js_integrity: sha384-ddxFsTGy0Kb0+sccfB2aSd1/bN/F4+TZYKL9DuPT6nns6ayGss4wKjYmcvtwQhAL
-x_ite_min_js_integrity: sha384-9VB8Ox+0D4my6UsbYDFViVKeBSYylQ9TzgjFVge+dp1iXIGW0SCjOrbaFxw7L9o9
-x_ite_mjs_integrity: sha384-WzrBN0CSSUjictKSwWoKe/ri3GDWa+KKfBmRaOIUUvZ21cw27eIuRTGmxp5zh+8Q
-x_ite_min_mjs_integrity: sha384-8eDcEpXq/3YIEc/tqG++7rg6GDf+2ILK0/wXkxYdBduWKdbVux7le/xKmaIxVRmN
-x_ite_css_integrity: sha384-bdXVzIotk3AuJe2uNe0URTaM4ivcFa5lDji38HHo6yF/X8N+aOc8f6JeSboL3PJS
+x_ite_js_integrity: sha384-oSO1AEKhpNdZXc6sKxgzReW0NXqtvhY2SRqLlJOzWc228Q7YY3E47OP77EnqLgwK
+x_ite_min_js_integrity: sha384-djWKVtAaU5CbDUjWHcgj2ezUBUTqsutnmirkpRRUuyQr3caZiPGbxV3WbNaDd6SS
+x_ite_mjs_integrity: sha384-FtbnP2PozhnQ1Zq9GMXGKoNOB3IdJNhLgt3usnvOnMZ2FQmIYKLU44sEFyQIWh6w
+x_ite_min_mjs_integrity: sha384-MwNLjCdhUQjbY0XBlwx2mh90eezfH0SHWQSJJuEhcMdsvlfOb9p2dca849hHTXLO
+x_ite_css_integrity: sha384-0JGt77d9QC4vDvDzoTmNlH/jEKeYDaqmS4X+WmwFJlVKpVjPbSdYMuYOeW57B9Mp
 
 # Fill in the protocol & hostname for your site.
 # e.g. 'https://username.github.io', note that it does not end with a '/'.

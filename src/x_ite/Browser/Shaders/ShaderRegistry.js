@@ -1,6 +1,7 @@
 /* WebGL 2 */
 import ClipPlanes2  from "../../../assets/shaders/webgl2/common/ClipPlanes2.glsl.js";
 import Fog2         from "../../../assets/shaders/webgl2/common/Fog2.glsl.js";
+import FragColor2   from "../../../assets/shaders/webgl2/common/FragColor2.js";
 import Fragment2    from "../../../assets/shaders/webgl2/common/Fragment2.glsl.js";
 import Hatch2       from "../../../assets/shaders/webgl2/common/Hatch2.glsl.js";
 import Instancing2  from "../../../assets/shaders/webgl2/common/Instancing2.glsl.js";
@@ -10,7 +11,6 @@ import Logarithmic2 from "../../../assets/shaders/webgl2/common/Logarithmic2.js"
 import Material2    from "../../../assets/shaders/webgl2/common/Material2.glsl.js";
 import Morph2       from "../../../assets/shaders/webgl2/common/Morph2.glsl.js";
 import Normal2      from "../../../assets/shaders/webgl2/common/Normal2.glsl.js";
-import OIT2         from "../../../assets/shaders/webgl2/common/OIT2.js";
 import Perlin2      from "../../../assets/shaders/webgl2/common/Perlin2.glsl.js";
 import Point2       from "../../../assets/shaders/webgl2/common/Point2.glsl.js";
 import PointSize2   from "../../../assets/shaders/webgl2/common/PointSize2.glsl.js";
@@ -48,6 +48,7 @@ const ShaderRegistry = {
       2: {
          ClipPlanes: ClipPlanes2,
          Fog: Fog2,
+         FragColor: FragColor2,
          Fragment: Fragment2,
          Hatch: Hatch2,
          Instancing: Instancing2,
@@ -57,7 +58,6 @@ const ShaderRegistry = {
          Material: Material2,
          Morph: Morph2,
          Normal: Normal2,
-         OIT: OIT2,
          Perlin: Perlin2,
          Point: Point2,
          PointSize: PointSize2,

@@ -177,34 +177,27 @@ Object .assign (Object .setPrototypeOf (Material .prototype, X3DOneSidedMaterial
             this .occlusionTextureNode ?.getShaderOptions (options, "OCCLUSION");
          }
 
-         switch (this .getMaterialKey ())
+         if (this .getMaterialKey () === 1)
          {
-            case 1:
-            {
-               options .push ("X3D_GOURAUD_MATERIAL");
+            options .push ("X3D_GOURAUD_MATERIAL");
 
-               shaderNode = browser .createShader ({
-                  name: "Gouraud",
-                  vertexShader: "Default",
-                  fragmentShader: "Material",
-                  options,
-               });
+            shaderNode = browser .createShader ({
+               name: "Gouraud",
+               vertexShader: "Default",
+               fragmentShader: "Material",
+               options,
+            });
+         }
+         else
+         {
+            options .push ("X3D_PHONG_MATERIAL");
 
-               break;
-            }
-            case 2:
-            {
-               options .push ("X3D_PHONG_MATERIAL");
-
-               shaderNode = browser .createShader ({
-                  name: "Phong",
-                  vertexShader: "Default",
-                  fragmentShader: "Material",
-                  options,
-               });
-
-               break;
-            }
+            shaderNode = browser .createShader ({
+               name: "Phong",
+               vertexShader: "Default",
+               fragmentShader: "Material",
+               options,
+            });
          }
       }
       else

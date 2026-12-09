@@ -14,10 +14,6 @@ uniform mat3 x3d_TextureNormalMatrix;
 in vec3 vertex;
 in vec4 texCoord;
 
-#if !defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-   out vec4 x3d_FragColor;
-#endif
-
 const float M_PI      = 3.141592653589793;
 const float M_SQRT2   = 1.4142135623730951;
 const float M_SQRT1_2 = 0.7071067811865476;
@@ -25,7 +21,7 @@ const float M_SQRT1_2 = 0.7071067811865476;
 #include <ToneMapping>
 #include <ClipPlanes>
 #include <Fog>
-#include <OIT>
+#include <FragColor>
 #include <Logarithmic>
 
 __VOLUME_STYLES_DEFINES__
@@ -220,11 +216,7 @@ main ()
 
    finalColor .rgb = toneMap (finalColor .rgb);
 
-   #if defined (X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-      oit (finalColor);
-   #else
-      x3d_FragColor = finalColor;
-   #endif
+   setFragColor (finalColor);
 
    #if defined (X3D_LOGARITHMIC_DEPTH_BUFFER)
       logarithmic ();

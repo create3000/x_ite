@@ -1,6 +1,6 @@
 {
   "name": "x_ite",
-  "version": "16.9.0",
+  "version": "16.9.1",
   "description": "X_ITE X3D Browser and VRML Viewer — View and Manipulate X3D, VRML, glTF and Other 3D Sources in HTML",
   "main": "dist/x_ite.js",
   "module": "dist/x_ite.mjs",
@@ -146,10 +146,10 @@
     "terser": "5.51.4",
     "terser-webpack-plugin": "^5.6.1",
     "webpack": "^5.113.0",
-    "webpack-cli": "^7.3.1",
+    "webpack-cli": "^7.3.3",
     "webpack-shell-plugin-next": "^2.3.3",
     "woff2-encoder": "^2.0.0",
     "wrapper-webpack-plugin": "^2.2.2",
-    "yargs": "^18.2.0"
+    "yargs": "^18.2.1"
   }
 }

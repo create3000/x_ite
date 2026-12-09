@@ -25,7 +25,7 @@ import $                  from "../../lib/helper.js";
 
 const
    REFERENCE          = URLs .getProviderURL (),
-   SAMPLES_PER_SECOND = 30; // in 1/s
+   SAMPLES_PER_SECOND = 10; // in 1/s, for cubic spline
 
 function GLTF2Parser (scene)
 {
@@ -41,23 +41,12 @@ function GLTF2Parser (scene)
    // Globals
 
    this .extensions            = new Set ();
-   this .materialVariants      = [ ];
-   this .materialVariantNodes  = [ ];
-   this .buffers               = [ ];
-   this .bufferViews           = [ ];
-   this .accessors             = [ ];
-   this .samplers              = [ ];
    this .textureCache          = new Map ();
-   this .materials             = [ ];
    this .textureTransformNodes = [ ];
-   this .meshes                = [ ];
-   this .nodes                 = [ ];
-   this .skins                 = [ ];
    this .skeletons             = new Map ();
    this .joints                = new Set ();
    this .animationScripts      = [ ];
    this .pointersProxies       = [ ];
-   this .physicsNodes          = [ ];
 }
 
 Object .assign (GLTF2Parser,
@@ -863,7 +852,8 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       if (!Array .isArray (variants))
          return;
 
-      this .materialVariants = variants;
+      this .materialVariants     = variants;
+      this .materialVariantNodes = [ ];
    },
    khrXmpJsonLdObject (index, KHR_xmp_json_ld)
    {
@@ -915,7 +905,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    async buffersArray (buffers)
    {
       if (!Array .isArray (buffers))
-         return;
+         return this .buffers = [ ];
 
       this .buffers = await Promise .all (buffers .map ((buffer, i) => this .bufferObject (buffer, i)));
    },
@@ -940,7 +930,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    bufferViewsArray (bufferViews)
    {
       if (!Array .isArray (bufferViews))
-         return;
+         return this .bufferViews = [ ];
 
       this .bufferViews = bufferViews;
 
@@ -1022,7 +1012,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    accessorsArray (accessors)
    {
       if (!Array .isArray (accessors))
-         return;
+         return this .accessors = [ ];
 
       this .accessors = accessors;
 
@@ -1184,7 +1174,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    samplersArray (samplers)
    {
       if (!Array .isArray (samplers))
-         return;
+         return this .samplers = [ ];
 
       this .samplers = samplers;
 
@@ -1410,7 +1400,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
    materialsArray (materials)
    {
       if (!Array .isArray (materials))
-         return;
+         return this .materials = [ ];
 
       this .materials = materials;
    },
@@ -2096,7 +2086,7 @@ function eventsProcessed ()
    meshesArray (meshes)
    {
       if (!Array .isArray (meshes))
-         return;
+         return this .meshes = [ ];
 
       this .meshes = meshes;
    },
@@ -2685,6 +2675,9 @@ function eventsProcessed ()
    {
       // https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_variants/README.md
 
+      if (!this .materialVariants)
+         return;
+
       if (!(KHR_materials_variants instanceof Object))
          return;
 
@@ -2930,7 +2923,7 @@ function eventsProcessed ()
    nodesArray (nodes)
    {
       if (!Array .isArray (nodes))
-         return;
+         return this .nodes = [ ];
 
       this .nodes = nodes .map ((node, index) => this .nodeObject (node, index));
 
@@ -3199,11 +3192,8 @@ function eventsProcessed ()
    },
    skinsArray (skins, nodes)
    {
-      if (!Array .isArray (skins))
-         return;
-
-      if (!Array .isArray (nodes))
-         return;
+      if (!(Array .isArray (skins) && Array .isArray (nodes)))
+         return this .skins = [ ];
 
       this .skins = skins;
 
@@ -3565,7 +3555,7 @@ function eventsProcessed ()
    },
    materialVariantsSwitch ()
    {
-      if (!this .materialVariantNodes .length)
+      if (!this .materialVariantNodes ?.length)
          return;
 
       const

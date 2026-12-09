@@ -97,7 +97,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             if (this .controlKey || this .lookAround)
             {
@@ -135,15 +137,15 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, X3DViewer .prot
             $.on (this, document, "mouseup",   event => this .mouseup   (event));
             $.on (this, document, "mousemove", event => this .mousemove (event));
 
-            this .disconnect ();
-            this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
-
             this .fromVector .set (x, y, 0);
             this .toVector   .assign (this .fromVector);
             this .direction  .set (0);
 
+            this .disconnect ();
+            this .getActiveViewpoint () .transitionStop ();
             this .addPan ();
+
+            browser .setCursor ("MOVE");
 
             if (browser .getBrowserOption ("Rubberband"))
                browser .displayFinishEvents () .addInterest ("display", this, PAN);
