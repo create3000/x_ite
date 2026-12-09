@@ -751,7 +751,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
       if (!external)
          scene .setExecutionContext (currentScene);
 
-      scene .isLive (true);
+      scene .setLive (true);
 
       return scene;
    },
@@ -771,7 +771,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, X3DBrowserContext
       if (!external)
          scene .setExecutionContext (currentScene);
 
-      scene .isLive (true);
+      scene .setLive (true);
 
       return scene;
    },
