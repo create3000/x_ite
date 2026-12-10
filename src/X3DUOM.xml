@@ -1288,7 +1288,7 @@
         <field name="convexHull"
           type="SFBool"
           accessType="inputOutput"
-          default="TRUE"
+          default="FALSE"
           description="If true, the shape is treated as a convex hull for collision detection."/>
       </InterfaceDefinition>
     </ConcreteNode>
