@@ -1283,5 +1283,15 @@
         </InterfaceDefinition>
     </ConcreteNode>
 
+    <ConcreteNode name="CollidableShape">
+      <InterfaceDefinition>
+        <field name="convexHull"
+          type="SFBool"
+          accessType="inputOutput"
+          default="TRUE"
+          description="If true, the shape is treated as a convex hull for collision detection."/>
+      </InterfaceDefinition>
+    </ConcreteNode>
+
   </ConcreteNodes>
 </X3dUnifiedObjectModel>
