@@ -77,7 +77,7 @@ Orientation (axis, angle in radians) of children relative to local coordinate sy
 
 - The order of operation is first apply the center offset, then scaleOrientation and scale, then *rotation*, then restore the center offset, then translation.
 
-### SFBool [in, out] **convexHull** TRUE <small class="blue">non-standard</small>
+### SFBool [in, out] **convexHull** FALSE <small class="blue">non-standard</small>
 {: #fields-convexHull }
 
 Whether or not the shape is represented as a convex hull for collision detection. If `true`, the shape is represented as a convex hull for collision detection. If `false`, the shape is represented as a triangle mesh for collision detection.
