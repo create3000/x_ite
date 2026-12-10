@@ -14,7 +14,9 @@ X_ITE follows the [npm version syntax](https://docs.npmjs.com/about-semantic-ver
 
 When enabled, the collision geometry is automatically converted into a convex hull, providing a simplified collision representation for complex geometries. This is particularly useful for improving collision detection performance and enabling collision handling with geometries that would otherwise be unsuitable for convex collision shapes.
 
-Because the *convexHull* field is default `true`, this can break existing scenes that rely on the previous behavior of using the original geometry for collision detection. Developers should review their scenes and adjust the *convexHull* field as needed to maintain the desired collision behavior.
+### Notable Changes
+
+- [x] New *convexHull* field for [CollidableShape](/x_ite/components/rigidbodyphysics/collidableshape/) node in RigidBodyPhysics component.
 
 ## X_ITE v16.9 Series
 
