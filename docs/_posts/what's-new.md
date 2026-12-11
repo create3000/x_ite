@@ -28,6 +28,10 @@ Additionally, a new [CoordinateInterpolator1D](/x_ite/components/interpolation/c
 
 With this addition, X_ITE takes another step toward comprehensive support for advanced glTF features.
 
+### Examples
+
+- [Mini Chess](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/MiniChess/glTF/MiniChess.gltf)
+
 ## X_ITE v16.8 Series
 
 **Leipzig, 15th November 2026:** The 16.8 series of X_ITE introduces basic support for **KHR_interactivity**, a glTF 2.0 extension that brings interactive behavior directly into 3D assets.
@@ -36,7 +40,7 @@ Using node-based behavior graphs, KHR_interactivity allows creators to define ho
 
 This makes it possible to create self-contained interactive glTF experiences that can be shared across compatible viewers and applications. For example, a single glTF model can contain the logic for an interactive product configurator, respond to clicks by starting animations, or dynamically change its appearance based on user input.
 
-> Please note that **~~morph target weights and~~ skin-related properties are not yet supported** by the current implementation.
+> ~~Please note that **morph target weights and skin-related properties are not yet supported** by the current implementation.~~
 {: .prompt-danger }
 
 With this addition, X_ITE takes another step toward making interactive 3D content portable and reusable across platforms.
