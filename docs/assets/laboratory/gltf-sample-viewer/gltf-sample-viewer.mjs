@@ -111,6 +111,8 @@ class SampleViewer
                block: "center",
             });
 
+            $("html") .scrollTop (0);
+
             $(a) .trigger ("click");
          }
          else

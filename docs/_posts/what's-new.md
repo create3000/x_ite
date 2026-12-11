@@ -20,7 +20,7 @@ With this addition, X_ITE takes another step toward comprehensive support for ad
 
 ### Examples
 
-- [Mini Chess](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/MiniChess/glTF/MiniChess.gltf)
+- [Mini Chess](/x_ite/laboratory/gltf-sample-viewer/?url=MiniChess)
 
 ### Notable Changes
 
@@ -53,22 +53,22 @@ The HoverabilityExtension and SelectabilityExtension provide the necessary inter
 
 ![A Beautiful Game Interactivity](/assets/img/whats-new/a-beautiful-game-interactivity.avif){: .normal .w-25 }![Construction Site](/assets/img/whats-new/construction-site.avif){: .normal .w-25 }![Physics Math](/assets/img/whats-new/physics-math.avif){: .normal .w-25 }![Sundial](/assets/img/whats-new/sundial.avif){: .normal .w-25 }
 
-- [A Beautiful Game Interactivity](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/ABeautifulGameInteractivity/glTF/ABeautifulGameInteractivity.gltf)
-- [Active Camera](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/ActiveCamera/glTF/ActiveCamera.gltf)
-- [Bow Shooting](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/BowShooting/glTF/BowShooting.gltf)
-- [Calculator](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Calculator/glTF/Calculator.gltf)
-- [Construction Site](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/ConstructionSite/glTF/ConstructionSite.gltf)
-- [Events](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Events/glTF/Events.gltf)
-- [Flocking](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Flocking/glTF/Flocking.gltf)
-- [Ghost](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Ghost/glTF/ghost_v2.gltf)
-- [Magic Ball](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/MagicBall/glTF/MagicBall.gltf)
-- [Performance Test](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/PerformanceTest/glTF/PerformanceTest.gltf)
-- [Physics Math](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/PhysicsMath/glTF/PhysicsMath.gltf)
-- [Puzzle](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Puzzle/glTF/PlaceOnClickPuzzle.gltf)
-- [Snail Race](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/SnailRace/glTF/SnailRace.gltf)
-- [Sundial](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/Sundial/glTF/Sundial.gltf)
-- [Traffic Light](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/TrafficLight/glTF/TrafficLight.gltf)
-- [Whack A Mole](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/WhackAMole/glTF/WhackAMole.gltf)
+- [A Beautiful Game Interactivity](/x_ite/laboratory/gltf-sample-viewer/?url=ABeautifulGameInteractivity)
+- [Active Camera](/x_ite/laboratory/gltf-sample-viewer/?url=ActiveCamera)
+- [Bow Shooting](/x_ite/laboratory/gltf-sample-viewer/?url=BowShooting)
+- [Calculator](/x_ite/laboratory/gltf-sample-viewer/?url=Calculator)
+- [Construction Site](/x_ite/laboratory/gltf-sample-viewer/?url=ConstructionSite)
+- [Events](/x_ite/laboratory/gltf-sample-viewer/?url=Events)
+- [Flocking](/x_ite/laboratory/gltf-sample-viewer/?url=Flocking)
+- [Ghost](/x_ite/laboratory/gltf-sample-viewer/?url=Ghost)
+- [Magic Ball](/x_ite/laboratory/gltf-sample-viewer/?url=MagicBall)
+- [Performance Test](/x_ite/laboratory/gltf-sample-viewer/?url=/PerformanceTest)
+- [Physics Math](/x_ite/laboratory/gltf-sample-viewer/?url=PhysicsMath)
+- [Puzzle](/x_ite/laboratory/gltf-sample-viewer/?url=Puzzle)
+- [Snail Race](/x_ite/laboratory/gltf-sample-viewer/?url=SnailRace)
+- [Sundial](/x_ite/laboratory/gltf-sample-viewer/?url=Sundial)
+- [Traffic Light](/x_ite/laboratory/gltf-sample-viewer/?url=TrafficLight)
+- [Whack A Mole](/x_ite/laboratory/gltf-sample-viewer/?url=WhackAMole)
 
 ### Notable Changes
 
