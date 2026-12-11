@@ -90,7 +90,6 @@ Object .assign (Object .setPrototypeOf (X3DLayerNode .prototype, X3DNode .protot
       this ._removeChildren .addInterest ("set_removeChildren__", this);
 
       this ._children .addFieldInterest (this .groupNode ._children);
-      this .groupNode ._children .addFieldInterest (this ._children);
 
       this .groupNode ._children = this ._children;
 
