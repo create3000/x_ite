@@ -128,7 +128,7 @@
     "CharLS.js": "^2.0.1",
     "dicom-parser": "^1.8.21",
     "draco3d": "^1.5.9",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "fast-xml-parser": "^5.12.1",
     "globals": "^17.15.0",
     "jpeg-js": "^0.4.4",
