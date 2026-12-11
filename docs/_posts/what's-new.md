@@ -8,16 +8,6 @@ tags: [New, Releases]
 
 X_ITE follows the [npm version syntax](https://docs.npmjs.com/about-semantic-versioning). Keep this in mind when choosing a version number.
 
-## X_ITE v16.10 Series
-
-**Leipzig, 13th December 2026:** The 16.10 series of X_ITE introduces a new *convexHull* boolean field for the [CollidableShape](/x_ite/components/rigidbodyphysics/collidableshape/) node in the RigidBodyPhysics component.
-
-When enabled, the collision geometry is automatically converted into a convex hull, providing a simplified collision representation for complex geometries. This is particularly useful for improving collision detection performance and enabling collision handling with geometries that would otherwise be unsuitable for convex collision shapes.
-
-### Notable Changes
-
-- [x] New *convexHull* field for [CollidableShape](/x_ite/components/rigidbodyphysics/collidableshape/) node in RigidBodyPhysics component.
-
 ## X_ITE v16.9 Series
 
 **Leipzig, 29th November 2026:** The 16.9 series of X_ITE introduces optimized GPU-based processing of glTF morph targets, bringing improved performance and more efficient handling of morph animations.
@@ -31,6 +21,11 @@ With this addition, X_ITE takes another step toward comprehensive support for ad
 ### Examples
 
 - [Mini Chess](/x_ite/laboratory/gltf-sample-viewer/?url=https://raw.githubusercontent.com/KhronosGroup/glTF-Test-Assets-Interactivity/master/Models/MiniChess/glTF/MiniChess.gltf)
+
+### Notable Changes
+
+- [x] New [MorphTargets](/x_ite/components/rendering/morphtargets/) and [MorphTarget](/x_ite/components/rendering/morphtarget/) nodes for optimized GPU-based morph target processing.
+- [x] New *convexHull* field for [CollidableShape](/x_ite/components/rigidbodyphysics/collidableshape/) node in RigidBodyPhysics component.
 
 ## X_ITE v16.8 Series
 
