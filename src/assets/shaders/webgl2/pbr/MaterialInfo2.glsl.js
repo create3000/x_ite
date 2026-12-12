@@ -306,11 +306,13 @@ getClearCoatInfo (in MaterialInfo info, const in NormalInfo normalInfo)
 {
    info .clearcoatFactor    = x3d_ClearcoatEXT;
    info .clearcoatRoughness = x3d_ClearcoatRoughnessEXT;
+   info .clearcoatF0        = vec3 (pow ((info .ior - 1.0) / (info .ior + 1.0), 2.0));
+   info .clearcoatF90       = vec3 (1.0);
 
-   // The coat has a fixed IOR of 1.5 (KHR_materials_clearcoat), independent of
-   // the base layer's KHR_materials_ior.
-   info .clearcoatF0  = vec3 (0.04);
-   info .clearcoatF90 = vec3 (1.0);
+   // // The coat has a fixed IOR of 1.5 (KHR_materials_clearcoat), independent of
+   // // the base layer's KHR_materials_ior.
+   // info .clearcoatF0  = vec3 (0.04);
+   // info .clearcoatF90 = vec3 (1.0);
 
    #if defined (X3D_CLEARCOAT_TEXTURE_EXT)
       info .clearcoatFactor *= getClearcoatTextureEXT ();
