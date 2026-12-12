@@ -109,6 +109,7 @@ class SampleViewer
             a .scrollIntoView ({
                behavior: "instant",
                block: "center",
+               container: "nearest",
             });
 
             $("html") .scrollTop (0);
