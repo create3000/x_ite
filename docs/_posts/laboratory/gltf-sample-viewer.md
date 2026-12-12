@@ -46,6 +46,7 @@ jquery: true
   width: 20%;
   height: 100%;
   overflow-y: scroll;
+  overscroll-behavior: contain;
   background-color: var(--list-color);
   padding: 1rem;
 }
