@@ -1,4 +1,4 @@
-/* X_ITE v16.9.1 */
+/* X_ITE v16.9.2 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -224,14 +224,11 @@ uniform int x3d_Id;layout(location=0)out vec4 x3d_FragData0;
 layout(location=1)out vec4 x3d_FragData1;
 #endif
 #else
-#if!defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-out vec4 x3d_FragColor;
-#endif
+#include<FragColor>
 #endif
 #include<ToneMapping>
 #include<ClipPlanes>
 #include<Fog>
-#include<OIT>
 #include<Logarithmic>
 void main(){
 #if defined(X3D_CLIP_PLANES)
@@ -251,12 +248,7 @@ vec4 finalColor=vec4(color.rgb,alpha);
 #if defined(X3D_FOG)
 finalColor.rgb=getFogColor(finalColor.rgb);
 #endif
-finalColor.rgb=toneMap(finalColor.rgb);
-#if defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-oit(finalColor);
-#else
-x3d_FragColor=finalColor;
-#endif
+finalColor.rgb=toneMap(finalColor.rgb);setFragColor(finalColor);
 #if defined(X3D_LOGARITHMIC_DEPTH_BUFFER)
 logarithmic();
 #endif

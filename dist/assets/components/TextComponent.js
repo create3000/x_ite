@@ -1,4 +1,4 @@
-/* X_ITE v16.9.1 */
+/* X_ITE v16.9.2 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -1814,6 +1814,10 @@ function Path() {
   this.strokeWidth = 1;
 }
 var decimalRoundingCache = {};
+function decimalShift(num, exp) {
+  const [base, exponent = 0] = String(num).split(/e/i);
+  return +(base + "e" + (+exponent + exp));
+}
 function roundDecimal(float, places) {
   const integerPart = Math.floor(float);
   const decimalPart = float - integerPart;
@@ -1824,7 +1828,7 @@ function roundDecimal(float, places) {
     const roundedDecimalPart2 = decimalRoundingCache[places][decimalPart];
     return integerPart + roundedDecimalPart2;
   }
-  const roundedDecimalPart = +(Math.round(decimalPart + "e+" + places) + "e-" + places);
+  const roundedDecimalPart = decimalShift(Math.round(decimalShift(decimalPart, places)), -places);
   decimalRoundingCache[places][decimalPart] = roundedDecimalPart;
   return integerPart + roundedDecimalPart;
 }
@@ -2200,11 +2204,11 @@ Path.prototype.toPathData = function(options) {
   function packValues() {
     let s = "";
     for (let i = 0; i < arguments.length; i += 1) {
-      const v = arguments[i];
-      if (v >= 0 && i > 0) {
+      const value = floatToString(arguments[i]);
+      if (i > 0 && !value.startsWith("-")) {
         s += " ";
       }
-      s += floatToString(v);
+      s += value;
     }
     return s;
   }
@@ -4915,13 +4919,14 @@ function parseCmapTableFormat4(cmap, p, data, start, offset) {
   const idDeltaParser = new parse_default.Parser(data, start + offset + 16 + segCount * 4);
   const idRangeOffsetParser = new parse_default.Parser(data, start + offset + 16 + segCount * 6);
   let glyphIndexOffset = start + offset + 16 + segCount * 8;
+  let previousEndCount = -1;
   for (let i = 0; i < segCount - 1; i += 1) {
     let glyphIndex;
     const endCount = endCountParser.parseUShort();
     const startCount = startCountParser.parseUShort();
     const idDelta = idDeltaParser.parseShort();
     const idRangeOffset = idRangeOffsetParser.parseUShort();
-    for (let c = startCount; c <= endCount; c += 1) {
+    for (let c = Math.max(startCount, previousEndCount + 1); c <= endCount; c += 1) {
       if (idRangeOffset !== 0) {
         glyphIndexOffset = idRangeOffsetParser.offset + idRangeOffsetParser.relativeOffset - 2;
         glyphIndexOffset += idRangeOffset;
@@ -4935,6 +4940,7 @@ function parseCmapTableFormat4(cmap, p, data, start, offset) {
       }
       cmap.glyphIndexMap[c] = glyphIndex;
     }
+    previousEndCount = Math.max(previousEndCount, endCount);
   }
 }
 function parseCmapTableFormat14(cmap, p) {
@@ -5034,8 +5040,8 @@ function parseCmapTable(data, start) {
   }
   return cmap;
 }
-function addSegment(t, code, glyphIndex) {
-  t.segments.push({
+function addSegment(segments, code, glyphIndex) {
+  segments.push({
     end: code,
     start: code,
     delta: -(code - glyphIndex),
@@ -5065,6 +5071,7 @@ function mergeSegments(segments) {
   }
   return merged;
 }
+var CMAP4_MAX_SEGMENTS = 8189;
 function makeCmapTable(glyphs) {
   let isPlan0Only = true;
   let i;
@@ -5077,12 +5084,31 @@ function makeCmapTable(glyphs) {
   }
   let cmapTable = [
     { name: "version", type: "USHORT", value: 0 },
-    { name: "numTables", type: "USHORT", value: isPlan0Only ? 1 : 2 },
+    { name: "numTables", type: "USHORT", value: null },
     // CMAP 4 header
     { name: "platformID", type: "USHORT", value: 3 },
     { name: "encodingID", type: "USHORT", value: 1 },
-    { name: "offset", type: "ULONG", value: isPlan0Only ? 12 : 12 + 8 }
+    { name: "offset", type: "ULONG", value: null }
   ];
+  const allSegments = [];
+  for (i = 0; i < glyphs.length; i += 1) {
+    const glyph = glyphs.get(i);
+    for (let j = 0; j < glyph.unicodes.length; j += 1) {
+      addSegment(allSegments, glyph.unicodes[j], i);
+    }
+  }
+  allSegments.sort(function(a, b) {
+    return a.start - b.start;
+  });
+  const mergedSegments = mergeSegments(allSegments);
+  let bmpSegmentCount = 0;
+  for (let i2 = 0; i2 < mergedSegments.length; i2++)
+    if (mergedSegments[i2].start <= 65535)
+      bmpSegmentCount++;
+  const cmap4Overflows = bmpSegmentCount + 1 > CMAP4_MAX_SEGMENTS;
+  isPlan0Only = isPlan0Only && !cmap4Overflows;
+  cmapTable[1].value = isPlan0Only ? 1 : 2;
+  cmapTable[4].value = isPlan0Only ? 12 : 20;
   if (!isPlan0Only)
     cmapTable.push(...[
       // CMAP 12 header
@@ -5102,17 +5128,7 @@ function makeCmapTable(glyphs) {
     { name: "rangeShift", type: "USHORT", value: 0 }
   ]);
   const t = new table_default.Table("cmap", cmapTable);
-  t.segments = [];
-  for (i = 0; i < glyphs.length; i += 1) {
-    const glyph = glyphs.get(i);
-    for (let j = 0; j < glyph.unicodes.length; j += 1) {
-      addSegment(t, glyph.unicodes[j], i);
-    }
-  }
-  t.segments.sort(function(a, b) {
-    return a.start - b.start;
-  });
-  t.segments = mergeSegments(t.segments);
+  t.segments = mergedSegments;
   addTerminatorSegment(t);
   const segCount = t.segments.length;
   let segCountToRemove = 0;
@@ -5124,7 +5140,7 @@ function makeCmapTable(glyphs) {
   let cmap12Groups = [];
   for (i = 0; i < segCount; i += 1) {
     const segment = t.segments[i];
-    if (segment.end <= 65535 && segment.start <= 65535) {
+    if (segment.end <= 65535 && segment.start <= 65535 && !cmap4Overflows || cmap4Overflows && segment.end === 65535 && segment.start === 65535) {
       endCounts.push({ name: "end_" + i, type: "USHORT", value: segment.end });
       startCounts.push({ name: "start_" + i, type: "USHORT", value: segment.start });
       idDeltas.push({ name: "idDelta_" + i, type: "SHORT", value: segment.delta });
@@ -7600,11 +7616,11 @@ if (typeof Symbol !== "undefined" && Symbol.iterator) {
   GlyphSet.prototype[Symbol.iterator] = function() {
     let n = -1;
     return {
-      next: function() {
+      next: (function() {
         n++;
         const done = n >= this.length - 1;
         return { value: this.get(n), done };
-      }.bind(this)
+      }).bind(this)
     };
   };
 }
@@ -7711,6 +7727,9 @@ function parseCFFIndex(data, start, conversionFn, version) {
   let endOffset;
   if (count !== 0) {
     const offsetSize = parse_default.getByte(data, start + countLength);
+    if (offsetSize < 1 || offsetSize > 4) {
+      throw new Error("CFF INDEX has an invalid offset size of " + offsetSize + ".");
+    }
     objectOffset = start + (count + 1) * offsetSize + countLength;
     let pos = start + countLength + 1;
     for (let i = 0; i < count + 1; i += 1) {
@@ -7738,6 +7757,9 @@ function parseCFFIndexLowMemory(data, start, version) {
   let endOffset;
   if (count !== 0) {
     const offsetSize = parse_default.getByte(data, start + countLength);
+    if (offsetSize < 1 || offsetSize > 4) {
+      throw new Error("CFF INDEX has an invalid offset size of " + offsetSize + ".");
+    }
     objectOffset = start + (count + 1) * offsetSize + countLength;
     let pos = start + countLength + 1;
     for (let i = 0; i < count + 1; i += 1) {
@@ -9827,6 +9849,10 @@ subtableParsers[7] = function parseLookup7() {
   const substFormat = this.parseUShort();
   check_default.argument(substFormat === 1, "GSUB Extension Substitution subtable identifier-format must be 1");
   const extensionLookupType = this.parseUShort();
+  check_default.argument(
+    extensionLookupType >= 1 && extensionLookupType <= 8 && extensionLookupType !== 7,
+    "GSUB Extension Substitution subtable extension lookup type " + extensionLookupType + " is not allowed"
+  );
   const extensionParser = new Parser(this.data, this.offset + this.parseULong());
   return {
     substFormat: 1,
@@ -10684,15 +10710,12 @@ function log2(v) {
   return Math.log(v) / Math.log(2) | 0;
 }
 function computeCheckSum(bytes) {
-  while (bytes.length % 4 !== 0) {
-    bytes.push(0);
-  }
   let sum = 0;
-  for (let i = 0; i < bytes.length; i += 4) {
-    sum += (bytes[i] << 24) + (bytes[i + 1] << 16) + (bytes[i + 2] << 8) + bytes[i + 3];
+  const padded = bytes.length + 3 & ~3;
+  for (let i = 0; i < padded; i += 4) {
+    sum += (((bytes[i] || 0) & 255) << 24 | ((bytes[i + 1] || 0) & 255) << 16 | ((bytes[i + 2] || 0) & 255) << 8 | (bytes[i + 3] || 0) & 255) >>> 0;
   }
-  sum %= Math.pow(2, 32);
-  return sum;
+  return sum >>> 0;
 }
 function makeTableRecord(tag, checkSum, offset, length) {
   return new table_default.Record("Table Record", [
@@ -10984,7 +11007,7 @@ function fontToSfntTable(font) {
   let checkSumAdjusted = false;
   for (let i = 0; i < tableFields.length; i += 1) {
     if (tableFields[i].name === "head table") {
-      tableFields[i].value.checkSumAdjustment = 2981146554 - checkSum;
+      tableFields[i].value.checkSumAdjustment = 2981146554 - checkSum >>> 0;
       checkSumAdjusted = true;
       break;
     }
@@ -12494,6 +12517,8 @@ function getPath(points) {
   }
   return p;
 }
+var MAX_COMPOSITE_POINTS = 65535;
+var MAX_COMPONENT_DEPTH = 100;
 function buildPath(glyphs, glyph) {
   if (glyph.isComposite) {
     if (!_resolving.has(glyphs)) {
@@ -12502,6 +12527,9 @@ function buildPath(glyphs, glyph) {
     const resolving = _resolving.get(glyphs);
     resolving.add(glyph.index);
     try {
+      if (resolving.size > MAX_COMPONENT_DEPTH) {
+        throw Error("Composite glyph " + glyph.index + " is nested more than " + MAX_COMPONENT_DEPTH + " levels deep");
+      }
       for (let j = 0; j < glyph.components.length; j += 1) {
         const component = glyph.components[j];
         if (resolving.has(component.glyphIndex)) {
@@ -12510,6 +12538,9 @@ function buildPath(glyphs, glyph) {
         const componentGlyph = glyphs.get(component.glyphIndex);
         componentGlyph.getPath();
         if (componentGlyph.points) {
+          if (glyph.points.length + componentGlyph.points.length > MAX_COMPOSITE_POINTS) {
+            throw Error("Too many points in composite glyph " + glyph.index);
+          }
           let transformedPoints;
           if (component.matchedPoints === void 0) {
             transformedPoints = transformPoints(componentGlyph.points, component);
@@ -12532,7 +12563,9 @@ function buildPath(glyphs, glyph) {
             transform.dy = firstPt.y - secondPt.y;
             transformedPoints = transformPoints(componentGlyph.points, transform);
           }
-          glyph.points = glyph.points.concat(transformedPoints);
+          for (let k = 0; k < transformedPoints.length; k += 1) {
+            glyph.points.push(transformedPoints[k]);
+          }
         }
       }
     } finally {
@@ -15821,6 +15854,93 @@ function chainingSubstitutionFormat3(contextParams, subtable) {
   }
   return substitutions;
 }
+function getGlyphClass(query, classDef, glyphIndex) {
+  if (!classDef) return 0;
+  return query.font.substitution.getGlyphClass(classDef, glyphIndex);
+}
+function matchesSequence(glyphs, values, getValue) {
+  if (glyphs.length < values.length) return false;
+  for (let i = 0; i < values.length; i++) {
+    if (getValue(glyphs[i]) !== values[i]) return false;
+  }
+  return true;
+}
+function matchesContextRule(contextParams, rule, getValue) {
+  if (!matchesSequence(contextParams.lookahead, rule.input, getValue.input)) return false;
+  if (rule.backtrack && rule.backtrack.length) {
+    const backtrack = [].concat(contextParams.backtrack).reverse();
+    if (!matchesSequence(backtrack, rule.backtrack, getValue.backtrack)) return false;
+  }
+  if (rule.lookahead && rule.lookahead.length) {
+    const lookahead = contextParams.lookahead.slice(rule.input.length);
+    if (!matchesSequence(lookahead, rule.lookahead, getValue.lookahead)) return false;
+  }
+  return true;
+}
+function applyContextLookupRecords(inputSequence, lookupRecords) {
+  const substitutions = [].concat(inputSequence);
+  for (let i = 0; i < lookupRecords.length; i++) {
+    const { sequenceIndex, lookupListIndex } = lookupRecords[i];
+    const lookupTable = this.getLookupByIndex(lookupListIndex);
+    for (let s = 0; s < lookupTable.subtables.length; s++) {
+      let subtable = lookupTable.subtables[s];
+      let substitutionType = this.getSubstitutionType(lookupTable, subtable);
+      let lookup;
+      if (substitutionType === "71") {
+        substitutionType = this.getSubstitutionType(subtable, subtable.extension);
+        lookup = this.getLookupMethod(subtable, subtable.extension);
+        subtable = subtable.extension;
+      } else {
+        lookup = this.getLookupMethod(lookupTable, subtable);
+      }
+      if (substitutionType !== "11" && substitutionType !== "12" && substitutionType !== "21") {
+        throw new Error(`Substitution type ${substitutionType} is not supported in context substitution`);
+      }
+      const glyphIndex = substitutions[sequenceIndex];
+      if (typeof glyphIndex !== "number") break;
+      const substitution = lookup(glyphIndex);
+      if (substitution !== null && substitution !== void 0) {
+        substitutions[sequenceIndex] = substitution;
+        break;
+      }
+    }
+  }
+  return substitutions;
+}
+function chainingSubstitutionFormat1(contextParams, subtable) {
+  const glyphIndex = contextParams.current;
+  const coverageIndex = lookupCoverage(glyphIndex, subtable.coverage);
+  if (coverageIndex === -1) return [];
+  const ruleSet = subtable.chainRuleSets[coverageIndex];
+  if (!ruleSet) return [];
+  const identity = (glyph) => glyph;
+  const getValue = { input: identity, backtrack: identity, lookahead: identity };
+  for (let r = 0; r < ruleSet.length; r++) {
+    const rule = ruleSet[r];
+    if (!matchesContextRule(contextParams, rule, getValue)) continue;
+    const inputSequence = [glyphIndex].concat(rule.input);
+    return applyContextLookupRecords.call(this, inputSequence, rule.lookupRecords);
+  }
+  return [];
+}
+function chainingSubstitutionFormat2(contextParams, subtable) {
+  const glyphIndex = contextParams.current;
+  if (lookupCoverage(glyphIndex, subtable.coverage) === -1) return [];
+  const ruleSet = subtable.chainClassSet[getGlyphClass(this, subtable.inputClassDef, glyphIndex)];
+  if (!ruleSet) return [];
+  const getValue = {
+    input: (glyph) => getGlyphClass(this, subtable.inputClassDef, glyph),
+    backtrack: (glyph) => getGlyphClass(this, subtable.backtrackClassDef, glyph),
+    lookahead: (glyph) => getGlyphClass(this, subtable.lookaheadClassDef, glyph)
+  };
+  for (let r = 0; r < ruleSet.length; r++) {
+    const rule = ruleSet[r];
+    if (!matchesContextRule(contextParams, rule, getValue)) continue;
+    const inputSequence = [glyphIndex].concat(contextParams.lookahead.slice(0, rule.input.length));
+    return applyContextLookupRecords.call(this, inputSequence, rule.lookupRecords);
+  }
+  return [];
+}
 function ligatureSubstitutionFormat1(contextParams, subtable) {
   let glyphIndex = contextParams.current;
   let ligSetIndex = lookupCoverage(glyphIndex, subtable.coverage);
@@ -15877,6 +15997,20 @@ function contextSubstitutionFormat1(contextParams, subtable) {
     }
   }
   return null;
+}
+function contextSubstitutionFormat2(contextParams, subtable) {
+  const glyphIndex = contextParams.current;
+  if (lookupCoverage(glyphIndex, subtable.coverage) === -1) return [];
+  const ruleSet = subtable.classSets[getGlyphClass(this, subtable.classDef, glyphIndex)];
+  if (!ruleSet) return [];
+  const getValue = { input: (glyph) => getGlyphClass(this, subtable.classDef, glyph) };
+  for (let r = 0; r < ruleSet.length; r++) {
+    const rule = ruleSet[r];
+    if (!matchesContextRule(contextParams, { input: rule.classes }, getValue)) continue;
+    const inputSequence = [glyphIndex].concat(contextParams.lookahead.slice(0, rule.classes.length));
+    return applyContextLookupRecords.call(this, inputSequence, rule.lookupRecords);
+  }
+  return [];
 }
 function contextSubstitutionFormat3(contextParams, subtable) {
   if (contextParams.context.length < subtable.coverages.length) {
@@ -15993,6 +16127,16 @@ FeatureQuery.prototype.getLookupMethod = function(lookupTable, subtable) {
         this,
         [glyphIndex, subtable]
       );
+    case "61":
+      return (contextParams) => chainingSubstitutionFormat1.apply(
+        this,
+        [contextParams, subtable]
+      );
+    case "62":
+      return (contextParams) => chainingSubstitutionFormat2.apply(
+        this,
+        [contextParams, subtable]
+      );
     case "63":
       return (contextParams) => chainingSubstitutionFormat3.apply(
         this,
@@ -16010,6 +16154,11 @@ FeatureQuery.prototype.getLookupMethod = function(lookupTable, subtable) {
       );
     case "51":
       return (contextParams) => contextSubstitutionFormat1.apply(
+        this,
+        [contextParams, subtable]
+      );
+    case "52":
+      return (contextParams) => contextSubstitutionFormat2.apply(
         this,
         [contextParams, subtable]
       );
@@ -16103,7 +16252,10 @@ FeatureQuery.prototype.lookupFeature = function(query) {
           }
           break;
         case "51":
+        case "52":
         case "53":
+        case "61":
+        case "62":
           substitution = lookup(contextParams);
           if (Array.isArray(substitution) && substitution.length) {
             substitutions.splice(currentIndex, 1, new SubstitutionAction({
@@ -16246,7 +16398,10 @@ var SUBSTITUTIONS = {
   63: chainingSubstitutionFormat32,
   41: ligatureSubstitutionFormat12,
   51: chainingSubstitutionFormat32,
-  53: chainingSubstitutionFormat32
+  52: chainingSubstitutionFormat32,
+  53: chainingSubstitutionFormat32,
+  61: chainingSubstitutionFormat32,
+  62: chainingSubstitutionFormat32
 };
 function applySubstitution(action, tokens, index) {
   if (action instanceof SubstitutionAction && SUBSTITUTIONS[action.id]) {
@@ -17367,8 +17522,29 @@ subtableParsers2[8] = function parseLookup82() {
   return { error: "GPOS Lookup 8 not supported" };
 };
 subtableParsers2[9] = function parseLookup9() {
-  return { error: "GPOS Lookup 9 not supported" };
+  const posFormat = this.parseUShort();
+  check_default.argument(posFormat === 1, "GPOS Extension Positioning subtable format must be 1");
+  const extensionLookupType = this.parseUShort();
+  check_default.argument(extensionLookupType >= 1 && extensionLookupType <= 8, "GPOS Extension Positioning lookup type " + extensionLookupType + " is invalid");
+  const extensionParser = new Parser(this.data, this.offset + this.parseULong());
+  return {
+    extensionLookupType,
+    extension: subtableParsers2[extensionLookupType].call(extensionParser)
+  };
 };
+function unwrapExtensionLookups(lookups) {
+  for (let i = 0; i < lookups.length; i++) {
+    const lookup = lookups[i];
+    if (lookup.lookupType !== 9 || lookup.subtables.length === 0) continue;
+    const lookupType = lookup.subtables[0].extensionLookupType;
+    for (let j = 0; j < lookup.subtables.length; j++) {
+      check_default.argument(lookup.subtables[j].extensionLookupType === lookupType, "GPOS Extension Positioning subtables of one lookup must have the same lookup type");
+      lookup.subtables[j] = lookup.subtables[j].extension;
+    }
+    lookup.lookupType = lookupType;
+  }
+  return lookups;
+}
 function parseGposTable(data, start) {
   start = start || 0;
   const p = new Parser(data, start);
@@ -17379,14 +17555,14 @@ function parseGposTable(data, start) {
       version: tableVersion,
       scripts: p.parseScriptList(),
       features: p.parseFeatureList(),
-      lookups: p.parseLookupList(subtableParsers2)
+      lookups: unwrapExtensionLookups(p.parseLookupList(subtableParsers2))
     };
   } else {
     return {
       version: tableVersion,
       scripts: p.parseScriptList(),
       features: p.parseFeatureList(),
-      lookups: p.parseLookupList(subtableParsers2),
+      lookups: unwrapExtensionLookups(p.parseLookupList(subtableParsers2)),
       variations: p.parseFeatureVariationsList()
     };
   }
@@ -17485,16 +17661,31 @@ function parseOpenTypeTableEntries(data, numTables) {
   }
   return tableEntries;
 }
-function parseWOFFTableEntries(data, numTables) {
+var DEFAULT_MAX_DECOMPRESSED_SIZE = 128 * 1024 * 1024;
+function parseWOFFTableEntries(data, numTables, maxDecompressedSize = DEFAULT_MAX_DECOMPRESSED_SIZE) {
   const tableEntries = [];
+  let decompressedSize = 0;
   let p = 44;
   for (let i = 0; i < numTables; i += 1) {
     const tag = parse_default.getTag(data, p);
     const offset = parse_default.getULong(data, p + 4);
     const compLength = parse_default.getULong(data, p + 8);
     const origLength = parse_default.getULong(data, p + 12);
+    if (offset + compLength > data.byteLength) {
+      throw new Error("WOFF table " + tag + " extends past the end of the file");
+    }
+    if (compLength > origLength) {
+      throw new Error("WOFF table " + tag + " has a compressed length larger than its original length");
+    }
+    if (compLength < origLength && origLength > compLength * 1032) {
+      throw new Error("WOFF table " + tag + " declares a decompressed length its compressed data cannot produce");
+    }
     let compression;
     if (compLength < origLength) {
+      decompressedSize += origLength;
+      if (decompressedSize > maxDecompressedSize) {
+        throw new Error("WOFF tables decompress to more than " + maxDecompressedSize + " bytes (see the maxDecompressedSize option)");
+      }
       compression = "WOFF";
     } else {
       compression = false;
@@ -17553,7 +17744,7 @@ function parseBuffer(buffer, opt = {}) {
       throw new Error("Unsupported OpenType flavor " + signature);
     }
     numTables = parse_default.getUShort(data, 12);
-    tableEntries = parseWOFFTableEntries(data, numTables);
+    tableEntries = parseWOFFTableEntries(data, numTables, opt.maxDecompressedSize);
   } else if (signature === "wOF2") {
     const issue = "https://github.com/opentypejs/opentype.js/issues/183#issuecomment-1147228025";
     throw new Error("WOFF2 require an external decompressor library, see examples at: " + issue);

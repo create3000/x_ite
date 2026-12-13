@@ -1,4 +1,4 @@
-/* X_ITE v16.9.1 */
+/* X_ITE v16.9.2 */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory();
@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 721
+/***/ 68
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 83
+/***/ 182
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 863
+/***/ 446
 (module) {
 
 /**
@@ -18889,7 +18889,7 @@ const Legacy_default_ = Legacy;
 
 /* harmony default export */ const Browser_Legacy = (x_ite_Namespace .add ("Legacy", Legacy_default_));
 ;// ./src/x_ite/BROWSER_VERSION.js
-const BROWSER_VERSION_default_ = "16.9.1";
+const BROWSER_VERSION_default_ = "16.9.2";
 ;
 
 /* harmony default export */ const BROWSER_VERSION = (x_ite_Namespace .add ("BROWSER_VERSION", BROWSER_VERSION_default_));
@@ -20489,11 +20489,11 @@ Object .assign (Object .setPrototypeOf (ContextMenu .prototype, Base_X3DBaseNode
          menu  = this .build (),
          level = 1;
 
-      event .preventDefault ();
-      this .hide ();
-
       if (!menu)
          return;
+
+      event .preventDefault ();
+      this .hide ();
 
       // Layer
 
@@ -31261,7 +31261,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(863);
+/* provided dependency */ var libtess = __webpack_require__(446);
 
 
 const Triangle3 =
@@ -38228,7 +38228,6 @@ Object .assign (Object .setPrototypeOf (X3DLayerNode .prototype, Core_X3DNode .p
       this ._removeChildren .addInterest ("set_removeChildren__", this);
 
       this ._children .addFieldInterest (this .groupNode ._children);
-      this .groupNode ._children .addFieldInterest (this ._children);
 
       this .groupNode ._children = this ._children;
 
@@ -40653,7 +40652,7 @@ const GLTFPointerAliases_default_ = GLTFPointerAliases;
 
 const
    REFERENCE          = Networking_URLs .getProviderURL (),
-   SAMPLES_PER_SECOND = 30; // in 1/s
+   SAMPLES_PER_SECOND = 10; // in 1/s, for cubic spline
 
 function GLTF2Parser (scene)
 {
@@ -40669,23 +40668,12 @@ function GLTF2Parser (scene)
    // Globals
 
    this .extensions            = new Set ();
-   this .materialVariants      = [ ];
-   this .materialVariantNodes  = [ ];
-   this .buffers               = [ ];
-   this .bufferViews           = [ ];
-   this .accessors             = [ ];
-   this .samplers              = [ ];
    this .textureCache          = new Map ();
-   this .materials             = [ ];
    this .textureTransformNodes = [ ];
-   this .meshes                = [ ];
-   this .nodes                 = [ ];
-   this .skins                 = [ ];
    this .skeletons             = new Map ();
    this .joints                = new Set ();
    this .animationScripts      = [ ];
    this .pointersProxies       = [ ];
-   this .physicsNodes          = [ ];
 }
 
 Object .assign (GLTF2Parser,
@@ -41491,7 +41479,8 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
       if (!Array .isArray (variants))
          return;
 
-      this .materialVariants = variants;
+      this .materialVariants     = variants;
+      this .materialVariantNodes = [ ];
    },
    khrXmpJsonLdObject (index, KHR_xmp_json_ld)
    {
@@ -41543,7 +41532,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
    async buffersArray (buffers)
    {
       if (!Array .isArray (buffers))
-         return;
+         return this .buffers = [ ];
 
       this .buffers = await Promise .all (buffers .map ((buffer, i) => this .bufferObject (buffer, i)));
    },
@@ -41568,7 +41557,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
    bufferViewsArray (bufferViews)
    {
       if (!Array .isArray (bufferViews))
-         return;
+         return this .bufferViews = [ ];
 
       this .bufferViews = bufferViews;
 
@@ -41650,7 +41639,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
    accessorsArray (accessors)
    {
       if (!Array .isArray (accessors))
-         return;
+         return this .accessors = [ ];
 
       this .accessors = accessors;
 
@@ -41812,7 +41801,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
    samplersArray (samplers)
    {
       if (!Array .isArray (samplers))
-         return;
+         return this .samplers = [ ];
 
       this .samplers = samplers;
 
@@ -42038,7 +42027,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
    materialsArray (materials)
    {
       if (!Array .isArray (materials))
-         return;
+         return this .materials = [ ];
 
       this .materials = materials;
    },
@@ -42724,7 +42713,7 @@ function eventsProcessed ()
    meshesArray (meshes)
    {
       if (!Array .isArray (meshes))
-         return;
+         return this .meshes = [ ];
 
       this .meshes = meshes;
    },
@@ -43313,6 +43302,9 @@ function eventsProcessed ()
    {
       // https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_variants/README.md
 
+      if (!this .materialVariants)
+         return;
+
       if (!(KHR_materials_variants instanceof Object))
          return;
 
@@ -43558,7 +43550,7 @@ function eventsProcessed ()
    nodesArray (nodes)
    {
       if (!Array .isArray (nodes))
-         return;
+         return this .nodes = [ ];
 
       this .nodes = nodes .map ((node, index) => this .nodeObject (node, index));
 
@@ -43827,11 +43819,8 @@ function eventsProcessed ()
    },
    skinsArray (skins, nodes)
    {
-      if (!Array .isArray (skins))
-         return;
-
-      if (!Array .isArray (nodes))
-         return;
+      if (!(Array .isArray (skins) && Array .isArray (nodes)))
+         return this .skins = [ ];
 
       this .skins = skins;
 
@@ -44193,7 +44182,7 @@ function eventsProcessed ()
    },
    materialVariantsSwitch ()
    {
-      if (!this .materialVariantNodes .length)
+      if (!this .materialVariantNodes ?.length)
          return;
 
       const
@@ -48648,7 +48637,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(863);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(446);
 
 
 
@@ -55427,7 +55416,7 @@ function X3DCoreContext (element)
          const link = document .createElement ("link");
 
          if (!DEVELOPMENT)
-            link .integrity = "sha384-0JGt77d9QC4vDvDzoTmNlH/jEKeYDaqmS4X+WmwFJlVKpVjPbSdYMuYOeW57B9Mp";
+            link .integrity = "sha384-yHzRfTn+15JqAxlDyuMrV30kuhXZx724BmwhPoRtENIuY2HF7clFPcN9qRV4/KWF";
 
          link .rel         = "stylesheet";
          link .crossOrigin = "anonymous";
@@ -61485,8 +61474,9 @@ const OrientationChaser_default_ = OrientationChaser;
 
 const
    SLOW_SCROLL       = /Mac OS X|OculusBrowser/i .test (navigator .userAgent),
-   SPIN_RELEASE_TIME = 20,
-   SPIN_ANGLE        = Math_Algorithm .radians (2),
+   SPIN_DISTANCE     = 10, // pixels
+   SPIN_RELEASE_TIME = 20, // ms
+   SPIN_ANGLE        = Math_Algorithm .radians (1),
    SPIN_FACTOR       = 0.3,
    SCROLL_FACTOR     = SLOW_SCROLL ? 1 / 120 : 1 / 20,
    MOVE_TIME         = 0.2,
@@ -61502,6 +61492,7 @@ function ExamineViewer (executionContext, navigationInfo)
    this .orientationOffset        = new Numbers_Rotation4 ();
    this .fromVector               = new Numbers_Vector3 ();
    this .toVector                 = new Numbers_Vector3 ();
+   this .startPointer             = new Numbers_Vector2 ();
    this .fromPointer              = new Numbers_Vector2 ();
    this .fromPoint                = new Numbers_Vector3 ();
    this .toPoint                  = new Numbers_Vector3 ();
@@ -61615,6 +61606,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
             this .button     = button;
             this .motionTime = Date .now ();
 
+            this .startPointer .set (x, y);
             this .deltaRotation .assign (Numbers_Rotation4 .IDENTITY);
 
             helper.on (this, document, "mouseup",   event => this .mouseup   (event));
@@ -61624,8 +61616,10 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
             this .startRotate (x, y, 0);
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;
@@ -61647,8 +61641,9 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
             this .startPan (x, y);
+
+            browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;
@@ -61662,6 +61657,10 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
       if (button !== this .button)
          return;
 
+      const browser = this .getBrowser ();
+
+      const { x, y } = browser .getPointerFromEvent (event);
+
       // Stop event propagation.
 
       event .preventDefault ();
@@ -61672,7 +61671,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
 
       helper.off (this, document);
 
-      this .getBrowser () .setCursor ("DEFAULT");
+      browser .setCursor ("DEFAULT");
 
       this ._isActive = false;
 
@@ -61685,9 +61684,16 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
             if (!spin)
                break;
 
-            if (Math .abs (this .deltaRotation .angle) > SPIN_ANGLE && Date .now () - this .motionTime < SPIN_RELEASE_TIME)
-               this .addSpinning (this .deltaRotation);
+            if (this .startPointer .distance (new Numbers_Vector2 (x, y)) < SPIN_DISTANCE)
+               break;
 
+            if (Math .abs (this .deltaRotation .angle) < SPIN_ANGLE)
+               break;
+
+            if (Date .now () - this .motionTime > SPIN_RELEASE_TIME)
+               break;
+
+            this .addSpinning (this .deltaRotation);
             break;
          }
       }
@@ -61702,7 +61708,7 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
 
       const browser = this .getBrowser ();
 
-      if (!browser .getHit () .dblclick)
+      if (browser .getHit () .interactivity)
          return;
 
       const { x, y } = browser .getPointerFromEvent (event);
@@ -61888,6 +61894,8 @@ Object .assign (Object .setPrototypeOf (ExamineViewer .prototype, Navigation_X3D
 
                event .pageX = touches [0] .pageX;
                event .pageY = touches [0] .pageY;
+
+               this .touch1 .set (touches [0] .pageX, touches [0] .pageY);
 
                this .mousemove (event);
                break;
@@ -62667,7 +62675,9 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, Navigation_X3DV
 
             this .disconnect ();
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
+
+            if (!browser .getHit () .interactivity)
+               browser .setCursor ("MOVE");
 
             if (this .controlKey || this .lookAround)
             {
@@ -62705,15 +62715,15 @@ Object .assign (Object .setPrototypeOf (X3DFlyViewer .prototype, Navigation_X3DV
             helper.on (this, document, "mouseup",   event => this .mouseup   (event));
             helper.on (this, document, "mousemove", event => this .mousemove (event));
 
-            this .disconnect ();
-            this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
-
             this .fromVector .set (x, y, 0);
             this .toVector   .assign (this .fromVector);
             this .direction  .set (0);
 
+            this .disconnect ();
+            this .getActiveViewpoint () .transitionStop ();
             this .addPan ();
+
+            browser .setCursor ("MOVE");
 
             if (browser .getBrowserOption ("Rubberband"))
                browser .displayFinishEvents () .addInterest ("display", this, PAN);
@@ -63416,9 +63426,9 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, Navigation_X3DVi
             helper.on (this, document, "touchmove", event => this .touchmove (event));
 
             this .getActiveViewpoint () .transitionStop ();
-            browser .setCursor ("MOVE");
-
             this .getPointOnCenterPlane (x, y, this .fromPoint);
+
+            browser .setCursor ("MOVE");
 
             this ._isActive = true;
             break;
@@ -63459,7 +63469,7 @@ Object .assign (Object .setPrototypeOf (PlaneViewer .prototype, Navigation_X3DVi
 
       const browser = this .getBrowser ();
 
-      if (!browser .getHit () .dblclick)
+      if (browser .getHit () .interactivity)
          return;
 
       const { x, y } = browser .getPointerFromEvent (event);
@@ -63886,7 +63896,7 @@ Object .assign (Object .setPrototypeOf (LookAtViewer .prototype, Navigation_X3DV
 
       const browser = this .getBrowser ();
 
-      if (!browser .getHit () .dblclick)
+      if (browser .getHit () .interactivity)
          return;
 
       const { x, y } = browser .getPointerFromEvent (event);
@@ -65605,7 +65615,7 @@ function X3DPointingDeviceSensorContext ()
 
    this [_hit] = {
       id: 0,
-      dblclick: true,
+      interactivity: false,
       pointer: new Numbers_Vector2 (),
       ray: new Geometry_Line3 (),
       sensors: new Map (),
@@ -65621,7 +65631,7 @@ function X3DPointingDeviceSensorContext ()
       {
          return {
             id: this .id,
-            dblclick: true,
+            interactivity: false,
             pointer: this .pointer .copy (),
             ray: this .ray .copy (),
             sensors: new Map (this .sensors),
@@ -65852,8 +65862,8 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
 
       // Pick.
 
-      hit .type     = type;
-      hit .dblclick = true;
+      hit .type          = type;
+      hit .interactivity = false;
 
       this [_currentHit]    = hit;
       this [_inputSource]   = inputSource;
@@ -66541,9 +66551,9 @@ Object .assign (X3DRenderingContext .prototype,
 
       // Observe resize and parent changes of <canvas> and configure viewport.
 
-      helper.on (this, window, "orientationchange", () => this .reshape ());
+      helper.on (this, window, "orientationchange", () => this .reshape (true));
 
-      this [_resizer] = new ResizeObserver (() => this .reshape ());
+      this [_resizer] = new ResizeObserver (() => this .reshape (true));
 
       this [_resizer] .observe (this .getSurface ());
 
@@ -66809,7 +66819,7 @@ Object .assign (X3DRenderingContext .prototype,
          test ();
       });
    },
-   reshape ()
+   reshape (traverse = false)
    {
       if (this .getSession () !== window)
          return;
@@ -66828,7 +66838,7 @@ Object .assign (X3DRenderingContext .prototype,
 
       this .reshapeFramebuffer (0, 0, 0, width, height);
 
-      if (this .getWorld ())
+      if (traverse && this .getWorld ())
          this [_traverse] (-1);
 
       this .addBrowserEvent ();
@@ -67046,6 +67056,19 @@ return exp(-dV/max(visibilityRange-dV,.001));
 ;
 
 /* harmony default export */ const Fog2_glsl = (x_ite_Namespace .add ("Fog2.glsl", Fog2_glsl_default_));
+;// ./src/assets/shaders/webgl2/common/FragColor2.js
+const FragColor2_default_ = () => /* glsl */ `
+#if defined(X3D_FRAGMENT_SHADER)
+#if defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
+layout(location=0)out vec4 x3d_FragData0;layout(location=1)out vec4 x3d_FragData1;float weight(const in float z,const in float a){return clamp(pow(min(1.,a*10.)+.01,3.)*1e8*pow(1.-z*.9,3.),1e-2,3e3);}void setFragColor(in vec4 finalColor){float a=finalColor.a;float w=weight(gl_FragCoord.z,a);finalColor.rgb*=a;finalColor*=w;x3d_FragData0=vec4(finalColor.rgb,a);x3d_FragData1=vec4(finalColor.a);}
+#else
+layout(location=0)out vec4 x3d_FragColor;void setFragColor(in vec4 finalColor){x3d_FragColor=finalColor;}
+#endif
+#endif
+`
+;
+
+/* harmony default export */ const FragColor2 = (x_ite_Namespace .add ("FragColor2", FragColor2_default_));
 ;// ./src/assets/shaders/webgl2/common/Fragment2.glsl.js
 
 
@@ -67091,9 +67114,6 @@ in vec3 vertex;
 #if defined(X3D_TEXTURE)||defined(X3D_MATERIAL_TEXTURES)
 in vec3 localVertex;
 #endif
-#if!defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-out vec4 x3d_FragColor;
-#endif
 bool frontFacing;
 #include<ToneMapping>
 #include<Texture>
@@ -67103,7 +67123,7 @@ bool frontFacing;
 #include<Stipple>
 #include<Hatch>
 #include<Fog>
-#include<OIT>
+#include<FragColor>
 #include<Logarithmic>
 vec4 getMaterialColor(const in vec4 fragCoord);void main(){frontFacing=gl_FrontFacing;
 #if!defined(X3D_NORMALS)&&(defined(X3D_GEOMETRY_2D)||defined(X3D_GEOMETRY_3D))
@@ -67135,12 +67155,7 @@ finalColor=getHatchColor(finalColor,gl_FragCoord);
 #if defined(X3D_FOG)
 finalColor.rgb=getFogColor(finalColor.rgb);
 #endif
-finalColor.rgb=toneMap(finalColor.rgb);
-#if defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-oit(finalColor);
-#else
-x3d_FragColor=finalColor;
-#endif
+finalColor.rgb=toneMap(finalColor.rgb);setFragColor(finalColor);
 #if defined(X3D_LOGARITHMIC_DEPTH_BUFFER)
 logarithmic();
 #endif
@@ -67204,10 +67219,10 @@ struct Line2{vec2 point;vec2 direction;};Line2 line2(const in vec2 point1,const 
 const Logarithmic2_default_ = () => /* glsl */ `
 #if defined(X3D_LOGARITHMIC_DEPTH_BUFFER)
 #if defined(X3D_VERTEX_SHADER)
-out float depth;void logarithmic(const in vec4 position){depth=1.+gl_Position.w;}
+out float depth;void logarithmic(const in vec4 position){depth=1.+position.w;}
 #endif
 #if defined(X3D_FRAGMENT_SHADER)
-uniform float x3d_LogarithmicFarFactor1_2;in float depth;void logarithmic(){gl_FragDepth=log2(depth)*x3d_LogarithmicFarFactor1_2;}
+uniform float x3d_LogarithmicFarFactor1_2;in float depth;void logarithmic(){float d=log2(depth)*x3d_LogarithmicFarFactor1_2;gl_FragDepth=mix(gl_DepthRange.near,gl_DepthRange.far,d);}
 #endif
 #endif
 `
@@ -67507,17 +67522,6 @@ vec3 getNormalVector(const in float normalScale){return getNormalInfo(normalScal
 ;
 
 /* harmony default export */ const Normal2_glsl = (x_ite_Namespace .add ("Normal2.glsl", Normal2_glsl_default_));
-;// ./src/assets/shaders/webgl2/common/OIT2.js
-const OIT2_default_ = () => /* glsl */ `
-#if defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-#if defined(X3D_FRAGMENT_SHADER)
-layout(location=0)out vec4 x3d_FragData0;layout(location=1)out vec4 x3d_FragData1;float weight(const in float z,const in float a){return clamp(pow(min(1.,a*10.)+.01,3.)*1e8*pow(1.-z*.9,3.),1e-2,3e3);}void oit(in vec4 finalColor){float a=finalColor.a;float w=weight(gl_FragCoord.z,a);finalColor.rgb*=a;finalColor*=w;x3d_FragData0=vec4(finalColor.rgb,a);x3d_FragData1=vec4(finalColor.a);}
-#endif
-#endif
-`
-;
-
-/* harmony default export */ const OIT2 = (x_ite_Namespace .add ("OIT2", OIT2_default_));
 ;// ./src/assets/shaders/webgl2/common/Perlin2.glsl.js
 const Perlin2_glsl_default_ = () => /* glsl */ `
 float rand(const in vec2 co){return fract(sin(dot(co.xy,vec2(12.9898,78.233)))*43758.5453);}float rand(const in vec2 co,const in float l){return rand(vec2(rand(co),l));}float rand(const in vec2 co,const in float l,const in float t){return rand(vec2(rand(co,l),t));}float perlin(const in vec2 p,const in float dim,const in float time){const float M_PI=3.14159265358979323846;vec2 pos=floor(p*dim);vec2 posx=pos+vec2(1.,0.);vec2 posy=pos+vec2(0.,1.);vec2 posxy=pos+vec2(1);float c=rand(pos,dim,time);float cx=rand(posx,dim,time);float cy=rand(posy,dim,time);float cxy=rand(posxy,dim,time);vec2 d=fract(p*dim);d=-.5*cos(d*M_PI)+.5;float ccx=mix(c,cx,d.x);float cycxy=mix(cy,cxy,d.x);float center=mix(ccx,cycxy,d.y);return center*2.-1.;}vec3 perlin(const in vec3 p){return vec3(perlin(p.xy,1.,0.),perlin(p.yz,1.,0.),perlin(p.zx,1.,0.));}`
@@ -68763,6 +68767,7 @@ const ShaderRegistry = {
       2: {
          ClipPlanes: ClipPlanes2_glsl,
          Fog: Fog2_glsl,
+         FragColor: FragColor2,
          Fragment: Fragment2_glsl,
          Hatch: Hatch2_glsl,
          Instancing: Instancing2_glsl,
@@ -68772,7 +68777,6 @@ const ShaderRegistry = {
          Material: Material2_glsl,
          Morph: Morph2_glsl,
          Normal: Normal2_glsl,
-         OIT: OIT2,
          Perlin: Perlin2_glsl,
          Point: Point2_glsl,
          PointSize: PointSize2_glsl,
@@ -88407,34 +88411,27 @@ Object .assign (Object .setPrototypeOf (Material .prototype, Shape_X3DOneSidedMa
             this .occlusionTextureNode ?.getShaderOptions (options, "OCCLUSION");
          }
 
-         switch (this .getMaterialKey ())
+         if (this .getMaterialKey () === 1)
          {
-            case 1:
-            {
-               options .push ("X3D_GOURAUD_MATERIAL");
+            options .push ("X3D_GOURAUD_MATERIAL");
 
-               shaderNode = browser .createShader ({
-                  name: "Gouraud",
-                  vertexShader: "Default",
-                  fragmentShader: "Material",
-                  options,
-               });
+            shaderNode = browser .createShader ({
+               name: "Gouraud",
+               vertexShader: "Default",
+               fragmentShader: "Material",
+               options,
+            });
+         }
+         else
+         {
+            options .push ("X3D_PHONG_MATERIAL");
 
-               break;
-            }
-            case 2:
-            {
-               options .push ("X3D_PHONG_MATERIAL");
-
-               shaderNode = browser .createShader ({
-                  name: "Phong",
-                  vertexShader: "Default",
-                  fragmentShader: "Material",
-                  options,
-               });
-
-               break;
-            }
+            shaderNode = browser .createShader ({
+               name: "Phong",
+               vertexShader: "Default",
+               fragmentShader: "Material",
+               options,
+            });
          }
       }
       else
@@ -92898,8 +92895,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(721);
-/* provided dependency */ var APNG = __webpack_require__(83);
+/* provided dependency */ var SuperGif = __webpack_require__(68);
+/* provided dependency */ var APNG = __webpack_require__(182);
 
 
 
@@ -94973,7 +94970,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, Browser_X3DBrowse
       if (!external)
          scene .setExecutionContext (currentScene);
 
-      scene .isLive (true);
+      scene .setLive (true);
 
       return scene;
    },
@@ -94993,7 +94990,7 @@ Object .assign (Object .setPrototypeOf (X3DBrowser .prototype, Browser_X3DBrowse
       if (!external)
          scene .setExecutionContext (currentScene);
 
-      scene .isLive (true);
+      scene .setLive (true);
 
       return scene;
    },
@@ -95543,7 +95540,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(863);
+/* provided dependency */ var libtess_libtess = __webpack_require__(446);
 const libtess_default_ = libtess_libtess;
 ;
 

@@ -1,4 +1,4 @@
-/* X_ITE v16.9.1 */
+/* X_ITE v16.9.2 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
@@ -938,18 +938,11 @@ Object .assign (Object .setPrototypeOf (CollidableShape .prototype, RigidBodyPhy
    {
       RigidBodyPhysics_X3DNBodyCollidableNode .prototype .initialize .call (this);
 
-      this ._enabled .addInterest ("set_collidableGeometry__", this);
-      this ._shape   .addInterest ("requestRebuild",           this);
+      this ._enabled    .addInterest ("set_collidableGeometry__", this);
+      this ._convexHull .addInterest ("requestRebuild",           this);
+      this ._shape      .addInterest ("requestRebuild",           this);
 
       this .set_child__ ();
-   },
-   isConvex ()
-   {
-      return this .convex;
-   },
-   setConvex (value)
-   {
-      this .convex = value;
    },
    createConvexGeometry: (() =>
    {
@@ -1146,7 +1139,7 @@ Object .assign (Object .setPrototypeOf (CollidableShape .prototype, RigidBodyPhy
                   }
                   case (external_X_ITE_X3D_X3DConstants_default()).X3DGeometryNode:
                   {
-                     if (this .convex)
+                     if (this ._convexHull .getValue ())
                         this .collisionShape = this .createConvexGeometry ();
                      else
                         this .collisionShape = this .createConcaveGeometry ();
@@ -1215,6 +1208,7 @@ Object .defineProperties (CollidableShape,
          new (external_X_ITE_X3D_X3DFieldDefinition_default()) ((external_X_ITE_X3D_X3DConstants_default()).inputOutput,    "enabled",     new (external_X_ITE_X3D_Fields_default()).SFBool (true)),
          new (external_X_ITE_X3D_X3DFieldDefinition_default()) ((external_X_ITE_X3D_X3DConstants_default()).inputOutput,    "translation", new (external_X_ITE_X3D_Fields_default()).SFVec3f ()),
          new (external_X_ITE_X3D_X3DFieldDefinition_default()) ((external_X_ITE_X3D_X3DConstants_default()).inputOutput,    "rotation",    new (external_X_ITE_X3D_Fields_default()).SFRotation ()),
+         new (external_X_ITE_X3D_X3DFieldDefinition_default()) ((external_X_ITE_X3D_X3DConstants_default()).inputOutput,    "convexHull",  new (external_X_ITE_X3D_Fields_default()).SFBool ()),
          new (external_X_ITE_X3D_X3DFieldDefinition_default()) ((external_X_ITE_X3D_X3DConstants_default()).inputOutput,    "visible",     new (external_X_ITE_X3D_Fields_default()).SFBool (true)),
          new (external_X_ITE_X3D_X3DFieldDefinition_default()) ((external_X_ITE_X3D_X3DConstants_default()).inputOutput,    "bboxDisplay", new (external_X_ITE_X3D_Fields_default()).SFBool ()),
          new (external_X_ITE_X3D_X3DFieldDefinition_default()) ((external_X_ITE_X3D_X3DConstants_default()).initializeOnly, "bboxSize",    new (external_X_ITE_X3D_Fields_default()).SFVec3f (-1, -1, -1)),

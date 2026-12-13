@@ -5622,6 +5622,12 @@ declare namespace X3D
        */
       bboxSize: SFVec3f;
       /**
+       * If true, the shape is treated as a convex hull for collision detection.
+       *
+       * This field is of access type 'inputOutput' and type SFBool.
+       */
+      convexHull: boolean;
+      /**
        * Enables/disables node operation.
        *
        * This field is of access type 'inputOutput' and type SFBool.

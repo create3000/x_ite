@@ -1,4 +1,4 @@
-/* X_ITE v16.9.1 */
+/* X_ITE v16.9.2 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -19125,13 +19125,22 @@ Object .assign (Object .setPrototypeOf (BehaviorEngine .prototype, (external_X_I
             this .engine .hoverOn (parentIndex, 0);
             break;
          }
+         case (external_X_ITE_X3D_PointingType_default()).PRESS:
+         {
+            if (parentIndex === undefined)
+               break;
+
+            // Prevent cursor changes.
+            hit .interactivity = true;
+            break;
+         }
          case (external_X_ITE_X3D_PointingType_default()).RELEASE:
          {
             if (parentIndex === undefined)
                break;
 
             // Prevent dblclick.
-            hit .dblclick = false;
+            hit .interactivity = true;
 
             const selectionPoint = this .Matrix4
                .assign (hit .modelViewMatrix)
@@ -19655,11 +19664,13 @@ Object .assign (Object .setPrototypeOf (DepthMode .prototype, (external_X_ITE_X3
    })(),
    enable (gl)
    {
-      this .depthTest      = gl .isEnabled (gl .DEPTH_TEST);
-      this .depthWriteMask = gl .getParameter (gl .DEPTH_WRITEMASK);
+      this .currentDepthTest      = gl .isEnabled (gl .DEPTH_TEST);
+      this .currentDepthFunc      = gl .getParameter (gl .DEPTH_FUNC);
+      this .currentDepthWriteMask = gl .getParameter (gl .DEPTH_WRITEMASK);
 
       gl .enable (gl .POLYGON_OFFSET_FILL);
       gl .polygonOffset (... this ._polygonOffset);
+      gl .depthRange (... this ._depthRange .getValue ());
 
       if (this ._depthTest .getValue ())
       {
@@ -19671,21 +19682,20 @@ Object .assign (Object .setPrototypeOf (DepthMode .prototype, (external_X_ITE_X3
          gl .disable (gl .DEPTH_TEST);
       }
 
-      gl .depthRange (... this ._depthRange .getValue ());
       gl .depthMask (this ._depthMask .getValue ());
    },
    disable (gl)
    {
       gl .disable (gl .POLYGON_OFFSET_FILL);
+      gl .depthRange (0, 1);
 
-      if (this .depthTest)
+      if (this .currentDepthTest)
          gl .enable (gl .DEPTH_TEST);
       else
          gl .disable (gl .DEPTH_TEST);
 
-      gl .depthFunc (gl .LEQUAL);
-      gl .depthRange (0, 1);
-      gl .depthMask (this .depthWriteMask);
+      gl .depthFunc (this .currentDepthFunc);
+      gl .depthMask (this .currentDepthWriteMask);
    },
 });
 

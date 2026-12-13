@@ -1,4 +1,4 @@
-/* X_ITE v16.9.1 */
+/* X_ITE v16.9.2 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -1172,15 +1172,11 @@ precision highp float;precision highp int;precision highp sampler3D;uniform samp
 #if defined(X3D_LIGHTING)
 uniform x3d_LightSourceParameters x3d_LightSource[X3D_NUM_LIGHTS];
 #endif
-in vec3 vertex;in vec4 texCoord;
-#if!defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-out vec4 x3d_FragColor;
-#endif
-const float M_PI=3.141592653589793;const float M_SQRT2=1.4142135623730951;const float M_SQRT1_2=.7071067811865476;
+in vec3 vertex;in vec4 texCoord;const float M_PI=3.141592653589793;const float M_SQRT2=1.4142135623730951;const float M_SQRT1_2=.7071067811865476;
 #include<ToneMapping>
 #include<ClipPlanes>
 #include<Fog>
-#include<OIT>
+#include<FragColor>
 #include<Logarithmic>
 __VOLUME_STYLES_DEFINES__
 #if defined(X3D_HSV)
@@ -1200,12 +1196,7 @@ vec4 finalColor=getTextureColor(texCoord.stp/texCoord.q);if(finalColor.a<1./255.
 #if defined(X3D_FOG)
 finalColor.rgb=getFogColor(finalColor.rgb);
 #endif
-finalColor.rgb=toneMap(finalColor.rgb);
-#if defined(X3D_ORDER_INDEPENDENT_TRANSPARENCY)
-oit(finalColor);
-#else
-x3d_FragColor=finalColor;
-#endif
+finalColor.rgb=toneMap(finalColor.rgb);setFragColor(finalColor);
 #if defined(X3D_LOGARITHMIC_DEPTH_BUFFER)
 logarithmic();
 #endif

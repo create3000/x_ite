@@ -1,4 +1,4 @@
-/* X_ITE v16.9.1 */
+/* X_ITE v16.9.2 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -206,10 +206,10 @@ Object .assign (Object .setPrototypeOf (X3DPickSensorNode .prototype, (external_
 
          shapeNode .setPrivate (true);
          collidableShapeNode .setPrivate (true);
-         collidableShapeNode .setConvex (true);
 
-         shapeNode ._geometry        = geometryNode;
-         collidableShapeNode ._shape = shapeNode;
+         shapeNode ._geometry             = geometryNode;
+         collidableShapeNode ._convexHull = true;
+         collidableShapeNode ._shape      = shapeNode;
 
          shapeNode           .setup ();
          collidableShapeNode .setup ();
