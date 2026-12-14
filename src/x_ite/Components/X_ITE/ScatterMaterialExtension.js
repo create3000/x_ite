@@ -17,6 +17,7 @@ ExtensionKeys .add ("VOLUME_SCATTER_MATERIAL_EXTENSION");
 
 import MaterialTextures from "../../../assets/shaders/MaterialTextures.js";
 
+MaterialTextures .add ("x3d_ScatterStrengthTextureEXT");
 MaterialTextures .add ("x3d_MultiscatterColorTextureEXT");
 
 // Register shaders.

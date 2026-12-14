@@ -238,7 +238,7 @@ getDiffuseTransmissionInfo (in MaterialInfo info)
 
 #if defined (X3D_SCATTER_MATERIAL_EXT)
 
-${MaterialTextures .texture ("x3d_ScatterStrengthTextureEXT", "a", "linear")}
+${MaterialTextures .texture ("x3d_ScatterStrengthTextureEXT",   "a")}
 ${MaterialTextures .texture ("x3d_MultiscatterColorTextureEXT", "rgb", "linear")}
 
 uniform float x3d_ScatterStrengthEXT;

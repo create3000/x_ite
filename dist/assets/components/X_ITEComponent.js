@@ -20824,6 +20824,7 @@ X_ITE_ExtensionKeys .add ("VOLUME_SCATTER_MATERIAL_EXTENSION");
 
 
 
+external_X_ITE_X3D_MaterialTextures_default().add ("x3d_ScatterStrengthTextureEXT");
 external_X_ITE_X3D_MaterialTextures_default().add ("x3d_MultiscatterColorTextureEXT");
 
 // Register shaders.
