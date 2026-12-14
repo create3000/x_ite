@@ -32,9 +32,6 @@ Object .assign (GLBParser,
    },
    isValid (arrayBuffer)
    {
-      if (!(arrayBuffer instanceof ArrayBuffer))
-         return false;
-
       const dataView = new DataView (arrayBuffer);
 
       if (dataView .byteLength < 8)

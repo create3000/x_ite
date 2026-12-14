@@ -20,14 +20,9 @@ Object .assign (STLBParser,
    {
       return "ARRAY_BUFFER";
    },
-   isValid (input)
+   isValid (arrayBuffer)
    {
-      const
-         arrayBuffer = input,
-         dataView    = new DataView (input);
-
-      if (!(arrayBuffer instanceof ArrayBuffer))
-         return false;
+      const dataView = new DataView (arrayBuffer);
 
       if (dataView .byteLength < 84)
          return false;
