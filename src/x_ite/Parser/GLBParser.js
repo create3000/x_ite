@@ -44,21 +44,28 @@ Object .assign (GLBParser,
          version = dataView .getUint32 (VERSION_OFFSET, true),
          layout  = VERSION_LAYOUT [version];
 
-      if (!layout) // Version
+      if (!layout) // Check version.
          return false;
 
       if (dataView .byteLength < layout .headerLength)
          return false;
 
-      if (version >= 3)
+      switch (version)
       {
-         if (dataView .getBigUint64 (LENGTH_OFFSET, true) !== BigInt (dataView .byteLength))
-            return false;
-      }
-      else
-      {
-         if (dataView .getUint32 (LENGTH_OFFSET, true) !== dataView .byteLength)
-            return false;
+         case 2:
+         {
+            if (dataView .getUint32 (LENGTH_OFFSET, true) !== dataView .byteLength)
+               return false;
+
+            break;
+         }
+         default:
+         {
+            if (dataView .getBigUint64 (LENGTH_OFFSET, true) !== BigInt (dataView .byteLength))
+               return false;
+
+            break;
+         }
       }
 
       return true;
