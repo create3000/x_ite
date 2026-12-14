@@ -240,7 +240,7 @@ lambdaSheenNumericHelper (const in float x, const in float alphaG)
 float
 lambdaSheen (const in float cosTheta, const in float alphaG)
 {
-   if (abs (cosTheta) < 0.5)
+   if (cosTheta < 0.5)
       return exp (lambdaSheenNumericHelper (cosTheta, alphaG));
    else
       return exp (2.0 * lambdaSheenNumericHelper (0.5, alphaG) - lambdaSheenNumericHelper (1.0 - cosTheta, alphaG));

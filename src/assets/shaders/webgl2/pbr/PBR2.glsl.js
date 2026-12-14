@@ -338,8 +338,8 @@ getMaterialColor (const in vec4 fragCoord)
          float NdotH = clamp (dot (n, h), 0.0, 1.0);
          float VdotH = clamp (dot (v, h), 0.0, 1.0);
 
-         vec3 dielectric_fresnel = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, abs (VdotH));
-         vec3 metal_fresnel      = F_Schlick (baseColor .rgb, vec3 (1.0), abs (VdotH));
+         vec3 dielectric_fresnel = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, VdotH);
+         vec3 metal_fresnel      = F_Schlick (baseColor .rgb, vec3 (1.0), VdotH);
 
          // Calculation of analytical light
          // https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#acknowledgments AppendixB
@@ -446,8 +446,8 @@ getMaterialColor (const in vec4 fragCoord)
             float NdotH_retro = clamp (dot (n, h_retro), 0.0, 1.0);
             float VdotH_retro = clamp (dot (v_retro, h_retro), 0.0, 1.0);
 
-            vec3 dielectric_fresnel_retro = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, abs (VdotH_retro));
-            vec3 metal_fresnel_retro      = F_Schlick (baseColor .rgb, vec3 (1.0), abs (VdotH_retro));
+            vec3 dielectric_fresnel_retro = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, VdotH_retro);
+            vec3 metal_fresnel_retro      = F_Schlick (baseColor .rgb, vec3 (1.0), VdotH_retro);
 
             #if defined (X3D_ANISOTROPY_MATERIAL_EXT)
                vec3 l_specular_retro = intensity * NdotL * BRDF_specularGGXAnisotropy (materialInfo .alphaRoughness, materialInfo .anisotropyStrength, n, v_retro, l, h_retro, materialInfo .anisotropicT, materialInfo .anisotropicB);
@@ -468,7 +468,7 @@ getMaterialColor (const in vec4 fragCoord)
          #endif
 
          #if defined (X3D_CLEARCOAT_MATERIAL_EXT)
-            l_clearcoat_brdf = intensity * getPunctualRadianceClearCoat (materialInfo .clearcoatNormal, v, l, h, VdotH, materialInfo .clearcoatF0, materialInfo .clearcoatF90, materialInfo .clearcoatRoughness);
+            l_clearcoat_brdf = intensity * getPunctualRadianceClearCoat (materialInfo .clearcoatNormal, v, l, h, materialInfo .clearcoatRoughness);
          #endif
 
          #if defined (X3D_SHEEN_MATERIAL_EXT)

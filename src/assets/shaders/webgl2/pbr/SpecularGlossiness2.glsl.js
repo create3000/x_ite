@@ -151,11 +151,10 @@ getMaterialColor (const in vec4 fragCoord)
          vec3 h = normalize (l + v);          // Direction of the vector between l and v, called halfway vector
 
          float NdotL = clamp (dot (n, l), 0.0, 1.0);
-         float NdotV = clamp (dot (n, v), 0.0, 1.0);
          float NdotH = clamp (dot (n, h), 0.0, 1.0);
          float VdotH = clamp (dot (v, h), 0.0, 1.0);
 
-         vec3 dielectric_fresnel = F_Schlick (materialInfo .f0_dielectric, materialInfo .f90_dielectric, abs (VdotH));
+         vec3 dielectric_fresnel = F_Schlick (materialInfo .f0_dielectric, materialInfo .f90_dielectric, VdotH);
 
          // Calculation of analytical light
          // https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#acknowledgments AppendixB

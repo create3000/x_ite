@@ -125,7 +125,7 @@ getMaterialColor (const in vec4 fragCoord)
          float NdotL = clamp (dot (n, l), 0.0, 1.0);
          float VdotH = clamp (dot (v, h), 0.0, 1.0);
 
-         vec3 dielectric_fresnel = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, abs (VdotH));
+         vec3 dielectric_fresnel = F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, VdotH);
 
          // Calculation of analytical light
          // https://github.com/KhronosGroup/glTF/tree/master/specification/2.0#acknowledgments AppendixB
