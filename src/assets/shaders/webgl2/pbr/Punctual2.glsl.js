@@ -3,16 +3,6 @@ export default () => /* glsl */ `
 // Original source code from:
 // https://github.com/KhronosGroup/glTF-Sample-Renderer/blob/main/source/Renderer/shaders/punctual.glsl
 
-#if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
-float
-applyIorToRoughness (const in float roughness, const in float ior)
-{
-    // Scale roughness with IOR so that an IOR of 1.0 results in no microfacet refraction and
-    // an IOR of 1.5 results in the default amount of microfacet refraction.
-    return roughness * clamp (ior * 2.0 - 2.0, 0.0, 1.0);
-}
-#endif
-
 #if defined (X3D_LIGHTING)
 
 #include <Lighting>
@@ -89,10 +79,17 @@ getPunctualRadianceClearCoat (const in vec3 clearcoatNormal, const in vec3 v, co
     return NdotL * BRDF_specularGGX (clearcoatRoughness * clearcoatRoughness, NdotL, NdotV, NdotH);
 }
 #endif
-
 #endif
 
-#if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT) || defined (X3D_VOLUME_MATERIAL_EXT)
+#if defined (X3D_TRANSMISSION_MATERIAL_EXT) || defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
+float
+applyIorToRoughness (const in float roughness, const in float ior)
+{
+    // Scale roughness with IOR so that an IOR of 1.0 results in no microfacet refraction and
+    // an IOR of 1.5 results in the default amount of microfacet refraction.
+    return roughness * clamp (ior * 2.0 - 2.0, 0.0, 1.0);
+}
+
 vec3
 getPunctualRadianceTransmission (const in vec3 n, const in vec3 v, const in vec3 l, const in float alphaRoughness, const in vec3 baseColor, const in float ior)
 {
