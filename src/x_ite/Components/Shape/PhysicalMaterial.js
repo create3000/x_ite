@@ -211,8 +211,7 @@ Object .assign (Object .setPrototypeOf (PhysicalMaterial .prototype, X3DOneSided
 
       browser .getShaders () .set (key, shaderNode);
 
-      shaderNode .scatterPass               = options .includes ("X3D_SCATTER_PASS");
-      shaderNode .transmissionBackfacesPass = options .includes ("X3D_TRANSMISSION_BACKFACES_PASS");
+      shaderNode .scatterPass = options .includes ("X3D_SCATTER_PASS");
 
       return shaderNode;
    },
