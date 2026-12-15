@@ -1159,7 +1159,7 @@ Object .assign (X3DRenderObject .prototype,
                browser .resetShapeId ();
 
                this .renderPass = RenderPass .SCATTER_KEY;
-               this .renderKey  = `.${this .partialRenderKey}.${this .renderPass}.${globalLightsKey}.`;
+               this .renderKey  = `.${this .partialRenderKey}.${RenderPass .SCATTER_BIT}.${globalLightsKey}.`;
 
                const volumeScatterBuffer = browser .getScatterBuffer ();
 
@@ -1171,7 +1171,7 @@ Object .assign (X3DRenderObject .prototype,
             if (this .renderPasses & RenderPass .TRANSMISSION_BIT)
             {
                this .renderPass = RenderPass .TRANSMISSION_KEY;
-               this .renderKey  = `.${this .partialRenderKey}.${this .renderPass}.${globalLightsKey}.`;
+               this .renderKey  = `.${this .partialRenderKey}.${RenderPass .TRANSMISSION_BIT}.${globalLightsKey}.`;
 
                const transmissionBuffer = browser .getTransmissionBuffer ();
 
@@ -1186,7 +1186,7 @@ Object .assign (X3DRenderObject .prototype,
          // Draw with sorted blend or OIT.
 
          this .renderPass = RenderPass .RENDER_KEY;
-         this .renderKey  = `.${this .partialRenderKey}.${this .renderPass}.${globalLightsKey}.`;
+         this .renderKey  = `.${this .partialRenderKey}.${RenderPass .NONE}.${globalLightsKey}.`;
 
          const frameBuffer = framebuffers [i];
 
