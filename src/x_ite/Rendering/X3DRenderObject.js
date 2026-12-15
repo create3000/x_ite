@@ -1150,7 +1150,7 @@ Object .assign (X3DRenderObject .prototype,
 
          // Render transmission texture and volume scatter texture.
 
-         if (this .renderPasses !== RenderPass .NONE)
+         if (this .renderPasses)
          {
             // Render to volume scatter buffer.
 
