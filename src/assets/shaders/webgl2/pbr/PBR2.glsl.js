@@ -370,7 +370,7 @@ getMaterialColor (const in vec4 fragCoord)
                #endif
 
                #if defined (X3D_SCATTER_MATERIAL_EXT)
-                  l_diffuse_btdf *= (1.0 - singleScatter);
+                  l_diffuse_btdf *= 1.0 - singleScatter;
                #endif
             }
          #endif // X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT
@@ -412,7 +412,7 @@ getMaterialColor (const in vec4 fragCoord)
                }
             #endif
 
-            l_diffuse     *= (1.0 - materialInfo .transmissionFactor);
+            l_diffuse     *= 1.0 - materialInfo .transmissionFactor;
             l_transmission = transmittedLight;
          #endif
 
@@ -481,7 +481,7 @@ getMaterialColor (const in vec4 fragCoord)
             // front-face transmittance at the view angle, not by the reflection Fresnel.
             // The reflection Fresnel approaches 1 for a light directly behind the
             // surface (VdotH ~ 0), which would otherwise erase the transmission.
-            vec3 transmittance = 1.0 - F_Schlick(materialInfo.f0_dielectric * materialInfo.specularWeight, materialInfo.f90_dielectric, NdotV);
+            vec3 transmittance = 1.0 - F_Schlick (materialInfo .f0_dielectric * materialInfo .specularWeight, materialInfo .f90_dielectric, NdotV);
          #endif
 
          #if defined (X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
