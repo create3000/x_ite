@@ -185,7 +185,7 @@ getMaterialColor (const in vec4 fragCoord)
    #endif
 
    // Calculate lighting contribution from image based lighting source (IBL)
-   // Holger: no (|| X3D_TRANSMISSION_MATERIAL_EXT)
+   // Holger: no " || defined (X3D_TRANSMISSION_MATERIAL_EXT)"
    #if defined (X3D_USE_IBL)
       f_diffuse = getDiffuseLight (n) * baseColor .rgb;
 
@@ -197,7 +197,7 @@ getMaterialColor (const in vec4 fragCoord)
          #endif
 
          #if defined (X3D_SCATTER_MATERIAL_EXT)
-            diffuseTransmissionIBL *= (1.0 - singleScatter);
+            diffuseTransmissionIBL *= 1.0 - singleScatter;
          #endif
 
          f_diffuse = mix (f_diffuse, diffuseTransmissionIBL, materialInfo .diffuseTransmissionFactor);
