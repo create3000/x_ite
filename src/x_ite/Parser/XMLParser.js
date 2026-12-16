@@ -1131,7 +1131,7 @@ Object .assign (XMLParser .prototype,
       if (this .input)
       {
          // https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19776-1v4.0-WD1/Part01/EncodingOfFields.html#SFString
-         field .setValue ([this .input]);
+         field .setValue ([Fields .SFString .unescape (this .input)]);
          return true;
       }
 
