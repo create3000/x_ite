@@ -51,6 +51,31 @@
       </InterfaceDefinition>
     </AbstractNodeType>
 
+    <AbstractNodeType name="X3DLightNode">
+      <InterfaceDefinition>
+        <field name="shadowColor"
+          type="SFColor"
+          accessType="inputOutput"
+          default="0 0 0"
+          minInclusive="0"
+          maxInclusive="1"
+          description="The color of the shadow cast by the light."/>
+        <field name="shadowBias"
+          type="SFFloat"
+          accessType="inputOutput"
+          default="0.005"
+          minInclusive="0"
+          maxInclusive="1"
+          description="Shadow bias for the light to control shadow acne."/>
+        <field name="shadowMapSize"
+          type="SFInt32"
+          accessType="inputOutput"
+          default="1024"
+          minExclusive="0"
+          description="The size of the shadow map."/>
+      </InterfaceDefinition>
+    </AbstractNodeType>
+
   </AbstractNodeTypes>
   <ConcreteNodes>
 

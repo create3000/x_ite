@@ -22683,9 +22683,27 @@ declare namespace X3D
        */
       on: boolean;
       /**
+       * Shadow bias for the light to control shadow acne.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      shadowBias: number;
+      /**
+       * The color of the shadow cast by the light.
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      shadowColor: SFColor;
+      /**
        * This field is of access type 'inputOutput' and type SFFloat.
        */
       shadowIntensity: number;
+      /**
+       * The size of the shadow map.
+       *
+       * This field is of access type 'inputOutput' and type SFInt32.
+       */
+      shadowMapSize: number;
       /**
        * This field is of access type 'inputOutput' and type SFBool.
        */
