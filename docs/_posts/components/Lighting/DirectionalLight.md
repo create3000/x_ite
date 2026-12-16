@@ -111,7 +111,7 @@ Orientation vector of light relative to local coordinate system.
 ### SFColor [in, out] **shadowColor** 0 0 0 <small>[0,1]</small> <small class="blue">non-standard</small>
 {: #fields-shadowColor }
 
-Color of shadow, applied to colors of objects.
+Color of shadow, applied to colors of objects. A value of `0 0 0` produces a black shadow, while a value of `1 1 1` produces a white shadow.
 
 ### SFFloat [in, out] **shadowIntensity** 1 <small>[0,1]</small>
 {: #fields-shadowIntensity }
@@ -121,12 +121,12 @@ Color of shadow, applied to colors of objects.
 ### SFFloat [in, out] **shadowBias** 0.005 <small>[0,1]</small> <small class="blue">non-standard</small>
 {: #fields-shadowBias }
 
-The shadowBias value controls the visibility of *shadow acne*.
+The shadowBias value controls the visibility of *shadow acne*. Increasing the bias value can reduce shadow acne, but may also cause shadows to appear detached from the objects casting them. Decreasing the bias value can improve shadow attachment, but may also increase shadow acne.
 
 ### SFInt32 [ ] **shadowMapSize** 1024 <small>[0,∞)</small> <small class="blue">non-standard</small>
 {: #fields-shadowMapSize }
 
-Size of the shadow map in pixels, must be power of two.
+Size of the shadow map in pixels. A higher resolution shadow map can produce more detailed shadows, but may also require more memory and processing power. The value must be a power of two (e.g., 256, 512, 1024, 2048).
 
 ## Advice
 
