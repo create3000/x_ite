@@ -7282,11 +7282,29 @@ declare namespace X3D
        */
       on: boolean;
       /**
+       * Shadow bias for the light to control shadow acne.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      shadowBias: number;
+      /**
+       * The color of the shadow cast by the light.
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      shadowColor: SFColor;
+      /**
        * shadowIntensity field defines how much light is obscured by shapes that cast shadows, ranging from 0 (light not obscured, no visible shadows) to 1 (light completely obscured, full-intensity shadows).
        *
        * This field is of access type 'inputOutput' and type SFFloat.
        */
       shadowIntensity: number;
+      /**
+       * The size of the shadow map.
+       *
+       * This field is of access type 'inputOutput' and type SFInt32.
+       */
+      shadowMapSize: number;
       /**
        * shadows field indicates whether or not this light casts a shadow behind illuminated X3DShapeNode geometry.
        *
@@ -8031,11 +8049,29 @@ declare namespace X3D
        */
       rotation: SFRotation;
       /**
+       * Shadow bias for the light to control shadow acne.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      shadowBias: number;
+      /**
+       * The color of the shadow cast by the light.
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      shadowColor: SFColor;
+      /**
        * shadowIntensity field defines how much light is obscured by shapes that cast shadows, ranging from 0 (light not obscured, no visible shadows) to 1 (light completely obscured, full-intensity shadows).
        *
        * This field is of access type 'inputOutput' and type SFFloat.
        */
       shadowIntensity: number;
+      /**
+       * The size of the shadow map.
+       *
+       * This field is of access type 'inputOutput' and type SFInt32.
+       */
+      shadowMapSize: number;
       /**
        * shadows field indicates whether or not this light casts a shadow behind illuminated X3DShapeNode geometry.
        *
@@ -15805,11 +15841,29 @@ declare namespace X3D
        */
       radius: number;
       /**
+       * Shadow bias for the light to control shadow acne.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      shadowBias: number;
+      /**
+       * The color of the shadow cast by the light.
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      shadowColor: SFColor;
+      /**
        * shadowIntensity field defines how much light is obscured by shapes that cast shadows, ranging from 0 (light not obscured, no visible shadows) to 1 (light completely obscured, full-intensity shadows).
        *
        * This field is of access type 'inputOutput' and type SFFloat.
        */
       shadowIntensity: number;
+      /**
+       * The size of the shadow map.
+       *
+       * This field is of access type 'inputOutput' and type SFInt32.
+       */
+      shadowMapSize: number;
       /**
        * shadows field indicates whether or not this light casts a shadow behind illuminated X3DShapeNode geometry.
        *
@@ -19118,11 +19172,29 @@ declare namespace X3D
        */
       radius: number;
       /**
+       * Shadow bias for the light to control shadow acne.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      shadowBias: number;
+      /**
+       * The color of the shadow cast by the light.
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      shadowColor: SFColor;
+      /**
        * shadowIntensity field defines how much light is obscured by shapes that cast shadows, ranging from 0 (light not obscured, no visible shadows) to 1 (light completely obscured, full-intensity shadows).
        *
        * This field is of access type 'inputOutput' and type SFFloat.
        */
       shadowIntensity: number;
+      /**
+       * The size of the shadow map.
+       *
+       * This field is of access type 'inputOutput' and type SFInt32.
+       */
+      shadowMapSize: number;
       /**
        * shadows field indicates whether or not this light casts a shadow behind illuminated X3DShapeNode geometry.
        *
@@ -19991,11 +20063,29 @@ declare namespace X3D
        */
       on: boolean;
       /**
+       * Shadow bias for the light to control shadow acne.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      shadowBias: number;
+      /**
+       * The color of the shadow cast by the light.
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      shadowColor: SFColor;
+      /**
        * shadowIntensity field defines how much light is obscured by shapes that cast shadows, ranging from 0 (light not obscured, no visible shadows) to 1 (light completely obscured, full-intensity shadows).
        *
        * This field is of access type 'inputOutput' and type SFFloat.
        */
       shadowIntensity: number;
+      /**
+       * The size of the shadow map.
+       *
+       * This field is of access type 'inputOutput' and type SFInt32.
+       */
+      shadowMapSize: number;
       /**
        * shadows field indicates whether or not this light casts a shadow behind illuminated X3DShapeNode geometry.
        *
@@ -20098,11 +20188,29 @@ declare namespace X3D
        */
       on: boolean;
       /**
+       * Shadow bias for the light to control shadow acne.
+       *
+       * This field is of access type 'inputOutput' and type SFFloat.
+       */
+      shadowBias: number;
+      /**
+       * The color of the shadow cast by the light.
+       *
+       * This field is of access type 'inputOutput' and type SFColor.
+       */
+      shadowColor: SFColor;
+      /**
        * shadowIntensity field defines how much light is obscured by shapes that cast shadows, ranging from 0 (light not obscured, no visible shadows) to 1 (light completely obscured, full-intensity shadows).
        *
        * This field is of access type 'inputOutput' and type SFFloat.
        */
       shadowIntensity: number;
+      /**
+       * The size of the shadow map.
+       *
+       * This field is of access type 'inputOutput' and type SFInt32.
+       */
+      shadowMapSize: number;
       /**
        * shadows field indicates whether or not this light casts a shadow behind illuminated X3DShapeNode geometry.
        *
