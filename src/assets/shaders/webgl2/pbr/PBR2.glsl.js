@@ -298,7 +298,7 @@ getMaterialColor (const in vec4 fragCoord)
       #if defined (X3D_OCCLUSION_TEXTURE)
          float ao = getOcclusionFactor ();
 
-         color *= 1.0 + x3d_Material .occlusionStrength * (ao - 1.0);
+         color *= mix (1.0, ao, x3d_Material .occlusionStrength);
       #endif
    #endif
 
