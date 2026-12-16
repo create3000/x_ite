@@ -1095,15 +1095,15 @@ Object .assign (XMLParser .prototype,
       field .setValue (Fields .SFString .unescape (this .input));
       return true;
    },
-   [X3DConstants .SFTime]:      VRMLParser .prototype .sfdoubleValue,
-   [X3DConstants .SFVec2d]:     VRMLParser .prototype .sfvec2Value,
-   [X3DConstants .SFVec2f]:     VRMLParser .prototype .sfvec2Value,
-   [X3DConstants .SFVec3d]:     VRMLParser .prototype .sfvec3Value,
-   [X3DConstants .SFVec3f]:     VRMLParser .prototype .sfvec3Value,
-   [X3DConstants .SFVec4d]:     VRMLParser .prototype .sfvec4Value,
-   [X3DConstants .SFVec4f]:     VRMLParser .prototype .sfvec4Value,
+   [X3DConstants .SFTime]:  VRMLParser .prototype .sfdoubleValue,
+   [X3DConstants .SFVec2d]: VRMLParser .prototype .sfvec2Value,
+   [X3DConstants .SFVec2f]: VRMLParser .prototype .sfvec2Value,
+   [X3DConstants .SFVec3d]: VRMLParser .prototype .sfvec3Value,
+   [X3DConstants .SFVec3f]: VRMLParser .prototype .sfvec3Value,
+   [X3DConstants .SFVec4d]: VRMLParser .prototype .sfvec4Value,
+   [X3DConstants .SFVec4f]: VRMLParser .prototype .sfvec4Value,
 
-   [X3DConstants .VrmlMatrix]:  VRMLParser .prototype .sfmatrix4Value,
+   [X3DConstants .VrmlMatrix]: VRMLParser .prototype .sfmatrix4Value,
 
    [X3DConstants .MFBool]:      VRMLParser .prototype .sfboolValues,
    [X3DConstants .MFColor]:     VRMLParser .prototype .sfcolorValues,
@@ -1137,13 +1137,13 @@ Object .assign (XMLParser .prototype,
 
       return false;
    },
-   [X3DConstants .MFTime]:      VRMLParser .prototype .sfdoubleValues,
-   [X3DConstants .MFVec2d]:     VRMLParser .prototype .sfvecValues,
-   [X3DConstants .MFVec2f]:     VRMLParser .prototype .sfvecValues,
-   [X3DConstants .MFVec3d]:     VRMLParser .prototype .sfvecValues,
-   [X3DConstants .MFVec3f]:     VRMLParser .prototype .sfvecValues,
-   [X3DConstants .MFVec4d]:     VRMLParser .prototype .sfvecValues,
-   [X3DConstants .MFVec4f]:     VRMLParser .prototype .sfvecValues,
+   [X3DConstants .MFTime]:  VRMLParser .prototype .sfdoubleValues,
+   [X3DConstants .MFVec2d]: VRMLParser .prototype .sfvecValues,
+   [X3DConstants .MFVec2f]: VRMLParser .prototype .sfvecValues,
+   [X3DConstants .MFVec3d]: VRMLParser .prototype .sfvecValues,
+   [X3DConstants .MFVec3f]: VRMLParser .prototype .sfvecValues,
+   [X3DConstants .MFVec4d]: VRMLParser .prototype .sfvecValues,
+   [X3DConstants .MFVec4f]: VRMLParser .prototype .sfvecValues,
 });
 
 // HTML Support
