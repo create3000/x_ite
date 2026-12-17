@@ -692,7 +692,7 @@ class Skin extends Group
 
    traverse (type, renderObject)
    {
-      const coordNode  = this .#humanoidNode .getSkinCoord ();
+      const coordNode = this .#humanoidNode .getSkinCoord ();
 
       if (coordNode)
       {
