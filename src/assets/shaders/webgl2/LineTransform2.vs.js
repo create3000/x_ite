@@ -27,6 +27,7 @@ in vec4  x3d_Color1;
 in vec4  x3d_Vertex1;
 
 // Registered in X3DShapeContext, 3 * 13 = 39 floats.
+// Minimum 64 interleaved floats supported.
 flat out uint coordIndex0;
 out vec3  lineStipple0;
 out float fogDepth0;
@@ -169,6 +170,7 @@ main ()
 #endif
 
 // Registered in X3DShapeContext, 3 * 16 = 48 floats.
+// Minimum 64 interleaved floats supported.
 out mat4 instanceMatrix0;
 out mat4 instanceMatrix1;
 out mat4 instanceMatrix2;
@@ -193,6 +195,7 @@ main ()
 #endif
 
 // Registered in X3DShapeContext, 3 * (9 + 4 + 3) = 48 floats.
+// Minimum 64 interleaved floats supported.
 out mat3 instanceNormalMatrix0;
 out vec4 tangent0;
 out vec3 normal0;
