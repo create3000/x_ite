@@ -187,7 +187,7 @@ The shadowBias value controls the visibility of *shadow acne*. Increasing the bi
 ### SFInt32 [ ] **shadowMapSize** 1024 <small>[0,∞)</small> <small class="blue">non-standard</small>
 {: #fields-shadowMapSize }
 
-Size of the shadow map in pixels. A higher resolution shadow map can produce more detailed shadows, but may also require more memory and processing power.
+Size of the shadow map in pixels. A higher resolution shadow map can produce more detailed shadows, but may also require more memory and processing power. The value must be a power of two (e.g., 256, 512, 1024, 2048).
 
 #### Hints
 
