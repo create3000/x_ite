@@ -73,6 +73,16 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          maxTextureTransforms = browser .getMaxTextureTransforms (),
          maxTexCoords         = browser .getMaxTexCoords ();
 
+      this .x3d_ClipPlane                  .length = 0;
+      this .x3d_EnvironmentLight           .length = 0;
+      this .x3d_Light                      .length = 0;
+      this .x3d_MultiTexture               .length = 0;
+      this .x3d_TexCoord                   .length = 0;
+      this .x3d_Texture                    .length = 0;
+      this .x3d_TextureCoordinateGenerator .length = 0;
+      this .x3d_TextureMatrix              .length = 0;
+      this .x3d_TextureProjector           .length = 0;
+
       gl .useProgram (program);
 
       for (const name of this .uniformNames)
@@ -227,8 +237,6 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       for (let i = 0; i < maxTextureTransforms; ++ i)
          this .x3d_TextureMatrix [i] = gl .getUniformLocation (program, `x3d_TextureMatrix[${i}]`);
-
-      this .x3d_TexCoord .length = 0;
 
       for (let i = 0; i < maxTexCoords; ++ i)
       {

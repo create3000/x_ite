@@ -193,6 +193,9 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
       {
          const uniforms = shaderObject .x3d_MultiTexture [i];
 
+         if (!uniforms)
+            break;
+
          textureNodes [i] .setShaderUniforms (gl, shaderObject .x3d_Texture [i]);
 
          gl .uniform1i  (uniforms .mode,      this .modes [i] ?? ModeType .MODULATE);

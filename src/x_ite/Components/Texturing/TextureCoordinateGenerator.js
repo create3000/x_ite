@@ -76,6 +76,9 @@ Object .assign (Object .setPrototypeOf (TextureCoordinateGenerator .prototype, X
    {
       const uniforms = shaderObject .x3d_TextureCoordinateGenerator [channel];
 
+      if (!uniforms)
+         return;
+
       gl .uniform1i  (uniforms .mode,      this .mode);
       gl .uniform1fv (uniforms .parameter, this .parameter);
    },
