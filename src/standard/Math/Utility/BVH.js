@@ -24,11 +24,19 @@ const
 
 function SortComparator (vertices, axis)
 {
-   return function compare (a, b)
+   function compare (a, b)
    {
-       return Math .min (vertices [a + axis], vertices [a + 4 + axis], vertices [a + 8 + axis]) <
-              Math .min (vertices [b + axis], vertices [b + 4 + axis], vertices [b + 8 + axis]);
-   };
+      const
+         i = a * 12 + compare .axis,
+         j = b * 12 + compare .axis;
+
+         return Math .min (vertices [i], vertices [i + 4], vertices [i + 8]) <
+                Math .min (vertices [j], vertices [j + 4], vertices [j + 8]);
+   }
+
+   compare .axis = axis;
+
+   return compare;
 }
 
 function Triangle (tree, triangle)
