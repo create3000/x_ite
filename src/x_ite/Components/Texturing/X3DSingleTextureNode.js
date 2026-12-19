@@ -220,8 +220,8 @@ Object .assign (Object .setPrototypeOf (X3DSingleTextureNode .prototype, X3DText
    {
       this .setShaderUniforms (gl, uniformStruct);
 
-      gl .uniform1i (uniformStruct .textureTransformMapping,  textureTransformMapping  .get (mapping) ?? 0);
-      gl .uniform1i (uniformStruct .textureCoordinateMapping, textureCoordinateMapping .get (mapping) ?? 0);
+      gl .uniform1i (uniformStruct ?.textureTransformMapping,  textureTransformMapping  .get (mapping) ?? 0);
+      gl .uniform1i (uniformStruct ?.textureCoordinateMapping, textureCoordinateMapping .get (mapping) ?? 0);
    },
 });
 
