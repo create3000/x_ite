@@ -286,11 +286,16 @@ vec3
 getClearcoatNormalEXT (const in NormalInfo normalInfo)
 {
    #if defined (X3D_CLEARCOAT_NORMAL_TEXTURE_EXT)
+      vec3 UV = getTexCoord (x3d_ClearcoatNormalTextureEXT .textureTransformMapping, x3d_ClearcoatNormalTextureEXT .textureCoordinateMapping);
+
+      vec4 texCoord = getTexCoord (x3d_ClearcoatNormalTextureEXT .textureCoordinateMapping);
+      mat3 tbn      = getTangentFrame (UV .st, texCoord .st, true);
+
       vec3 color = getClearcoatNormalTextureEXT ();
       vec3 n     = color * 2.0 - vec3 (1.0);
 
       n *= vec3 (vec2 (x3d_ClearcoatNormalScaleEXT), 1.0);
-      n  = mat3 (normalInfo .t, normalInfo .b, normalInfo .ng) * normalize (n);
+      n = normalize (tbn * normalize (n));
 
       return n;
    #else

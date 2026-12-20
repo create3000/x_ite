@@ -209,7 +209,7 @@ getMaterialColor (const in vec4 fragCoord)
    #endif
 
    #if defined (X3D_OCCLUSION_TEXTURE)
-      finalColor = mix (finalColor, finalColor * getOcclusionFactor (), x3d_Material .occlusionStrength);
+      finalColor .rgb *= mix (1.0, getOcclusionFactor (), x3d_Material .occlusionStrength);
    #endif
 
    finalColor .rgb += getEmissiveColor ();
