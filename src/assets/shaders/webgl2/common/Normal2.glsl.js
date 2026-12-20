@@ -134,7 +134,7 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
       #if defined (X3D_NORMALS)
          tbn [2] = normalize (normal);
       #else
-         tbn[2] = normalize(cross (dFdx (vertex), dFdy (vertex)));
+         tbn [2] = normalize (cross (dFdx (vertex), dFdy (vertex)));
       #endif
 
       getDerivativeTangentFrame (tbn [2], dPdu, dPdv, tbn [0], tbn [1]);
