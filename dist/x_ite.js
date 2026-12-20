@@ -1,4 +1,4 @@
-/* X_ITE v16.9.2 */
+/* X_ITE v16.9.3 */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory();
@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 553
+/***/ 676
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 291
+/***/ 950
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 295
+/***/ 662
 (module) {
 
 /**
@@ -18889,7 +18889,7 @@ const Legacy_default_ = Legacy;
 
 /* harmony default export */ const Browser_Legacy = (x_ite_Namespace .add ("Legacy", Legacy_default_));
 ;// ./src/x_ite/BROWSER_VERSION.js
-const BROWSER_VERSION_default_ = "16.9.2";
+const BROWSER_VERSION_default_ = "16.9.3";
 ;
 
 /* harmony default export */ const BROWSER_VERSION = (x_ite_Namespace .add ("BROWSER_VERSION", BROWSER_VERSION_default_));
@@ -30166,15 +30166,15 @@ Object .assign (XMLParser .prototype,
       field .setValue (x_ite_Fields .SFString .unescape (this .input));
       return true;
    },
-   [Base_X3DConstants .SFTime]:      Parser_VRMLParser .prototype .sfdoubleValue,
-   [Base_X3DConstants .SFVec2d]:     Parser_VRMLParser .prototype .sfvec2Value,
-   [Base_X3DConstants .SFVec2f]:     Parser_VRMLParser .prototype .sfvec2Value,
-   [Base_X3DConstants .SFVec3d]:     Parser_VRMLParser .prototype .sfvec3Value,
-   [Base_X3DConstants .SFVec3f]:     Parser_VRMLParser .prototype .sfvec3Value,
-   [Base_X3DConstants .SFVec4d]:     Parser_VRMLParser .prototype .sfvec4Value,
-   [Base_X3DConstants .SFVec4f]:     Parser_VRMLParser .prototype .sfvec4Value,
+   [Base_X3DConstants .SFTime]:  Parser_VRMLParser .prototype .sfdoubleValue,
+   [Base_X3DConstants .SFVec2d]: Parser_VRMLParser .prototype .sfvec2Value,
+   [Base_X3DConstants .SFVec2f]: Parser_VRMLParser .prototype .sfvec2Value,
+   [Base_X3DConstants .SFVec3d]: Parser_VRMLParser .prototype .sfvec3Value,
+   [Base_X3DConstants .SFVec3f]: Parser_VRMLParser .prototype .sfvec3Value,
+   [Base_X3DConstants .SFVec4d]: Parser_VRMLParser .prototype .sfvec4Value,
+   [Base_X3DConstants .SFVec4f]: Parser_VRMLParser .prototype .sfvec4Value,
 
-   [Base_X3DConstants .VrmlMatrix]:  Parser_VRMLParser .prototype .sfmatrix4Value,
+   [Base_X3DConstants .VrmlMatrix]: Parser_VRMLParser .prototype .sfmatrix4Value,
 
    [Base_X3DConstants .MFBool]:      Parser_VRMLParser .prototype .sfboolValues,
    [Base_X3DConstants .MFColor]:     Parser_VRMLParser .prototype .sfcolorValues,
@@ -30201,21 +30201,20 @@ Object .assign (XMLParser .prototype,
 
       if (this .input)
       {
-         console .warn (`XML Parser: Field '${field .getName ()}' is an MFString array and can have multiple values, so make sure to separate each individual string with double quotation marks!`);
-
-         field .setValue ([this .input]);
+         // https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19776-1v4.0-WD1/Part01/EncodingOfFields.html#SFString
+         field .setValue ([x_ite_Fields .SFString .unescape (this .input)]);
          return true;
       }
 
       return false;
    },
-   [Base_X3DConstants .MFTime]:      Parser_VRMLParser .prototype .sfdoubleValues,
-   [Base_X3DConstants .MFVec2d]:     Parser_VRMLParser .prototype .sfvecValues,
-   [Base_X3DConstants .MFVec2f]:     Parser_VRMLParser .prototype .sfvecValues,
-   [Base_X3DConstants .MFVec3d]:     Parser_VRMLParser .prototype .sfvecValues,
-   [Base_X3DConstants .MFVec3f]:     Parser_VRMLParser .prototype .sfvecValues,
-   [Base_X3DConstants .MFVec4d]:     Parser_VRMLParser .prototype .sfvecValues,
-   [Base_X3DConstants .MFVec4f]:     Parser_VRMLParser .prototype .sfvecValues,
+   [Base_X3DConstants .MFTime]:  Parser_VRMLParser .prototype .sfdoubleValues,
+   [Base_X3DConstants .MFVec2d]: Parser_VRMLParser .prototype .sfvecValues,
+   [Base_X3DConstants .MFVec2f]: Parser_VRMLParser .prototype .sfvecValues,
+   [Base_X3DConstants .MFVec3d]: Parser_VRMLParser .prototype .sfvecValues,
+   [Base_X3DConstants .MFVec3f]: Parser_VRMLParser .prototype .sfvecValues,
+   [Base_X3DConstants .MFVec4d]: Parser_VRMLParser .prototype .sfvecValues,
+   [Base_X3DConstants .MFVec4f]: Parser_VRMLParser .prototype .sfvecValues,
 });
 
 // HTML Support
@@ -31261,7 +31260,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(295);
+/* provided dependency */ var libtess = __webpack_require__(662);
 
 
 const Triangle3 =
@@ -31897,13 +31896,13 @@ const TextureBuffer_default_ = TextureBuffer;
 const RenderPass =
 {
    // Bits
-   NONE:               0b00,
-   SCATTER_BIT: 0b01,
-   TRANSMISSION_BIT:   0b10,
+   NONE:             0b00,
+   SCATTER_BIT:      0b01,
+   TRANSMISSION_BIT: 0b10,
    // Keys
-   RENDER_KEY:         0,
-   SCATTER_KEY: 1,
-   TRANSMISSION_KEY:   2,
+   RENDER_KEY:       Symbol (),
+   SCATTER_KEY:      Symbol (),
+   TRANSMISSION_KEY: Symbol (),
 };
 
 const RenderPass_default_ = RenderPass;
@@ -33513,7 +33512,7 @@ Object .assign (X3DRenderObject .prototype,
 
          // Render transmission texture and volume scatter texture.
 
-         if (this .renderPasses !== Rendering_RenderPass .NONE)
+         if (this .renderPasses)
          {
             // Render to volume scatter buffer.
 
@@ -33522,7 +33521,7 @@ Object .assign (X3DRenderObject .prototype,
                browser .resetShapeId ();
 
                this .renderPass = Rendering_RenderPass .SCATTER_KEY;
-               this .renderKey  = `.${this .partialRenderKey}.${this .renderPass}.${globalLightsKey}.`;
+               this .renderKey  = `.${this .partialRenderKey}.${Rendering_RenderPass .SCATTER_BIT}.${globalLightsKey}.`;
 
                const volumeScatterBuffer = browser .getScatterBuffer ();
 
@@ -33534,7 +33533,7 @@ Object .assign (X3DRenderObject .prototype,
             if (this .renderPasses & Rendering_RenderPass .TRANSMISSION_BIT)
             {
                this .renderPass = Rendering_RenderPass .TRANSMISSION_KEY;
-               this .renderKey  = `.${this .partialRenderKey}.${this .renderPass}.${globalLightsKey}.`;
+               this .renderKey  = `.${this .partialRenderKey}.${Rendering_RenderPass .TRANSMISSION_BIT}.${globalLightsKey}.`;
 
                const transmissionBuffer = browser .getTransmissionBuffer ();
 
@@ -33549,7 +33548,7 @@ Object .assign (X3DRenderObject .prototype,
          // Draw with sorted blend or OIT.
 
          this .renderPass = Rendering_RenderPass .RENDER_KEY;
-         this .renderKey  = `.${this .partialRenderKey}.${this .renderPass}.${globalLightsKey}.`;
+         this .renderKey  = `.${this .partialRenderKey}.${Rendering_RenderPass .NONE}.${globalLightsKey}.`;
 
          const frameBuffer = framebuffers [i];
 
@@ -37342,9 +37341,9 @@ Object .assign (Object .setPrototypeOf (X3DBackgroundNode .prototype, Core_X3DBi
       gl .uniformMatrix4fv (shaderNode .x3d_EyeMatrix,        false, renderObject .getEyeMatrixArray ());
       gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,  false, modelViewMatrixArray);
 
-      gl .uniform3f (shaderNode .x3d_EmissiveColor,                        1, 1, 1);
-      gl .uniform1f (shaderNode .x3d_Transparency,                         transparency);
-      gl .uniform1i (shaderNode .x3d_TextureCoordinateGenerator [0] .mode, 0);
+      gl .uniform3f (shaderNode .x3d_EmissiveColor, 1, 1, 1);
+      gl .uniform1f (shaderNode .x3d_Transparency,  transparency);
+      gl .uniform1i (shaderNode .x3d_TextureCoordinateGenerator [0] ?.mode, 0);
 
       // Enable vertex attribute arrays.
 
@@ -37396,9 +37395,9 @@ Object .assign (Object .setPrototypeOf (X3DBackgroundNode .prototype, Core_X3DBi
             gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,   false, modelViewMatrixArray);
             gl .uniformMatrix4fv (shaderNode .x3d_TextureMatrix [0], false, textureMatrixArray);
 
-            gl .uniform3f (shaderNode .x3d_EmissiveColor,                        1, 1, 1);
-            gl .uniform1f (shaderNode .x3d_Transparency,                         0);
-            gl .uniform1i (shaderNode .x3d_TextureCoordinateGenerator [0] .mode, 0);
+            gl .uniform3f (shaderNode .x3d_EmissiveColor, 1, 1, 1);
+            gl .uniform1f (shaderNode .x3d_Transparency,  0);
+            gl .uniform1i (shaderNode .x3d_TextureCoordinateGenerator [0] ?.mode, 0);
 
             this .drawRectangle (gl, browser, shaderNode, textureNode, this .textureBuffers [i], this .textureArrayObjects [i]);
          }
@@ -37709,8 +37708,8 @@ Object .assign (Object .setPrototypeOf (X3DSingleTextureNode .prototype, Texturi
    {
       this .setShaderUniforms (gl, uniformStruct);
 
-      gl .uniform1i (uniformStruct .textureTransformMapping,  textureTransformMapping  .get (mapping) ?? 0);
-      gl .uniform1i (uniformStruct .textureCoordinateMapping, textureCoordinateMapping .get (mapping) ?? 0);
+      gl .uniform1i (uniformStruct ?.textureTransformMapping,  textureTransformMapping  .get (mapping) ?? 0);
+      gl .uniform1i (uniformStruct ?.textureCoordinateMapping, textureCoordinateMapping .get (mapping) ?? 0);
    },
 });
 
@@ -37854,7 +37853,7 @@ Object .assign (Object .setPrototypeOf (X3DTexture2DNode .prototype, Texturing_X
 
       gl .activeTexture (gl .TEXTURE0 + textureUnit);
       gl .bindTexture (gl .TEXTURE_2D, this .getTexture ());
-      gl .uniform1i (channel .texture2D, textureUnit);
+      gl .uniform1i (channel ?.texture2D, textureUnit);
    },
 });
 
@@ -40774,7 +40773,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
 
       this .extensionsObject (glTF, glTF .extensions);
 
-      await this .buffersArray (glTF .buffers);
+      await this .buffersArray (this .buffers ?? glTF .buffers);
       this .bufferViewsArray (glTF .bufferViews);
       this .accessorsArray   (glTF .accessors);
       this .samplersArray    (glTF .samplers);
@@ -41534,15 +41533,15 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
       if (!Array .isArray (buffers))
          return this .buffers = [ ];
 
-      this .buffers = await Promise .all (buffers .map ((buffer, i) => this .bufferObject (buffer, i)));
+      this .buffers = await Promise .all (buffers .map (buffer => this .bufferObject (buffer)));
    },
-   async bufferObject (buffer, i)
+   async bufferObject (buffer)
    {
       if (!(buffer instanceof Object))
          return;
 
       if (!buffer .uri)
-         return this .buffers [i];
+         return buffer;
 
       this .getScene () .addLoadingObject (buffer);
 
@@ -48634,7 +48633,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(295);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(662);
 
 
 
@@ -55413,7 +55412,7 @@ function X3DCoreContext (element)
          const link = document .createElement ("link");
 
          if (!DEVELOPMENT)
-            link .integrity = "sha384-yHzRfTn+15JqAxlDyuMrV30kuhXZx724BmwhPoRtENIuY2HF7clFPcN9qRV4/KWF";
+            link .integrity = "sha384-l69bZIxM7sW/40w2Pf7TtYvwRroyTmV8pHQKzxhoJgTwG4LZgOT6JPz0GH89FUNl";
 
          link .rel         = "stylesheet";
          link .crossOrigin = "anonymous";
@@ -57204,7 +57203,7 @@ Object .assign (Object .setPrototypeOf (X3DSingleTextureCoordinateNode .prototyp
    },
    setShaderUniforms (gl, shaderObject, channel = 0)
    {
-      gl .uniform1i (shaderObject .x3d_TextureCoordinateGenerator [channel] .mode, 0);
+      gl .uniform1i (shaderObject .x3d_TextureCoordinateGenerator [channel] ?.mode, 0);
    },
 });
 
@@ -67397,7 +67396,7 @@ vec3 ambientColor=getAmbientColor(diffuseColor);vec3 specularColor=getSpecularCo
 vec4 finalColor=vec4(vec3(0),alpha);
 #endif
 #if defined(X3D_OCCLUSION_TEXTURE)
-finalColor=mix(finalColor,finalColor*getOcclusionFactor(),x3d_Material.occlusionStrength);
+finalColor.rgb*=mix(1.,getOcclusionFactor(),x3d_Material.occlusionStrength);
 #endif
 finalColor.rgb+=getEmissiveColor();
 #if defined(X3D_DIFFUSE_TEXTURE)
@@ -67479,7 +67478,26 @@ struct NormalInfo{vec3 ng;vec3 ntex;vec3 n;vec3 t;vec3 b;};
 #if defined(X3D_NORMAL_TEXTURE)
 uniform x3d_NormalTextureParameters x3d_NormalTexture;
 #endif
-NormalInfo getNormalInfo(const in float normalScale){
+void getDerivativeTangentFrame(const in vec3 ng,const in vec3 dPdu,const in vec3 dPdv,out vec3 t,out vec3 b){t=dPdu-ng*dot(ng,dPdu);if(dot(t,t)<=1e-6*dot(dPdu,dPdu))t=cross(ng,abs(ng.x)<.9?vec3(1.,0.,0.):vec3(0.,1.,0.));t=normalize(t);b=cross(ng,t);if(dot(b,dPdv)>0.)b=-b;}void getUVDirections(const in vec2 uv,out vec3 dPdu,out vec3 dPdv){vec2 uv_dx=dFdx(uv);vec2 uv_dy=dFdy(uv);vec3 pos_dx=dFdx(vertex);vec3 pos_dy=dFdy(vertex);float uvSign=sign(uv_dx.s*uv_dy.t-uv_dy.s*uv_dx.t);dPdu=(uv_dy.t*pos_dx-uv_dx.t*pos_dy)*uvSign;dPdv=(uv_dx.s*pos_dy-uv_dy.s*pos_dx)*uvSign;}mat3 getTangentFrame(const in vec2 uv,const in vec2 tangentUV,const in bool uvDiffers){mat3 tbn;
+#if defined(X3D_NORMALS)&&defined(X3D_TANGENTS)
+tbn=TBN;bool isMirrored=false;
+#if defined(X3D_GEOMETRY_2D)||defined(X3D_GEOMETRY_3D)
+if(uvDiffers){vec3 dPdu,dPdv,tangentDPdu,tangentDPdv;getUVDirections(uv,dPdu,dPdv);getUVDirections(tangentUV,tangentDPdu,tangentDPdv);if(dot(dPdu,dPdu)>0.&&dot(tangentDPdu,tangentDPdu)>0.){vec3 uDirection=normalize(dPdu);vec3 along=normalize(tangentDPdu);vec3 perpendicular=normalize(along*dot(along,tangentDPdv)-tangentDPdv);tbn[0]=dot(uDirection,along)*TBN[0]+dot(uDirection,perpendicular)*TBN[1];vec3 surfaceNormal=cross(perpendicular,along);isMirrored=dot(cross(uDirection,normalize(dPdv)),surfaceNormal)<0.;}}
+#endif
+tbn[1]=cross(tbn[2],tbn[0]);if((dot(cross(TBN[2],TBN[0]),TBN[1])<0.)!=isMirrored)tbn[1]=-tbn[1];
+#else
+vec3 dPdu,dPdv;getUVDirections(uv,dPdu,dPdv);
+#if defined(X3D_NORMALS)
+tbn[2]=normalize(normal);
+#else
+tbn[2]=normalize(cross(dFdx(vertex),dFdy(vertex)));
+#endif
+getDerivativeTangentFrame(tbn[2],dPdu,dPdv,tbn[0],tbn[1]);
+#endif
+#if defined(X3D_GEOMETRY_2D)||defined(X3D_GEOMETRY_3D)
+if(gl_FrontFacing==false)tbn*=-1.;
+#endif
+return tbn;}NormalInfo getNormalInfo(const in float normalScale){
 #if defined(X3D_NORMAL_TEXTURE)
 vec3 UV=getTexCoord(x3d_NormalTexture.textureTransformMapping,x3d_NormalTexture.textureCoordinateMapping);
 #if defined(X3D_NORMAL_TEXTURE_FLIP_Y)
@@ -67488,16 +67506,12 @@ UV.y=1.-UV.y;
 #else
 vec3 UV=vertex;
 #endif
-vec3 n,t,b,ng;
-#if defined(X3D_NORMALS)&&defined(X3D_TANGENTS)
-t=normalize(TBN[0]);b=normalize(TBN[1]);ng=normalize(TBN[2]);
+#if defined(X3D_NORMAL_TEXTURE)
+vec3 texCoord=getRawTexCoord(x3d_NormalTexture.textureCoordinateMapping);mat3 tbn=getTangentFrame(UV.st,texCoord.st,true);
 #else
-vec2 uv_dx=dFdx(UV.st);vec2 uv_dy=dFdy(UV.st);if(length(uv_dx)<=1e-2)uv_dx=vec2(1.,0.);if(length(uv_dy)<=1e-2)uv_dy=vec2(0.,1.);vec3 t_=(uv_dy.t*dFdx(vertex)-uv_dx.t*dFdy(vertex))/(uv_dx.s*uv_dy.t-uv_dy.s*uv_dx.t);ng=normalize(normal);t=normalize(t_-ng*dot(ng,t_));b=cross(ng,t);
+mat3 tbn=getTangentFrame(UV.st,UV.st,false);
 #endif
-#if defined(X3D_GEOMETRY_2D)||defined(X3D_GEOMETRY_3D)
-if(frontFacing==false){t=-t;b=-b;ng=-ng;}
-#endif
-NormalInfo info;info.ng=ng;
+vec3 ng=normalize(tbn[2]);NormalInfo info;info.ng=ng;
 #if defined(X3D_NORMAL_TEXTURE)
 #if defined(X3D_NORMAL_TEXTURE_2D)
 vec3 ntex=texture(x3d_NormalTexture.texture2D,UV.st).rgb;
@@ -67506,11 +67520,11 @@ vec3 ntex=texture(x3d_NormalTexture.texture3D,UV).rgb;
 #elif defined(X3D_NORMAL_TEXTURE_CUBE)
 vec3 ntex=texture(x3d_NormalTexture.textureCube,UV).rgb;
 #endif
-ntex=ntex*2.-vec3(1);ntex*=vec3(vec2(normalScale),1.);ntex=normalize(ntex);info.ntex=ntex;info.n=normalize(mat3(t,b,ng)*ntex);
+ntex=ntex*2.-vec3(1);ntex*=vec3(vec2(normalScale),1.);ntex=normalize(ntex);info.ntex=ntex;info.n=normalize(tbn*info.ntex);
 #else
 info.n=ng;
 #endif
-info.t=t;info.b=b;return info;}
+info.t=normalize(tbn[0]);info.b=normalize(tbn[1]);return info;}
 #endif
 #if defined(X3D_LIGHTING)
 vec3 getNormalVector(const in float normalScale){return getNormalInfo(normalScale).n;}
@@ -67672,7 +67686,11 @@ float eta=textureCoordinateGenerator.parameter[0];vec3 eye=vec3(textureCoordinat
 #if defined(X3D_GEOMETRY_2D)
 if(frontFacing==false)texCoord.x=1.-texCoord.x;
 #endif
-texCoord=x3d_TextureMatrix[textureTransformMapping]*texCoord;texCoord.stp/=texCoord.q;return texCoord.stp;}
+texCoord=x3d_TextureMatrix[textureTransformMapping]*texCoord;texCoord.stp/=texCoord.q;return texCoord.stp;}vec3 getRawTexCoord(const in int textureCoordinateMapping){vec4 texCoord=getTexCoord(textureCoordinateMapping);
+#if defined(X3D_GEOMETRY_2D)
+if(frontFacing==false)texCoord.x=1.-texCoord.x;
+#endif
+texCoord.stp/=texCoord.q;return texCoord.stp;}
 #endif
 #if defined(X3D_TEXTURE)
 uniform sampler2D x3d_Texture2D[X3D_NUM_TEXTURES];uniform sampler3D x3d_Texture3D[X3D_NUM_TEXTURES];uniform samplerCube x3d_TextureCube[X3D_NUM_TEXTURES];vec4 getTexture(const in int i,const in int textureTransformMapping,const in int textureCoordinateMapping){vec4 textureColor=vec4(1);switch(i){
@@ -68093,7 +68111,7 @@ const float x3d_ClearcoatNormalScaleEXT=1.;
 #endif
 vec3 getClearcoatNormalEXT(const in NormalInfo normalInfo){
 #if defined(X3D_CLEARCOAT_NORMAL_TEXTURE_EXT)
-vec3 color=getClearcoatNormalTextureEXT();vec3 n=color*2.-vec3(1);n*=vec3(vec2(x3d_ClearcoatNormalScaleEXT),1.);n=mat3(normalInfo.t,normalInfo.b,normalInfo.ng)*normalize(n);return n;
+vec3 UV=getTexCoord(x3d_ClearcoatNormalTextureEXT.textureTransformMapping,x3d_ClearcoatNormalTextureEXT.textureCoordinateMapping);vec3 texCoord=getRawTexCoord(x3d_ClearcoatNormalTextureEXT.textureCoordinateMapping);mat3 tbn=getTangentFrame(UV.st,texCoord.st,true);vec3 color=getClearcoatNormalTextureEXT();vec3 n=color*2.-vec3(1);n*=vec3(vec2(x3d_ClearcoatNormalScaleEXT),1.);n=normalize(tbn*normalize(n));return n;
 #else
 return normalInfo.ng;
 #endif
@@ -68282,7 +68300,7 @@ diffuseTransmissionIBL=getDiffuseLight(-n)*materialInfo.diffuseTransmissionColor
 diffuseTransmissionIBL=applyVolumeAttenuation(diffuseTransmissionIBL,diffuseTransmissionThickness,materialInfo.attenuationColor,materialInfo.attenuationDistance);
 #endif
 #if defined(X3D_SCATTER_MATERIAL_EXT)
-diffuseTransmissionIBL*=(1.-singleScatter);
+diffuseTransmissionIBL*=1.-singleScatter;
 #endif
 f_diffuse=mix(f_diffuse,diffuseTransmissionIBL,materialInfo.diffuseTransmissionFactor);
 #endif
@@ -68322,7 +68340,7 @@ f_sheen=getIBLRadianceCharlie(n,v,materialInfo.sheenRoughnessFactor,materialInfo
 #endif
 color=mix(f_dielectric_brdf_ibl,f_metal_brdf_ibl,materialInfo.metallic);color=f_sheen+color*albedoSheenScaling;color=mix(color,clearcoat_brdf,clearcoatFactor*clearcoatFresnel);
 #if defined(X3D_OCCLUSION_TEXTURE)
-float ao=getOcclusionFactor();color*=1.+x3d_Material.occlusionStrength*(ao-1.);
+color*=mix(1.,getOcclusionFactor(),x3d_Material.occlusionStrength);
 #endif
 #endif
 f_diffuse=vec3(0);f_specular_dielectric=vec3(0);f_specular_metal=vec3(0);vec3 f_dielectric_brdf=vec3(0);vec3 f_metal_brdf=vec3(0);
@@ -68334,7 +68352,7 @@ l_diffuse*=1.-materialInfo.diffuseTransmissionFactor;if(dot(n,l)<0.){float diffu
 l_diffuse_btdf=applyVolumeAttenuation(l_diffuse_btdf,diffuseTransmissionThickness,materialInfo.attenuationColor,materialInfo.attenuationDistance);
 #endif
 #if defined(X3D_SCATTER_MATERIAL_EXT)
-l_diffuse_btdf*=(1.-singleScatter);
+l_diffuse_btdf*=1.-singleScatter;
 #endif
 }
 #endif
@@ -68346,7 +68364,7 @@ transmittedLight=applyVolumeAttenuation(transmittedLight,length(transmissionRay)
 #if defined(X3D_SCATTER_MATERIAL_EXT)
 if(materialInfo.thickness<=0.){float forwardFraction=(1.+materialInfo.scatterAnisotropy)*.5;float backwardFraction=(1.-materialInfo.scatterAnisotropy)*.5;vec3 scatterLobe=vec3(0);if(dot(n,l)<0.){float scatterNdotL=clamp(dot(-n,l),0.,1.);scatterLobe=lightIntensity*scatterNdotL*BRDF_lambertian(materialInfo.multiscatterColor)*forwardFraction;}else{scatterLobe=lightIntensity*NdotL*BRDF_lambertian(materialInfo.multiscatterColor)*backwardFraction;}transmittedLight=mix(transmittedLight,scatterLobe,materialInfo.scatterStrength);}
 #endif
-l_diffuse*=(1.-materialInfo.transmissionFactor);l_transmission=transmittedLight;
+l_diffuse*=1.-materialInfo.transmissionFactor;l_transmission=transmittedLight;
 #endif
 vec3 intensity=getLightIntensity(light,l,length(light.matrix*pointToLight));
 #if defined(X3D_ANISOTROPY_MATERIAL_EXT)
@@ -68419,9 +68437,6 @@ return vec4(color,baseColor.a);}
 /* harmony default export */ const PBR2_glsl = (x_ite_Namespace .add ("PBR2.glsl", PBR2_glsl_default_));
 ;// ./src/assets/shaders/webgl2/pbr/Punctual2.glsl.js
 const Punctual2_glsl_default_ = () => /* glsl */ `
-#if defined(X3D_TRANSMISSION_MATERIAL_EXT)||defined(X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
-float applyIorToRoughness(const in float roughness,const in float ior){return roughness*clamp(ior*2.-2.,0.,1.);}
-#endif
 #if defined(X3D_LIGHTING)
 #include<Lighting>
 float getRangeAttenuation(const in float radius,const in float distanceToLight){if(radius<=0.){return 1./pow(distanceToLight,2.);}return max(min(1.-pow(distanceToLight/radius,4.),1.),0.)/pow(distanceToLight,2.);}float getSpotAttenuation(const in vec3 l,const in vec3 spotDirection,const in float outerConeCos,const in float innerConeCos){float actualCos=dot(spotDirection,-l);if(actualCos>outerConeCos){if(actualCos<innerConeCos){float angularAttenuation=(actualCos-outerConeCos)/(innerConeCos-outerConeCos);return angularAttenuation*angularAttenuation;}return 1.;}return 0.;}vec3 getLightIntensity(const in x3d_LightSourceParameters light,const in vec3 l,const in float distanceToLight){float intensity=light.intensity;if(light.type!=x3d_DirectionalLight){intensity*=getAttenuation(light.attenuation,distanceToLight);intensity*=getRangeAttenuation(light.radius,distanceToLight);}if(light.type==x3d_SpotLight){intensity*=getSpotAttenuation(l,light.direction,cos(light.cutOffAngle),cos(light.beamWidth));}return intensity*light.color;}
@@ -68433,7 +68448,7 @@ vec3 getPunctualRadianceClearCoat(const in vec3 clearcoatNormal,const in vec3 v,
 #endif
 #endif
 #if defined(X3D_TRANSMISSION_MATERIAL_EXT)||defined(X3D_DIFFUSE_TRANSMISSION_MATERIAL_EXT)
-vec3 getPunctualRadianceTransmission(const in vec3 n,const in vec3 v,const in vec3 l,const in float alphaRoughness,const in vec3 baseColor,const in float ior){float transmissionRoughness=applyIorToRoughness(alphaRoughness,ior);vec3 l_mirror=reflect(l,n);vec3 h=normalize(l_mirror+v);float D=D_GGX(abs(dot(n,h)),transmissionRoughness);float Vis=V_GGX(abs(dot(n,l_mirror)),abs(dot(n,v)),transmissionRoughness);return baseColor*D*Vis;}vec3 applyVolumeAttenuation(const in vec3 radiance,const in float transmissionDistance,const in vec3 attenuationColor,const in float attenuationDistance){if(attenuationDistance==0.){return radiance;}else{vec3 attenuationCoefficient=log(attenuationColor)/attenuationDistance;vec3 transmittance=exp(attenuationCoefficient*transmissionDistance);return transmittance*radiance;}}vec3 getVolumeTransmissionRay(const in vec3 n,const in vec3 v,const in float thickness,const in float ior,in mat4 modelMatrix){vec3 refractionVector=refract(-v,n,1./ior);vec3 modelScale;modelScale.x=length(modelMatrix[0].xyz);modelScale.y=length(modelMatrix[1].xyz);modelScale.z=length(modelMatrix[2].xyz);return refractionVector*thickness*modelScale;}
+float applyIorToRoughness(const in float roughness,const in float ior){return roughness*clamp(ior*2.-2.,0.,1.);}vec3 getPunctualRadianceTransmission(const in vec3 n,const in vec3 v,const in vec3 l,const in float alphaRoughness,const in vec3 baseColor,const in float ior){float transmissionRoughness=applyIorToRoughness(alphaRoughness,ior);vec3 l_mirror=reflect(l,n);vec3 h=normalize(l_mirror+v);float D=D_GGX(abs(dot(n,h)),transmissionRoughness);float Vis=V_GGX(abs(dot(n,l_mirror)),abs(dot(n,v)),transmissionRoughness);return baseColor*D*Vis;}vec3 applyVolumeAttenuation(const in vec3 radiance,const in float transmissionDistance,const in vec3 attenuationColor,const in float attenuationDistance){if(attenuationDistance==0.){return radiance;}else{vec3 attenuationCoefficient=log(attenuationColor)/attenuationDistance;vec3 transmittance=exp(attenuationCoefficient*transmissionDistance);return transmittance*radiance;}}vec3 getVolumeTransmissionRay(const in vec3 n,const in vec3 v,const in float thickness,const in float ior,in mat4 modelMatrix){vec3 refractionVector=refract(-v,n,1./ior);vec3 modelScale;modelScale.x=length(modelMatrix[0].xyz);modelScale.y=length(modelMatrix[1].xyz);modelScale.z=length(modelMatrix[2].xyz);return refractionVector*thickness*modelScale;}
 #endif
 `
 ;
@@ -68959,6 +68974,16 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          maxTextureTransforms = browser .getMaxTextureTransforms (),
          maxTexCoords         = browser .getMaxTexCoords ();
 
+      this .x3d_ClipPlane                  .length = 0;
+      this .x3d_EnvironmentLight           .length = 0;
+      this .x3d_Light                      .length = 0;
+      this .x3d_MultiTexture               .length = 0;
+      this .x3d_TexCoord                   .length = 0;
+      this .x3d_Texture                    .length = 0;
+      this .x3d_TextureCoordinateGenerator .length = 0;
+      this .x3d_TextureMatrix              .length = 0;
+      this .x3d_TextureProjector           .length = 0;
+
       gl .useProgram (program);
 
       for (const name of this .uniformNames)
@@ -69113,8 +69138,6 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       for (let i = 0; i < maxTextureTransforms; ++ i)
          this .x3d_TextureMatrix [i] = gl .getUniformLocation (program, `x3d_TextureMatrix[${i}]`);
-
-      this .x3d_TexCoord .length = 0;
 
       for (let i = 0; i < maxTexCoords; ++ i)
       {
@@ -80578,6 +80601,9 @@ Object .assign (Object .setPrototypeOf (TextureCoordinateGenerator .prototype, T
    {
       const uniforms = shaderObject .x3d_TextureCoordinateGenerator [channel];
 
+      if (!uniforms)
+         return;
+
       gl .uniform1i  (uniforms .mode,      this .mode);
       gl .uniform1fv (uniforms .parameter, this .parameter);
    },
@@ -88762,8 +88788,7 @@ Object .assign (Object .setPrototypeOf (PhysicalMaterial .prototype, Shape_X3DOn
 
       browser .getShaders () .set (key, shaderNode);
 
-      shaderNode .scatterPass               = options .includes ("X3D_SCATTER_PASS");
-      shaderNode .transmissionBackfacesPass = options .includes ("X3D_TRANSMISSION_BACKFACES_PASS");
+      shaderNode .scatterPass = options .includes ("X3D_SCATTER_PASS");
 
       return shaderNode;
    },
@@ -92893,8 +92918,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(553);
-/* provided dependency */ var APNG = __webpack_require__(291);
+/* provided dependency */ var SuperGif = __webpack_require__(676);
+/* provided dependency */ var APNG = __webpack_require__(950);
 
 
 
@@ -93396,6 +93421,9 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, Texturing_X3DTe
       for (let i = 0; i < channels; ++ i)
       {
          const uniforms = shaderObject .x3d_MultiTexture [i];
+
+         if (!uniforms)
+            break;
 
          textureNodes [i] .setShaderUniforms (gl, shaderObject .x3d_Texture [i]);
 
@@ -95538,7 +95566,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(295);
+/* provided dependency */ var libtess_libtess = __webpack_require__(662);
 const libtess_default_ = libtess_libtess;
 ;
 

@@ -1,4 +1,4 @@
-/* X_ITE v16.9.2 */
+/* X_ITE v16.9.3 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -190,7 +190,7 @@ Object .assign (Object .setPrototypeOf (X3DEnvironmentTextureNode .prototype, (e
 
       gl .activeTexture (gl .TEXTURE0 + textureUnit);
       gl .bindTexture (gl .TEXTURE_CUBE_MAP, this .getTexture ());
-      gl .uniform1i (channel .textureCube, textureUnit);
+      gl .uniform1i (channel ?.textureCube, textureUnit);
    },
 });
 

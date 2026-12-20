@@ -1,4 +1,4 @@
-/* X_ITE v16.9.2 */
+/* X_ITE v16.9.3 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -516,8 +516,7 @@ Object .assign (Object .setPrototypeOf (TimeTrigger .prototype, EventUtilities_X
    },
    set_boolean__ ()
    {
-      if (this ._set_boolean .getValue () || this .getExecutionContext () .getSpecificationVersion () <= 3.3)
-         this ._triggerTime = this .getBrowser () .getCurrentTime ();
+      this ._triggerTime = this .getBrowser () .getCurrentTime ();
    },
 });
 
