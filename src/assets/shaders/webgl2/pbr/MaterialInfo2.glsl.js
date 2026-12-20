@@ -288,7 +288,7 @@ getClearcoatNormalEXT (const in NormalInfo normalInfo)
    #if defined (X3D_CLEARCOAT_NORMAL_TEXTURE_EXT)
       vec3 UV = getTexCoord (x3d_ClearcoatNormalTextureEXT .textureTransformMapping, x3d_ClearcoatNormalTextureEXT .textureCoordinateMapping);
 
-      vec4 texCoord = getTexCoord (x3d_ClearcoatNormalTextureEXT .textureCoordinateMapping);
+      vec3 texCoord = getRawTexCoord (x3d_ClearcoatNormalTextureEXT .textureCoordinateMapping);
       mat3 tbn      = getTangentFrame (UV .st, texCoord .st, true);
 
       vec3 color = getClearcoatNormalTextureEXT ();

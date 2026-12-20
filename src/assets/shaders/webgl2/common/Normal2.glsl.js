@@ -164,7 +164,7 @@ getNormalInfo (const in float normalScale)
    #endif
 
    #if defined (X3D_NORMAL_TEXTURE)
-      vec4 texCoord = getTexCoord (x3d_NormalTexture .textureCoordinateMapping);
+      vec3 texCoord = getRawTexCoord (x3d_NormalTexture .textureCoordinateMapping);
       mat3 tbn      = getTangentFrame (UV .st, texCoord .st, true);
    #else
       mat3 tbn = getTangentFrame (UV .st, UV .st, false);

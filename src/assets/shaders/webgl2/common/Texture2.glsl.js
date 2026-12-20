@@ -144,6 +144,22 @@ getTexCoord (const in int textureTransformMapping, const in int textureCoordinat
    return texCoord .stp;
 }
 
+vec3
+getRawTexCoord (const in int textureCoordinateMapping)
+{
+   vec4 texCoord = getTexCoord (textureCoordinateMapping);
+
+   #if defined (X3D_GEOMETRY_2D)
+      // Flip X if needed. Must be done before.
+      if (frontFacing == false)
+         texCoord .x = 1.0 - texCoord .x;
+   #endif
+
+   texCoord .stp /= texCoord .q;
+
+   return texCoord .stp;
+}
+
 #endif // X3D_TEXTURE || X3D_MATERIAL_TEXTURES
 
 #if defined (X3D_TEXTURE)
