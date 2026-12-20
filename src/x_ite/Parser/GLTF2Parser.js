@@ -907,15 +907,15 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
       if (!Array .isArray (buffers))
          return this .buffers = [ ];
 
-      this .buffers = await Promise .all (buffers .map (buffer => this .bufferObject (buffer)));
+      this .buffers = await Promise .all (buffers .map ((buffer, i) => this .bufferObject (buffer, i)));
    },
-   async bufferObject (buffer)
+   async bufferObject (buffer, i)
    {
       if (!(buffer instanceof Object))
          return;
 
       if (!buffer .uri)
-         return buffer;
+         return this .buffers ?.[i];
 
       this .getScene () .addLoadingObject (buffer);
 
