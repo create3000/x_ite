@@ -147,7 +147,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, X3DParser .proto
 
       this .extensionsObject (glTF, glTF .extensions);
 
-      await this .buffersArray (glTF .buffers);
+      await this .buffersArray (this .buffers ?? glTF .buffers);
       this .bufferViewsArray (glTF .bufferViews);
       this .accessorsArray   (glTF .accessors);
       this .samplersArray    (glTF .samplers);
