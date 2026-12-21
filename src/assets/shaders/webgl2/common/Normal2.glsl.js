@@ -45,7 +45,7 @@ getDerivativeTangentFrame (const in vec3 ng, const in vec3 dPdu, const in vec3 d
 {
    t = dPdu - ng * dot (ng, dPdu);
 
-   if (dot(t, t) <= 1e-6 * dot (dPdu, dPdu))
+   if (dot (t, t) <= 1e-6 * dot (dPdu, dPdu))
       t = cross (ng, abs (ng .x) < 0.9 ? vec3 (1.0, 0.0, 0.0) : vec3 (0.0, 1.0, 0.0));
 
    t = normalize (t);
