@@ -155,6 +155,11 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, X3DTextureNode 
 
       this ._renderedTextures = this .getBrowser () .getCurrentTime ();
    },
+   checkLoadState ()
+   {
+      // TODO: needs to be implemented. Used in X3DBackgroundNode.
+      return true;
+   },
    updateTextureBits (textureBits)
    {
       const
