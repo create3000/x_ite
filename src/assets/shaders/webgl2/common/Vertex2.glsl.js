@@ -181,7 +181,7 @@ main ()
       #endif
 
       #if defined (X3D_TANGENTS)
-         vec3 tangent   = x3d_NormalMatrix * tTangent;
+         vec3 tangent   = mat3 (x3d_ModelViewMatrix) * tTangent;
          vec3 bitangent = cross (normal, tangent) * x3d_Tangent .w;
 
          TBN = mat3 (tangent, bitangent, normal);

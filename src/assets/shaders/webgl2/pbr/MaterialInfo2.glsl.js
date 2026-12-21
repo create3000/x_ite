@@ -295,7 +295,7 @@ getClearcoatNormalEXT (const in NormalInfo normalInfo)
       vec3 n     = color * 2.0 - vec3 (1.0);
 
       n *= vec3 (vec2 (x3d_ClearcoatNormalScaleEXT), 1.0);
-      n = normalize (tbn * normalize (n));
+      n  = normalize (tbn * n);
 
       return n;
    #else
