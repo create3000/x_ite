@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 676
+/***/ 825
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 950
+/***/ 579
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 662
+/***/ 815
 (module) {
 
 /**
@@ -31260,7 +31260,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(662);
+/* provided dependency */ var libtess = __webpack_require__(815);
 
 
 const Triangle3 =
@@ -40773,7 +40773,7 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
 
       this .extensionsObject (glTF, glTF .extensions);
 
-      await this .buffersArray (this .buffers ?? glTF .buffers);
+      await this .buffersArray (glTF .buffers);
       this .bufferViewsArray (glTF .bufferViews);
       this .accessorsArray   (glTF .accessors);
       this .samplersArray    (glTF .samplers);
@@ -41533,15 +41533,15 @@ Object .assign (Object .setPrototypeOf (GLTF2Parser .prototype, Parser_X3DParser
       if (!Array .isArray (buffers))
          return this .buffers = [ ];
 
-      this .buffers = await Promise .all (buffers .map (buffer => this .bufferObject (buffer)));
+      this .buffers = await Promise .all (buffers .map ((buffer, i) => this .bufferObject (buffer, i)));
    },
-   async bufferObject (buffer)
+   async bufferObject (buffer, i)
    {
       if (!(buffer instanceof Object))
          return;
 
       if (!buffer .uri)
-         return buffer;
+         return this .buffers ?.[i];
 
       this .getScene () .addLoadingObject (buffer);
 
@@ -48633,7 +48633,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(662);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(815);
 
 
 
@@ -67918,12 +67918,12 @@ texCoord${i} = getInstanceTexCoord (texCoord${i}, gl_VertexID % 6);
 #endif
 #endif
 #if defined(X3D_NORMALS)
-normal=x3d_NormalMatrix*tNormal;
+normal=normalize(x3d_NormalMatrix*tNormal);
 #if defined(X3D_TEXTURE)||defined(X3D_MATERIAL_TEXTURES)
 localNormal=tNormal;
 #endif
 #if defined(X3D_TANGENTS)
-vec3 tangent=x3d_NormalMatrix*tTangent;vec3 bitangent=cross(normal,tangent)*x3d_Tangent.w;TBN=mat3(tangent,bitangent,normal);
+vec3 tangent=normalize(mat3(x3d_ModelViewMatrix)*tTangent);vec3 bitangent=normalize(cross(normal,tangent)*x3d_Tangent.w);TBN=mat3(tangent,bitangent,normal);
 #endif
 #endif
 gl_Position=x3d_ProjectionMatrix*tVertex;
@@ -68111,7 +68111,7 @@ const float x3d_ClearcoatNormalScaleEXT=1.;
 #endif
 vec3 getClearcoatNormalEXT(const in NormalInfo normalInfo){
 #if defined(X3D_CLEARCOAT_NORMAL_TEXTURE_EXT)
-vec3 UV=getTexCoord(x3d_ClearcoatNormalTextureEXT.textureTransformMapping,x3d_ClearcoatNormalTextureEXT.textureCoordinateMapping);vec3 texCoord=getRawTexCoord(x3d_ClearcoatNormalTextureEXT.textureCoordinateMapping);mat3 tbn=getTangentFrame(UV.st,texCoord.st,true);vec3 color=getClearcoatNormalTextureEXT();vec3 n=color*2.-vec3(1);n*=vec3(vec2(x3d_ClearcoatNormalScaleEXT),1.);n=normalize(tbn*normalize(n));return n;
+vec3 UV=getTexCoord(x3d_ClearcoatNormalTextureEXT.textureTransformMapping,x3d_ClearcoatNormalTextureEXT.textureCoordinateMapping);vec3 texCoord=getRawTexCoord(x3d_ClearcoatNormalTextureEXT.textureCoordinateMapping);mat3 tbn=getTangentFrame(UV.st,texCoord.st,true);vec3 color=getClearcoatNormalTextureEXT();vec3 n=color*2.-vec3(1);n*=vec3(vec2(x3d_ClearcoatNormalScaleEXT),1.);n=normalize(tbn*n);return n;
 #else
 return normalInfo.ng;
 #endif
@@ -92918,8 +92918,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(676);
-/* provided dependency */ var APNG = __webpack_require__(950);
+/* provided dependency */ var SuperGif = __webpack_require__(825);
+/* provided dependency */ var APNG = __webpack_require__(579);
 
 
 
@@ -93383,6 +93383,11 @@ Object .assign (Object .setPrototypeOf (MultiTexture .prototype, Texturing_X3DTe
          textureNode ._linear .addInterest ("addNodeEvent", this);
 
       this ._renderedTextures = this .getBrowser () .getCurrentTime ();
+   },
+   checkLoadState ()
+   {
+      // TODO: needs to be implemented. Used in X3DBackgroundNode.
+      return true;
    },
    updateTextureBits (textureBits)
    {
@@ -95566,7 +95571,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(662);
+/* provided dependency */ var libtess_libtess = __webpack_require__(815);
 const libtess_default_ = libtess_libtess;
 ;
 

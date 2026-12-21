@@ -22568,7 +22568,7 @@ declare namespace X3D
    }
 
    /** Base type for all nodes that specify cubic environment map sources for texture images. */
-   interface X3DEnvironmentTextureNodeProxy extends X3DTextureNodeProxy
+   interface X3DEnvironmentTextureNodeProxy extends X3DSingleTextureNodeProxy
    {
       /**
        * This field is of access type 'inputOutput' and type SFString.

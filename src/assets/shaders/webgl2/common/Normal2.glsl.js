@@ -108,7 +108,7 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
             vec3 along         = normalize (tangentDPdu);
             vec3 perpendicular = normalize (along * dot (along, tangentDPdv) - tangentDPdv);
 
-            tbn [0] = dot (uDirection, along) * TBN [0] + dot (uDirection, perpendicular) * TBN[1];
+            tbn [0] = dot (uDirection, along) * TBN [0] + dot (uDirection, perpendicular) * TBN [1];
 
             vec3 surfaceNormal = cross (perpendicular, along);
 
