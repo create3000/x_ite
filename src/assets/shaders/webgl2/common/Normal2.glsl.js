@@ -86,7 +86,9 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
       // normalize(ntex.x * T + ntex.y * B + ntex.z * N). Baking tools encode against
       // exactly that, and normalizing the vectors separately skews the result wherever
       // vertex normals diverge across a face, such as on smooth-shaded edges.
-      tbn = TBN;
+      mat3 nTBN = mat3 (normalize (TBN [0]), normalize (TBN [1]), normalize (TBN [2]));
+
+      tbn = nTBN;
 
       bool isMirrored = false;
 
@@ -108,7 +110,7 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
             vec3 along         = normalize (tangentDPdu);
             vec3 perpendicular = normalize (along * dot (along, tangentDPdv) - tangentDPdv);
 
-            tbn [0] = dot (uDirection, along) * TBN [0] + dot (uDirection, perpendicular) * TBN [1];
+            tbn [0] = dot (uDirection, along) * nTBN [0] + dot (uDirection, perpendicular) * nTBN [1];
 
             vec3 surfaceNormal = cross (perpendicular, along);
 
@@ -123,7 +125,7 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
       // UVs flip.
       tbn [1] = cross (tbn [2], tbn [0]);
 
-      if ((dot (cross (TBN [2], TBN [0]), TBN [1]) < 0.0) != isMirrored)
+      if ((dot (cross (nTBN [2], nTBN [0]), nTBN [1]) < 0.0) != isMirrored)
          tbn [1] = -tbn [1];
    #else
       vec3 dPdu, dPdv;

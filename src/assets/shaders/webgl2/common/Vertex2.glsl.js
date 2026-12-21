@@ -174,15 +174,15 @@ main ()
    #endif
 
    #if defined (X3D_NORMALS)
-      normal = normalize (x3d_NormalMatrix * tNormal);
+      normal = x3d_NormalMatrix * tNormal;
 
       #if defined (X3D_TEXTURE) || defined (X3D_MATERIAL_TEXTURES)
          localNormal = tNormal;
       #endif
 
       #if defined (X3D_TANGENTS)
-         vec3 tangent   = normalize (mat3 (x3d_ModelViewMatrix) * tTangent);
-         vec3 bitangent = normalize (cross (normal, tangent) * x3d_Tangent .w);
+         vec3 tangent   = mat3 (x3d_ModelViewMatrix) * tTangent;
+         vec3 bitangent = cross (normal, tangent) * x3d_Tangent .w;
 
          TBN = mat3 (tangent, bitangent, normal);
       #endif
