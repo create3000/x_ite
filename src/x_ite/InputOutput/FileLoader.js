@@ -260,7 +260,7 @@ class FileLoader
       {
          // Handle target
 
-         if (this .target .length && this .target !== "_self")
+         if (this .target .length)
             return this .foreign (this .resolvedURL .href, this .target);
 
          // Handle well known foreign content depending on extension or if path looks like directory.
