@@ -1,7 +1,7 @@
 /* X_ITE v16.9.3 */
 var __webpack_modules__ = ({
 
-/***/ 825
+/***/ 455
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1006,7 +1006,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 579
+/***/ 629
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2002,7 +2002,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 815
+/***/ 357
 (module) {
 
 /**
@@ -30017,7 +30017,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, Parser_X3DParser .
 
       this .parser .popExecutionContext ();
 
-      return ok;
+      return ok || /^\s*$/ .test (value);
    },
    id (string)
    {
@@ -31240,7 +31240,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(815);
+/* provided dependency */ var libtess = __webpack_require__(357);
 
 
 const Triangle3 =
@@ -48613,7 +48613,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(815);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(357);
 
 
 
@@ -84651,8 +84651,7 @@ Object .assign (Object .setPrototypeOf (Anchor .prototype, Grouping_X3DGroupingN
 
       return new Promise ((resolve, reject) =>
       {
-         new InputOutput_FileLoader (this) .createX3DFromURL (this ._url, this ._parameter,
-         (scene) =>
+         new InputOutput_FileLoader (this) .createX3DFromURL (this ._url, this ._parameter, scene =>
          {
             if (scene)
             {
@@ -92898,8 +92897,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(825);
-/* provided dependency */ var APNG = __webpack_require__(579);
+/* provided dependency */ var SuperGif = __webpack_require__(455);
+/* provided dependency */ var APNG = __webpack_require__(629);
 
 
 
@@ -95551,7 +95550,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(815);
+/* provided dependency */ var libtess_libtess = __webpack_require__(357);
 const libtess_default_ = libtess_libtess;
 ;
 

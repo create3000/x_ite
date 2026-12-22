@@ -59,8 +59,7 @@ Object .assign (Object .setPrototypeOf (Anchor .prototype, X3DGroupingNode .prot
 
       return new Promise ((resolve, reject) =>
       {
-         new FileLoader (this) .createX3DFromURL (this ._url, this ._parameter,
-         (scene) =>
+         new FileLoader (this) .createX3DFromURL (this ._url, this ._parameter, scene =>
          {
             if (scene)
             {

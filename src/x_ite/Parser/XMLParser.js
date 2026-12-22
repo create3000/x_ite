@@ -966,7 +966,7 @@ Object .assign (Object .setPrototypeOf (XMLParser .prototype, X3DParser .prototy
 
       this .parser .popExecutionContext ();
 
-      return ok;
+      return ok || /^\s*$/ .test (value);
    },
    id (string)
    {
