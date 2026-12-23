@@ -1138,14 +1138,6 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .enableVertexAttribArray (location);
       gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
    },
-   enableOtherVertexAttribute (gl, buffer, stride, offset)
-   {
-      const location = this .x3d_OtherVertex;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
-   },
    enableParticleAttribute (gl, buffer, stride, offset, divisor)
    {
       const location = this .x3d_Particle;
