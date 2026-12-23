@@ -133,7 +133,6 @@ Object .assign (X3DShapeContext .prototype,
          [
             "viewport",
             "modelViewProjectionMatrix",
-            "invModelViewProjectionMatrix",
             "linewidthScaleFactor1_2",
          ],
          [ ],
@@ -142,9 +141,9 @@ Object .assign (X3DShapeContext .prototype,
 
       const transformFeedbackVaryings = [
          [
-            "coordIndex0", "lineStipple0", "fogDepth0", "color0", "vertex0",
-            "coordIndex1", "lineStipple1", "fogDepth1", "color1", "vertex1",
-            "coordIndex2", "lineStipple2", "fogDepth2", "color2", "vertex2",
+            "coordIndex0", "lineStipple0", "fogDepth0", "color0", "vertex0", "otherVertex0", "sign0",
+            "coordIndex1", "lineStipple1", "fogDepth1", "color1", "vertex1", "otherVertex1", "sign1",
+            "coordIndex2", "lineStipple2", "fogDepth2", "color2", "vertex2", "otherVertex2", "sign2",
          ],
          [
             "instanceMatrix0",

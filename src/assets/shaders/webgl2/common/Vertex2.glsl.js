@@ -38,6 +38,13 @@ uniform mat4 x3d_ModelViewMatrix;
 
 in vec4 x3d_Vertex;
 
+#if defined (X3D_GEOMETRY_1D)
+   uniform ivec4 x3d_Viewport;
+
+   in vec4  x3d_OtherVertex;
+   in float x3d_Sign;
+#endif
+
 // Varyings
 
 #if defined (X3D_COLOR_MATERIAL)
@@ -96,6 +103,36 @@ out vec3 vertex;
 #include <Fog>
 #include <Logarithmic>
 
+#if defined (X3D_GEOMETRY_1D)
+vec4
+getLineVertex (const in vec4 tVertex)
+{
+   vec4 tOtherVertex = x3d_OtherVertex;
+
+   tOtherVertex = x3d_ModelViewMatrix * tOtherVertex;
+
+   #if defined (X3D_XR_SESSION)
+      tOtherVertex = x3d_EyeMatrix * tOtherVertex;
+   #endif
+
+   tOtherVertex = x3d_ProjectionMatrix * tOtherVertex;
+
+   vec2 lv = tVertex .xy      / tVertex .w;
+   vec2 lo = tOtherVertex .xy / tOtherVertex .w;
+
+   vec2 direction = normalize (lo - lv);
+   vec2 lNormal   = vec2 (-direction .y, direction .x);
+
+   float x3d_LineWidth = 20.0;
+
+   vec4 lVertex = tVertex;
+
+   lVertex .xy += lNormal * x3d_Sign * x3d_LineWidth / vec2 (x3d_Viewport .zw) * lVertex .w;
+
+   return lVertex;
+}
+#endif
+
 void
 main ()
 {
@@ -146,12 +183,6 @@ main ()
       gl_PointSize = 1.0;
    #endif
 
-   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-      lengthSoFar = x3d_LineStipple .z;
-      startPoint  = x3d_LineStipple .xy;
-      midPoint    = x3d_LineStipple .xy;
-   #endif
-
    #if defined (X3D_FOG) && defined (X3D_FOG_COORDS)
       fog ();
    #endif
@@ -188,7 +219,19 @@ main ()
       #endif
    #endif
 
-   gl_Position = x3d_ProjectionMatrix * tVertex;
+   tVertex = x3d_ProjectionMatrix * tVertex;
+
+   #if defined (X3D_GEOMETRY_1D)
+      tVertex = getLineVertex (tVertex);
+   #endif
+
+   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
+      lengthSoFar = x3d_LineStipple .z;
+      startPoint  = x3d_LineStipple .xy;
+      midPoint    = x3d_LineStipple .xy;
+   #endif
+
+   gl_Position = tVertex;
 
    #if defined (X3D_LOGARITHMIC_DEPTH_BUFFER)
       logarithmic (gl_Position);

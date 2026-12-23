@@ -154,23 +154,28 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          if (this .hasNormals)
          {
             const
-               stride       = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
-               normalOffset = 13 * Float32Array .BYTES_PER_ELEMENT;
+               normalOffset = 13 * Float32Array .BYTES_PER_ELEMENT,
+               stride       = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT;
 
             shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, stride, normalOffset);
          }
 
          const
-            stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
             coordIndexOffset  = 0,
             lineStippleOffset = 1 * Float32Array .BYTES_PER_ELEMENT,
-            vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
+            vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT,
+            otherVertexOffset = 13 * Float32Array .BYTES_PER_ELEMENT,
+            signOffset        = 17 * Float32Array .BYTES_PER_ELEMENT,
+            stride            = 18 * Float32Array .BYTES_PER_ELEMENT;
 
          if (this .coordIndices .length)
             shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer0], stride, coordIndexOffset);
 
          shaderNode .enableLineStippleAttribute (gl, this [_lineTrianglesBuffer0], stride, lineStippleOffset);
          shaderNode .enableVertexAttribute      (gl, this [_lineTrianglesBuffer0], stride, vertexOffset);
+
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_Sign",        this [_lineTrianglesBuffer0], 1, stride, signOffset);
       }
 
       gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3);
@@ -200,7 +205,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
 
          shaderNode .enableLineStippleAttribute (gl, this .lineStippleBuffer, 0, 0);
-         shaderNode .enableVertexAttribute      (gl, this .vertexBuffer,    0, 0);
+         shaderNode .enableVertexAttribute      (gl, this .vertexBuffer,      0, 0);
 
          this .updateInstances = false;
       }
@@ -238,9 +243,9 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          if (this .hasNormals)
          {
             const
-               stride             = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
                normalMatrixOffset = 0,
-               normalOffset       = 13 * Float32Array .BYTES_PER_ELEMENT;
+               normalOffset       = 13 * Float32Array .BYTES_PER_ELEMENT,
+               stride             = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT;
 
             if (shapeNode .normalMatrixOffset)
                shaderNode .enableInstanceNormalMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer2], stride, normalMatrixOffset, 0);
@@ -249,10 +254,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          }
 
          const
-            stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
             coordIndexOffset  = 0,
             lineStippleOffset = 1 * Float32Array .BYTES_PER_ELEMENT,
-            vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
+            vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT,
+            otherVertexOffset = 13 * Float32Array .BYTES_PER_ELEMENT,
+            signOffset        = 17 * Float32Array .BYTES_PER_ELEMENT,
+            stride            = 18 * Float32Array .BYTES_PER_ELEMENT;
 
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
@@ -262,6 +269,9 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableLineStippleAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lineStippleOffset);
          shaderNode .enableVertexAttribute      (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
+
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_Sign",        this [_lineTrianglesBuffer0], 1, stride, signOffset);
 
          this .updateInstances = false;
       }
@@ -344,9 +354,8 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    displayThick: (() =>
    {
       const
-         matrix                            = new Matrix4 (),
-         modelViewProjectionMatrixArray    = new Float32Array (16),
-         invModelViewProjectionMatrixArray = new Float32Array (16);
+         matrix                         = new Matrix4 (),
+         modelViewProjectionMatrixArray = new Float32Array (16);
 
       return function (gl, renderContext)
       {
@@ -373,7 +382,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode = browser .getLineTransformShader ();
 
          modelViewProjectionMatrixArray .set (matrix .assign (modelViewMatrix) .multRight (projectionMatrix));
-         invModelViewProjectionMatrixArray .set (matrix .inverse ());
 
          // Pass 1
 
@@ -381,7 +389,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          gl .uniform4f (transformShaderNode .viewport, ... viewport);
          gl .uniformMatrix4fv (transformShaderNode .modelViewProjectionMatrix,    false, modelViewProjectionMatrixArray);
-         gl .uniformMatrix4fv (transformShaderNode .invModelViewProjectionMatrix, false, invModelViewProjectionMatrixArray);
          gl .uniform1f (transformShaderNode .linewidthScaleFactor1_2, linePropertiesNode .getLinewidthScaleFactor () / 2);
 
          // Setup vertex attributes.
@@ -389,20 +396,20 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          if (this .thickLinesVertexArrayObject .enable (transformShaderNode .getProgram ()))
          {
             const
-               coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
                coordIndexOffset0 = 0,
                coordIndexOffset1 = 1 * Uint32Array .BYTES_PER_ELEMENT,
-               lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
+               coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
                lengthSoFarOffset = 5 * Float32Array .BYTES_PER_ELEMENT,
-               fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
+               lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
                fogDepthOffset0   = 0,
                fogDepthOffset1   = 1 * Float32Array .BYTES_PER_ELEMENT,
-               colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
+               fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
                colorOffset0      = 0,
                colorOffset1      = 4 * Float32Array .BYTES_PER_ELEMENT,
-               vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT,
+               colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
                vertexOffset0     = 0,
-               vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT;
+               vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT,
+               vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT;
 
             // for (let i = 0, length = attribNodes .length; i < length; ++ i)
             //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
@@ -441,7 +448,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             this [_lineTrianglesBuffer0] ??= gl .createBuffer ();
 
             gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer0]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
+            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((18 * 6) * numLines), gl .DYNAMIC_DRAW);
          }
 
          // Transform lines.
@@ -458,7 +465,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          // DEBUG
 
-         // const data = new Float32Array (16 * 6 * this .vertexCount / 2);
+         // const data = new Float32Array (18 * 6 * this .vertexCount / 2);
          // gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer0]);
          // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
          // console .log (data);
@@ -501,7 +508,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
             if (this [_numLines2] !== numLines)
             {
-               this [_numLines2]              = numLines;
+               this [_numLines2]            = numLines;
                this .lineTrianglesBuffer2 ??= gl .createBuffer ();
 
                gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
@@ -550,9 +557,9 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             if (this .hasNormals)
             {
                const
-                  stride        = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
                   tangentOffset = 9 * Float32Array .BYTES_PER_ELEMENT,
-                  normalOffset  = 13 * Float32Array .BYTES_PER_ELEMENT;
+                  normalOffset  = 13 * Float32Array .BYTES_PER_ELEMENT,
+                  stride        = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT;
 
                if (this .hasTangents)
                   shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, stride, tangentOffset);
@@ -561,12 +568,14 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             }
 
             const
-               stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
                coordIndexOffset  = 0,
                lineStippleOffset = 1 * Uint32Array .BYTES_PER_ELEMENT,
                fogCoordOffset    = 4 * Float32Array .BYTES_PER_ELEMENT,
                colorOffset       = 5 * Float32Array .BYTES_PER_ELEMENT,
-               vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
+               vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT,
+               otherVertexOffset = 13 * Float32Array .BYTES_PER_ELEMENT,
+               signOffset        = 17 * Float32Array .BYTES_PER_ELEMENT,
+               stride            = 18 * Float32Array .BYTES_PER_ELEMENT;
 
             // for (let i = 0, length = attribNodes .length; i < length; ++ i)
             //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
@@ -580,7 +589,10 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             if (this .colorMaterial)
                shaderNode .enableColorAttribute (gl, this [_lineTrianglesBuffer0], stride, colorOffset);
 
-            shaderNode .enableVertexAttribute (gl, this [_lineTrianglesBuffer0], stride, vertexOffset);
+            shaderNode .enableVertexAttribute      (gl, this [_lineTrianglesBuffer0], stride, vertexOffset);
+
+            shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
+            shaderNode .enableFloatAttrib (gl, "x3d_Sign",        this [_lineTrianglesBuffer0], 1, stride, signOffset);
          }
 
          gl .frontFace (gl .CCW);
@@ -696,9 +708,8 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    displayInstancedThick: (() =>
    {
       const
-         matrix                            = new Matrix4 (),
-         modelViewProjectionMatrixArray    = new Float32Array (16),
-         invModelViewProjectionMatrixArray = new Float32Array (16);
+         matrix                         = new Matrix4 (),
+         modelViewProjectionMatrixArray = new Float32Array (16);
 
       return function (gl, renderContext, shapeNode)
       {
@@ -726,7 +737,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode0 = browser .getLineTransformInstancedShader (0);
 
          modelViewProjectionMatrixArray .set (matrix .assign (renderContext .modelViewMatrix) .multRight (projectionMatrix));
-         invModelViewProjectionMatrixArray .set (matrix .inverse ());
 
          // Pass 0
 
@@ -734,7 +744,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          gl .uniform4f (transformShaderNode0 .viewport, ... viewport);
          gl .uniformMatrix4fv (transformShaderNode0 .modelViewProjectionMatrix,    false, modelViewProjectionMatrixArray);
-         gl .uniformMatrix4fv (transformShaderNode0 .invModelViewProjectionMatrix, false, invModelViewProjectionMatrixArray);
          gl .uniform1f (transformShaderNode0 .linewidthScaleFactor1_2, linePropertiesNode .getLinewidthScaleFactor () / 2);
 
          // Setup vertex attributes.
@@ -748,20 +757,20 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode0 .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 2);
 
             const
-               coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
                coordIndexOffset0 = 0,
                coordIndexOffset1 = 1 * Uint32Array .BYTES_PER_ELEMENT,
-               lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
+               coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
                lengthSoFarOffset = 5 * Float32Array .BYTES_PER_ELEMENT,
-               fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
+               lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
                fogDepthOffset0   = 0,
                fogDepthOffset1   = 1 * Float32Array .BYTES_PER_ELEMENT,
-               colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
+               fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
                colorOffset0      = 0,
                colorOffset1      = 4 * Float32Array .BYTES_PER_ELEMENT,
-               vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT,
+               colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
                vertexOffset0     = 0,
-               vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT;
+               vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT,
+               vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT;
 
             // for (let i = 0, length = attribNodes .length; i < length; ++ i)
             //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
@@ -808,7 +817,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             shapeNode [_lineTrianglesBuffer0] ??= gl .createBuffer ();
 
             gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer0]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((13 * 6) * numLines), gl .DYNAMIC_DRAW);
+            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((18 * 6) * numLines), gl .DYNAMIC_DRAW);
          }
 
          // Transform lines.
@@ -969,10 +978,10 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             if (this .hasNormals)
             {
                const
-                  stride             = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
                   normalMatrixOffset = 0,
                   tangentOffset      = 9 * Float32Array .BYTES_PER_ELEMENT,
-                  normalOffset       = 13 * Float32Array .BYTES_PER_ELEMENT;
+                  normalOffset       = 13 * Float32Array .BYTES_PER_ELEMENT,
+                  stride             = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT;
 
                if (shapeNode .normalMatrixOffset)
                   shaderNode .enableInstanceNormalMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer2], stride, normalMatrixOffset, 0);
@@ -984,12 +993,14 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             }
 
             const
-               stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
                coordIndexOffset  = 0,
                lineStippleOffset = 1 * Uint32Array .BYTES_PER_ELEMENT,
                fogCoordOffset    = 4 * Float32Array .BYTES_PER_ELEMENT,
                colorOffset       = 5 * Float32Array .BYTES_PER_ELEMENT,
-               vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
+               vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT,
+               otherVertexOffset = 13 * Float32Array .BYTES_PER_ELEMENT,
+               signOffset        = 17 * Float32Array .BYTES_PER_ELEMENT,
+               stride            = 18 * Float32Array .BYTES_PER_ELEMENT;
 
             // for (let i = 0, length = attribNodes .length; i < length; ++ i)
             //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
@@ -1003,7 +1014,10 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             if (geometryContext .colorMaterial)
                shaderNode .enableColorAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, colorOffset);
 
-            shaderNode .enableVertexAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
+            shaderNode .enableVertexAttribute      (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
+
+            shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
+            shaderNode .enableFloatAttrib (gl, "x3d_Sign",        this [_lineTrianglesBuffer0], 1, stride, signOffset);
 
             this .updateInstances = false;
          }
