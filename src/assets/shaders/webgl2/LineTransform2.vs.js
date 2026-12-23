@@ -72,7 +72,7 @@ main ()
    // |    \  |
    // 0 --- 1,5
 
-   if (gl_InstanceID % 2 == 0)
+   if (gl_InstanceID == 0)
    {
       coordIndex0  = x3d_CoordIndex1;
       lineStipple0 = l1;
