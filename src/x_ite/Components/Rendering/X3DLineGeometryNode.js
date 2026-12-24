@@ -130,9 +130,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             signOffset        = 16 * Float32Array .BYTES_PER_ELEMENT,
             stride            = 17 * Float32Array .BYTES_PER_ELEMENT;
 
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer0], stride, coordIndexOffset);
-
+         shaderNode .enableCoordIndexAttribute  (gl, this [_lineTrianglesBuffer0], stride, coordIndexOffset);
          shaderNode .enableLineStippleAttribute (gl, this [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
          shaderNode .enableVertexAttribute      (gl, this [_lineTrianglesBuffer0], stride, vertexOffset);
 
