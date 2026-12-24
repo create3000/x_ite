@@ -12,6 +12,8 @@ uniform mat4 x3d_ModelViewMatrix;
 
 #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
    in uint x3d_CoordIndex;
+#else
+   uint x3d_CoordIndex = 0u;
 #endif
 
 in vec4 x3d_Vertex;
@@ -56,14 +58,13 @@ main ()
    vec3 tNormal = x3d_Normal;
 
    tNormal = getTargetNormal (tNormal);
+   tNormal = getSkinNormal (x3d_CoordIndex, tNormal);
+   tNormal = getInstanceNormal (tNormal);
 
    tVertex = getTargetVertex (tVertex);
-   tVertex = getSkinVertex (tVertex, tNormal, vec3 (0.0));
+   tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
    tVertex = getInstanceVertex (tVertex);
    tVertex = x3d_ModelViewMatrix * tVertex;
-
-   tNormal = getSkinNormal (tNormal);
-   tNormal = getInstanceNormal (tNormal);
 
    vertex = tVertex .xyz;
    normal = tNormal;

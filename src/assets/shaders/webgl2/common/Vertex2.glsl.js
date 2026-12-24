@@ -14,6 +14,8 @@ uniform mat4 x3d_ModelViewMatrix;
 
 #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
    in uint x3d_CoordIndex;
+#else
+   uint x3d_CoordIndex = 0u;
 #endif
 
 #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
@@ -40,6 +42,12 @@ in vec4 x3d_Vertex;
 
 #if defined (X3D_GEOMETRY_1D)
    uniform ivec4 x3d_Viewport;
+
+   #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
+      in uint x3d_OtherCoordIndex;
+   #else
+      uint x3d_OtherCoordIndex = 0u;
+   #endif
 
    in vec4  x3d_OtherVertex;
    in float x3d_Sign;
@@ -108,6 +116,23 @@ out vec3 vertex;
 uniform x3d_LinePropertiesParameters x3d_LineProperties;
 
 vec4
+getOtherVertex (in vec4 tVertex, const in uint coordIndex)
+{
+   // tVertex = getMorphVertex (tVertex);
+   tVertex = getSkinVertex (coordIndex, tVertex);
+   tVertex = getInstanceVertex (tVertex);
+   tVertex = x3d_ModelViewMatrix * tVertex;
+
+   #if defined (X3D_XR_SESSION)
+      tVertex = x3d_EyeMatrix * tVertex;
+   #endif
+
+   tVertex = x3d_ProjectionMatrix * tVertex;
+
+   return tVertex;
+}
+
+vec4
 getLineVertex (in vec4 tVertex, const in vec4 tOtherVertex)
 {
    vec2 lv = tVertex .xy      / tVertex .w;
@@ -124,20 +149,6 @@ getLineVertex (in vec4 tVertex, const in vec4 tOtherVertex)
 }
 #endif
 
-vec4
-getVertex (in vec4 tVertex)
-{
-   tVertex = getInstanceVertex (tVertex);
-   tVertex = x3d_ModelViewMatrix * tVertex;
-
-   #if defined (X3D_XR_SESSION)
-      tVertex = x3d_EyeMatrix * tVertex;
-   #endif
-
-   tVertex = x3d_ProjectionMatrix * tVertex;
-
-   return tVertex;
-}
 
 void
 main ()
@@ -148,26 +159,22 @@ main ()
       vec3 tNormal  = x3d_Normal;
       vec3 tTangent = x3d_Tangent .xyz;
 
-      tNormal = getTargetNormal (tNormal);
-
       #if defined (X3D_TANGENTS)
          tTangent = getTargetTangent (tTangent);
+         tTangent = getSkinTangent (x3d_CoordIndex, tTangent);
+         tTangent = getInstanceTangent (tTangent);
       #endif
 
-      tVertex = getTargetVertex (tVertex);
-      tVertex = getSkinVertex (tVertex, tNormal, tTangent);
-      tVertex = getInstanceVertex (tVertex);
-
-      tNormal = getSkinNormal (tNormal);
+      tNormal = getTargetNormal (tNormal);
+      tNormal = getSkinNormal (x3d_CoordIndex, tNormal);
       tNormal = getInstanceNormal (tNormal);
 
-      #if defined (X3D_TANGENTS)
-         tTangent = getSkinTangent (tTangent);
-         tTangent = getInstanceNormal (tTangent);
-      #endif
+      tVertex = getTargetVertex (tVertex);
+      tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
+      tVertex = getInstanceVertex (tVertex);
    #else
       tVertex = getTargetVertex (tVertex);
-      tVertex = getSkinVertex (tVertex, vec3 (0.0), vec3 (0.0));
+      tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
       tVertex = getInstanceVertex (tVertex);
    #endif
 
@@ -228,7 +235,7 @@ main ()
    tVertex = x3d_ProjectionMatrix * tVertex;
 
    #if defined (X3D_GEOMETRY_1D)
-      vec4 tOtherVertex = getVertex (x3d_OtherVertex);
+      vec4 tOtherVertex = getOtherVertex (x3d_OtherVertex, x3d_OtherCoordIndex);
 
       #if defined (X3D_STYLE_PROPERTIES)
          lengthSoFar = x3d_LengthSoFar;

@@ -34,6 +34,14 @@ getInstanceNormal (const in vec3 normal)
 in mat4 x3d_InstanceMatrix;
 
 vec4
+getInstanceTangent (const in vec4 tangent)
+{
+   tangent .xyz = mat3 (x3d_InstanceMatrix) * tangent .xyz;
+
+   return tangent;
+}
+
+vec4
 getInstanceVertex (const in vec4 vertex)
 {
    return x3d_InstanceMatrix * vertex;
@@ -46,8 +54,9 @@ getInstancePointSize (const in float pointSize)
 }
 
 #else
-   #define getInstanceVertex(vertex) (vertex)
+   #define getInstanceTangent(tangent) (tangent)
    #define getInstanceNormal(normal) (normal)
+   #define getInstanceVertex(vertex) (vertex)
    #define getInstanceTexCoord(texCoord,vertexId) (texCoord)
    #define getInstancePointSize(pointSize) (pointSize)
 #endif
