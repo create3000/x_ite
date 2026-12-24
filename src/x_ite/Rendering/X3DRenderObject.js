@@ -817,9 +817,10 @@ Object .assign (X3DRenderObject .prototype,
          shaderNode .enable (gl);
          shaderNode .setClipPlanes (gl, clipPlanes);
 
+         gl .uniform1f (shaderNode .x3d_Id, id);
+         gl .uniform4i (shaderNode .x3d_Viewport, ... viewport);
          gl .uniformMatrix4fv (shaderNode .x3d_ProjectionMatrix, false, projectionMatrixArray);
          gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,  false, modelViewMatrix);
-         gl .uniform1f (shaderNode .x3d_Id, id);
 
          depthModeNode       ?.enable (gl);
          stylePropertiesNode ?.setShaderUniforms (gl, shaderNode);
@@ -1060,6 +1061,7 @@ Object .assign (X3DRenderObject .prototype,
          shaderNode .setClipPlanes (gl, clipPlanes);
 
          gl .uniform1i (shaderNode .x3d_Id, s);
+         gl .uniform4i (shaderNode .x3d_Viewport, ... viewport);
          gl .uniformMatrix4fv (shaderNode .x3d_ProjectionMatrix, false, projectionMatrixArray);
          gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,  false, modelViewMatrix);
 

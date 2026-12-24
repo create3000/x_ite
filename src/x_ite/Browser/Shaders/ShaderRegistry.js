@@ -7,6 +7,7 @@ import Hatch2       from "../../../assets/shaders/webgl2/common/Hatch2.glsl.js";
 import Instancing2  from "../../../assets/shaders/webgl2/common/Instancing2.glsl.js";
 import Lighting2    from "../../../assets/shaders/webgl2/common/Lighting2.glsl.js";
 import Line22       from "../../../assets/shaders/webgl2/common/Line22.glsl.js";
+import Lines2       from "../../../assets/shaders/webgl2/common/Lines2.glsl.js";
 import Logarithmic2 from "../../../assets/shaders/webgl2/common/Logarithmic2.js";
 import Material2    from "../../../assets/shaders/webgl2/common/Material2.glsl.js";
 import Morph2       from "../../../assets/shaders/webgl2/common/Morph2.glsl.js";
@@ -54,6 +55,7 @@ const ShaderRegistry = {
          Instancing: Instancing2,
          Lighting: Lighting2,
          Line2: Line22,
+         Lines: Lines2,
          Logarithmic: Logarithmic2,
          Material: Material2,
          Morph: Morph2,

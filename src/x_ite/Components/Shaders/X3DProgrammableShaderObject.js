@@ -1078,7 +1078,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .enableVertexAttribArray (location);
       gl .vertexAttribIPointer (location, 1, gl .UNSIGNED_INT, stride, offset);
    },
-   enableLineStippleAttribute (gl, buffer, stride, offset)
+   enableLengthSoFarAttribute (gl, buffer, stride, offset)
    {
       const location = this .x3d_LengthSoFar;
 

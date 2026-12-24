@@ -131,7 +131,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             stride            = 17 * Float32Array .BYTES_PER_ELEMENT;
 
          shaderNode .enableCoordIndexAttribute  (gl, this [_lineTrianglesBuffer0], stride, coordIndexOffset);
-         shaderNode .enableLineStippleAttribute (gl, this [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
+         shaderNode .enableLengthSoFarAttribute (gl, this [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
          shaderNode .enableVertexAttribute      (gl, this [_lineTrianglesBuffer0], stride, vertexOffset);
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", this [_lineTrianglesBuffer0], 1, stride, coordIndexOffset2);
@@ -187,7 +187,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
          shaderNode .enableCoordIndexAttribute  (gl, shapeNode [_lineTrianglesBuffer0], stride, coordIndexOffset);
-         shaderNode .enableLineStippleAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
+         shaderNode .enableLengthSoFarAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
          shaderNode .enableVertexAttribute      (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", shapeNode [_lineTrianglesBuffer0], 1, stride, coordIndexOffset2);
@@ -411,7 +411,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
          shaderNode .enableCoordIndexAttribute  (gl, this [_lineTrianglesBuffer0], stride, coordIndexOffset);
-         shaderNode .enableLineStippleAttribute (gl, this [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
+         shaderNode .enableLengthSoFarAttribute (gl, this [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
 
          if (this .hasFogCoords)
             shaderNode .enableFogDepthAttribute (gl, this [_lineTrianglesBuffer0], stride, fogCoordOffset);
@@ -721,7 +721,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
          shaderNode .enableCoordIndexAttribute  (gl, shapeNode [_lineTrianglesBuffer0], stride, coordIndexOffset);
-         shaderNode .enableLineStippleAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
+         shaderNode .enableLengthSoFarAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lengthSoFarOffset);
 
          if (this .hasFogCoords)
             shaderNode .enableFogDepthAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, fogCoordOffset);

@@ -16,6 +16,19 @@ uniform mat4 x3d_ModelViewMatrix;
    uint x3d_CoordIndex = 0u;
 #endif
 
+#if defined (X3D_GEOMETRY_1D)
+   uniform ivec4 x3d_Viewport;
+
+   #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
+      in uint x3d_OtherCoordIndex;
+   #else
+      uint x3d_OtherCoordIndex = 0u;
+   #endif
+
+   in vec4  x3d_OtherVertex;
+   in float x3d_Sign;
+#endif
+
 in vec4 x3d_Vertex;
 
 #if defined (X3D_CLIP_PLANES)
@@ -35,6 +48,7 @@ in vec4 x3d_Vertex;
 #include <Skin>
 #include <Instancing>
 #include <PointSize>
+#include <Lines>
 
 void
 main ()
@@ -68,6 +82,14 @@ main ()
       gl_PointSize = 1.0;
    #endif
 
-   gl_Position = x3d_ProjectionMatrix * tVertex;
+   tVertex = x3d_ProjectionMatrix * tVertex;
+
+   #if defined (X3D_GEOMETRY_1D)
+      vec4 tOtherVertex = getOtherVertex (x3d_OtherVertex, x3d_OtherCoordIndex);
+
+      tVertex = getLineVertex (tVertex, tOtherVertex);
+   #endif
+
+   gl_Position = tVertex;
 }
 `;

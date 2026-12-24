@@ -28,8 +28,21 @@ in vec4 x3d_Vertex;
    in vec4 x3d_TexCoord0;
 #endif
 
-#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-   in float x3d_LengthSoFar;
+#if defined (X3D_GEOMETRY_1D)
+   uniform ivec4 x3d_Viewport;
+
+   #if defined (X3D_STYLE_PROPERTIES)
+      in float x3d_LengthSoFar;
+   #endif
+
+   #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
+      in uint x3d_OtherCoordIndex;
+   #else
+      uint x3d_OtherCoordIndex = 0u;
+   #endif
+
+   in vec4  x3d_OtherVertex;
+   in float x3d_Sign;
 #endif
 
 out vec3 vertex;
@@ -50,6 +63,7 @@ out vec3 normal;
 #include <Skin>
 #include <Instancing>
 #include <PointSize>
+#include <Lines>
 
 void
 main ()
@@ -81,12 +95,18 @@ main ()
 
    tVertex = x3d_ProjectionMatrix * tVertex;
 
-   gl_Position = tVertex;
+   #if defined (X3D_GEOMETRY_1D)
+      vec4 tOtherVertex = getOtherVertex (x3d_OtherVertex, x3d_OtherCoordIndex);
 
-   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-      lengthSoFar = x3d_LengthSoFar;
-      startPoint  = vec2 (0.0);
-      midPoint    = vec2 (0.0);
+      #if defined (X3D_STYLE_PROPERTIES)
+         lengthSoFar = x3d_LengthSoFar;
+         startPoint  = (tOtherVertex .xy / (2.0 * tOtherVertex .w) + 0.5) * vec2 (x3d_Viewport .zw);
+         midPoint    = startPoint;
+      #endif
+
+      tVertex = getLineVertex (tVertex, tOtherVertex);
    #endif
+
+   gl_Position = tVertex;
 }
 `;

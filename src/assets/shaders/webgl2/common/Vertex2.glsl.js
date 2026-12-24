@@ -18,8 +18,21 @@ uniform mat4 x3d_ModelViewMatrix;
    uint x3d_CoordIndex = 0u;
 #endif
 
-#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-   in float x3d_LengthSoFar;
+#if defined (X3D_GEOMETRY_1D)
+   uniform ivec4 x3d_Viewport;
+
+   #if defined (X3D_STYLE_PROPERTIES)
+      in float x3d_LengthSoFar;
+   #endif
+
+   #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
+      in uint x3d_OtherCoordIndex;
+   #else
+      uint x3d_OtherCoordIndex = 0u;
+   #endif
+
+   in vec4  x3d_OtherVertex;
+   in float x3d_Sign;
 #endif
 
 #if defined (X3D_COLOR_MATERIAL)
@@ -39,19 +52,6 @@ uniform mat4 x3d_ModelViewMatrix;
 #endif
 
 in vec4 x3d_Vertex;
-
-#if defined (X3D_GEOMETRY_1D)
-   uniform ivec4 x3d_Viewport;
-
-   #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
-      in uint x3d_OtherCoordIndex;
-   #else
-      uint x3d_OtherCoordIndex = 0u;
-   #endif
-
-   in vec4  x3d_OtherVertex;
-   in float x3d_Sign;
-#endif
 
 // Varyings
 
@@ -108,46 +108,9 @@ out vec3 vertex;
 #include <Skin>
 #include <Instancing>
 #include <PointSize>
+#include <Lines>
 #include <Fog>
 #include <Logarithmic>
-
-#if defined (X3D_GEOMETRY_1D)
-
-uniform x3d_LinePropertiesParameters x3d_LineProperties;
-
-vec4
-getOtherVertex (in vec4 tVertex, const in uint coordIndex)
-{
-   // tVertex = getMorphVertex (tVertex);
-   tVertex = getSkinVertex (coordIndex, tVertex);
-   tVertex = getInstanceVertex (tVertex);
-   tVertex = x3d_ModelViewMatrix * tVertex;
-
-   #if defined (X3D_XR_SESSION)
-      tVertex = x3d_EyeMatrix * tVertex;
-   #endif
-
-   tVertex = x3d_ProjectionMatrix * tVertex;
-
-   return tVertex;
-}
-
-vec4
-getLineVertex (in vec4 tVertex, const in vec4 tOtherVertex)
-{
-   vec2 lv = tVertex .xy      / tVertex .w;
-   vec2 lo = tOtherVertex .xy / tOtherVertex .w;
-
-   vec2 direction = normalize (lo - lv);
-   vec2 lNormal   = vec2 (-direction .y, direction .x);
-
-   float linewidthScaleFactor = x3d_LineProperties .linewidthScaleFactor;
-
-   tVertex .xy += lNormal * x3d_Sign * linewidthScaleFactor / vec2 (x3d_Viewport .zw) * tVertex .w;
-
-   return tVertex;
-}
-#endif
 
 void
 main ()
