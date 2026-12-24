@@ -24,12 +24,10 @@ in mat4 x3d_InstanceMatrix;
 #if defined (X3D_INSTANCE_NORMAL)
 in mat3 x3d_InstanceNormalMatrix;
 
-vec4
-getInstanceTangent (in vec4 tangent)
+vec3
+getInstanceTangent (const in vec3 tangent)
 {
-   tangent .xyz = mat3 (x3d_InstanceMatrix) * tangent .xyz;
-
-   return tangent;
+   return mat3 (x3d_InstanceMatrix) * tangent;
 }
 
 vec3
