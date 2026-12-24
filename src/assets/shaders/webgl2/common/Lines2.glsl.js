@@ -21,9 +21,32 @@ getOtherVertex (in vec4 tVertex, const in uint coordIndex)
    return tVertex;
 }
 
-vec4
-getLineVertex (in vec4 tVertex, const in vec4 tOtherVertex)
+bool
+clipNearPlane (inout vec4 a, inout vec4 b)
 {
+   float da = a .z + a .w;
+   float db = b .z + b .w;
+
+   if (da < 0.0 && db < 0.0)
+      return false;
+
+   if (da < 0.0)
+      a = mix (a, b, da / (da - db));
+
+   else if (db < 0.0)
+      b = mix (a, b, da / (da - db));
+
+   return true;
+}
+
+vec4
+getLineVertex (in vec4 tVertex, in vec4 tOtherVertex)
+{
+   if (!clipNearPlane (tVertex, tOtherVertex))
+   {
+      // discard;
+   }
+
    vec2 lv = tVertex .xy      / tVertex .w;
    vec2 lo = tOtherVertex .xy / tOtherVertex .w;
 
