@@ -1,6 +1,5 @@
 import X3DNode         from "../Core/X3DNode.js";
 import X3DGeometryNode from "./X3DGeometryNode.js";
-import VertexArray     from "../../Rendering/VertexArray.js";
 import ViewVolume      from "../../../standard/Math/Geometry/ViewVolume.js";
 import Vector2         from "../../../standard/Math/Numbers/Vector2.js";
 import Vector4         from "../../../standard/Math/Numbers/Vector4.js";
@@ -463,7 +462,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             { renderObject, viewport, appearanceNode } = renderContext,
             linePropertiesNode = appearanceNode .getStyleProperties (1);
 
-         // Also important for displayInstanced.
          if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
             this .updateLengthSoFar (gl, renderContext);
 
