@@ -57,11 +57,11 @@ main ()
    vec4 tVertex = x3d_Vertex;
    vec3 tNormal = x3d_Normal;
 
-   tNormal = getTargetNormal (tNormal);
+   tNormal = getTargetNormal (x3d_CoordIndex, tNormal);
    tNormal = getSkinNormal (x3d_CoordIndex, tNormal);
    tNormal = getInstanceNormal (tNormal);
 
-   tVertex = getTargetVertex (tVertex);
+   tVertex = getTargetVertex (x3d_CoordIndex, tVertex);
    tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
    tVertex = getInstanceVertex (tVertex);
    tVertex = x3d_ModelViewMatrix * tVertex;
@@ -70,7 +70,7 @@ main ()
    normal = tNormal;
 
    #if defined (X3D_GEOMETRY_0D) && defined (X3D_STYLE_PROPERTIES)
-      gl_PointSize = pointSize = max (getPointSize (vertex), 2.0);
+      gl_PointSize = pointSize = max (getPointSize (tVertex .xyz), 2.0);
    #else
       gl_PointSize = 2.0;
    #endif

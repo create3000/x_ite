@@ -39,25 +39,19 @@ in vec4 x3d_Vertex;
 void
 main ()
 {
-   vec4 tVertex = x3d_Vertex;
-
    #if defined (X3D_NORMALS)
       vec3 tNormal = x3d_Normal;
 
-      tNormal = getTargetNormal (tNormal);
-
-      tVertex = getTargetVertex (tVertex);
-      tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
-      tVertex = getInstanceVertex (tVertex);
-
+      tNormal = getTargetNormal (x3d_CoordIndex, tNormal);
       tNormal = getSkinNormal (x3d_CoordIndex, tNormal);
       tNormal = getInstanceNormal (tNormal);
-   #else
-      tVertex = getTargetVertex (tVertex);
-      tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
-      tVertex = getInstanceVertex (tVertex);
    #endif
 
+   vec4 tVertex = x3d_Vertex;
+
+   tVertex = getTargetVertex (x3d_CoordIndex, tVertex);
+   tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
+   tVertex = getInstanceVertex (tVertex);
    tVertex = x3d_ModelViewMatrix * tVertex;
 
    #if defined (X3D_CLIP_PLANES)

@@ -19,8 +19,18 @@ getInstanceTexCoord (const in vec4 texCoord, const in int vertexId)
    #define getInstanceTexCoord(texCoord,vertexId) (texCoord)
 #endif
 
+in mat4 x3d_InstanceMatrix;
+
 #if defined (X3D_INSTANCE_NORMAL)
 in mat3 x3d_InstanceNormalMatrix;
+
+vec4
+getInstanceTangent (in vec4 tangent)
+{
+   tangent .xyz = mat3 (x3d_InstanceMatrix) * tangent .xyz;
+
+   return tangent;
+}
 
 vec3
 getInstanceNormal (const in vec3 normal)
@@ -28,18 +38,9 @@ getInstanceNormal (const in vec3 normal)
    return x3d_InstanceNormalMatrix * normal;
 }
 #else
+   #define getInstanceTangent(tangent) (tangent)
    #define getInstanceNormal(normal) (normal)
 #endif
-
-in mat4 x3d_InstanceMatrix;
-
-vec4
-getInstanceTangent (const in vec4 tangent)
-{
-   tangent .xyz = mat3 (x3d_InstanceMatrix) * tangent .xyz;
-
-   return tangent;
-}
 
 vec4
 getInstanceVertex (const in vec4 vertex)
@@ -54,10 +55,10 @@ getInstancePointSize (const in float pointSize)
 }
 
 #else
+   #define getInstanceTexCoord(texCoord,vertexId) (texCoord)
    #define getInstanceTangent(tangent) (tangent)
    #define getInstanceNormal(normal) (normal)
    #define getInstanceVertex(vertex) (vertex)
-   #define getInstanceTexCoord(texCoord,vertexId) (texCoord)
    #define getInstancePointSize(pointSize) (pointSize)
 #endif
 `;

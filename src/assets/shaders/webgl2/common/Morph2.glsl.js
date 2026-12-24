@@ -22,9 +22,9 @@ ${targets .map (({ name, type, fn, components }) =>
    return /* glsl */ `
 #if defined (X3D_MORPH_TARGET_${name})
 ${type}
-getTarget${fn} (in ${type} vector)
+getTarget${fn} (const in uint coordIndex, in ${type} vector)
 {
-   int index = X3D_MORPH_TARGET_${name}_OFFSET + int (x3d_CoordIndex);
+   int index = X3D_MORPH_TARGET_${name}_OFFSET + int (coordIndex);
 
    for (int i = 0; i < X3D_NUM_MORPH_WEIGHTS; ++ i)
    {
@@ -36,7 +36,7 @@ getTarget${fn} (in ${type} vector)
    return vector;
 }
 #else
-   #define getTarget${fn}(vector) (vector)
+   #define getTarget${fn}(coordIndex,vector) (vector)
 #endif
 `;
 })
@@ -44,7 +44,7 @@ getTarget${fn} (in ${type} vector)
 
 #else
 
-${targets .map (({ fn }) => /* glsl */ `#define getTarget${fn}(vector) (vector)`) .join ("\n")}
+${targets .map (({ fn }) => /* glsl */ `#define getTarget${fn}(coordIndex,vector) (vector)`) .join ("\n")}
 
 #endif
 `;

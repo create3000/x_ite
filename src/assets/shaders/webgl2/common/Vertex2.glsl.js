@@ -149,34 +149,29 @@ getLineVertex (in vec4 tVertex, const in vec4 tOtherVertex)
 }
 #endif
 
-
 void
 main ()
 {
-   vec4 tVertex = x3d_Vertex;
-
    #if defined (X3D_NORMALS)
       vec3 tNormal  = x3d_Normal;
       vec3 tTangent = x3d_Tangent .xyz;
 
       #if defined (X3D_TANGENTS)
-         tTangent = getTargetTangent (tTangent);
+         tTangent = getTargetTangent (x3d_CoordIndex, tTangent);
          tTangent = getSkinTangent (x3d_CoordIndex, tTangent);
          tTangent = getInstanceTangent (tTangent);
       #endif
 
-      tNormal = getTargetNormal (tNormal);
+      tNormal = getTargetNormal (x3d_CoordIndex, tNormal);
       tNormal = getSkinNormal (x3d_CoordIndex, tNormal);
       tNormal = getInstanceNormal (tNormal);
-
-      tVertex = getTargetVertex (tVertex);
-      tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
-      tVertex = getInstanceVertex (tVertex);
-   #else
-      tVertex = getTargetVertex (tVertex);
-      tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
-      tVertex = getInstanceVertex (tVertex);
    #endif
+
+   vec4 tVertex = x3d_Vertex;
+
+   tVertex = getTargetVertex (x3d_CoordIndex, tVertex);
+   tVertex = getSkinVertex (x3d_CoordIndex, tVertex);
+   tVertex = getInstanceVertex (tVertex);
 
    #if defined (X3D_TEXTURE) || defined (X3D_MATERIAL_TEXTURES)
       localVertex = tVertex .xyz;
@@ -201,7 +196,7 @@ main ()
    #endif
 
    #if defined (X3D_COLOR_MATERIAL)
-      color = clamp (getTargetColor (x3d_Color), vec4 (0.0), vec4 (1.0));
+      color = clamp (getTargetColor (x3d_CoordIndex, x3d_Color), vec4 (0.0), vec4 (1.0));
    #endif
 
    #if !defined (X3D_GEOMETRY_0D) && !defined (X3D_GEOMETRY_1D)
@@ -209,7 +204,7 @@ main ()
          ${Array .from ({ length: maxTexCoords }, (_, i) => /* glsl */ `
 
          #if X3D_NUM_TEXTURE_COORDINATES > ${i}
-            texCoord${i} = getTargetTexCoord${i} (x3d_TexCoord${i});
+            texCoord${i} = getTargetTexCoord${i} (x3d_CoordIndex, x3d_TexCoord${i});
             texCoord${i} = getInstanceTexCoord (texCoord${i}, gl_VertexID % 6);
          #endif
 
