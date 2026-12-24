@@ -25,9 +25,8 @@ function X3DLineGeometryNode (executionContext)
       browser = this .getBrowser (),
       gl      = browser .getContext ();
 
-   this .lineStipples                = new Float32Array ();
-   this .lineStippleBuffer           = gl .createBuffer ();
-   this .thickLinesVertexArrayObject = new VertexArray (gl);
+   this .lineStipples      = new Float32Array ();
+   this .lineStippleBuffer = gl .createBuffer ();
 
    this .setGeometryType (1);
    this .setSolid (false);
@@ -38,12 +37,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    intersectsLine ()
    {
       return false;
-   },
-   updateVertexArrays ()
-   {
-      X3DGeometryNode .prototype .updateVertexArrays .call (this);
-
-      this .thickLinesVertexArrayObject .update ();
    },
    generateTexCoords ()
    {
@@ -106,49 +99,19 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    })(),
    displaySimple (gl, renderContext, shaderNode)
    {
-      if (this .displaySimpleThick (gl, renderContext, shaderNode))
-         return;
-
-      if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
-      {
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
-
-         shaderNode .enableLineStippleAttribute (gl, this .lineStippleBuffer, 0, 0);
-
-         if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
-
-         shaderNode .enableVertexAttribute (gl, this .vertexBuffer, 0, 0);
-      }
-
-      gl .drawArrays (gl .LINES, 0, this .vertexCount);
-   },
-   displaySimpleThick (gl, renderContext, shaderNode)
-   {
-      const
-         shapeNode          = renderContext .shapeNode,
-         linePropertiesNode = shapeNode .getAppearance () .getStyleProperties (1);
-
-      if (!linePropertiesNode)
-         return false;
-
-      if (!linePropertiesNode .getTransformLines ())
-         return false;
-
       // Check if pass 1 and/or pass 2 are already run.
 
       const numLines = this .getVertices () .length / 8;
 
       if (this [_numLines0] !== numLines)
-         return true;
+         return;
 
       if (this .hasNormals && this [_numLines2] !== numLines)
-         return true;
+         return;
 
       // Setup vertex attributes.
 
-      if (this .thickLinesVertexArrayObject .enable (shaderNode .getProgram ()))
+      if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
       {
          if (this .hasNormals)
          {
@@ -178,64 +141,24 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       }
 
       gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3);
-
-      return true;
    },
    displaySimpleInstanced (gl, shaderNode, shapeNode)
    {
-      if (this .displaySimpleInstancedThick (gl, shaderNode, shapeNode))
-         return;
-
-      const instances = shapeNode .getInstances ();
-
-      if (instances .vertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
-      {
-         const { instancesStride, matrixOffset, normalMatrixOffset } = shapeNode;
-
-         shaderNode .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 1);
-
-         if (normalMatrixOffset !== undefined)
-            shaderNode .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 1);
-
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
-
-         if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
-
-         shaderNode .enableLineStippleAttribute (gl, this .lineStippleBuffer, 0, 0);
-         shaderNode .enableVertexAttribute      (gl, this .vertexBuffer,      0, 0);
-
-         this .updateInstances = false;
-      }
-
-      gl .drawArraysInstanced (gl .LINES, 0, this .vertexCount, shapeNode .getNumInstances ());
-   },
-   displaySimpleInstancedThick (gl, shaderNode, shapeNode)
-   {
-      const linePropertiesNode = shapeNode .getAppearance () .getStyleProperties (1);
-
-      if (!linePropertiesNode)
-         return false;
-
-      if (!linePropertiesNode .getTransformLines ())
-         return false;
-
       // Check if pass 1 and/or pass 2 are already run.
 
       const numLines = this .getVertices () .length / 8 * shapeNode .getNumInstances ();
 
       if (shapeNode [_numLines0] !== numLines)
-         return true;
+         return;
 
       if (this .hasNormals && shapeNode [_numLines2] !== numLines)
-         return true;
+         return;
 
       // Setup vertex attributes.
 
       const instances = shapeNode .getInstances ();
 
-      if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
+      if (instances .vertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
       {
          shaderNode .enableInstanceMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer1], 0, 0, 0);
 
@@ -269,86 +192,15 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shaderNode .enableLineStippleAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lineStippleOffset);
          shaderNode .enableVertexAttribute      (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
 
-         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
-         shaderNode .enableFloatAttrib (gl, "x3d_Sign",        this [_lineTrianglesBuffer0], 1, stride, signOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", shapeNode [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_Sign",        shapeNode [_lineTrianglesBuffer0], 1, stride, signOffset);
 
          this .updateInstances = false;
       }
 
       gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3 * shapeNode .getNumInstances ());
-
-      return true;
    },
-   display (gl, renderContext)
-   {
-      if (this .displayThick (gl, renderContext))
-         return;
-
-      const
-         { viewport, appearanceNode } = renderContext,
-         browser         = this .getBrowser (),
-         primitiveMode   = browser .getPrimitiveMode (gl .LINES),
-         shaderNode      = appearanceNode .getShader (this, renderContext),
-         renderModeNodes = appearanceNode .getRenderModes ();
-
-      // Set viewport.
-
-      gl .viewport (... viewport);
-      gl .scissor (... viewport);
-
-      // Enable render mode nodes.
-
-      for (const node of renderModeNodes)
-         node .enable (gl);
-
-      // Setup shader.
-
-      shaderNode .enable (gl);
-      shaderNode .setUniforms (gl, renderContext, this);
-
-      // Setup vertex attributes.
-
-      if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
-      {
-         const
-            attribNodes   = this .getAttrib (),
-            attribBuffers = this .getAttribBuffers ();
-
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
-
-         for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
-
-         shaderNode .enableLineStippleAttribute (gl, this .lineStippleBuffer, 0, 0);
-
-         if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .fogDepthBuffer, 0, 0);
-
-         if (this .colorMaterial)
-            shaderNode .enableColorAttribute (gl, this .colorBuffer, 0, 0);
-
-         if (this .hasTangents)
-            shaderNode .enableTangentAttribute (gl, this .tangentBuffer, 0, 0);
-
-         if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
-
-         shaderNode .enableVertexAttribute (gl, this .vertexBuffer, 0, 0);
-      }
-
-      gl .drawArrays (primitiveMode, 0, this .vertexCount);
-
-      // Disable render mode nodes.
-
-      for (const node of renderModeNodes)
-         node .disable (gl);
-
-      // Reset texture units.
-
-      browser .resetTextureUnits ();
-   },
-   displayThick: (() =>
+   display: (() =>
    {
       const
          matrix                         = new Matrix4 (),
@@ -360,15 +212,9 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             { renderObject, viewport, modelViewMatrix, appearanceNode } = renderContext,
             linePropertiesNode = appearanceNode .getStyleProperties (1);
 
-         if (!linePropertiesNode)
-            return false;
-
          // Also important for display.
          if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
             this .updateLengthSoFar (gl, renderContext);
-
-         if (!linePropertiesNode .getTransformLines ())
-            return false;
 
          const
             browser             = this .getBrowser (),
@@ -389,7 +235,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          // Setup vertex attributes.
 
-         if (this .thickLinesVertexArrayObject .enable (transformShaderNode .getProgram ()))
+         if (this .vertexArrayObject .enable (transformShaderNode .getProgram ()))
          {
             const
                coordIndexOffset0 = 0,
@@ -475,7 +321,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode2 .enable (gl);
 
             // Setup vertex attributes.
-            if (this .thickLinesVertexArrayObject .enable (transformShaderNode2 .getProgram ()))
+            if (this .vertexArrayObject .enable (transformShaderNode2 .getProgram ()))
             {
                if (this .hasTangents)
                   transformShaderNode2 .enableTangentAttribute (gl, this .tangentBuffer, 0, 0);
@@ -548,7 +394,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          // Setup vertex attributes.
 
-         if (this .thickLinesVertexArrayObject .enable (shaderNode .getProgram ()))
+         if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
          {
             if (this .hasNormals)
             {
@@ -603,103 +449,9 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          // Reset texture units.
 
          browser .resetTextureUnits ();
-
-         return true;
       };
    })(),
-   displayInstanced (gl, renderContext, shapeNode)
-   {
-      if (this .displayInstancedThick (gl, renderContext, shapeNode))
-         return;
-
-      const
-         { viewport, appearanceNode } = renderContext,
-         browser         = this .getBrowser (),
-         geometryContext = shapeNode .getGeometryContext (),
-         shaderNode      = appearanceNode .getShader (geometryContext, renderContext),
-         renderModeNodes = appearanceNode .getRenderModes (),
-         primitiveMode   = browser .getPrimitiveMode (gl .LINES);
-
-      // Set viewport.
-
-      gl .viewport (... viewport);
-      gl .scissor (... viewport);
-
-      // Enable render mode nodes.
-
-      for (const node of renderModeNodes)
-         node .enable (gl);
-
-      // Setup shader.
-
-      shaderNode .enable (gl);
-      shaderNode .setUniforms (gl, renderContext, this);
-
-      // Setup vertex attributes.
-
-      const instances = shapeNode .getInstances ();
-
-      if (instances .vertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
-      {
-         const { instancesStride, particleOffset, velocityOffset, matrixOffset, normalMatrixOffset, colorOffset } = shapeNode;
-
-         const
-            attribNodes   = this .getAttrib (),
-            attribBuffers = this .getAttribBuffers ();
-
-         if (particleOffset !== undefined)
-            shaderNode .enableParticleAttribute (gl, instances, instancesStride, particleOffset, 1);
-
-         if (velocityOffset !== undefined)
-            shaderNode .enableParticleVelocityAttribute (gl, instances, instancesStride, velocityOffset, 1);
-
-         shaderNode .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 1);
-
-         if (normalMatrixOffset !== undefined)
-            shaderNode .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 1);
-
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
-
-         for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
-
-         if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .fogDepthBuffer, 0, 0);
-
-         if (geometryContext .colorMaterial)
-         {
-            if (geometryContext === this)
-               shaderNode .enableColorAttribute (gl, this .colorBuffer, 0, 0);
-            else
-               shaderNode .enableColorAttribute (gl, instances, instancesStride, colorOffset, 1);
-         }
-
-         if (this .hasTangents)
-            shaderNode .enableNormalAttribute (gl, this .tangentBuffer, 0, 0);
-
-         if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
-
-         shaderNode .enableVertexAttribute (gl, this .vertexBuffer, 0, 0);
-
-         this .updateInstances = false;
-      }
-
-      // Wireframes are always solid so only one drawing call is needed.
-
-      gl .drawArraysInstanced (primitiveMode, 0, this .vertexCount, shapeNode .getNumInstances ());
-
-      // Disable render mode nodes.
-
-      for (const node of renderModeNodes)
-         node .disable (gl);
-
-      // Reset texture units.
-
-      browser .resetTextureUnits ();
-   },
-   displayInstancedThick: (() =>
+   displayInstanced: (() =>
    {
       const
          matrix                         = new Matrix4 (),
@@ -711,15 +463,9 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             { renderObject, viewport, appearanceNode } = renderContext,
             linePropertiesNode = appearanceNode .getStyleProperties (1);
 
-         if (!linePropertiesNode)
-            return false;
-
          // Also important for displayInstanced.
          if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
             this .updateLengthSoFar (gl, renderContext);
-
-         if (!linePropertiesNode .getTransformLines ())
-            return false;
 
          const
             browser              = this .getBrowser (),
@@ -743,7 +489,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          const instances = shapeNode .getInstances ();
 
-         if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (transformShaderNode0 .getProgram ()))
+         if (instances .vertexArrayObject .update (this .updateInstances) .enable (transformShaderNode0 .getProgram ()))
          {
             const { instancesStride, matrixOffset, colorOffset } = shapeNode;
 
@@ -840,7 +586,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          // Setup vertex attributes.
 
-         if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (transformShaderNode1 .getProgram ()))
+         if (instances .vertexArrayObject .update (this .updateInstances) .enable (transformShaderNode1 .getProgram ()))
          {
             const { instancesStride, matrixOffset } = shapeNode;
 
@@ -887,7 +633,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
             // Setup vertex attributes.
 
-            if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (transformShaderNode2 .getProgram ()))
+            if (instances .vertexArrayObject .update (this .updateInstances) .enable (transformShaderNode2 .getProgram ()))
             {
                const { instancesStride, normalMatrixOffset } = shapeNode;
 
@@ -964,7 +710,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          // Setup vertex attributes.
 
-         if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
+         if (instances .vertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
          {
             shaderNode .enableInstanceMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer1], 0, 0, 0);
 
@@ -1007,10 +753,10 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             if (geometryContext .colorMaterial)
                shaderNode .enableColorAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, colorOffset);
 
-            shaderNode .enableVertexAttribute      (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
+            shaderNode .enableVertexAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
 
-            shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
-            shaderNode .enableFloatAttrib (gl, "x3d_Sign",        this [_lineTrianglesBuffer0], 1, stride, signOffset);
+            shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex", shapeNode [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
+            shaderNode .enableFloatAttrib (gl, "x3d_Sign",        shapeNode [_lineTrianglesBuffer0], 1, stride, signOffset);
 
             this .updateInstances = false;
          }
@@ -1027,8 +773,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          // Reset texture units.
 
          browser .resetTextureUnits ();
-
-         return true;
       };
    })(),
 });

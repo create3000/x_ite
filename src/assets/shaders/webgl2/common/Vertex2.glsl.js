@@ -112,6 +112,7 @@ getLineVertex (in vec4 tVertex)
 {
    vec4 tOtherVertex = x3d_OtherVertex;
 
+   tOtherVertex = getInstanceVertex (tOtherVertex);
    tOtherVertex = x3d_ModelViewMatrix * tOtherVertex;
 
    #if defined (X3D_XR_SESSION)

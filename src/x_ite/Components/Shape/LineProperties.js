@@ -43,10 +43,6 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
    {
       return this .linetype;
    },
-   getTransformLines ()
-   {
-      return this .transformLines;
-   },
    set_applied__ ()
    {
       this .applied = this ._applied .getValue ();
@@ -63,7 +59,6 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
    set_linewidthScaleFactor__ ()
    {
       this .linewidthScaleFactor = Math .abs (this ._linewidthScaleFactor .getValue ());
-      this .transformLines       = true;
    },
    setShaderUniforms (gl, shaderObject)
    {
