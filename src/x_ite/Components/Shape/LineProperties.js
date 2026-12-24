@@ -62,7 +62,7 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
    },
    set_linewidthScaleFactor__ ()
    {
-      this .linewidthScaleFactor = Math .max (0, this ._linewidthScaleFactor .getValue ());
+      this .linewidthScaleFactor = Math .abs (this ._linewidthScaleFactor .getValue ());
       this .transformLines       = true;
    },
    setShaderUniforms (gl, shaderObject)
