@@ -123,7 +123,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          const
             coordIndexOffset  = 0,
-            coordIndexOffset2 = 1 * Float32Array .BYTES_PER_ELEMENT,
+            coordIndexOffset2 = 1 * Uint32Array .BYTES_PER_ELEMENT,
             lengthSoFarOffset = 2 * Float32Array .BYTES_PER_ELEMENT,
             vertexOffset      = 8 * Float32Array .BYTES_PER_ELEMENT,
             otherVertexOffset = 12 * Float32Array .BYTES_PER_ELEMENT,
@@ -176,7 +176,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          const
             coordIndexOffset  = 0,
-            coordIndexOffset2 = 1 * Float32Array .BYTES_PER_ELEMENT,
+            coordIndexOffset2 = 1 * Uint32Array .BYTES_PER_ELEMENT,
             lengthSoFarOffset = 2 * Float32Array .BYTES_PER_ELEMENT,
             vertexOffset      = 8 * Float32Array .BYTES_PER_ELEMENT,
             otherVertexOffset = 12 * Float32Array .BYTES_PER_ELEMENT,
