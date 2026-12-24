@@ -436,7 +436,7 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       {
          const appearanceNode = shapeNode .getAppearance ();
 
-         key += appearanceNode .getStyleProperties (geometryType) ? 1 : 0;
+         key += appearanceNode .getStyleProperties (geometryType) ?.getStyleKey ();
          key += ".";
          key += appearanceNode .getTextureBits () .toString (16); // Textures for point and line.
          key += ".";
@@ -478,7 +478,12 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       options .push (`X3D_GEOMETRY_${geometryContext .geometryType}D`);
 
       if (appearanceNode .getStyleProperties (geometryContext .geometryType))
+      {
          options .push ("X3D_STYLE_PROPERTIES");
+
+         if (appearanceNode .getStyleProperties (geometryContext .geometryType) .getStyleKey () > 1)
+            options .push ("X3D_STYLE_PROPERTIES_TEXTURE");
+      }
 
       if (+appearanceNode .getMaterial () .getTextureBits ())
          options .push ("X3D_MATERIAL_TEXTURES");
@@ -494,6 +499,10 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
          vertexShader: "Pointing",
          fragmentShader: "Pointing",
          options,
+         uniforms: [
+            "x3d_Id",
+            "x3d_Pointer",
+         ],
       });
 
       this [_pointingShaders] .set (key, shaderNode);

@@ -181,7 +181,6 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          "x3d_ViewMatrix",
          "x3d_CameraSpaceMatrix",
          // Common
-         "x3d_Id", // Pointing ID
          "x3d_AlphaCutoff",
          "x3d_Exposure",
          "x3d_LogarithmicFarFactor1_2",

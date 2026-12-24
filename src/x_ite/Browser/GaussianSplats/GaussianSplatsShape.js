@@ -501,6 +501,8 @@ Object .assign (Object .setPrototypeOf (GaussianSplatsShape .prototype, X3DShape
          options,
          attributes: ["x3d_SplatIndex"],
          uniforms: [
+            "x3d_Id",
+            "x3d_Pointer",
             "x3d_PositionsTexture",
             "x3d_OrientationsTexture",
             "x3d_ScalesTexture",

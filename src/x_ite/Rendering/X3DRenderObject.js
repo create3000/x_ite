@@ -818,6 +818,7 @@ Object .assign (X3DRenderObject .prototype,
          shaderNode .setClipPlanes (gl, clipPlanes);
 
          gl .uniform1f (shaderNode .x3d_Id, id);
+         gl .uniform2i (shaderNode .x3d_Pointer, x, y);
          gl .uniform4i (shaderNode .x3d_Viewport, ... viewport);
          gl .uniformMatrix4fv (shaderNode .x3d_ProjectionMatrix, false, projectionMatrixArray);
          gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,  false, modelViewMatrix);

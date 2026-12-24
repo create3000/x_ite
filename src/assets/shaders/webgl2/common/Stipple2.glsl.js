@@ -26,13 +26,14 @@ stipple (const in vec4 fragCoord)
    #endif
 
    #if defined (X3D_STYLE_PROPERTIES_TEXTURE)
-      if (x3d_LineProperties .linetype == 16)
+      int linetype = x3d_LineProperties .linetype;
+
+      if (linetype == 16)
          return;
 
-      int   linetype = x3d_LineProperties .linetype;
-      int   height   = textureSize (x3d_LineProperties .texture, 0) .y;
-      float t        = 1.0 - float (linetype * 2 + 1) / float (height * 2);
-      float alpha    = texture (x3d_LineProperties .texture, vec2 (s, 1.0 - t)) .a;
+      int   height = textureSize (x3d_LineProperties .texture, 0) .y;
+      float t      = 1.0 - float (linetype * 2 + 1) / float (height * 2);
+      float alpha  = texture (x3d_LineProperties .texture, vec2 (s, 1.0 - t)) .a;
 
       if (alpha == 0.0)
          discard;

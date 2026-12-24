@@ -23,6 +23,7 @@ layout(location = 2) out vec4 x3d_FragData2;
 #include <Stipple>
 
 uniform float x3d_Id;
+uniform ivec2 x3d_Pointer;
 
 void
 main ()
@@ -39,7 +40,7 @@ main ()
    #endif
 
    #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-      stipple (gl_FragCoord);
+      stipple (vec4 (x3d_Pointer, 0.0, 0.0));
    #endif
 
    x3d_FragData0 = vec4 (vertex, x3d_Id);
