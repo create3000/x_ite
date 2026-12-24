@@ -20,6 +20,9 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
 
       const browser = this .getBrowser ();
 
+      // Preload texture.
+      browser .getLinetypeTexture ();
+
       this ._applied              .addInterest ("set_applied__",              this);
       this ._linetype             .addInterest ("set_linetype__",             this);
       this ._linewidthScaleFactor .addInterest ("set_linewidthScaleFactor__", this);
@@ -27,9 +30,6 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
       this .set_applied__ ();
       this .set_linetype__ ();
       this .set_linewidthScaleFactor__ ();
-
-      // Preload texture.
-      browser .getLinetypeTexture ();
    },
    getStyleKey ()
    {
