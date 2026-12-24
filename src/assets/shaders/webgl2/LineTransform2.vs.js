@@ -7,7 +7,6 @@ precision highp float;
 
 uniform vec4  viewport;
 uniform mat4  modelViewProjectionMatrix;
-uniform float linewidthScaleFactor1_2;
 
 in float x3d_LengthSoFar;
 

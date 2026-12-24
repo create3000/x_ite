@@ -123,7 +123,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       }
 
       gl .drawArrays (gl .LINES, 0, this .vertexCount);
-      gl .lineWidth (1);
    },
    displaySimpleThick (gl, renderContext, shaderNode)
    {
@@ -348,8 +347,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       // Reset texture units.
 
       browser .resetTextureUnits ();
-
-      gl .lineWidth (1);
    },
    displayThick: (() =>
    {
@@ -388,8 +385,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          transformShaderNode .enable (gl);
 
          gl .uniform4f (transformShaderNode .viewport, ... viewport);
-         gl .uniformMatrix4fv (transformShaderNode .modelViewProjectionMatrix,    false, modelViewProjectionMatrixArray);
-         gl .uniform1f (transformShaderNode .linewidthScaleFactor1_2, linePropertiesNode .getLinewidthScaleFactor () / 2);
+         gl .uniformMatrix4fv (transformShaderNode .modelViewProjectionMatrix, false, modelViewProjectionMatrixArray);
 
          // Setup vertex attributes.
 
@@ -702,8 +698,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       // Reset texture units.
 
       browser .resetTextureUnits ();
-
-      gl .lineWidth (1);
    },
    displayInstancedThick: (() =>
    {
@@ -743,8 +737,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          transformShaderNode0 .enable (gl);
 
          gl .uniform4f (transformShaderNode0 .viewport, ... viewport);
-         gl .uniformMatrix4fv (transformShaderNode0 .modelViewProjectionMatrix,    false, modelViewProjectionMatrixArray);
-         gl .uniform1f (transformShaderNode0 .linewidthScaleFactor1_2, linePropertiesNode .getLinewidthScaleFactor () / 2);
+         gl .uniformMatrix4fv (transformShaderNode0 .modelViewProjectionMatrix, false, modelViewProjectionMatrixArray);
 
          // Setup vertex attributes.
 

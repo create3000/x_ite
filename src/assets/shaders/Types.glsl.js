@@ -166,6 +166,7 @@ struct x3d_PointPropertiesParameters
 #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
 struct x3d_LinePropertiesParameters
 {
+   mediump float linewidthScaleFactor;
    mediump int   linetype;
    mediump float lineStippleScale;
    #if defined (X3D_STYLE_PROPERTIES_TEXTURE)

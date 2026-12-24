@@ -133,7 +133,6 @@ Object .assign (X3DShapeContext .prototype,
          [
             "viewport",
             "modelViewProjectionMatrix",
-            "linewidthScaleFactor1_2",
          ],
          [ ],
          [ ],

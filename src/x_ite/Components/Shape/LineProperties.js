@@ -45,10 +45,6 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
    {
       return this .linetype;
    },
-   getLinewidthScaleFactor ()
-   {
-      return this .linewidthScaleFactor;
-   },
    getTransformLines ()
    {
       return this .transformLines;
@@ -83,13 +79,12 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
 
       if (this .applied)
       {
-         const lineStippleScale = 1 / (browser .getRenderingProperty ("PixelsPerPoint") * browser .getRenderingProperty ("ContentScale") * 32); // 32px
+         const lineStippleScale = 1 / (browser .getRenderingProperty ("PixelsPerPoint")
+            * browser .getRenderingProperty ("ContentScale") * 32); // 32px
 
          const textureUnit = browser .popTextureUnit ();
 
-         if (!this .transformLines)
-            gl .lineWidth (this .linewidthScaleFactor);
-
+         gl .uniform1f (shaderObject .x3d_LinewidthScaleFactor,   this .linewidthScaleFactor);
          gl .uniform1i (shaderObject .x3d_LinePropertiesLinetype, this .linetype);
          gl .uniform1f (shaderObject .x3d_LineStippleScale,       lineStippleScale);
 
@@ -99,9 +94,7 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
       }
       else
       {
-         if (!this .transformLines)
-            gl .lineWidth (browser .getRenderingProperty ("ContentScale"));
-
+         gl .uniform1f (shaderObject .x3d_LinewidthScaleFactor,   browser .getRenderingProperty ("ContentScale"));
          gl .uniform1i (shaderObject .x3d_LinePropertiesLinetype, 16);
          gl .uniform1f (shaderObject .x3d_LineStippleScale,       1);
       }

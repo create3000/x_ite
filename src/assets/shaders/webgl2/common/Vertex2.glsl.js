@@ -104,6 +104,9 @@ out vec3 vertex;
 #include <Logarithmic>
 
 #if defined (X3D_GEOMETRY_1D)
+
+uniform x3d_LinePropertiesParameters x3d_LineProperties;
+
 vec4
 getLineVertex (const in vec4 tVertex)
 {
@@ -123,11 +126,11 @@ getLineVertex (const in vec4 tVertex)
    vec2 direction = normalize (lo - lv);
    vec2 lNormal   = vec2 (-direction .y, direction .x);
 
-   float x3d_LineWidth = 20.0;
+   float linewidthScaleFactor = x3d_LineProperties .linewidthScaleFactor;
 
    vec4 lVertex = tVertex;
 
-   lVertex .xy += lNormal * x3d_Sign * x3d_LineWidth / vec2 (x3d_Viewport .zw) * lVertex .w;
+   lVertex .xy += lNormal * x3d_Sign * linewidthScaleFactor / vec2 (x3d_Viewport .zw) * lVertex .w;
 
    return lVertex;
 }
