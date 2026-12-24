@@ -5,9 +5,6 @@ precision highp float;
 
 #if defined (X3D_PASS_0)
 
-uniform vec4  viewport;
-uniform mat4  modelViewProjectionMatrix;
-
 in float x3d_LengthSoFar;
 
 in uint  x3d_CoordIndex0;
@@ -23,7 +20,8 @@ in vec4  x3d_Vertex1;
 // Registered in X3DShapeContext, 3 * 17 = 51 floats.
 // Minimum 64 interleaved floats supported.
 flat out uint coordIndex0;
-out vec3  lineStipple0;
+flat out uint otherCoordIndex0;
+out float lengthSoFar0;
 out float fogDepth0;
 out vec4  color0;
 out vec4  vertex0;
@@ -31,7 +29,8 @@ out vec4  otherVertex0;
 out float sign0;
 
 flat out uint coordIndex1;
-out vec3  lineStipple1;
+flat out uint otherCoordIndex1;
+out float lengthSoFar1;
 out float fogDepth1;
 out vec4  color1;
 out vec4  vertex1;
@@ -39,89 +38,80 @@ out vec4  otherVertex1;
 out float sign1;
 
 flat out uint coordIndex2;
-out vec3  lineStipple2;
+flat out uint otherCoordIndex2;
+out float lengthSoFar2;
 out float fogDepth2;
 out vec4  color2;
 out vec4  vertex2;
 out vec4  otherVertex2;
 out float sign2;
 
-vec3
-projectPoint (const in vec4 point, const in mat4 modelViewProjectionMatrix, const in vec4 viewport)
-{
-   vec4 vin = modelViewProjectionMatrix * point;
-
-   vin .xyz = vin .xyz / (2.0 * vin .w) + 0.5;
-
-   return vec3 (vin .xy * viewport .zw + viewport .xy, vin .z);
-}
-
 void
 main ()
 {
-   vec3 projected0 = projectPoint (x3d_Vertex0, modelViewProjectionMatrix, viewport);
-   vec3 projected1 = projectPoint (x3d_Vertex1, modelViewProjectionMatrix, viewport);
-
-   vec3 l0 = vec3 (projected1 .xy, x3d_LengthSoFar);
-   vec3 l1 = vec3 (projected0 .xy, x3d_LengthSoFar);
-
-   // 2,4 --- 3
+   // 0,4 --- 3
    // |  \    |
    // 0   \   1 line points
    // |    \  |
-   // 0 --- 1,5
+   // 1 --- 2,5
 
    if (gl_InstanceID % 2 == 0)
    {
-      coordIndex0  = x3d_CoordIndex1;
-      lineStipple0 = l1;
-      fogDepth0    = x3d_FogDepth1;
-      color0       = x3d_Color1;
-      vertex0      = x3d_Vertex1;
-      otherVertex0 = x3d_Vertex0;
-      sign0        = 1.0;
+      coordIndex0      = x3d_CoordIndex0;
+      otherCoordIndex0 = x3d_CoordIndex1;
+      lengthSoFar0     = x3d_LengthSoFar;
+      fogDepth0        = x3d_FogDepth0;
+      color0           = x3d_Color0;
+      vertex0          = x3d_Vertex0;
+      otherVertex0     = x3d_Vertex1;
+      sign0            = 1.0;
 
-      coordIndex1  = x3d_CoordIndex1;
-      lineStipple1 = l1;
-      fogDepth1    = x3d_FogDepth1;
-      color1       = x3d_Color1;
-      vertex1      = x3d_Vertex1;
-      otherVertex1 = x3d_Vertex0;
-      sign1        = -1.0;
+      coordIndex1      = x3d_CoordIndex1;
+      otherCoordIndex1 = x3d_CoordIndex0;
+      lengthSoFar1     = x3d_LengthSoFar;
+      fogDepth1        = x3d_FogDepth1;
+      color1           = x3d_Color1;
+      vertex1          = x3d_Vertex1;
+      otherVertex1     = x3d_Vertex0;
+      sign1            = 1.0;
 
-      coordIndex2  = x3d_CoordIndex0;
-      lineStipple2 = l0;
-      fogDepth2    = x3d_FogDepth0;
-      color2       = x3d_Color0;
-      vertex2      = x3d_Vertex0;
-      otherVertex2 = x3d_Vertex1;
-      sign2        = 1.0;
+      coordIndex2      = x3d_CoordIndex1;
+      otherCoordIndex2 = x3d_CoordIndex0;
+      lengthSoFar2     = x3d_LengthSoFar;
+      fogDepth2        = x3d_FogDepth1;
+      color2           = x3d_Color1;
+      vertex2          = x3d_Vertex1;
+      otherVertex2     = x3d_Vertex0;
+      sign2            = -1.0;
    }
    else
    {
-      coordIndex0  = x3d_CoordIndex0;
-      lineStipple0 = l0;
-      fogDepth0    = x3d_FogDepth0;
-      color0       = x3d_Color0;
-      vertex0      = x3d_Vertex0;
-      otherVertex0 = x3d_Vertex1;
-      sign0        = 1.0;
+      coordIndex0      = x3d_CoordIndex0;
+      otherCoordIndex0 = x3d_CoordIndex1;
+      lengthSoFar0     = x3d_LengthSoFar;
+      fogDepth0        = x3d_FogDepth0;
+      color0           = x3d_Color0;
+      vertex0          = x3d_Vertex0;
+      otherVertex0     = x3d_Vertex1;
+      sign0            = 1.0;
 
-      coordIndex1  = x3d_CoordIndex0;
-      lineStipple1 = l0;
-      fogDepth1    = x3d_FogDepth0;
-      color1       = x3d_Color0;
-      vertex1      = x3d_Vertex0;
-      otherVertex1 = x3d_Vertex1;
-      sign1        = -1.0;
+      coordIndex1      = x3d_CoordIndex0;
+      otherCoordIndex1 = x3d_CoordIndex1;
+      lengthSoFar1     = x3d_LengthSoFar;
+      fogDepth1        = x3d_FogDepth0;
+      color1           = x3d_Color0;
+      vertex1          = x3d_Vertex0;
+      otherVertex1     = x3d_Vertex1;
+      sign1            = -1.0;
 
-      coordIndex2  = x3d_CoordIndex1;
-      lineStipple2 = l1;
-      fogDepth2    = x3d_FogDepth1;
-      color2       = x3d_Color1;
-      vertex2      = x3d_Vertex1;
-      otherVertex2 = x3d_Vertex0;
-      sign2        = 1.0;
+      coordIndex2      = x3d_CoordIndex1;
+      otherCoordIndex2 = x3d_CoordIndex0;
+      lengthSoFar2     = x3d_LengthSoFar;
+      fogDepth2        = x3d_FogDepth1;
+      color2           = x3d_Color1;
+      vertex2          = x3d_Vertex1;
+      otherVertex2     = x3d_Vertex0;
+      sign2            = 1.0;
    }
 }
 #endif

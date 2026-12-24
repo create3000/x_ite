@@ -27,7 +27,7 @@ in vec4 x3d_Vertex;
 #endif
 
 #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-   in vec3 x3d_LineStipple;
+   in float x3d_LengthSoFar;
 #endif
 
 out vec3 vertex;
@@ -52,12 +52,6 @@ out vec3 normal;
 void
 main ()
 {
-   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-      lengthSoFar = x3d_LineStipple .z;
-      startPoint  = x3d_LineStipple .xy;
-      midPoint    = x3d_LineStipple .xy;
-   #endif
-
    vec4 tVertex = x3d_Vertex;
    vec3 tNormal = x3d_Normal;
 
@@ -84,6 +78,14 @@ main ()
       texCoord0 = x3d_TexCoord0;
    #endif
 
-   gl_Position = x3d_ProjectionMatrix * tVertex;
+   tVertex = x3d_ProjectionMatrix * tVertex;
+
+   gl_Position = tVertex;
+
+   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
+      lengthSoFar = x3d_LengthSoFar;
+      startPoint  = vec2 (0.0);
+      midPoint    = vec2 (0.0);
+   #endif
 }
 `;

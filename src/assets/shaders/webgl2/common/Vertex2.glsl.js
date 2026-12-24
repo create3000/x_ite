@@ -17,7 +17,7 @@ uniform mat4 x3d_ModelViewMatrix;
 #endif
 
 #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-   in vec3 x3d_LineStipple;
+   in float x3d_LengthSoFar;
 #endif
 
 #if defined (X3D_COLOR_MATERIAL)
@@ -108,19 +108,8 @@ out vec3 vertex;
 uniform x3d_LinePropertiesParameters x3d_LineProperties;
 
 vec4
-getLineVertex (in vec4 tVertex)
+getLineVertex (in vec4 tVertex, const in vec4 tOtherVertex)
 {
-   vec4 tOtherVertex = x3d_OtherVertex;
-
-   tOtherVertex = getInstanceVertex (tOtherVertex);
-   tOtherVertex = x3d_ModelViewMatrix * tOtherVertex;
-
-   #if defined (X3D_XR_SESSION)
-      tOtherVertex = x3d_EyeMatrix * tOtherVertex;
-   #endif
-
-   tOtherVertex = x3d_ProjectionMatrix * tOtherVertex;
-
    vec2 lv = tVertex .xy      / tVertex .w;
    vec2 lo = tOtherVertex .xy / tOtherVertex .w;
 
@@ -134,6 +123,21 @@ getLineVertex (in vec4 tVertex)
    return tVertex;
 }
 #endif
+
+vec4
+getVertex (in vec4 tVertex)
+{
+   tVertex = getInstanceVertex (tVertex);
+   tVertex = x3d_ModelViewMatrix * tVertex;
+
+   #if defined (X3D_XR_SESSION)
+      tVertex = x3d_EyeMatrix * tVertex;
+   #endif
+
+   tVertex = x3d_ProjectionMatrix * tVertex;
+
+   return tVertex;
+}
 
 void
 main ()
@@ -224,13 +228,15 @@ main ()
    tVertex = x3d_ProjectionMatrix * tVertex;
 
    #if defined (X3D_GEOMETRY_1D)
-      tVertex = getLineVertex (tVertex);
-   #endif
+      vec4 tOtherVertex = getVertex (x3d_OtherVertex);
 
-   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-      lengthSoFar = x3d_LineStipple .z;
-      startPoint  = x3d_LineStipple .xy;
-      midPoint    = x3d_LineStipple .xy;
+      #if defined (X3D_STYLE_PROPERTIES)
+         lengthSoFar = x3d_LengthSoFar;
+         startPoint  = (tOtherVertex .xy / (2.0 * tOtherVertex .w) + 0.5) * vec2 (x3d_Viewport .zw);
+         midPoint    = startPoint;
+      #endif
+
+      tVertex = getLineVertex (tVertex, tOtherVertex);
    #endif
 
    gl_Position = tVertex;

@@ -258,7 +258,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       const attributes = [
          "CoordIndex",
-         "LineStipple",
+         "LengthSoFar",
          "FogDepth",
          "Color",
          "Normal",
@@ -1080,11 +1080,11 @@ Object .assign (X3DProgrammableShaderObject .prototype,
    },
    enableLineStippleAttribute (gl, buffer, stride, offset)
    {
-      const location = this .x3d_LineStipple;
+      const location = this .x3d_LengthSoFar;
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset);
+      gl .vertexAttribPointer (location, 1, gl .FLOAT, false, stride, offset);
    },
    enableFogDepthAttribute (gl, buffer, stride, offset)
    {
