@@ -108,7 +108,7 @@ out vec3 vertex;
 uniform x3d_LinePropertiesParameters x3d_LineProperties;
 
 vec4
-getLineVertex (const in vec4 tVertex)
+getLineVertex (in vec4 tVertex)
 {
    vec4 tOtherVertex = x3d_OtherVertex;
 
@@ -128,11 +128,9 @@ getLineVertex (const in vec4 tVertex)
 
    float linewidthScaleFactor = x3d_LineProperties .linewidthScaleFactor;
 
-   vec4 lVertex = tVertex;
+   tVertex .xy += lNormal * x3d_Sign * linewidthScaleFactor / vec2 (x3d_Viewport .zw) * tVertex .w;
 
-   lVertex .xy += lNormal * x3d_Sign * linewidthScaleFactor / vec2 (x3d_Viewport .zw) * lVertex .w;
-
-   return lVertex;
+   return tVertex;
 }
 #endif
 
