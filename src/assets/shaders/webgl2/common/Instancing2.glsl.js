@@ -21,14 +21,16 @@ getInstanceTexCoord (const in vec4 texCoord, const in int vertexId)
 
 in mat4 x3d_InstanceMatrix;
 
-#if defined (X3D_INSTANCE_NORMAL)
-in mat3 x3d_InstanceNormalMatrix;
-
+#if defined (X3D_NORMALS) && defined (X3D_INSTANCE_NORMAL)
+#if defined (X3D_TANGENTS)
 vec3
 getInstanceTangent (const in vec3 tangent)
 {
    return mat3 (x3d_InstanceMatrix) * tangent;
 }
+#endif
+
+in mat3 x3d_InstanceNormalMatrix;
 
 vec3
 getInstanceNormal (const in vec3 normal)
