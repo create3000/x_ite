@@ -118,14 +118,15 @@ main ()
    getSkinMatrices (x3d_CoordIndex);
 
    #if defined (X3D_NORMALS)
-      vec3 tNormal  = x3d_Normal;
-      vec3 tTangent = x3d_Tangent .xyz;
-
       #if defined (X3D_TANGENTS)
+         vec3 tTangent = x3d_Tangent .xyz;
+
          tTangent = getTargetTangent (x3d_CoordIndex, tTangent);
          tTangent = getSkinTangent (tTangent);
          tTangent = getInstanceTangent (tTangent);
       #endif
+
+      vec3 tNormal = x3d_Normal;
 
       tNormal = getTargetNormal (x3d_CoordIndex, tNormal);
       tNormal = getSkinNormal (tNormal);
