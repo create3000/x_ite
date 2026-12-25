@@ -131,6 +131,7 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, X3DAppearanceNode
    set_contentScale__ ()
    {
       this .set_pointProperties__ ();
+      this .set_applied__ ();
    },
    set_alphaMode__ ()
    {
@@ -156,13 +157,39 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, X3DAppearanceNode
    },
    set_lineProperties__ ()
    {
-      this .stylePropertiesNode [1] = X3DCast (X3DConstants .LineProperties, this ._lineProperties)
-         ?? this .getBrowser () .getDefaultLineProperties ();
+      this .linePropertiesNode ?._applied .removeInterest ("set_applied__", this);
+
+      this .linePropertiesNode = X3DCast (X3DConstants .LineProperties, this ._lineProperties);
+
+      this .linePropertiesNode ?._applied .addInterest ("set_applied__", this);
+
+      this .set_applied__ ();
+   },
+   set_applied__ ()
+   {
+      if (this .linePropertiesNode ?._applied .getValue ())
+      {
+         this .stylePropertiesNode [1] = this .linePropertiesNode;
+      }
+      else
+      {
+         const browser = this .getBrowser ();
+
+         if (browser .getRenderingProperty ("ContentScale") !== 1)
+            this .stylePropertiesNode [1] = browser .getDefaultLineProperties ();
+         else
+            this .stylePropertiesNode [1] = null;
+      }
    },
    set_fillProperties__ ()
    {
-      this .stylePropertiesNode [2] =
-      this .stylePropertiesNode [3] = X3DCast (X3DConstants .FillProperties, this ._fillProperties);
+      this .stylePropertiesNode [2] ?._transparent .removeInterest ("set_transparent__", this);
+
+      this .stylePropertiesNode [2] = X3DCast (X3DConstants .FillProperties, this ._fillProperties);
+
+      this .stylePropertiesNode [2] ?._transparent .addInterest ("set_transparent__", this);
+
+      this .stylePropertiesNode [3] = this .stylePropertiesNode [2];
    },
    set_material__ ()
    {
@@ -340,7 +367,8 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, X3DAppearanceNode
    },
    set_transparent__ ()
    {
-      this .setTransparent (this .materialNode ?.isTransparent () ||
+      this .setTransparent (this .stylePropertiesNode [3] ?.isTransparent () ||
+                            this .materialNode ?.isTransparent () ||
                             this .backMaterialNode ?.isTransparent () ||
                             this .textureNode ?.isTransparent () ||
                             this .blendModeNode);

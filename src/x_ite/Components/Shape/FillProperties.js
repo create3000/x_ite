@@ -11,6 +11,8 @@ function FillProperties (executionContext)
 
    this .addType (X3DConstants .FillProperties);
 
+   this .addChildObjects (X3DConstants .outputOnly, "transparent", new Fields .SFBool ());
+
    // Private properties
 
    this .hatchColor = new Float32Array (3);
@@ -42,6 +44,8 @@ Object .assign (Object .setPrototypeOf (FillProperties .prototype, X3DAppearance
    set_filled__ ()
    {
       this .filled = this ._filled .getValue ();
+
+      this .setTransparent (!this .filled);
    },
    set_hatched__ ()
    {
@@ -49,9 +53,7 @@ Object .assign (Object .setPrototypeOf (FillProperties .prototype, X3DAppearance
    },
    set_hatchColor__ ()
    {
-      this .hatchColor [0] = this ._hatchColor [0];
-      this .hatchColor [1] = this ._hatchColor [1];
-      this .hatchColor [2] = this ._hatchColor [2];
+      this .hatchColor .set (this ._hatchColor);
    },
    set_hatchStyle__ ()
    {
@@ -61,6 +63,15 @@ Object .assign (Object .setPrototypeOf (FillProperties .prototype, X3DAppearance
          hatchStyle = 1;
 
       this .hatchStyle = hatchStyle;
+   },
+   setTransparent (value)
+   {
+      if (!!value !== this ._transparent .getValue ())
+         this ._transparent = value;
+   },
+   isTransparent ()
+   {
+      return this ._transparent .getValue ();
    },
    setShaderUniforms (gl, shaderObject)
    {
