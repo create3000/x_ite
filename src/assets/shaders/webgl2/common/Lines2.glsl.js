@@ -7,7 +7,9 @@ uniform x3d_LinePropertiesParameters x3d_LineProperties;
 vec4
 getOtherVertex (in vec4 tVertex, const in uint coordIndex)
 {
-   // tVertex = getMorphVertex (tVertex);
+   getSkinMatrices (coordIndex);
+
+   tVertex = getTargetVertex (coordIndex, tVertex);
    tVertex = getSkinVertex (coordIndex, tVertex);
    tVertex = getInstanceVertex (tVertex);
    tVertex = x3d_ModelViewMatrix * tVertex;

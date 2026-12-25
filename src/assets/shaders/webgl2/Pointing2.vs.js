@@ -68,11 +68,13 @@ out vec3 normal;
 void
 main ()
 {
+   getSkinMatrices (x3d_CoordIndex);
+
    vec4 tVertex = x3d_Vertex;
    vec3 tNormal = x3d_Normal;
 
    tNormal = getTargetNormal (x3d_CoordIndex, tNormal);
-   tNormal = getSkinNormal (x3d_CoordIndex, tNormal);
+   tNormal = getSkinNormal (tNormal);
    tNormal = getInstanceNormal (tNormal);
 
    tVertex = getTargetVertex (x3d_CoordIndex, tVertex);

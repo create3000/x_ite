@@ -26,19 +26,10 @@ texelFetch (const in sampler2DArray _sampler, const in int index, const in int z
 // Skin2 is only loaded if HAnim component is available.
 #if !defined (X3D_SKINNING)
 
-#define getSkinTangent(coordIndex,tangent) (tangent)
-#define getSkinNormal(coordIndex,normal) (normal)
+void getSkinMatrices (const in uint coordIndex) { }
+#define getSkinTangent(tangent) (tangent)
+#define getSkinNormal(normal) (normal)
+#define getSkinVertex(coordIndex,vertex) (vertex)
 
-vec4
-getSkinVertex (const in uint _coordIndex, const in vec4 vertex)
-{
-   return vertex;
-}
-
-vec4
-getSkinVertex (const in uint _coordIndex, const in vec4 vertex, const in vec3 normal, const in vec3 tangent)
-{
-   return vertex;
-}
 #endif
 `;

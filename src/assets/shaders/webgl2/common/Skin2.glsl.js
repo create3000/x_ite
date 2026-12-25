@@ -51,11 +51,16 @@ getDisplacementJointMatrix (const in int joint)
 }
 #endif
 
-vec3
-getSkinTangent (const in uint _coordIndex, const in vec3 tangent)
+mat4 skinMatrix = mat4 (0.0);
+
+#if defined (X3D_NORMALS)
+   mat3 skinNormalMatrix = mat3 (0.0);
+#endif
+
+void
+getSkinMatrices (const in uint _coordIndex)
 {
-   int  coordIndex  = int (_coordIndex);
-   vec3 skinTangent = tangent;
+   int coordIndex = int (_coordIndex);
 
    #if X3D_NUM_JOINT_SETS > 0
    {
@@ -72,54 +77,54 @@ getSkinTangent (const in uint _coordIndex, const in vec3 tangent)
             int   joint  = joints  [i];
             float weight = weights [i];
 
-            skinTangent += (mat3 (getJointMatrix (joint)) * tangent - tangent) * weight;
-         }
-      }
-   }
-   #endif
-
-   return skinTangent;
-}
-
-vec3
-getSkinNormal (const in uint _coordIndex, const in vec3 normal)
-{
-   int  coordIndex = int (_coordIndex);
-   vec3 skinNormal = normal;
-
-   #if X3D_NUM_JOINT_SETS > 0
-   {
-      int coordIndexJ = coordIndex * (X3D_NUM_JOINT_SETS * 2);
-
-      for (int i = 0; i < X3D_NUM_JOINT_SETS; ++ i)
-      {
-         int   index   = coordIndexJ + i;
-         ivec4 joints  = ivec4 (texelFetch (x3d_JointsTexture, index, 0));
-         vec4  weights = texelFetch (x3d_JointsTexture, index + X3D_NUM_JOINT_SETS, 0);
-
-         for (int i = 0; i < 4; ++ i)
-         {
-            int   joint  = joints  [i];
-            float weight = weights [i];
+            skinMatrix += getJointMatrix (joint) * weight;
 
             #if defined (X3D_NORMALS)
-               mat3 jointNormalMatrix = getJointNormalMatrix (joint);
-
-               skinNormal += (jointNormalMatrix * normal - normal) * weight;
+               skinNormalMatrix += getJointNormalMatrix (joint) * weight;
             #endif
          }
       }
    }
-   #endif
+   #else
+      skinMatrix = mat4 (1.0);
 
-   return skinNormal;
+      #if defined (X3D_NORMALS)
+         skinNormalMatrix = mat4 (1.0);
+      #endif
+   #endif
 }
 
-vec4
-getSkinVertex (const in uint _coordIndex, const in vec4 vertex)
+#if defined (X3D_NORMALS) && X3D_NUM_JOINT_SETS > 0
+vec3
+getSkinTangent (in vec3 tangent)
 {
-   int  coordIndex = int (_coordIndex);
-   vec4 skinVertex = vertex;
+   #if X3D_NUM_JOINT_SETS > 0
+      tangent = mat3 (skinMatrix) * tangent;
+   #endif
+
+   return tangent;
+}
+
+vec3
+getSkinNormal (in vec3 normal)
+{
+   #if X3D_NUM_JOINT_SETS > 0
+      normal = skinNormalMatrix * normal;
+   #endif
+
+   return normal;
+}
+#else
+
+#define getSkinTangent(tangent) (tangent)
+#define getSkinNormal(normal) (normal)
+
+#endif
+
+vec4
+getSkinVertex (const in uint _coordIndex, in vec4 vertex)
+{
+   int coordIndex = int (_coordIndex);
 
    #if X3D_NUM_DISPLACEMENTS > 0
    {
@@ -132,33 +137,16 @@ getSkinVertex (const in uint _coordIndex, const in vec4 vertex)
          int   weightIndex  = int (texelFetch (x3d_DisplacementsTexture, index + 1, 0) .x);
          float weight       = texelFetch (x3d_DisplacementWeightsTexture, weightIndex, 0) .x;
 
-         skinVertex .xyz += getDisplacementJointMatrix (int (displacement .w)) * (displacement .xyz * weight);
+         vertex .xyz += getDisplacementJointMatrix (int (displacement .w)) * (displacement .xyz * weight);
       }
    }
    #endif
 
    #if X3D_NUM_JOINT_SETS > 0
-   {
-      int coordIndexJ = coordIndex * (X3D_NUM_JOINT_SETS * 2);
-
-      for (int i = 0; i < X3D_NUM_JOINT_SETS; ++ i)
-      {
-         int   index   = coordIndexJ + i;
-         ivec4 joints  = ivec4 (texelFetch (x3d_JointsTexture, index, 0));
-         vec4  weights = texelFetch (x3d_JointsTexture, index + X3D_NUM_JOINT_SETS, 0);
-
-         for (int i = 0; i < 4; ++ i)
-         {
-            int   joint  = joints  [i];
-            float weight = weights [i];
-
-            skinVertex += (getJointMatrix (joint) * vertex - vertex) * weight;
-         }
-      }
-   }
+      vertex = skinMatrix * vertex;
    #endif
 
-   return skinVertex;
+   return vertex;
 }
 #endif
 `;

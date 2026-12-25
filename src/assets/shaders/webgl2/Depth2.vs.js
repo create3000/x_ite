@@ -53,11 +53,13 @@ in vec4 x3d_Vertex;
 void
 main ()
 {
+   getSkinMatrices (x3d_CoordIndex);
+
    #if defined (X3D_NORMALS)
       vec3 tNormal = x3d_Normal;
 
       tNormal = getTargetNormal (x3d_CoordIndex, tNormal);
-      tNormal = getSkinNormal (x3d_CoordIndex, tNormal);
+      tNormal = getSkinNormal (tNormal);
       tNormal = getInstanceNormal (tNormal);
    #endif
 
