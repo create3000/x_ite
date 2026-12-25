@@ -53,7 +53,7 @@ Object .assign (Object .setPrototypeOf (FillProperties .prototype, X3DAppearance
    },
    set_hatchColor__ ()
    {
-      this .hatchColor .set (this ._hatchColor);
+      this .hatchColor .set (this ._hatchColor .getValue ());
    },
    set_hatchStyle__ ()
    {
