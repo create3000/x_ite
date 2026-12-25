@@ -89,7 +89,7 @@ in vec4 x3d_Vertex;
    #endif
 #endif
 
-#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
+#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES) && defined (X3D_STYLE_PROPERTIES_TEXTURE)
    flat out float lengthSoFar;
    flat out vec2  startPoint;
    out vec2       midPoint;
