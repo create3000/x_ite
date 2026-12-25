@@ -33,7 +33,7 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
    },
    getStyleKey ()
    {
-      return this .applied && this .linetype ? 2 : 1;
+      return this .applied && this .linetype !== 1 ? 2 : 1;
    },
    getApplied ()
    {
@@ -82,9 +82,7 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
       }
       else
       {
-         gl .uniform1f (shaderObject .x3d_LinewidthScaleFactor,   contentScale);
-         gl .uniform1i (shaderObject .x3d_LinePropertiesLinetype, 16);
-         gl .uniform1f (shaderObject .x3d_LineStippleScale,       1);
+         gl .uniform1f (shaderObject .x3d_LinewidthScaleFactor, contentScale);
       }
    },
 });

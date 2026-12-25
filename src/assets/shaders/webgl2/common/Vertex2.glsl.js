@@ -198,7 +198,7 @@ main ()
    #if defined (X3D_GEOMETRY_1D)
       vec4 tOtherVertex = getOtherVertex (x3d_OtherVertex, x3d_OtherCoordIndex);
 
-      #if defined (X3D_STYLE_PROPERTIES)
+      #if defined (X3D_STYLE_PROPERTIES) && defined (X3D_STYLE_PROPERTIES_TEXTURE)
          lengthSoFar = x3d_LengthSoFar;
          startPoint  = (tOtherVertex .xy / (2.0 * tOtherVertex .w) + 0.5) * vec2 (x3d_Viewport .zw);
          midPoint    = startPoint;

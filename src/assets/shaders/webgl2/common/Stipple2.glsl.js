@@ -1,5 +1,6 @@
 export default () => /* glsl */ `
 #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
+#if defined (X3D_STYLE_PROPERTIES_TEXTURE)
 
 #include <Line2>
 
@@ -25,20 +26,20 @@ stipple (const in vec4 fragCoord)
       #endif
    #endif
 
-   #if defined (X3D_STYLE_PROPERTIES_TEXTURE)
-      int linetype = x3d_LineProperties .linetype;
+   int linetype = x3d_LineProperties .linetype;
 
-      if (linetype == 16)
-         return;
+   if (linetype == 16)
+      return;
 
-      int   height = textureSize (x3d_LineProperties .texture, 0) .y;
-      float t      = 1.0 - float (linetype * 2 + 1) / float (height * 2);
-      float alpha  = texture (x3d_LineProperties .texture, vec2 (s, 1.0 - t)) .a;
+   int   height = textureSize (x3d_LineProperties .texture, 0) .y;
+   float t      = 1.0 - float (linetype * 2 + 1) / float (height * 2);
+   float alpha  = texture (x3d_LineProperties .texture, vec2 (s, 1.0 - t)) .a;
 
-      if (alpha == 0.0)
-         discard;
-   #endif
+   if (alpha == 0.0)
+      discard;
 }
-
+#else
+void stipple (const in vec4 fragCoord) { }
+#endif
 #endif
 `;
