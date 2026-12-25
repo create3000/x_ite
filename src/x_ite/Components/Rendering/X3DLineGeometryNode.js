@@ -205,7 +205,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          { viewport, appearanceNode } = renderContext,
          linePropertiesNode = appearanceNode .getStyleProperties (1);
 
-      // Also important for display.
       if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
          this .updateLengthSoFar (gl, renderContext);
 
