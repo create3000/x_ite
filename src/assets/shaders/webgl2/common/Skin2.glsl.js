@@ -95,30 +95,22 @@ getSkinMatrices (const in uint _coordIndex)
 }
 
 #if defined (X3D_NORMALS) && X3D_NUM_JOINT_SETS > 0
+#if defined (X3D_TANGENTS)
 vec3
-getSkinTangent (in vec3 tangent)
+getSkinTangent (const in vec3 tangent)
 {
-   #if X3D_NUM_JOINT_SETS > 0
-      tangent = mat3 (skinMatrix) * tangent;
-   #endif
-
-   return tangent;
+   return mat3 (skinMatrix) * tangent;
 }
+#endif
 
 vec3
-getSkinNormal (in vec3 normal)
+getSkinNormal (const in vec3 normal)
 {
-   #if X3D_NUM_JOINT_SETS > 0
-      normal = skinNormalMatrix * normal;
-   #endif
-
-   return normal;
+   return skinNormalMatrix * normal;
 }
 #else
-
 #define getSkinTangent(tangent) (tangent)
 #define getSkinNormal(normal) (normal)
-
 #endif
 
 vec4
