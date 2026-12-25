@@ -1,6 +1,5 @@
 export default () => /* glsl */ `
-#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
-#if defined (X3D_STYLE_PROPERTIES_TEXTURE)
+#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES_TEXTURE)
 
 #include <Line2>
 
@@ -38,8 +37,5 @@ stipple (const in vec4 fragCoord)
    if (alpha == 0.0)
       discard;
 }
-#else
-void stipple (const in vec4 fragCoord) { }
-#endif
 #endif
 `;

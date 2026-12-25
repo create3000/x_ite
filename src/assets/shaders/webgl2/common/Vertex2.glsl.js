@@ -89,7 +89,7 @@ in vec4 x3d_Vertex;
    #endif
 #endif
 
-#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES) && defined (X3D_STYLE_PROPERTIES_TEXTURE)
+#if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES_TEXTURE)
    flat out float lengthSoFar;
    flat out vec2  startPoint;
    out vec2       midPoint;
@@ -198,7 +198,7 @@ main ()
    #if defined (X3D_GEOMETRY_1D)
       vec4 tOtherVertex = getOtherVertex (x3d_OtherVertex, x3d_OtherCoordIndex);
 
-      #if defined (X3D_STYLE_PROPERTIES) && defined (X3D_STYLE_PROPERTIES_TEXTURE)
+      #if defined (X3D_STYLE_PROPERTIES_TEXTURE)
          lengthSoFar = x3d_LengthSoFar;
          startPoint  = (tOtherVertex .xy / (2.0 * tOtherVertex .w) + 0.5) * vec2 (x3d_Viewport .zw);
          midPoint    = startPoint;

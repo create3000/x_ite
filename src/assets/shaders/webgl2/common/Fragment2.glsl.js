@@ -86,7 +86,7 @@ main ()
       clip ();
    #endif
 
-   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES)
+   #if defined (X3D_GEOMETRY_1D) && defined (X3D_STYLE_PROPERTIES_TEXTURE)
       stipple (gl_FragCoord);
    #endif
 
