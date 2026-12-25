@@ -33,7 +33,7 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, X3DAppearance
    },
    getStyleKey ()
    {
-      return this .applied ? 2 : 1;
+      return this .applied && this .linetype ? 2 : 1;
    },
    getApplied ()
    {

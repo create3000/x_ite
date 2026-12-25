@@ -161,13 +161,8 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, X3DAppearanceNode
    },
    set_fillProperties__ ()
    {
-      this .stylePropertiesNode [2] ?._transparent .removeInterest ("set_transparent__", this);
-
-      this .stylePropertiesNode [2] = X3DCast (X3DConstants .FillProperties, this ._fillProperties);
-
-      this .stylePropertiesNode [2] ?._transparent .addInterest ("set_transparent__", this);
-
-      this .stylePropertiesNode [3] = this .stylePropertiesNode [2];
+      this .stylePropertiesNode [2] =
+      this .stylePropertiesNode [3] = X3DCast (X3DConstants .FillProperties, this ._fillProperties);
    },
    set_material__ ()
    {
@@ -345,8 +340,7 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, X3DAppearanceNode
    },
    set_transparent__ ()
    {
-      this .setTransparent (this .stylePropertiesNode [3] ?.isTransparent () ||
-                            this .materialNode ?.isTransparent () ||
+      this .setTransparent (this .materialNode ?.isTransparent () ||
                             this .backMaterialNode ?.isTransparent () ||
                             this .textureNode ?.isTransparent () ||
                             this .blendModeNode);
