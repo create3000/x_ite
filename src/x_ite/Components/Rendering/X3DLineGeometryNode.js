@@ -38,6 +38,11 @@ const
    PASS2_NORMAL_STRIDE    = 6 * Float32Array .BYTES_PER_ELEMENT;
 
 const
+   PASS1_NUM_FLOATS = 17,
+   PASS2_NUM_FLOATS = 16,
+   PASS3_NUM_FLOATS = 16;
+
+const
    DISPLAY_COORD_INDEX_1_OFFSET = 0,
    DISPLAY_COORD_INDEX_2_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
    DISPLAY_LENGTH_SO_FAR_OFFSET = 2 * Uint32Array .BYTES_PER_ELEMENT,
@@ -270,7 +275,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          this [_lineTrianglesBuffer1] ??= gl .createBuffer ();
 
          gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer1]);
-         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((17 * 6) * numLines), gl .DYNAMIC_DRAW);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS1_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
       }
 
       // Transform lines.
@@ -324,7 +329,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             this [_lineTrianglesBuffer3] ??= gl .createBuffer ();
 
             gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer3]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
+            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS3_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
          }
 
          // Transform lines.
@@ -482,7 +487,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shapeNode [_lineTrianglesBuffer1] ??= gl .createBuffer ();
 
          gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer1]);
-         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((17 * 6) * numLines), gl .DYNAMIC_DRAW);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS1_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
       }
 
       // Transform lines.
@@ -499,7 +504,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       // DEBUG
 
-      // const data = new Float32Array (16 * 6 * this .vertexCount / 2);
+      // const data = new Float32Array (PASS1_NUM_FLOATS * 6 * this .vertexCount / 2);
       // gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer1]);
       // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
       // console .log (data);
@@ -527,7 +532,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shapeNode [_lineTrianglesBuffer2] ??= gl .createBuffer ();
 
          gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer2]);
-         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS2_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
       }
 
       // Transform lines.
@@ -544,7 +549,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       // DEBUG
 
-      // const data = new Float32Array (16 * 6 * 2);
+      // const data = new Float32Array (PASS2_NUM_FLOATS * 6 * 2);
       // gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer2]);
       // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
       // console .log (data);
@@ -586,7 +591,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             shapeNode [_lineTrianglesBuffer3] ??= gl .createBuffer ();
 
             gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer3]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
+            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS3_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
          }
 
          // Transform lines.
