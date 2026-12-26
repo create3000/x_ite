@@ -151,7 +151,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
       {
-         if (this .hasNormals)+
+         if (this .hasNormals)
             shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
          shaderNode .enableCoordIndexAttribute  (gl, this [_lineTrianglesBuffer0], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
