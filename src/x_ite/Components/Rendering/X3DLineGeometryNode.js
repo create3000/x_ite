@@ -136,7 +136,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", this [_lineTrianglesBuffer0], 1, stride, coordIndexOffset2);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
-         shaderNode .enableFloatAttrib (gl, "x3d_Sign",            this [_lineTrianglesBuffer0], 1, stride, signOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this [_lineTrianglesBuffer0], 1, stride, signOffset);
       }
 
       gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3);
@@ -192,7 +192,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", shapeNode [_lineTrianglesBuffer0], 1, stride, coordIndexOffset2);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     shapeNode [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
-         shaderNode .enableFloatAttrib (gl, "x3d_Sign",            shapeNode [_lineTrianglesBuffer0], 1, stride, signOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      shapeNode [_lineTrianglesBuffer0], 1, stride, signOffset);
 
          this .updateInstances = false;
       }
@@ -422,7 +422,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", this [_lineTrianglesBuffer0], 1, stride, coordIndexOffset2);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
-         shaderNode .enableFloatAttrib (gl, "x3d_Sign",            this [_lineTrianglesBuffer0], 1, stride, signOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this [_lineTrianglesBuffer0], 1, stride, signOffset);
       }
 
       gl .frontFace (gl .CCW);
@@ -732,7 +732,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", shapeNode [_lineTrianglesBuffer0], 1, stride, coordIndexOffset2);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     shapeNode [_lineTrianglesBuffer0], 4, stride, otherVertexOffset);
-         shaderNode .enableFloatAttrib (gl, "x3d_Sign",            shapeNode [_lineTrianglesBuffer0], 1, stride, signOffset);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",            shapeNode [_lineTrianglesBuffer0], 1, stride, signOffset);
 
          this .updateInstances = false;
       }

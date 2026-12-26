@@ -140,9 +140,9 @@ Object .assign (X3DShapeContext .prototype,
 
       const transformFeedbackVaryings = [
          [
-            "coordIndex0", "otherCoordIndex0", "lengthSoFar0", "fogDepth0", "color0", "vertex0", "otherVertex0", "sign0",
-            "coordIndex1", "otherCoordIndex1", "lengthSoFar1", "fogDepth1", "color1", "vertex1", "otherVertex1", "sign1",
-            "coordIndex2", "otherCoordIndex2", "lengthSoFar2", "fogDepth2", "color2", "vertex2", "otherVertex2", "sign2",
+            "coordIndex0", "otherCoordIndex0", "lengthSoFar0", "fogDepth0", "color0", "vertex0", "otherVertex0", "normalSign0",
+            "coordIndex1", "otherCoordIndex1", "lengthSoFar1", "fogDepth1", "color1", "vertex1", "otherVertex1", "normalSign1",
+            "coordIndex2", "otherCoordIndex2", "lengthSoFar2", "fogDepth2", "color2", "vertex2", "otherVertex2", "normalSign2",
          ],
          [
             "instanceMatrix0",

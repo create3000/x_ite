@@ -26,7 +26,7 @@ uniform mat4 x3d_ModelViewMatrix;
    #endif
 
    in vec4  x3d_OtherVertex;
-   in float x3d_Sign;
+   in float x3d_NormalSign;
 #endif
 
 in vec4 x3d_Vertex;

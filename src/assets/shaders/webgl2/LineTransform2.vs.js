@@ -26,7 +26,7 @@ out float fogDepth0;
 out vec4  color0;
 out vec4  vertex0;
 out vec4  otherVertex0;
-out float sign0;
+out float normalSign0;
 
 flat out uint coordIndex1;
 flat out uint otherCoordIndex1;
@@ -35,7 +35,7 @@ out float fogDepth1;
 out vec4  color1;
 out vec4  vertex1;
 out vec4  otherVertex1;
-out float sign1;
+out float normalSign1;
 
 flat out uint coordIndex2;
 flat out uint otherCoordIndex2;
@@ -44,7 +44,7 @@ out float fogDepth2;
 out vec4  color2;
 out vec4  vertex2;
 out vec4  otherVertex2;
-out float sign2;
+out float normalSign2;
 
 void
 main ()
@@ -64,7 +64,7 @@ main ()
       color0           = x3d_Color0;
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
-      sign0            = 1.0;
+      normalSign0      = 1.0;
 
       coordIndex1      = x3d_CoordIndex1;
       otherCoordIndex1 = x3d_CoordIndex0;
@@ -73,7 +73,7 @@ main ()
       color1           = x3d_Color1;
       vertex1          = x3d_Vertex1;
       otherVertex1     = x3d_Vertex0;
-      sign1            = 1.0;
+      normalSign1            = 1.0;
 
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
@@ -82,7 +82,7 @@ main ()
       color2           = x3d_Color1;
       vertex2          = x3d_Vertex1;
       otherVertex2     = x3d_Vertex0;
-      sign2            = -1.0;
+      normalSign2      = -1.0;
    }
    else
    {
@@ -93,7 +93,7 @@ main ()
       color0           = x3d_Color0;
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
-      sign0            = 1.0;
+      normalSign0      = 1.0;
 
       coordIndex1      = x3d_CoordIndex0;
       otherCoordIndex1 = x3d_CoordIndex1;
@@ -102,7 +102,7 @@ main ()
       color1           = x3d_Color0;
       vertex1          = x3d_Vertex0;
       otherVertex1     = x3d_Vertex1;
-      sign1            = -1.0;
+      normalSign1      = -1.0;
 
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
@@ -111,7 +111,7 @@ main ()
       color2           = x3d_Color1;
       vertex2          = x3d_Vertex1;
       otherVertex2     = x3d_Vertex0;
-      sign2            = 1.0;
+      normalSign2      = 1.0;
    }
 }
 #endif

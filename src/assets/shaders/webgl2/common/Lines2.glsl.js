@@ -57,7 +57,7 @@ getLineVertex (in vec4 tVertex, in vec4 tOtherVertex)
 
    float linewidthScaleFactor = x3d_LineProperties .linewidthScaleFactor;
 
-   tVertex .xy += lNormal * x3d_Sign * linewidthScaleFactor / vec2 (x3d_Viewport .zw) * tVertex .w;
+   tVertex .xy += lNormal * x3d_NormalSign * linewidthScaleFactor / vec2 (x3d_Viewport .zw) * tVertex .w;
 
    return tVertex;
 }
