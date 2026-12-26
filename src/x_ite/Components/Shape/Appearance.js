@@ -131,7 +131,6 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, X3DAppearanceNode
    set_contentScale__ ()
    {
       this .set_pointProperties__ ();
-      this .set_applied__ ();
    },
    set_alphaMode__ ()
    {
@@ -157,29 +156,8 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, X3DAppearanceNode
    },
    set_lineProperties__ ()
    {
-      this .linePropertiesNode ?._applied .removeInterest ("set_applied__", this);
-
-      this .linePropertiesNode = X3DCast (X3DConstants .LineProperties, this ._lineProperties);
-
-      this .linePropertiesNode ?._applied .addInterest ("set_applied__", this);
-
-      this .set_applied__ ();
-   },
-   set_applied__ ()
-   {
-      if (this .linePropertiesNode ?._applied .getValue ())
-      {
-         this .stylePropertiesNode [1] = this .linePropertiesNode;
-      }
-      else
-      {
-         const browser = this .getBrowser ();
-
-         if (browser .getRenderingProperty ("ContentScale") !== 1)
-            this .stylePropertiesNode [1] = browser .getDefaultLineProperties ();
-         else
-            this .stylePropertiesNode [1] = null;
-      }
+      this .stylePropertiesNode [1] = X3DCast (X3DConstants .LineProperties, this ._lineProperties)
+         ?? this .getBrowser () .getDefaultLineProperties ();
    },
    set_fillProperties__ ()
    {
