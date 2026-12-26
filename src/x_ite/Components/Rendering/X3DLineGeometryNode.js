@@ -691,7 +691,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", shapeNode [_lineTrianglesBuffer0], 1, PASS1_STRIDE, PASS1_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     shapeNode [_lineTrianglesBuffer0], 4, PASS1_STRIDE, PASS1_OTHER_VERTEX_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",            shapeNode [_lineTrianglesBuffer0], 1, PASS1_STRIDE, PASS1_SIGN_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      shapeNode [_lineTrianglesBuffer0], 1, PASS1_STRIDE, PASS1_SIGN_OFFSET);
 
          this .updateInstances = false;
       }
