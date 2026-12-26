@@ -262,7 +262,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       const numLines = this .getVertices () .length / 8;
 
-      // Create lineTrianglesBuffer0
+      // Create lineTrianglesBuffer1
 
       if (this [_numLines1] !== numLines)
       {
@@ -316,7 +316,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode3 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
          }
 
-         // Create lineTrianglesBuffer2
+         // Create lineTrianglesBuffer3
 
          if (this [_numLines3] !== numLines)
          {
@@ -472,7 +472,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
       }
 
-      // Create lineTrianglesBuffer0
+      // Create lineTrianglesBuffer1
 
       const numLines = this .getVertices () .length / 8 * shapeNode .getNumInstances ();
 
@@ -519,7 +519,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          transformShaderNode2 .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 1);
       }
 
-      // Create lineTrianglesBuffer1
+      // Create lineTrianglesBuffer2
 
       if (shapeNode [_numLines2] !== numLines)
       {
@@ -578,7 +578,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode3 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
          }
 
-         // Create lineTrianglesBuffer2
+         // Create lineTrianglesBuffer3
 
          if (shapeNode [_numLines3] !== numLines)
          {
