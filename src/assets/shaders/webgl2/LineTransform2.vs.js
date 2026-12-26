@@ -3,7 +3,7 @@ export default () => /* glsl */ `#version 300 es
 precision highp int;
 precision highp float;
 
-#if defined (X3D_PASS_0)
+#if defined (X3D_PASS_1)
 
 in float x3d_LengthSoFar;
 
@@ -116,7 +116,7 @@ main ()
 }
 #endif
 
-#if defined (X3D_PASS_1)
+#if defined (X3D_PASS_2)
 
 #if defined (X3D_INSTANCING)
    in mat4 x3d_InstanceMatrix;
@@ -137,7 +137,7 @@ main ()
 }
 #endif
 
-#if defined (X3D_PASS_2)
+#if defined (X3D_PASS_3)
 
 #if defined (X3D_INSTANCING)
    in mat3 x3d_InstanceNormalMatrix;

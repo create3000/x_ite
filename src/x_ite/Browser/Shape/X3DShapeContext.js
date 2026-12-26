@@ -116,7 +116,7 @@ Object .assign (X3DShapeContext .prototype,
    },
    getLineTransformShader ()
    {
-      return this [_lineTransformShaderNode] ??= this .createLineTransformShader (0, false);
+      return this [_lineTransformShaderNode] ??= this .createLineTransformShader (1, false);
    },
    getLineTransformInstancedShader (pass)
    {
@@ -136,7 +136,7 @@ Object .assign (X3DShapeContext .prototype,
          ],
          [ ],
          [ ],
-      ] [pass];
+      ] [pass - 1];
 
       const transformFeedbackVaryings = [
          [
@@ -154,7 +154,7 @@ Object .assign (X3DShapeContext .prototype,
             "instanceNormalMatrix1", "tangent1", "normal1",
             "instanceNormalMatrix2", "tangent2", "normal2",
          ],
-      ] [pass];
+      ] [pass - 1];
 
       return this .createShader ({
          name: `LineTransform${instanced ? "Instanced" : ""}`,
