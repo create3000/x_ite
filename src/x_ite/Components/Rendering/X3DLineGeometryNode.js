@@ -14,6 +14,22 @@ const
    _lineTrianglesBuffer2 = Symbol ();
 
 const
+   PASS1_COORD_INDEX_1_OFFSET = 0,
+   PASS1_COORD_INDEX_2_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
+   PASS1_COORD_INDEX_STRIDE   = 2 * Uint32Array .BYTES_PER_ELEMENT,
+   PASS1_LENGTH_SO_FAR_OFFSET = 5 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_LENGTH_SO_FAR_STRIDE = 6 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_1_OFFSET   = 0,
+   PASS1_FOG_DEPTH_2_OFFSET   = 1 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_STRIDE     = 2 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_1_OFFSET       = 0,
+   PASS1_COLOR_2_OFFSET       = 4 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_STRIDE         = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_VERTEX_1_OFFSET      = 0,
+   PASS1_VERTEX_2_OFFSET      = 4 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_VERTEX_STRIDE        = 8 * Float32Array .BYTES_PER_ELEMENT;
+
+const
    PASS2_TANGENT_1_OFFSET = 0,
    PASS2_TANGENT_2_OFFSET = 4 * Float32Array .BYTES_PER_ELEMENT,
    PASS2_TANGENT_STRIDE   = 8 * Float32Array .BYTES_PER_ELEMENT,
@@ -217,47 +233,31 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       if (this .vertexArrayObject .enable (transformShaderNode .getProgram ()))
       {
-         const
-            coordIndexOffset0 = 0,
-            coordIndexOffset1 = 1 * Uint32Array .BYTES_PER_ELEMENT,
-            coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
-            lengthSoFarOffset = 5 * Float32Array .BYTES_PER_ELEMENT,
-            lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
-            fogDepthOffset0   = 0,
-            fogDepthOffset1   = 1 * Float32Array .BYTES_PER_ELEMENT,
-            fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
-            colorOffset0      = 0,
-            colorOffset1      = 4 * Float32Array .BYTES_PER_ELEMENT,
-            colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
-            vertexOffset0     = 0,
-            vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT,
-            vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT;
-
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
          if (this .coordIndices .length)
          {
-            transformShaderNode .enableUintAttrib (gl, "x3d_CoordIndex0", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset0);
-            transformShaderNode .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset1);
+            transformShaderNode .enableUintAttrib (gl, "x3d_CoordIndex0", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_1_OFFSET);
+            transformShaderNode .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_2_OFFSET);
          }
 
-         transformShaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, lengthSoFarStride, lengthSoFarOffset);
+         transformShaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
 
          if (this .hasFogCoords)
          {
-            transformShaderNode .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset0);
-            transformShaderNode .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset1);
+            transformShaderNode .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
+            transformShaderNode .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_2_OFFSET);
          }
 
          if (this .colorMaterial)
          {
-            transformShaderNode .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, colorStride, colorOffset0);
-            transformShaderNode .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, colorStride, colorOffset1);
+            transformShaderNode .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
+            transformShaderNode .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
          }
 
-         transformShaderNode .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, vertexStride, vertexOffset0);
-         transformShaderNode .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, vertexStride, vertexOffset1);
+         transformShaderNode .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
+         transformShaderNode .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
       }
 
       const numLines = this .getVertices () .length / 8;
@@ -437,45 +437,29 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          transformShaderNode0 .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 2);
 
-         const
-            coordIndexOffset0 = 0,
-            coordIndexOffset1 = 1 * Uint32Array .BYTES_PER_ELEMENT,
-            coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
-            lengthSoFarOffset = 5 * Float32Array .BYTES_PER_ELEMENT,
-            lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
-            fogDepthOffset0   = 0,
-            fogDepthOffset1   = 1 * Float32Array .BYTES_PER_ELEMENT,
-            fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
-            colorOffset0      = 0,
-            colorOffset1      = 4 * Float32Array .BYTES_PER_ELEMENT,
-            colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
-            vertexOffset0     = 0,
-            vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT,
-            vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT;
-
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
          if (this .coordIndices .length)
          {
-            transformShaderNode0 .enableUintAttrib (gl, "x3d_CoordIndex0", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset0);
-            transformShaderNode0 .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset1);
+            transformShaderNode0 .enableUintAttrib (gl, "x3d_CoordIndex0", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_1_OFFSET);
+            transformShaderNode0 .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_2_OFFSET);
          }
 
-         transformShaderNode0 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, lengthSoFarStride, lengthSoFarOffset);
+         transformShaderNode0 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
 
          if (this .hasFogCoords)
          {
-            transformShaderNode0 .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset0);
-            transformShaderNode0 .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset1);
+            transformShaderNode0 .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
+            transformShaderNode0 .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_2_OFFSET);
          }
 
          if (geometryContext .colorMaterial)
          {
             if (geometryContext === this)
             {
-               transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, colorStride, colorOffset0);
-               transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, colorStride, colorOffset1);
+               transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
+               transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
             }
             else
             {
@@ -484,8 +468,8 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             }
          }
 
-         transformShaderNode0 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, vertexStride, vertexOffset0);
-         transformShaderNode0 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, vertexStride, vertexOffset1);
+         transformShaderNode0 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
+         transformShaderNode0 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
       }
 
       // Create lineTrianglesBuffer0
