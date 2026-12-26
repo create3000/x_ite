@@ -24,6 +24,14 @@ const
    PASS1_SIGN_OFFSET          = 16 * Float32Array .BYTES_PER_ELEMENT,
    PASS1_STRIDE               = 17 * Float32Array .BYTES_PER_ELEMENT;
 
+const
+   PASS2_TANGENT_1_OFFSET = 0,
+   PASS2_TANGENT_2_OFFSET = 4 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_TANGENT_STRIDE   = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_NORMAL_1_OFFSET  = 0,
+   PASS2_NORMAL_2_OFFSET  = 3 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_NORMAL_STRIDE    = 6 * Float32Array .BYTES_PER_ELEMENT;
+
 function X3DLineGeometryNode (executionContext)
 {
    if (!this .getExecutionContext ())
@@ -307,22 +315,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
             if (this .hasTangents)
             {
-               const
-                  tangentStride  = 8 * Float32Array .BYTES_PER_ELEMENT,
-                  tangentOffset0 = 0,
-                  tangentOffset1 = 4 * Float32Array .BYTES_PER_ELEMENT;
-
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, tangentStride, tangentOffset0);
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, tangentStride, tangentOffset1);
+               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
+               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
             }
 
-            const
-               normalStride  = 6 * Float32Array .BYTES_PER_ELEMENT,
-               normalOffset0 = 0,
-               normalOffset1 = 3 * Float32Array .BYTES_PER_ELEMENT;
-
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, normalStride, normalOffset0);
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, normalStride, normalOffset1);
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
          }
 
          // Create lineTrianglesBuffer2
@@ -600,22 +598,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
             if (this .hasTangents)
             {
-               const
-                  tangentStride  = 8 * Float32Array .BYTES_PER_ELEMENT,
-                  tangentOffset0 = 0,
-                  tangentOffset1 = 4 * Float32Array .BYTES_PER_ELEMENT;
-
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, tangentStride, tangentOffset0);
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, tangentStride, tangentOffset1);
+               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
+               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
             }
 
-            const
-               normalStride  = 6 * Float32Array .BYTES_PER_ELEMENT,
-               normalOffset0 = 0,
-               normalOffset1 = 3 * Float32Array .BYTES_PER_ELEMENT;
-
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, normalStride, normalOffset0);
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, normalStride, normalOffset1);
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
          }
 
          // Create lineTrianglesBuffer2
