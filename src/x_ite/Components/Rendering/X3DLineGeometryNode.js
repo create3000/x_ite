@@ -217,19 +217,18 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    {
       const
          { viewport, appearanceNode } = renderContext,
+         browser            = this .getBrowser (),
+         shaderNode         = appearanceNode .getShader (this, renderContext),
+         renderModeNodes    = appearanceNode .getRenderModes (),
+         primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
          linePropertiesNode = appearanceNode .getStyleProperties (1);
 
       if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
          this .updateLengthSoFar (gl, renderContext);
 
-      const
-         browser              = this .getBrowser (),
-         shaderNode           = appearanceNode .getShader (this, renderContext),
-         renderModeNodes      = appearanceNode .getRenderModes (),
-         primitiveMode        = browser .getPrimitiveMode (gl .TRIANGLES),
-         transformShaderNode1 = browser .getLineTransformShader (1);
-
       // Pass 1
+
+      const transformShaderNode1 = browser .getLineTransformShader (1);
 
       transformShaderNode1 .enable (gl);
 
@@ -414,20 +413,19 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    {
       const
          { viewport, appearanceNode } = renderContext,
+         browser            = this .getBrowser (),
+         geometryContext    = shapeNode .getGeometryContext (),
+         shaderNode         = appearanceNode .getShader (geometryContext, renderContext),
+         renderModeNodes    = appearanceNode .getRenderModes (),
+         primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
          linePropertiesNode = appearanceNode .getStyleProperties (1);
 
       if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
          this .updateLengthSoFar (gl, renderContext);
 
-      const
-         browser              = this .getBrowser (),
-         geometryContext      = shapeNode .getGeometryContext (),
-         shaderNode           = appearanceNode .getShader (geometryContext, renderContext),
-         renderModeNodes      = appearanceNode .getRenderModes (),
-         primitiveMode        = browser .getPrimitiveMode (gl .TRIANGLES),
-         transformShaderNode1 = browser .getLineTransformShader (1);
-
       // Pass 1
+
+      const transformShaderNode1 = browser .getLineTransformShader (1);
 
       transformShaderNode1 .enable (gl);
 
