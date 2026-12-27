@@ -19,27 +19,27 @@ in vec4  x3d_Vertex1;
 
 // Registered in X3DShapeContext, 3 * 17 = 51 floats.
 // Minimum 64 interleaved floats supported.
+out float lengthSoFar0;
 flat out uint coordIndex0;
 flat out uint otherCoordIndex0;
-out float lengthSoFar0;
 out float fogDepth0;
 out vec4  color0;
 out vec4  vertex0;
 out vec4  otherVertex0;
 out float normalSign0;
 
+out float lengthSoFar1;
 flat out uint coordIndex1;
 flat out uint otherCoordIndex1;
-out float lengthSoFar1;
 out float fogDepth1;
 out vec4  color1;
 out vec4  vertex1;
 out vec4  otherVertex1;
 out float normalSign1;
 
+out float lengthSoFar2;
 flat out uint coordIndex2;
 flat out uint otherCoordIndex2;
-out float lengthSoFar2;
 out float fogDepth2;
 out vec4  color2;
 out vec4  vertex2;
