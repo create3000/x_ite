@@ -116,13 +116,13 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          for (let i = 0, l = 0; i < numVertices; i += 8, ++ l)
          {
+            lengthSoFarArray [l] = lengthSoFar;
+
             point0 .set (vertices [i],     vertices [i + 1], vertices [i + 2], vertices [i + 3]);
             point1 .set (vertices [i + 4], vertices [i + 5], vertices [i + 6], vertices [i + 7]);
 
             ViewVolume .projectPointMatrix (point0, modelViewProjectionMatrix, viewport, projectedPoint0);
             ViewVolume .projectPointMatrix (point1, modelViewProjectionMatrix, viewport, projectedPoint1);
-
-            lengthSoFarArray [l] = lengthSoFar;
 
             lengthSoFar += projectedPoint1 .subtract (projectedPoint0) .norm ();
          }
