@@ -170,7 +170,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    {
       // Check if pass 1 and/or pass 2 are already run.
 
-      const numLines = this .getVertices () .length / 8 * shapeNode .getNumInstances ();
+      const numLines = this .getVertices () .length / 8;
 
       if (shapeNode [_numLines1] !== numLines)
          return;
@@ -274,7 +274,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          this [_lineTrianglesBuffer1] ??= gl .createBuffer ();
 
          gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer1]);
-         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS1_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (PASS1_NUM_FLOATS * 6 * numLines), gl .DYNAMIC_DRAW);
       }
 
       // Transform lines.
@@ -328,7 +328,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             this [_lineTrianglesBuffer2] ??= gl .createBuffer ();
 
             gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer2]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS2_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
+            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (PASS2_NUM_FLOATS * 6 * numLines), gl .DYNAMIC_DRAW);
          }
 
          // Transform lines.
@@ -465,11 +465,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
                transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
                transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
             }
-            // else
-            // {
-            //    transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color0", instances, 4, instancesStride, colorOffset, 2);
-            //    transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color1", instances, 4, instancesStride, colorOffset, 2);
-            // }
          }
 
          transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
@@ -478,7 +473,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       // Create lineTrianglesBuffer1
 
-      const numLines = this .getVertices () .length / 8 * shapeNode .getNumInstances ();
+      const numLines = this .getVertices () .length / 8;
 
       if (shapeNode [_numLines1] !== numLines)
       {
@@ -486,7 +481,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shapeNode [_lineTrianglesBuffer1] ??= gl .createBuffer ();
 
          gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer1]);
-         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((PASS1_NUM_FLOATS * 6) * numLines), gl .DYNAMIC_DRAW);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (PASS1_NUM_FLOATS * 6 * numLines), gl .DYNAMIC_DRAW);
       }
 
       // Transform lines.
@@ -496,7 +491,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, shapeNode [_lineTrianglesBuffer1]);
       gl .enable (gl .RASTERIZER_DISCARD);
       gl .beginTransformFeedback (gl .POINTS);
-      gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2 * shapeNode .getNumInstances ());
+      gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
       gl .endTransformFeedback ();
       gl .disable (gl .RASTERIZER_DISCARD);
       gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
@@ -548,7 +543,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, shapeNode [_lineTrianglesBuffer2]);
          gl .enable (gl .RASTERIZER_DISCARD);
          gl .beginTransformFeedback (gl .POINTS);
-         gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2 * shapeNode .getNumInstances ());
+         gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
          gl .endTransformFeedback ();
          gl .disable (gl .RASTERIZER_DISCARD);
          gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
