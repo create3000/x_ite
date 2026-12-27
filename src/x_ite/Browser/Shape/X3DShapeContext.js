@@ -7,21 +7,20 @@ import TextureProperties from "../../Components/Texturing/TextureProperties.js";
 import URLs              from "../Networking/URLs.js";
 
 const
-   _linetypeTextures                 = Symbol (),
-   _hatchStyleTextures               = Symbol (),
-   _defaultAppearance                = Symbol (),
-   _defaultPointProperties           = Symbol (),
-   _defaultLineProperties            = Symbol (),
-   _defaultMaterial                  = Symbol (),
-   _lineFillTextureProperties        = Symbol (),
-   _lineTransformShaderNode          = Symbol (),
-   _lineTransformInstancedShaderNode = Symbol (),
-   _lineTransformFeedback            = Symbol ();
+   _linetypeTextures          = Symbol (),
+   _hatchStyleTextures        = Symbol (),
+   _defaultAppearance         = Symbol (),
+   _defaultPointProperties    = Symbol (),
+   _defaultLineProperties     = Symbol (),
+   _defaultMaterial           = Symbol (),
+   _lineFillTextureProperties = Symbol (),
+   _lineTransformShaderNode   = Symbol (),
+   _lineTransformFeedback     = Symbol ();
 
 function X3DShapeContext ()
 {
-   this [_lineTransformInstancedShaderNode] = [ ];
-   this [_hatchStyleTextures]               = [ ];
+   this [_lineTransformShaderNode] = [ ];
+   this [_hatchStyleTextures]      = [ ];
 }
 
 Object .assign (X3DShapeContext .prototype,
@@ -114,29 +113,13 @@ Object .assign (X3DShapeContext .prototype,
          return lineFillTextureProperties;
       })();
    },
-   getLineTransformShader ()
+   getLineTransformShader (pass)
    {
-      return this [_lineTransformShaderNode] ??= this .createLineTransformShader (1, false);
+      return this [_lineTransformShaderNode] [pass] ??= this .createLineTransformShader (pass);
    },
-   getLineTransformInstancedShader (pass)
-   {
-      return this [_lineTransformInstancedShaderNode] [pass] ??= this .createLineTransformShader (pass, true);
-   },
-   createLineTransformShader (pass, instanced)
+   createLineTransformShader (pass)
    {
       const options = [`X3D_PASS_${pass}`];
-
-      if (instanced)
-         options .push ("X3D_INSTANCING");
-
-      const uniforms = [
-         [
-            "viewport",
-            "modelViewProjectionMatrix",
-         ],
-         [ ],
-         [ ],
-      ] [pass - 1];
 
       const transformFeedbackVaryings = [
          [
@@ -145,23 +128,17 @@ Object .assign (X3DShapeContext .prototype,
             "coordIndex2", "otherCoordIndex2", "lengthSoFar2", "fogDepth2", "color2", "vertex2", "otherVertex2", "normalSign2",
          ],
          [
-            "instanceMatrix0",
-            "instanceMatrix1",
-            "instanceMatrix2",
-         ],
-         [
-            "instanceNormalMatrix0", "tangent0", "normal0",
-            "instanceNormalMatrix1", "tangent1", "normal1",
-            "instanceNormalMatrix2", "tangent2", "normal2",
+            "tangent0", "normal0",
+            "tangent1", "normal1",
+            "tangent2", "normal2",
          ],
       ] [pass - 1];
 
       return this .createShader ({
-         name: `LineTransform${instanced ? "Instanced" : ""}`,
+         name: "LineTransform",
          vertexShader: "LineTransform",
          fragmentShader: "LineTransform",
          options,
-         uniforms,
          transformFeedbackVaryings,
       });
    },
