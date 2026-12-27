@@ -15,8 +15,8 @@ const
    PASS1_COORD_INDEX_1_OFFSET = 0,
    PASS1_COORD_INDEX_2_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
    PASS1_COORD_INDEX_STRIDE   = 2 * Uint32Array .BYTES_PER_ELEMENT,
-   PASS1_LENGTH_SO_FAR_OFFSET = 5 * Float32Array .BYTES_PER_ELEMENT,
-   PASS1_LENGTH_SO_FAR_STRIDE = 6 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_LENGTH_SO_FAR_OFFSET = 0,
+   PASS1_LENGTH_SO_FAR_STRIDE = 1 * Float32Array .BYTES_PER_ELEMENT,
    PASS1_FOG_DEPTH_1_OFFSET   = 0,
    PASS1_FOG_DEPTH_2_OFFSET   = 1 * Float32Array .BYTES_PER_ELEMENT,
    PASS1_FOG_DEPTH_STRIDE     = 2 * Float32Array .BYTES_PER_ELEMENT,
@@ -64,8 +64,8 @@ function X3DLineGeometryNode (executionContext)
       browser = this .getBrowser (),
       gl      = browser .getContext ();
 
-   this .lineStipples      = new Float32Array ();
-   this .lineStippleBuffer = gl .createBuffer ();
+   this .lengthSoFarArray  = new Float32Array ();
+   this .lengthSoFarBuffer = gl .createBuffer ();
 
    this .setGeometryType (1);
    this .setSolid (false);
@@ -83,15 +83,15 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       const numLines = this .getVertices () .length / 8;
 
-      if (this .lineStipples .length / 6 === numLines)
+      if (this .lengthSoFarArray .length / 2 === numLines)
          return;
 
       const gl = this .getBrowser () .getContext ();
 
-      this .lineStipples = new Float32Array (numLines * 6);
+      this .lengthSoFarArray = new Float32Array (numLines * 6);
 
-      gl .bindBuffer (gl .ARRAY_BUFFER, this .lineStippleBuffer);
-      gl .bufferData (gl .ARRAY_BUFFER, this .lineStipples, gl .DYNAMIC_DRAW);
+      gl .bindBuffer (gl .ARRAY_BUFFER, this .lengthSoFarBuffer);
+      gl .bufferData (gl .ARRAY_BUFFER, this .lengthSoFarArray, gl .DYNAMIC_DRAW);
    },
    updateLengthSoFar: (() =>
    {
@@ -106,7 +106,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       {
          const
             projectionMatrix = renderObject .getProjectionMatrix () .get (),
-            lineStipples     = this .lineStipples,
+            lengthSoFarArray = this .lengthSoFarArray,
             vertices         = this .getVertices (),
             numVertices      = vertices .length;
 
@@ -114,7 +114,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          let lengthSoFar = 0;
 
-         for (let i = 0, l = 0; i < numVertices; i += 8, l += 6)
+         for (let i = 0, l = 0; i < numVertices; i += 8, ++ l)
          {
             point0 .set (vertices [i],     vertices [i + 1], vertices [i + 2], vertices [i + 3]);
             point1 .set (vertices [i + 4], vertices [i + 5], vertices [i + 6], vertices [i + 7]);
@@ -122,18 +122,13 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             ViewVolume .projectPointMatrix (point0, modelViewProjectionMatrix, viewport, projectedPoint0);
             ViewVolume .projectPointMatrix (point1, modelViewProjectionMatrix, viewport, projectedPoint1);
 
-            lineStipples [l]     = projectedPoint1 .x;
-            lineStipples [l + 1] = projectedPoint1 .y;
-
-            lineStipples [l + 3] = projectedPoint0 .x;
-            lineStipples [l + 4] = projectedPoint0 .y;
-            lineStipples [l + 5] = lengthSoFar;
+            lengthSoFarArray [l] = lengthSoFar;
 
             lengthSoFar += projectedPoint1 .subtract (projectedPoint0) .norm ();
          }
 
-         gl .bindBuffer (gl .ARRAY_BUFFER, this .lineStippleBuffer);
-         gl .bufferData (gl .ARRAY_BUFFER, lineStipples, gl .DYNAMIC_DRAW);
+         gl .bindBuffer (gl .ARRAY_BUFFER, this .lengthSoFarBuffer);
+         gl .bufferData (gl .ARRAY_BUFFER, lengthSoFarArray, gl .DYNAMIC_DRAW);
       };
    })(),
    displaySimple (gl, renderContext, shaderNode)
@@ -245,7 +240,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode1 .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_2_OFFSET);
          }
 
-         transformShaderNode1 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
+         transformShaderNode1 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lengthSoFarBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
 
          if (this .hasFogCoords)
          {
@@ -448,7 +443,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode1 .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_2_OFFSET);
          }
 
-         transformShaderNode1 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
+         transformShaderNode1 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lengthSoFarBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
 
          if (this .hasFogCoords)
          {
