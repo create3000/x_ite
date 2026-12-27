@@ -48,11 +48,10 @@ const
    DISPLAY_VERTEX_OFFSET        = 8 * Float32Array .BYTES_PER_ELEMENT,
    DISPLAY_OTHER_VERTEX_OFFSET  = 12 * Float32Array .BYTES_PER_ELEMENT,
    DISPLAY_SIGN_OFFSET          = 16 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_STRIDE               = 17 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_NORMAL_MATRIX_OFFSET = 0,
-   DISPLAY_TANGENT_OFFSET       = 9 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_NORMAL_OFFSET        = 13 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_NORMAL_STRIDE        = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT;
+   DISPLAY_STRIDE               = PASS1_NUM_FLOATS * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_TANGENT_OFFSET       = 0,
+   DISPLAY_NORMAL_OFFSET        = 4 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_NORMAL_STRIDE        = PASS2_NUM_FLOATS * Float32Array .BYTES_PER_ELEMENT;
 
 function X3DLineGeometryNode (executionContext)
 {
@@ -185,15 +184,18 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       if (instances .vertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
       {
-         shaderNode .enableInstanceMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer2], 0, 0, 0);
+         const { instancesStride, particleOffset, matrixOffset, normalMatrixOffset } = shapeNode;
+
+         if (particleOffset !== undefined)
+            shaderNode .enableParticleAttribute (gl, instances, instancesStride, particleOffset, 1);
+
+         shaderNode .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 1);
+
+         if (normalMatrixOffset !== undefined)
+            shaderNode .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 1);
 
          if (this .hasNormals)
-         {
-            if (shapeNode .normalMatrixOffset)
-               shaderNode .enableInstanceNormalMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_MATRIX_OFFSET, 0);
-
             shaderNode .enableNormalAttribute (gl, shapeNode [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
-         }
 
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
@@ -209,7 +211,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          this .updateInstances = false;
       }
 
-      gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3 * shapeNode .getNumInstances ());
+      gl .drawArraysInstanced (gl .TRIANGLES, 0, this .vertexCount * 3, shapeNode .getNumInstances ());
    },
    display (gl, renderContext)
    {
