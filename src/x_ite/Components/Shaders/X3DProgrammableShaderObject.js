@@ -257,7 +257,6 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       const attributes = [
          "CoordIndex",
-         "LengthSoFar",
          "FogDepth",
          "Color",
          "Normal",
@@ -1076,14 +1075,6 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
       gl .vertexAttribIPointer (location, 1, gl .UNSIGNED_INT, stride, offset);
-   },
-   enableLengthSoFarAttribute (gl, buffer, stride, offset)
-   {
-      const location = this .x3d_LengthSoFar;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 1, gl .FLOAT, false, stride, offset);
    },
    enableFogDepthAttribute (gl, buffer, stride, offset)
    {

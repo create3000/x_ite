@@ -42,12 +42,12 @@ const
 const
    DISPLAY_COORD_INDEX_1_OFFSET = 0,
    DISPLAY_COORD_INDEX_2_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
-   DISPLAY_LENGTH_SO_FAR_OFFSET = 2 * Uint32Array .BYTES_PER_ELEMENT,
-   DISPLAY_FOG_COORD_OFFSET     = 3 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_COLOR_OFFSET         = 4 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_VERTEX_OFFSET        = 8 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_OTHER_VERTEX_OFFSET  = 12 * Float32Array .BYTES_PER_ELEMENT,
-   DISPLAY_SIGN_OFFSET          = 16 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_FOG_COORD_OFFSET     = 2 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_COLOR_OFFSET         = 3 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_VERTEX_OFFSET        = 7 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_OTHER_VERTEX_OFFSET  = 11 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_SIGN_OFFSET          = 15 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_LENGTH_SO_FAR_OFFSET = 16 * Float32Array .BYTES_PER_ELEMENT,
    DISPLAY_STRIDE               = PASS1_NUM_FLOATS * Float32Array .BYTES_PER_ELEMENT,
    DISPLAY_TANGENT_OFFSET       = 0,
    DISPLAY_NORMAL_OFFSET        = 4 * Float32Array .BYTES_PER_ELEMENT,
@@ -150,13 +150,13 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          if (this .hasNormals)
             shaderNode .enableNormalAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
-         shaderNode .enableCoordIndexAttribute  (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
-         shaderNode .enableLengthSoFarAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
-         shaderNode .enableVertexAttribute      (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+         shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
+         shaderNode .enableVertexAttribute     (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this [_lineTrianglesBuffer1], 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar",     this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
       }
 
       gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3);
@@ -195,13 +195,13 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
-         shaderNode .enableCoordIndexAttribute  (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
-         shaderNode .enableLengthSoFarAttribute (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
-         shaderNode .enableVertexAttribute      (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+         shaderNode .enableCoordIndexAttribute (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
+         shaderNode .enableVertexAttribute     (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     shapeNode [_lineTrianglesBuffer1], 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar",     shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
 
          this .updateInstances = false;
       }
@@ -375,8 +375,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
-         shaderNode .enableCoordIndexAttribute  (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
-         shaderNode .enableLengthSoFarAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
+         shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
             shaderNode .enableFogDepthAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
@@ -389,6 +388,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this [_lineTrianglesBuffer1], 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar",     this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
       }
 
       gl .frontFace (gl .CCW);
@@ -592,8 +592,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
-         shaderNode .enableCoordIndexAttribute  (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
-         shaderNode .enableLengthSoFarAttribute (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
+         shaderNode .enableCoordIndexAttribute (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
             shaderNode .enableFogDepthAttribute (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
@@ -611,6 +610,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     shapeNode [_lineTrianglesBuffer1], 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar",     shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
 
          this .updateInstances = false;
       }

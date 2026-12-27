@@ -19,7 +19,6 @@ in vec4  x3d_Vertex1;
 
 // Registered in X3DShapeContext, 3 * 17 = 51 floats.
 // Minimum 64 interleaved floats supported.
-out float lengthSoFar0;
 flat out uint coordIndex0;
 flat out uint otherCoordIndex0;
 out float fogDepth0;
@@ -27,8 +26,8 @@ out vec4  color0;
 out vec4  vertex0;
 out vec4  otherVertex0;
 out float normalSign0;
+out float lengthSoFar0;
 
-out float lengthSoFar1;
 flat out uint coordIndex1;
 flat out uint otherCoordIndex1;
 out float fogDepth1;
@@ -36,8 +35,8 @@ out vec4  color1;
 out vec4  vertex1;
 out vec4  otherVertex1;
 out float normalSign1;
+out float lengthSoFar1;
 
-out float lengthSoFar2;
 flat out uint coordIndex2;
 flat out uint otherCoordIndex2;
 out float fogDepth2;
@@ -45,6 +44,7 @@ out vec4  color2;
 out vec4  vertex2;
 out vec4  otherVertex2;
 out float normalSign2;
+out float lengthSoFar2;
 
 void
 main ()
@@ -57,7 +57,6 @@ main ()
 
    if (gl_InstanceID == 0)
    {
-      lengthSoFar0     = x3d_LengthSoFar;
       coordIndex0      = x3d_CoordIndex0;
       otherCoordIndex0 = x3d_CoordIndex1;
       fogDepth0        = x3d_FogDepth0;
@@ -65,8 +64,8 @@ main ()
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
       normalSign0      = 1.0;
+      lengthSoFar0     = x3d_LengthSoFar;
 
-      lengthSoFar1     = x3d_LengthSoFar;
       coordIndex1      = x3d_CoordIndex1;
       otherCoordIndex1 = x3d_CoordIndex0;
       fogDepth1        = x3d_FogDepth1;
@@ -74,8 +73,8 @@ main ()
       vertex1          = x3d_Vertex1;
       otherVertex1     = x3d_Vertex0;
       normalSign1      = 1.0;
+      lengthSoFar1     = x3d_LengthSoFar;
 
-      lengthSoFar2     = x3d_LengthSoFar;
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
       fogDepth2        = x3d_FogDepth1;
@@ -83,10 +82,10 @@ main ()
       vertex2          = x3d_Vertex1;
       otherVertex2     = x3d_Vertex0;
       normalSign2      = -1.0;
+      lengthSoFar2     = x3d_LengthSoFar;
    }
    else
    {
-      lengthSoFar0     = x3d_LengthSoFar;
       coordIndex0      = x3d_CoordIndex0;
       otherCoordIndex0 = x3d_CoordIndex1;
       fogDepth0        = x3d_FogDepth0;
@@ -94,8 +93,8 @@ main ()
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
       normalSign0      = 1.0;
+      lengthSoFar0     = x3d_LengthSoFar;
 
-      lengthSoFar1     = x3d_LengthSoFar;
       coordIndex1      = x3d_CoordIndex0;
       otherCoordIndex1 = x3d_CoordIndex1;
       fogDepth1        = x3d_FogDepth0;
@@ -103,8 +102,8 @@ main ()
       vertex1          = x3d_Vertex0;
       otherVertex1     = x3d_Vertex1;
       normalSign1      = -1.0;
+      lengthSoFar1     = x3d_LengthSoFar;
 
-      lengthSoFar2     = x3d_LengthSoFar;
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
       fogDepth2        = x3d_FogDepth1;
@@ -112,6 +111,7 @@ main ()
       vertex2          = x3d_Vertex1;
       otherVertex2     = x3d_Vertex0;
       normalSign2      = 1.0;
+      lengthSoFar2     = x3d_LengthSoFar;
    }
 }
 #endif
