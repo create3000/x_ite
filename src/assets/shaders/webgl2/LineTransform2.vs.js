@@ -57,27 +57,27 @@ main ()
 
    if (gl_InstanceID == 0)
    {
+      lengthSoFar0     = x3d_LengthSoFar;
       coordIndex0      = x3d_CoordIndex0;
       otherCoordIndex0 = x3d_CoordIndex1;
-      lengthSoFar0     = x3d_LengthSoFar;
       fogDepth0        = x3d_FogDepth0;
       color0           = x3d_Color0;
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
       normalSign0      = 1.0;
 
+      lengthSoFar1     = x3d_LengthSoFar;
       coordIndex1      = x3d_CoordIndex1;
       otherCoordIndex1 = x3d_CoordIndex0;
-      lengthSoFar1     = x3d_LengthSoFar;
       fogDepth1        = x3d_FogDepth1;
       color1           = x3d_Color1;
       vertex1          = x3d_Vertex1;
       otherVertex1     = x3d_Vertex0;
       normalSign1      = 1.0;
 
+      lengthSoFar2     = x3d_LengthSoFar;
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
-      lengthSoFar2     = x3d_LengthSoFar;
       fogDepth2        = x3d_FogDepth1;
       color2           = x3d_Color1;
       vertex2          = x3d_Vertex1;
@@ -86,27 +86,27 @@ main ()
    }
    else
    {
+      lengthSoFar0     = x3d_LengthSoFar;
       coordIndex0      = x3d_CoordIndex0;
       otherCoordIndex0 = x3d_CoordIndex1;
-      lengthSoFar0     = x3d_LengthSoFar;
       fogDepth0        = x3d_FogDepth0;
       color0           = x3d_Color0;
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
       normalSign0      = 1.0;
 
+      lengthSoFar1     = x3d_LengthSoFar;
       coordIndex1      = x3d_CoordIndex0;
       otherCoordIndex1 = x3d_CoordIndex1;
-      lengthSoFar1     = x3d_LengthSoFar;
       fogDepth1        = x3d_FogDepth0;
       color1           = x3d_Color0;
       vertex1          = x3d_Vertex0;
       otherVertex1     = x3d_Vertex1;
       normalSign1      = -1.0;
 
+      lengthSoFar2     = x3d_LengthSoFar;
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
-      lengthSoFar2     = x3d_LengthSoFar;
       fogDepth2        = x3d_FogDepth1;
       color2           = x3d_Color1;
       vertex2          = x3d_Vertex1;

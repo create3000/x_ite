@@ -83,12 +83,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       const numLines = this .getVertices () .length / 8;
 
-      if (this .lengthSoFarArray .length / 2 === numLines)
+      if (this .lengthSoFarArray .length === numLines)
          return;
 
       const gl = this .getBrowser () .getContext ();
 
-      this .lengthSoFarArray = new Float32Array (numLines * 6);
+      this .lengthSoFarArray = new Float32Array (numLines);
 
       gl .bindBuffer (gl .ARRAY_BUFFER, this .lengthSoFarBuffer);
       gl .bufferData (gl .ARRAY_BUFFER, this .lengthSoFarArray, gl .DYNAMIC_DRAW);
