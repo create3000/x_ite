@@ -267,6 +267,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       if (this .hasNormals && this .numLines2 !== numLines)
          return;
 
+      if (shaderNode .x3d_LengthSoFar)
       {
          const textureUnit = this .getBrowser () .popTextureUnit ();
 
@@ -306,6 +307,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       if (this .hasNormals && this .numLines2 !== numLines)
          return;
 
+      if (shaderNode .x3d_LengthSoFar)
       {
          const textureUnit = this .getBrowser () .popTextureUnit ();
 
@@ -380,6 +382,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       shaderNode .enable (gl);
       shaderNode .setUniforms (gl, renderContext, this);
 
+      if (shaderNode .x3d_LengthSoFar)
       {
          const textureUnit = this .getBrowser () .popTextureUnit ();
 
@@ -463,6 +466,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       shaderNode .enable (gl);
       shaderNode .setUniforms (gl, renderContext, geometryContext);
 
+      if (shaderNode .x3d_LengthSoFar)
       {
          const textureUnit = this .getBrowser () .popTextureUnit ();
 

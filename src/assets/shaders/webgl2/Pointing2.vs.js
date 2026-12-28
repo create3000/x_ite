@@ -32,7 +32,8 @@ in vec4 x3d_Vertex;
    uniform ivec4 x3d_Viewport;
 
    #if defined (X3D_STYLE_PROPERTIES)
-      in float x3d_LengthSoFar;
+      in int x3d_LineID;
+      uniform sampler2D x3d_LengthSoFar;
    #endif
 
    #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
@@ -101,7 +102,7 @@ main ()
       vec4 tOtherVertex = getOtherVertex (x3d_OtherVertex, x3d_OtherCoordIndex);
 
       #if defined (X3D_STYLE_PROPERTIES)
-         lengthSoFar = x3d_LengthSoFar;
+         lengthSoFar = texelFetch (x3d_LengthSoFar, x3d_LineID, 0) .r;
          startPoint  = (tOtherVertex .xy / (2.0 * tOtherVertex .w) + 0.5) * vec2 (x3d_Viewport .zw);
          midPoint    = startPoint;
       #endif
