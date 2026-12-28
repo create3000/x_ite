@@ -3,13 +3,13 @@ const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
 /******/ 	// The require scope
-/******/ 	const __webpack_require__ = {};
+/******/ 	var __webpack_require__ = {};
 /******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/compat get default export */
 /******/ 	// getDefaultExport function for compatibility with non-harmony modules
 /******/ 	__webpack_require__.n = (module) => {
-/******/ 		const getter = module && module.__esModule ?
+/******/ 		var getter = module && module.__esModule ?
 /******/ 			() => (module['default']) :
 /******/ 			() => (module);
 /******/ 		__webpack_require__.d(getter, { a: getter });
@@ -763,6 +763,8 @@ Object .assign (Object .setPrototypeOf (GaussianSplatsShape .prototype, (externa
          options,
          attributes: ["x3d_SplatIndex"],
          uniforms: [
+            "x3d_Id",
+            "x3d_Pointer",
             "x3d_PositionsTexture",
             "x3d_OrientationsTexture",
             "x3d_ScalesTexture",

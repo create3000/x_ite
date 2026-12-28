@@ -3,13 +3,13 @@ const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
 /******/ 	// The require scope
-/******/ 	const __webpack_require__ = {};
+/******/ 	var __webpack_require__ = {};
 /******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/compat get default export */
 /******/ 	// getDefaultExport function for compatibility with non-harmony modules
 /******/ 	__webpack_require__.n = (module) => {
-/******/ 		const getter = module && module.__esModule ?
+/******/ 		var getter = module && module.__esModule ?
 /******/ 			() => (module['default']) :
 /******/ 			() => (module);
 /******/ 		__webpack_require__.d(getter, { a: getter });
@@ -319,40 +319,41 @@ mat3 getJointNormalMatrix(const in int joint){vec4 a=texelFetch(x3d_JointMatrice
 #if X3D_NUM_DISPLACEMENTS>0
 mat3 getDisplacementJointMatrix(const in int joint){vec4 a=texelFetch(x3d_JointMatricesTexture,joint*8,0);vec4 b=texelFetch(x3d_JointMatricesTexture,joint*8+1,0);vec4 c=texelFetch(x3d_JointMatricesTexture,joint*8+2,0);return mat3(a.xyz,b.xyz,c.xyz);}
 #endif
+mat4 skinMatrix=mat4(0.);
 #if defined(X3D_NORMALS)
-vec3 skinNormal=vec3(0);
-#if defined(X3D_TANGENTS)
-vec3 skinTangent=vec3(0);
+mat3 skinNormalMatrix=mat3(0.);
 #endif
-#define getSkinNormal(normal)(skinNormal)
-#if defined(X3D_TANGENTS)
-#define getSkinTangent(tangent)(skinTangent)
+void getSkinMatrices(const in int coordIndex){
+#if X3D_NUM_JOINT_SETS>0
+int coordIndexJ=coordIndex*(X3D_NUM_JOINT_SETS*2);for(int i=0;i<X3D_NUM_JOINT_SETS;++i){int index=coordIndexJ+i;ivec4 joints=ivec4(texelFetch(x3d_JointsTexture,index,0));vec4 weights=texelFetch(x3d_JointsTexture,index+X3D_NUM_JOINT_SETS,0);for(int i=0;i<4;++i){int joint=joints[i];float weight=weights[i];skinMatrix+=getJointMatrix(joint)*weight;
+#if defined(X3D_NORMALS)
+skinNormalMatrix+=getJointNormalMatrix(joint)*weight;
 #endif
+}}
 #else
-#define getSkinNormal(normal)(normal)
-#define getSkinTangent(tangent)(tangent)
-#endif
-vec4 getSkinVertex(const in vec4 vertex,const in vec3 normal,const in vec3 tangent){int coordIndex=int(x3d_CoordIndex);vec4 skin=vertex;
+skinMatrix=mat4(1.);
 #if defined(X3D_NORMALS)
-skinNormal=normal;
+skinNormalMatrix=mat4(1.);
+#endif
+#endif
+}
+#if defined(X3D_NORMALS)&&X3D_NUM_JOINT_SETS>0
 #if defined(X3D_TANGENTS)
-skinTangent=tangent;
+vec3 getSkinTangent(const in vec3 tangent){return mat3(skinMatrix)*tangent;}
 #endif
+vec3 getSkinNormal(const in vec3 normal){return skinNormalMatrix*normal;}
+#else
+#define getSkinTangent(tangent)(tangent)
+#define getSkinNormal(normal)(normal)
 #endif
+vec4 getSkinVertex(const in int coordIndex,in vec4 vertex){
 #if X3D_NUM_DISPLACEMENTS>0
-{int coordIndexD=coordIndex*(X3D_NUM_DISPLACEMENTS*2);for(int i=0;i<X3D_NUM_DISPLACEMENTS;++i){int index=coordIndexD+i*2;vec4 displacement=texelFetch(x3d_DisplacementsTexture,index,0);int weightIndex=int(texelFetch(x3d_DisplacementsTexture,index+1,0).x);float weight=texelFetch(x3d_DisplacementWeightsTexture,weightIndex,0).x;skin.xyz+=getDisplacementJointMatrix(int(displacement.w))*(displacement.xyz*weight);}}
+{int coordIndexD=coordIndex*(X3D_NUM_DISPLACEMENTS*2);for(int i=0;i<X3D_NUM_DISPLACEMENTS;++i){int index=coordIndexD+i*2;vec4 displacement=texelFetch(x3d_DisplacementsTexture,index,0);int weightIndex=int(texelFetch(x3d_DisplacementsTexture,index+1,0).x);float weight=texelFetch(x3d_DisplacementWeightsTexture,weightIndex,0).x;vertex.xyz+=getDisplacementJointMatrix(int(displacement.w))*(displacement.xyz*weight);}}
 #endif
 #if X3D_NUM_JOINT_SETS>0
-{int coordIndexJ=coordIndex*(X3D_NUM_JOINT_SETS*2);for(int i=0;i<X3D_NUM_JOINT_SETS;++i){int index=coordIndexJ+i;ivec4 joints=ivec4(texelFetch(x3d_JointsTexture,index,0));vec4 weights=texelFetch(x3d_JointsTexture,index+X3D_NUM_JOINT_SETS,0);for(int i=0;i<4;++i){int joint=joints[i];float weight=weights[i];skin+=(getJointMatrix(joint)*vertex-vertex)*weight;
-#if defined(X3D_NORMALS)
-mat3 jointNormalMatrix=getJointNormalMatrix(joint);skinNormal+=(jointNormalMatrix*normal-normal)*weight;
-#if defined(X3D_TANGENTS)
-skinTangent+=(jointNormalMatrix*tangent-tangent)*weight;
+vertex=skinMatrix*vertex;
 #endif
-#endif
-}}}
-#endif
-return skin;}
+return vertex;}
 #endif
 `
 ;
