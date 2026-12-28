@@ -17,8 +17,9 @@ in vec4  x3d_Vertex1;
 
 in float x3d_LengthSoFar;
 
-// Registered in X3DShapeContext, 3 * 17 = 51 floats.
+// Registered in X3DShapeContext, 3 * 18 = 54 floats.
 // Minimum 64 interleaved floats supported.
+flat out int lineID0;
 flat out uint coordIndex0;
 flat out uint otherCoordIndex0;
 out float fogDepth0;
@@ -28,6 +29,7 @@ out vec4  otherVertex0;
 out float normalSign0;
 out float lengthSoFar0;
 
+flat out int lineID1;
 flat out uint coordIndex1;
 flat out uint otherCoordIndex1;
 out float fogDepth1;
@@ -37,6 +39,7 @@ out vec4  otherVertex1;
 out float normalSign1;
 out float lengthSoFar1;
 
+flat out int lineID2;
 flat out uint coordIndex2;
 flat out uint otherCoordIndex2;
 out float fogDepth2;
@@ -54,6 +57,10 @@ main ()
    // 0   \   1 line points
    // |    \  |
    // 1 --- 2,5
+
+   lineID0 = gl_VertexID;
+   lineID1 = gl_VertexID;
+   lineID2 = gl_VertexID;
 
    if (gl_InstanceID == 0)
    {
