@@ -266,8 +266,11 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       const numLines = this .getVertices () .length / 8;
 
-      if ((this [_numLines1] !== numLines) || (this .hasNormals && this [_numLines2] !== numLines))
-         this .buildLines ();
+      if (this [_numLines1] !== numLines)
+         return;
+
+      if (this .hasNormals && this [_numLines2] !== numLines)
+         return;
 
       // Setup vertex attributes.
 
@@ -294,8 +297,11 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       const numLines = this .getVertices () .length / 8;
 
-      if ((shapeNode [_numLines1] !== numLines) || (this .hasNormals && shapeNode [_numLines2] !== numLines))
-         this .buildLines ();
+      if (this [_numLines1] !== numLines)
+         return;
+
+      if (this .hasNormals && this [_numLines2] !== numLines)
+         return;
 
       // Setup vertex attributes.
 
