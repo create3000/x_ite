@@ -82,15 +82,16 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    {
       X3DGeometryNode .prototype .transfer .call (this);
 
-      // Line stipple support.
-
-      const
-         numLines        = this .getVertices () .length / 8,
-         numLengthSoFar2 = Math .ceil (Math .sqrt (numLines)) || 1,
-         numLengthSoFar  = numLengthSoFar2 * numLengthSoFar2;
+      const numLines = this .getVertices () .length / 8;
 
       if (!numLines)
          return;
+
+      // Line stipple support.
+
+      const
+         numLengthSoFar2 = Math .ceil (Math .sqrt (numLines)) || 1,
+         numLengthSoFar  = numLengthSoFar2 * numLengthSoFar2;
 
       if (this .lengthSoFarArray .length !== numLengthSoFar)
          this .lengthSoFarArray = new Float32Array (numLengthSoFar);
