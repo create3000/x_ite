@@ -265,15 +265,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    })(),
    displaySimple (gl, renderContext, shaderNode)
    {
-      // Check if pass 1 and/or pass 2 are already run.
-
-      const numLines = this .getVertices () .length / 8;
-
-      if (this .numLines1 !== numLines)
-         return;
-
-      if (this .hasNormals && this .numLines2 !== numLines)
-         return;
+      this .buildLines ();
 
       if (shaderNode .x3d_LengthSoFar)
       {
@@ -305,15 +297,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    },
    displaySimpleInstanced (gl, shaderNode, shapeNode)
    {
-      // Check if pass 1 and/or pass 2 are already run.
-
-      const numLines = this .getVertices () .length / 8;
-
-      if (this .numLines1 !== numLines)
-         return;
-
-      if (this .hasNormals && this .numLines2 !== numLines)
-         return;
+      this .buildLines ();
 
       if (shaderNode .x3d_LengthSoFar)
       {

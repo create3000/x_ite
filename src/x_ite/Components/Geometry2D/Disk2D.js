@@ -20,7 +20,6 @@ function Disk2D (executionContext)
 }
 
 Object .assign (Object .setPrototypeOf (Disk2D .prototype, X3DGeometryNode .prototype),
-   X3DLineGeometryNode .prototype,
 {
    set_live__ ()
    {
