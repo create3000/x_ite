@@ -346,9 +346,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          renderModeNodes = appearanceNode .getRenderModes (),
          primitiveMode   = browser .getPrimitiveMode (gl .TRIANGLES);
 
-      if (shaderNode .x3d_LengthSoFar)
-         this .updateLengthSoFar (gl, renderContext);
-
       // Set viewport.
 
       gl .viewport (... viewport);
@@ -362,16 +359,19 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       // Setup shader.
 
       shaderNode .enable (gl);
-      shaderNode .setUniforms (gl, renderContext, this);
 
       if (shaderNode .x3d_LengthSoFar)
       {
+         this .updateLengthSoFar (gl, renderContext);
+
          const textureUnit = this .getBrowser () .popTextureUnit ();
 
          gl .activeTexture (gl .TEXTURE0 + textureUnit);
          gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
          gl .uniform1i (shaderNode .x3d_LengthSoFar, textureUnit);
       }
+
+      shaderNode .setUniforms (gl, renderContext, this);
 
       // Setup vertex attributes.
 
@@ -427,9 +427,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          renderModeNodes = appearanceNode .getRenderModes (),
          primitiveMode   = browser .getPrimitiveMode (gl .TRIANGLES);
 
-      if (shaderNode .x3d_LengthSoFar)
-         this .updateLengthSoFar (gl, renderContext);
-
       // Set viewport.
 
       gl .viewport (... viewport);
@@ -443,16 +440,19 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       // Setup shader.
 
       shaderNode .enable (gl);
-      shaderNode .setUniforms (gl, renderContext, geometryContext);
 
       if (shaderNode .x3d_LengthSoFar)
       {
+         this .updateLengthSoFar (gl, renderContext);
+
          const textureUnit = this .getBrowser () .popTextureUnit ();
 
          gl .activeTexture (gl .TEXTURE0 + textureUnit);
          gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
          gl .uniform1i (shaderNode .x3d_LengthSoFar, textureUnit);
       }
+
+      shaderNode .setUniforms (gl, renderContext, geometryContext);
 
       // Setup vertex attributes.
 
