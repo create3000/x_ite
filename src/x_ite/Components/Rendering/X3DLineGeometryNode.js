@@ -275,11 +275,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
       {
+         shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
+
          if (this .hasNormals)
             shaderNode .enableNormalAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
-         shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
-         shaderNode .enableVertexAttribute     (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+         shaderNode .enableVertexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
          shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this [_lineTrianglesBuffer1], 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
@@ -317,19 +318,20 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          if (normalMatrixOffset !== undefined)
             shaderNode .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 1);
 
-         if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, shapeNode [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
-
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
-         shaderNode .enableCoordIndexAttribute (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
-         shaderNode .enableVertexAttribute     (gl, shapeNode [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+         shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
-         shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     shapeNode [_lineTrianglesBuffer1], 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar",     shapeNode [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
+         if (this .hasNormals)
+            shaderNode .enableNormalAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+
+         shaderNode .enableVertexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+
+         shaderNode .enableUintAttrib  (gl, "x3d_OtherCoordIndex", this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this [_lineTrianglesBuffer1], 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar",     this [_lineTrianglesBuffer1], 1, DISPLAY_STRIDE, DISPLAY_LENGTH_SO_FAR_OFFSET);
 
          this .updateInstances = false;
       }
@@ -370,14 +372,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
       {
-         if (this .hasNormals)
-         {
-            if (this .hasTangents)
-               shaderNode .enableTangentAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
-
-            shaderNode .enableNormalAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
-         }
-
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
@@ -388,6 +382,14 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          if (this .colorMaterial)
             shaderNode .enableColorAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
+
+         if (this .hasNormals)
+         {
+            if (this .hasTangents)
+               shaderNode .enableTangentAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
+
+            shaderNode .enableNormalAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+         }
 
          shaderNode .enableVertexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
@@ -460,14 +462,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          if (normalMatrixOffset !== undefined)
             shaderNode .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 1);
 
-         if (this .hasNormals)
-         {
-            if (this .hasTangents)
-               shaderNode .enableTangentAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
-
-            shaderNode .enableNormalAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
-         }
-
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
@@ -482,6 +476,14 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
                shaderNode .enableColorAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
             else
                shaderNode .enableColorAttribute (gl, instances, instancesStride, colorOffset, 1);
+         }
+
+         if (this .hasNormals)
+         {
+            if (this .hasTangents)
+               shaderNode .enableTangentAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
+
+            shaderNode .enableNormalAttribute (gl, this [_lineTrianglesBuffer2], DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
          }
 
          shaderNode .enableVertexAttribute (gl, this [_lineTrianglesBuffer1], DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
