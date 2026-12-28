@@ -82,19 +82,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    {
       X3DGeometryNode .prototype .transfer .call (this);
 
-      this .mustBuildLines = true;
-   },
-   buildLines ()
-   {
-      if (!this .mustBuildLines)
-         return;
-
-      this .mustBuildLines = false;
-
-      const
-         browser = this .getBrowser (),
-         gl      = browser .getContext ();
-
       // Line stipple support.
 
       const
@@ -102,8 +89,17 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          numLengthSoFar2 = Math .ceil (Math .sqrt (numLines)) || 1,
          numLengthSoFar  = numLengthSoFar2 * numLengthSoFar2;
 
+      if (!numLines)
+         return;
+
       if (this .lengthSoFarArray .length !== numLengthSoFar)
          this .lengthSoFarArray = new Float32Array (numLengthSoFar);
+
+      // Triangulate lines.
+
+      const
+         browser = this .getBrowser (),
+         gl      = browser .getContext ();
 
       // Pass 1
 
@@ -172,56 +168,56 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
       // Pass 2
 
-      if (this .hasNormals)
+      if (!this .hasNormals)
+         return;
+
+      const transformShaderNode2 = browser .getLineTransformShader (2);
+
+      transformShaderNode2 .enable (gl);
+
+      // Setup vertex attributes.
+
+      if (this .vertexArrayObject .enable (transformShaderNode2 .getProgram ()))
       {
-         const transformShaderNode2 = browser .getLineTransformShader (2);
-
-         transformShaderNode2 .enable (gl);
-
-         // Setup vertex attributes.
-
-         if (this .vertexArrayObject .enable (transformShaderNode2 .getProgram ()))
+         if (this .hasTangents)
          {
-            if (this .hasTangents)
-            {
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
-            }
-
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
          }
 
-         // Create lineTrianglesBuffer3
-
-         if (this .numLines2 !== numLines)
-         {
-            this .numLines2              = numLines;
-            this .lineTrianglesBuffer2 ??= gl .createBuffer ();
-
-            gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (PASS2_NUM_FLOATS * 6 * numLines), gl .DYNAMIC_DRAW);
-         }
-
-         // Transform lines.
-
-         gl .bindBuffer (gl .ARRAY_BUFFER, null);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
-         gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, this .lineTrianglesBuffer2);
-         gl .enable (gl .RASTERIZER_DISCARD);
-         gl .beginTransformFeedback (gl .POINTS);
-         gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
-         gl .endTransformFeedback ();
-         gl .disable (gl .RASTERIZER_DISCARD);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
-
-         // DEBUG
-
-         // const data = new Float32Array (PASS2_NUM_FLOATS * 6 * this .vertexCount / 2);
-         // gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
-         // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
-         // console .log (data);
+         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
+         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
       }
+
+      // Create lineTrianglesBuffer3
+
+      if (this .numLines2 !== numLines)
+      {
+         this .numLines2              = numLines;
+         this .lineTrianglesBuffer2 ??= gl .createBuffer ();
+
+         gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (PASS2_NUM_FLOATS * 6 * numLines), gl .DYNAMIC_DRAW);
+      }
+
+      // Transform lines.
+
+      gl .bindBuffer (gl .ARRAY_BUFFER, null);
+      gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
+      gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, this .lineTrianglesBuffer2);
+      gl .enable (gl .RASTERIZER_DISCARD);
+      gl .beginTransformFeedback (gl .POINTS);
+      gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
+      gl .endTransformFeedback ();
+      gl .disable (gl .RASTERIZER_DISCARD);
+      gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
+
+      // DEBUG
+
+      // const data = new Float32Array (PASS2_NUM_FLOATS * 6 * this .vertexCount / 2);
+      // gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
+      // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
+      // console .log (data);
    },
    updateLengthSoFar: (() =>
    {
@@ -265,8 +261,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    })(),
    displaySimple (gl, renderContext, shaderNode)
    {
-      this .buildLines ();
-
       if (shaderNode .x3d_LengthSoFar)
       {
          const textureUnit = this .getBrowser () .popTextureUnit ();
@@ -297,8 +291,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    },
    displaySimpleInstanced (gl, shaderNode, shapeNode)
    {
-      this .buildLines ();
-
       if (shaderNode .x3d_LengthSoFar)
       {
          const textureUnit = this .getBrowser () .popTextureUnit ();
@@ -353,8 +345,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          renderModeNodes    = appearanceNode .getRenderModes (),
          primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
          linePropertiesNode = appearanceNode .getStyleProperties (1);
-
-      this .buildLines ();
 
       if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
          this .updateLengthSoFar (gl, renderContext);
@@ -437,8 +427,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          renderModeNodes    = appearanceNode .getRenderModes (),
          primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
          linePropertiesNode = appearanceNode .getStyleProperties (1);
-
-      this .buildLines ();
 
       if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
          this .updateLengthSoFar (gl, renderContext);

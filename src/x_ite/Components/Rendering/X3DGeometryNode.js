@@ -672,7 +672,6 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
          "updateLengthSoFar",
          "generateTexCoords",
          "transfer",
-         "buildLines",
          "displaySimple",
          "displaySimpleInstanced",
          "display",
