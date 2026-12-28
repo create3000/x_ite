@@ -78,8 +78,19 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    },
    generateTexCoords ()
    { },
+   transfer ()
+   {
+      X3DGeometryNode .prototype .transfer .call (this);
+
+      this .mustBuildLines = true;
+   },
    buildLines ()
    {
+      if (!this .mustBuildLines)
+         return;
+
+      this .mustBuildLines = false;
+
       const
          browser = this .getBrowser (),
          gl      = browser .getContext ();
