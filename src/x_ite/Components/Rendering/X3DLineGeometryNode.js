@@ -118,8 +118,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
             transformShaderNode1 .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_2_OFFSET);
          }
 
-         transformShaderNode1 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lengthSoFarBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
-
          if (this .hasFogCoords)
          {
             transformShaderNode1 .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
@@ -134,6 +132,8 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
          transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
+
+         transformShaderNode1 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lengthSoFarBuffer, 1, PASS1_LENGTH_SO_FAR_STRIDE, PASS1_LENGTH_SO_FAR_OFFSET);
       }
 
       const numLines = this .getVertices () .length / 8;

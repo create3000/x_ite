@@ -5,8 +5,6 @@ precision highp float;
 
 #if defined (X3D_PASS_1)
 
-in float x3d_LengthSoFar;
-
 in uint  x3d_CoordIndex0;
 in float x3d_FogDepth0;
 in vec4  x3d_Color0;
@@ -16,6 +14,8 @@ in uint  x3d_CoordIndex1;
 in float x3d_FogDepth1;
 in vec4  x3d_Color1;
 in vec4  x3d_Vertex1;
+
+in float x3d_LengthSoFar;
 
 // Registered in X3DShapeContext, 3 * 17 = 51 floats.
 // Minimum 64 interleaved floats supported.
