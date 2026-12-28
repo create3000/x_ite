@@ -669,9 +669,9 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       const functions = [
          "intersectsLine",
          "updateVertexArrays",
-         "updateLengthSoFar",
          "generateTexCoords",
          "transfer",
+         "updateLengthSoFar",
          "displaySimple",
          "displaySimpleInstanced",
          "display",
