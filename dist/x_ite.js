@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 455
+/***/ 690
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 629
+/***/ 208
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 357
+/***/ 116
 (module) {
 
 /**
@@ -6795,17 +6795,17 @@ if (true) {
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	const __webpack_module_cache__ = {};
+/******/ 	var __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		const module = __webpack_module_cache__[moduleId] = {
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
@@ -31260,7 +31260,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(357);
+/* provided dependency */ var libtess = __webpack_require__(116);
 
 
 const Triangle3 =
@@ -33179,9 +33179,11 @@ Object .assign (X3DRenderObject .prototype,
          shaderNode .enable (gl);
          shaderNode .setClipPlanes (gl, clipPlanes);
 
+         gl .uniform1f (shaderNode .x3d_Id, id);
+         gl .uniform2i (shaderNode .x3d_Pointer, x, y);
+         gl .uniform4i (shaderNode .x3d_Viewport, ... viewport);
          gl .uniformMatrix4fv (shaderNode .x3d_ProjectionMatrix, false, projectionMatrixArray);
          gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,  false, modelViewMatrix);
-         gl .uniform1f (shaderNode .x3d_Id, id);
 
          depthModeNode       ?.enable (gl);
          stylePropertiesNode ?.setShaderUniforms (gl, shaderNode);
@@ -33422,6 +33424,7 @@ Object .assign (X3DRenderObject .prototype,
          shaderNode .setClipPlanes (gl, clipPlanes);
 
          gl .uniform1i (shaderNode .x3d_Id, s);
+         gl .uniform4i (shaderNode .x3d_Viewport, ... viewport);
          gl .uniformMatrix4fv (shaderNode .x3d_ProjectionMatrix, false, projectionMatrixArray);
          gl .uniformMatrix4fv (shaderNode .x3d_ModelViewMatrix,  false, modelViewMatrix);
 
@@ -35454,7 +35457,7 @@ function X3DGeometryNode (executionContext)
    this .attribArrays             = [ ];
    this .textureCoordinateMapping = new Map ();
    this .multiTexCoords           = [ ];
-   this .coordIndices             = X3DGeometryNode .createArray (Uint32Array);
+   this .coordIndices             = X3DGeometryNode .createArray (Int32Array);
    this .texCoords                = X3DGeometryNode .createArray ();
    this .fogDepths                = X3DGeometryNode .createArray ();
    this .colors                   = X3DGeometryNode .createArray ();
@@ -36081,16 +36084,13 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
       const functions = [
          "intersectsLine",
          "updateVertexArrays",
-         "updateLengthSoFar",
          "generateTexCoords",
+         "transfer",
+         "updateLengthSoFar",
          "displaySimple",
-         "displaySimpleThick",
          "displaySimpleInstanced",
-         "displaySimpleInstancedThick",
          "display",
-         "displayThick",
          "displayInstanced",
-         "displayInstancedThick",
       ];
 
       return function (base)
@@ -48633,7 +48633,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(357);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(116);
 
 
 
@@ -52076,12 +52076,12 @@ class FileLoader
       {
          // Handle target
 
-         if (this .target .length && this .target !== "_self")
+         if (this .target .length)
             return this .foreign (this .resolvedURL .href, this .target);
 
          // Handle well known foreign content depending on extension or if path looks like directory.
 
-         if (this .resolvedURL .protocol !== "data:" && /\.(?:html|htm|xhtml)$/ .test (this .resolvedURL .href))
+         if (this .resolvedURL .protocol !== "data:" && /\.(?:html|htm|xhtml)$|\/[^/.]*$/ .test (this .resolvedURL .href))
             return this .foreign (this .resolvedURL .href, this .target);
       }
 
@@ -56974,6 +56974,10 @@ function X3DCoordinateNode (executionContext)
    Rendering_X3DGeometricPropertyNode .call (this, executionContext);
 
    this .addType (Base_X3DConstants .X3DCoordinateNode);
+
+   // Private properties.
+
+   this .length = 0;
 }
 
 Object .assign (Object .setPrototypeOf (X3DCoordinateNode .prototype, Rendering_X3DGeometricPropertyNode .prototype),
@@ -58785,14 +58789,45 @@ const Shape_default_ = Shape;
 
 
 
+const
+   PASS1_COORD_INDEX_1_OFFSET = 0,
+   PASS1_COORD_INDEX_2_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
+   PASS1_COORD_INDEX_STRIDE   = 2 * Uint32Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_1_OFFSET   = 0,
+   PASS1_FOG_DEPTH_2_OFFSET   = 1 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_STRIDE     = 2 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_1_OFFSET       = 0,
+   PASS1_COLOR_2_OFFSET       = 4 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_STRIDE         = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_VERTEX_1_OFFSET      = 0,
+   PASS1_VERTEX_2_OFFSET      = 4 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_VERTEX_STRIDE        = 8 * Float32Array .BYTES_PER_ELEMENT;
 
 const
-   _numLines0            = Symbol (),
-   _numLines1            = Symbol (),
-   _numLines2            = Symbol (),
-   _lineTrianglesBuffer0 = Symbol (),
-   _lineTrianglesBuffer1 = Symbol (),
-   _lineTrianglesBuffer2 = Symbol ();
+   PASS2_TANGENT_1_OFFSET = 0,
+   PASS2_TANGENT_2_OFFSET = 4 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_TANGENT_STRIDE   = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_NORMAL_1_OFFSET  = 0,
+   PASS2_NORMAL_2_OFFSET  = 3 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_NORMAL_STRIDE    = 6 * Float32Array .BYTES_PER_ELEMENT;
+
+const
+   PASS1_NUM_FLOATS = 17,
+   PASS2_NUM_FLOATS = 7;
+
+const
+   DISPLAY_LINE_ID_OFFSET       = 0,
+   DISPLAY_COORD_INDEX_1_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
+   DISPLAY_COORD_INDEX_2_OFFSET = 2 * Uint32Array .BYTES_PER_ELEMENT,
+   DISPLAY_FOG_COORD_OFFSET     = 3 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_COLOR_OFFSET         = 4 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_VERTEX_OFFSET        = 8 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_OTHER_VERTEX_OFFSET  = 12 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_SIGN_OFFSET          = 16 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_STRIDE               = PASS1_NUM_FLOATS * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_TANGENT_OFFSET       = 0,
+   DISPLAY_NORMAL_OFFSET        = 4 * Float32Array .BYTES_PER_ELEMENT,
+   DISPLAY_NORMAL_STRIDE        = PASS2_NUM_FLOATS * Float32Array .BYTES_PER_ELEMENT;
 
 function X3DLineGeometryNode (executionContext)
 {
@@ -58805,9 +58840,15 @@ function X3DLineGeometryNode (executionContext)
       browser = this .getBrowser (),
       gl      = browser .getContext ();
 
-   this .lineStipples                = new Float32Array ();
-   this .lineStippleBuffer           = gl .createBuffer ();
-   this .thickLinesVertexArrayObject = new Rendering_VertexArray (gl);
+   this .lengthSoFarArray   = new Float32Array ();
+   this .lengthSoFarTexture = gl .createTexture ();
+
+   gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
+
+   gl .texParameteri (gl .TEXTURE_2D, gl .TEXTURE_WRAP_S,     gl .CLAMP_TO_EDGE);
+   gl .texParameteri (gl .TEXTURE_2D, gl .TEXTURE_WRAP_T,     gl .CLAMP_TO_EDGE);
+   gl .texParameteri (gl .TEXTURE_2D, gl .TEXTURE_MAG_FILTER, gl .NEAREST);
+   gl .texParameteri (gl .TEXTURE_2D, gl .TEXTURE_MIN_FILTER, gl .NEAREST);
 
    this .setGeometryType (1);
    this .setSolid (false);
@@ -58819,27 +58860,149 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
    {
       return false;
    },
-   updateVertexArrays ()
-   {
-      Rendering_X3DGeometryNode .prototype .updateVertexArrays .call (this);
-
-      this .thickLinesVertexArrayObject .update ();
-   },
    generateTexCoords ()
+   { },
+   transfer ()
    {
-      // Line stipple support.
+      Rendering_X3DGeometryNode .prototype .transfer .call (this);
 
       const numLines = this .getVertices () .length / 8;
 
-      if (this .lineStipples .length / 6 === numLines)
+      if (!numLines)
          return;
 
-      const gl = this .getBrowser () .getContext ();
+      // Line stipple support.
 
-      this .lineStipples = new Float32Array (numLines * 6);
+      const
+         numLengthSoFar2 = Math .ceil (Math .sqrt (numLines)) || 1,
+         numLengthSoFar  = numLengthSoFar2 * numLengthSoFar2;
 
-      gl .bindBuffer (gl .ARRAY_BUFFER, this .lineStippleBuffer);
-      gl .bufferData (gl .ARRAY_BUFFER, this .lineStipples, gl .DYNAMIC_DRAW);
+      if (this .lengthSoFarArray .length !== numLengthSoFar)
+         this .lengthSoFarArray = new Float32Array (numLengthSoFar);
+
+      // Triangulate lines.
+
+      const
+         browser = this .getBrowser (),
+         gl      = browser .getContext ();
+
+      // Pass 1
+
+      const transformShaderNode1 = browser .getLineTransformShader (1);
+
+      transformShaderNode1 .enable (gl);
+
+      // Setup vertex attributes.
+
+      if (this .vertexArrayObject .enable (transformShaderNode1 .getProgram ()))
+      {
+         // for (let i = 0, length = attribNodes .length; i < length; ++ i)
+         //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
+
+         if (this .coordIndices .length)
+         {
+            transformShaderNode1 .enableIntAttrib (gl, "x3d_CoordIndex0", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_1_OFFSET);
+            transformShaderNode1 .enableIntAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, PASS1_COORD_INDEX_STRIDE, PASS1_COORD_INDEX_2_OFFSET);
+         }
+
+         if (this .hasFogCoords)
+         {
+            transformShaderNode1 .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
+            transformShaderNode1 .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_2_OFFSET);
+         }
+
+         if (this .colorMaterial)
+         {
+            transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
+            transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
+         }
+
+         transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
+         transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
+      }
+
+      // Create lineTrianglesBuffer1
+
+      if (this .numLines1 !== numLines)
+      {
+         this .numLines1              = numLines;
+         this .lineTrianglesBuffer1 ??= gl .createBuffer ();
+
+         gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer1);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (PASS1_NUM_FLOATS * 6 * numLines), gl .DYNAMIC_DRAW);
+      }
+
+      // Transform lines.
+
+      gl .bindBuffer (gl .ARRAY_BUFFER, null);
+      gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
+      gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, this .lineTrianglesBuffer1);
+      gl .enable (gl .RASTERIZER_DISCARD);
+      gl .beginTransformFeedback (gl .POINTS);
+      gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
+      gl .endTransformFeedback ();
+      gl .disable (gl .RASTERIZER_DISCARD);
+      gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
+
+      // DEBUG
+
+      // const data = new Float32Array (PASS1_NUM_FLOATS * 6 * this .vertexCount / 2);
+      // gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer1);
+      // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
+      // console .log (data);
+
+      // Pass 2
+
+      if (!this .hasNormals)
+         return;
+
+      const transformShaderNode2 = browser .getLineTransformShader (2);
+
+      transformShaderNode2 .enable (gl);
+
+      // Setup vertex attributes.
+
+      if (this .vertexArrayObject .enable (transformShaderNode2 .getProgram ()))
+      {
+         if (this .hasTangents)
+         {
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
+            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
+         }
+
+         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
+         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
+      }
+
+      // Create lineTrianglesBuffer3
+
+      if (this .numLines2 !== numLines)
+      {
+         this .numLines2              = numLines;
+         this .lineTrianglesBuffer2 ??= gl .createBuffer ();
+
+         gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
+         gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (PASS2_NUM_FLOATS * 6 * numLines), gl .DYNAMIC_DRAW);
+      }
+
+      // Transform lines.
+
+      gl .bindBuffer (gl .ARRAY_BUFFER, null);
+      gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
+      gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, this .lineTrianglesBuffer2);
+      gl .enable (gl .RASTERIZER_DISCARD);
+      gl .beginTransformFeedback (gl .POINTS);
+      gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
+      gl .endTransformFeedback ();
+      gl .disable (gl .RASTERIZER_DISCARD);
+      gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
+
+      // DEBUG
+
+      // const data = new Float32Array (PASS2_NUM_FLOATS * 6 * this .vertexCount / 2);
+      // gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
+      // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
+      // console .log (data);
    },
    updateLengthSoFar: (() =>
    {
@@ -58854,213 +59017,118 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
       {
          const
             projectionMatrix = renderObject .getProjectionMatrix () .get (),
-            lineStipples     = this .lineStipples,
+            lengthSoFarArray = this .lengthSoFarArray,
             vertices         = this .getVertices (),
-            numVertices      = vertices .length;
+            numVertices      = vertices .length,
+            numLines         = numVertices / 8,
+            size             = Math .ceil (Math .sqrt (numLines)) || 1;
 
          modelViewProjectionMatrix .assign (modelViewMatrix) .multRight (projectionMatrix);
 
          let lengthSoFar = 0;
 
-         for (let i = 0, l = 0; i < numVertices; i += 8, l += 6)
+         for (let i = 0, l = 0; i < numVertices; i += 8, ++ l)
          {
+            lengthSoFarArray [l] = lengthSoFar;
+
             point0 .set (vertices [i],     vertices [i + 1], vertices [i + 2], vertices [i + 3]);
             point1 .set (vertices [i + 4], vertices [i + 5], vertices [i + 6], vertices [i + 7]);
 
             Geometry_ViewVolume .projectPointMatrix (point0, modelViewProjectionMatrix, viewport, projectedPoint0);
             Geometry_ViewVolume .projectPointMatrix (point1, modelViewProjectionMatrix, viewport, projectedPoint1);
 
-            lineStipples [l]     = projectedPoint1 .x;
-            lineStipples [l + 1] = projectedPoint1 .y;
-
-            lineStipples [l + 3] = projectedPoint0 .x;
-            lineStipples [l + 4] = projectedPoint0 .y;
-            lineStipples [l + 5] = lengthSoFar;
-
             lengthSoFar += projectedPoint1 .subtract (projectedPoint0) .norm ();
          }
 
-         gl .bindBuffer (gl .ARRAY_BUFFER, this .lineStippleBuffer);
-         gl .bufferData (gl .ARRAY_BUFFER, lineStipples, gl .DYNAMIC_DRAW);
+         gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
+         gl .texImage2D (gl .TEXTURE_2D, 0, gl .R32F, size, size, 0, gl .RED, gl .FLOAT, lengthSoFarArray);
       };
    })(),
    displaySimple (gl, renderContext, shaderNode)
    {
-      if (this .displaySimpleThick (gl, renderContext, shaderNode))
-         return;
-
-      if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
+      if (shaderNode .x3d_LengthSoFar)
       {
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
+         const textureUnit = this .getBrowser () .popTextureUnit ();
 
-         shaderNode .enableLineStippleAttribute (gl, this .lineStippleBuffer, 0, 0);
-
-         if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
-
-         shaderNode .enableVertexAttribute (gl, this .vertexBuffer, 0, 0);
+         gl .activeTexture (gl .TEXTURE0 + textureUnit);
+         gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
+         gl .uniform1i (shaderNode .x3d_LengthSoFar, textureUnit);
       }
-
-      gl .drawArrays (gl .LINES, 0, this .vertexCount);
-      gl .lineWidth (1);
-   },
-   displaySimpleThick (gl, renderContext, shaderNode)
-   {
-      const
-         shapeNode          = renderContext .shapeNode,
-         linePropertiesNode = shapeNode .getAppearance () .getStyleProperties (1);
-
-      if (!linePropertiesNode)
-         return false;
-
-      if (!linePropertiesNode .getTransformLines ())
-         return false;
-
-      // Check if pass 1 and/or pass 2 are already run.
-
-      const numLines = this .getVertices () .length / 8;
-
-      if (this [_numLines0] !== numLines)
-         return true;
-
-      if (this .hasNormals && this [_numLines2] !== numLines)
-         return true;
 
       // Setup vertex attributes.
 
-      if (this .thickLinesVertexArrayObject .enable (shaderNode .getProgram ()))
+      if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
       {
+         shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
+
          if (this .hasNormals)
-         {
-            const
-               stride       = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
-               normalOffset = 13 * Float32Array .BYTES_PER_ELEMENT;
+            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, stride, normalOffset);
-         }
+         shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
-         const
-            stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
-            coordIndexOffset  = 0,
-            lineStippleOffset = 1 * Float32Array .BYTES_PER_ELEMENT,
-            vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
-
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this [_lineTrianglesBuffer0], stride, coordIndexOffset);
-
-         shaderNode .enableLineStippleAttribute (gl, this [_lineTrianglesBuffer0], stride, lineStippleOffset);
-         shaderNode .enableVertexAttribute      (gl, this [_lineTrianglesBuffer0], stride, vertexOffset);
+         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
       }
 
       gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3);
-
-      return true;
    },
    displaySimpleInstanced (gl, shaderNode, shapeNode)
    {
-      if (this .displaySimpleInstancedThick (gl, shaderNode, shapeNode))
-         return;
+      if (shaderNode .x3d_LengthSoFar)
+      {
+         const textureUnit = this .getBrowser () .popTextureUnit ();
+
+         gl .activeTexture (gl .TEXTURE0 + textureUnit);
+         gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
+         gl .uniform1i (shaderNode .x3d_LengthSoFar, textureUnit);
+      }
+
+      // Setup vertex attributes.
 
       const instances = shapeNode .getInstances ();
 
       if (instances .vertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
       {
-         const { instancesStride, matrixOffset, normalMatrixOffset } = shapeNode;
+         const { instancesStride, particleOffset, matrixOffset, normalMatrixOffset } = shapeNode;
+
+         if (particleOffset !== undefined)
+            shaderNode .enableParticleAttribute (gl, instances, instancesStride, particleOffset, 1);
 
          shaderNode .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 1);
 
          if (normalMatrixOffset !== undefined)
             shaderNode .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 1);
 
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
-
-         if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
-
-         shaderNode .enableLineStippleAttribute (gl, this .lineStippleBuffer, 0, 0);
-         shaderNode .enableVertexAttribute      (gl, this .vertexBuffer,    0, 0);
-
-         this .updateInstances = false;
-      }
-
-      gl .drawArraysInstanced (gl .LINES, 0, this .vertexCount, shapeNode .getNumInstances ());
-   },
-   displaySimpleInstancedThick (gl, shaderNode, shapeNode)
-   {
-      const linePropertiesNode = shapeNode .getAppearance () .getStyleProperties (1);
-
-      if (!linePropertiesNode)
-         return false;
-
-      if (!linePropertiesNode .getTransformLines ())
-         return false;
-
-      // Check if pass 1 and/or pass 2 are already run.
-
-      const numLines = this .getVertices () .length / 8 * shapeNode .getNumInstances ();
-
-      if (shapeNode [_numLines0] !== numLines)
-         return true;
-
-      if (this .hasNormals && shapeNode [_numLines2] !== numLines)
-         return true;
-
-      // Setup vertex attributes.
-
-      const instances = shapeNode .getInstances ();
-
-      if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
-      {
-         shaderNode .enableInstanceMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer1], 0, 0, 0);
-
-         if (this .hasNormals)
-         {
-            const
-               stride             = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
-               normalMatrixOffset = 0,
-               normalOffset       = 13 * Float32Array .BYTES_PER_ELEMENT;
-
-            if (shapeNode .normalMatrixOffset)
-               shaderNode .enableInstanceNormalMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer2], stride, normalMatrixOffset, 0);
-
-            shaderNode .enableNormalAttribute (gl, shapeNode [_lineTrianglesBuffer2], stride, normalOffset);
-         }
-
-         const
-            stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
-            coordIndexOffset  = 0,
-            lineStippleOffset = 1 * Float32Array .BYTES_PER_ELEMENT,
-            vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
-
          // for (let i = 0, length = attribNodes .length; i < length; ++ i)
          //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, coordIndexOffset);
+         shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
-         shaderNode .enableLineStippleAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lineStippleOffset);
-         shaderNode .enableVertexAttribute      (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
+         if (this .hasNormals)
+            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+
+         shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+
+         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
 
          this .updateInstances = false;
       }
 
-      gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3 * shapeNode .getNumInstances ());
-
-      return true;
+      gl .drawArraysInstanced (gl .TRIANGLES, 0, this .vertexCount * 3, shapeNode .getNumInstances ());
    },
    display (gl, renderContext)
    {
-      if (this .displayThick (gl, renderContext))
-         return;
-
       const
          { viewport, appearanceNode } = renderContext,
          browser         = this .getBrowser (),
-         primitiveMode   = browser .getPrimitiveMode (gl .LINES),
          shaderNode      = appearanceNode .getShader (this, renderContext),
-         renderModeNodes = appearanceNode .getRenderModes ();
+         renderModeNodes = appearanceNode .getRenderModes (),
+         primitiveMode   = browser .getPrimitiveMode (gl .TRIANGLES);
 
       // Set viewport.
 
@@ -59075,40 +59143,54 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
       // Setup shader.
 
       shaderNode .enable (gl);
+
+      if (shaderNode .x3d_LengthSoFar)
+      {
+         this .updateLengthSoFar (gl, renderContext);
+
+         const textureUnit = this .getBrowser () .popTextureUnit ();
+
+         gl .activeTexture (gl .TEXTURE0 + textureUnit);
+         gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
+         gl .uniform1i (shaderNode .x3d_LengthSoFar, textureUnit);
+      }
+
       shaderNode .setUniforms (gl, renderContext, this);
 
       // Setup vertex attributes.
 
       if (this .vertexArrayObject .enable (shaderNode .getProgram ()))
       {
-         const
-            attribNodes   = this .getAttrib (),
-            attribBuffers = this .getAttribBuffers ();
+         // for (let i = 0, length = attribNodes .length; i < length; ++ i)
+         //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
-
-         for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
-
-         shaderNode .enableLineStippleAttribute (gl, this .lineStippleBuffer, 0, 0);
+         shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .fogDepthBuffer, 0, 0);
+            shaderNode .enableFogDepthAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
 
          if (this .colorMaterial)
-            shaderNode .enableColorAttribute (gl, this .colorBuffer, 0, 0);
-
-         if (this .hasTangents)
-            shaderNode .enableTangentAttribute (gl, this .tangentBuffer, 0, 0);
+            shaderNode .enableColorAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
 
          if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
+         {
+            if (this .hasTangents)
+               shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
 
-         shaderNode .enableVertexAttribute (gl, this .vertexBuffer, 0, 0);
+            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+         }
+
+         shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+
+         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
       }
 
-      gl .drawArrays (primitiveMode, 0, this .vertexCount);
+      gl .frontFace (gl .CCW);
+      gl .enable (gl .CULL_FACE);
+      gl .drawArrays (primitiveMode, 0, this .vertexCount * 3);
 
       // Disable render mode nodes.
 
@@ -59118,279 +59200,16 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
       // Reset texture units.
 
       browser .resetTextureUnits ();
-
-      gl .lineWidth (1);
    },
-   displayThick: (() =>
-   {
-      const
-         matrix                            = new Numbers_Matrix4 (),
-         modelViewProjectionMatrixArray    = new Float32Array (16),
-         invModelViewProjectionMatrixArray = new Float32Array (16);
-
-      return function (gl, renderContext)
-      {
-         const
-            { renderObject, viewport, modelViewMatrix, appearanceNode } = renderContext,
-            linePropertiesNode = appearanceNode .getStyleProperties (1);
-
-         if (!linePropertiesNode)
-            return false;
-
-         // Also important for display.
-         if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
-            this .updateLengthSoFar (gl, renderContext);
-
-         if (!linePropertiesNode .getTransformLines ())
-            return false;
-
-         const
-            browser             = this .getBrowser (),
-            shaderNode          = appearanceNode .getShader (this, renderContext),
-            renderModeNodes     = appearanceNode .getRenderModes (),
-            projectionMatrix    = renderObject .getProjectionMatrix () .get (),
-            primitiveMode       = browser .getPrimitiveMode (gl .TRIANGLES),
-            transformShaderNode = browser .getLineTransformShader ();
-
-         modelViewProjectionMatrixArray .set (matrix .assign (modelViewMatrix) .multRight (projectionMatrix));
-         invModelViewProjectionMatrixArray .set (matrix .inverse ());
-
-         // Pass 1
-
-         transformShaderNode .enable (gl);
-
-         gl .uniform4f (transformShaderNode .viewport, ... viewport);
-         gl .uniformMatrix4fv (transformShaderNode .modelViewProjectionMatrix,    false, modelViewProjectionMatrixArray);
-         gl .uniformMatrix4fv (transformShaderNode .invModelViewProjectionMatrix, false, invModelViewProjectionMatrixArray);
-         gl .uniform1f (transformShaderNode .linewidthScaleFactor1_2, linePropertiesNode .getLinewidthScaleFactor () / 2);
-
-         // Setup vertex attributes.
-
-         if (this .thickLinesVertexArrayObject .enable (transformShaderNode .getProgram ()))
-         {
-            const
-               coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
-               coordIndexOffset0 = 0,
-               coordIndexOffset1 = 1 * Uint32Array .BYTES_PER_ELEMENT,
-               lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
-               lengthSoFarOffset = 5 * Float32Array .BYTES_PER_ELEMENT,
-               fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
-               fogDepthOffset0   = 0,
-               fogDepthOffset1   = 1 * Float32Array .BYTES_PER_ELEMENT,
-               colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
-               colorOffset0      = 0,
-               colorOffset1      = 4 * Float32Array .BYTES_PER_ELEMENT,
-               vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT,
-               vertexOffset0     = 0,
-               vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT;
-
-            // for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
-
-            if (this .coordIndices .length)
-            {
-               transformShaderNode .enableUintAttrib (gl, "x3d_CoordIndex0", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset0);
-               transformShaderNode .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset1);
-            }
-
-            transformShaderNode .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, lengthSoFarStride, lengthSoFarOffset);
-
-            if (this .hasFogCoords)
-            {
-               transformShaderNode .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset0);
-               transformShaderNode .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset1);
-            }
-
-            if (this .colorMaterial)
-            {
-               transformShaderNode .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, colorStride, colorOffset0);
-               transformShaderNode .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, colorStride, colorOffset1);
-            }
-
-            transformShaderNode .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, vertexStride, vertexOffset0);
-            transformShaderNode .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, vertexStride, vertexOffset1);
-         }
-
-         const numLines = this .getVertices () .length / 8;
-
-         // Create lineTrianglesBuffer0
-
-         if (this [_numLines0] !== numLines)
-         {
-            this [_numLines0]              = numLines;
-            this [_lineTrianglesBuffer0] ??= gl .createBuffer ();
-
-            gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer0]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
-         }
-
-         // Transform lines.
-
-         gl .bindBuffer (gl .ARRAY_BUFFER, null);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
-         gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, this [_lineTrianglesBuffer0]);
-         gl .enable (gl .RASTERIZER_DISCARD);
-         gl .beginTransformFeedback (gl .POINTS);
-         gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
-         gl .endTransformFeedback ();
-         gl .disable (gl .RASTERIZER_DISCARD);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
-
-         // DEBUG
-
-         // const data = new Float32Array (16 * 6 * this .vertexCount / 2);
-         // gl .bindBuffer (gl .ARRAY_BUFFER, this [_lineTrianglesBuffer0]);
-         // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
-         // console .log (data);
-
-         // Pass 2
-
-         if (this .hasNormals)
-         {
-            const transformShaderNode2 = browser .getLineTransformInstancedShader (2);
-
-            transformShaderNode2 .enable (gl);
-
-            // Setup vertex attributes.
-            if (this .thickLinesVertexArrayObject .enable (transformShaderNode2 .getProgram ()))
-            {
-               if (this .hasTangents)
-                  transformShaderNode2 .enableTangentAttribute (gl, this .tangentBuffer, 0, 0);
-
-               if (this .hasTangents)
-               {
-                  const
-                     tangentStride  = 8 * Float32Array .BYTES_PER_ELEMENT,
-                     tangentOffset0 = 0,
-                     tangentOffset1 = 4 * Float32Array .BYTES_PER_ELEMENT;
-
-                  transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, tangentStride, tangentOffset0);
-                  transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, tangentStride, tangentOffset1);
-               }
-
-               const
-                  normalStride  = 6 * Float32Array .BYTES_PER_ELEMENT,
-                  normalOffset0 = 0,
-                  normalOffset1 = 3 * Float32Array .BYTES_PER_ELEMENT;
-
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, normalStride, normalOffset0);
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, normalStride, normalOffset1);
-            }
-
-            // Create lineTrianglesBuffer2
-
-            if (this [_numLines2] !== numLines)
-            {
-               this [_numLines2]              = numLines;
-               this .lineTrianglesBuffer2 ??= gl .createBuffer ();
-
-               gl .bindBuffer (gl .ARRAY_BUFFER, this .lineTrianglesBuffer2);
-               gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
-            }
-
-            // Transform lines.
-
-            gl .bindBuffer (gl .ARRAY_BUFFER, null);
-            gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
-            gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, this .lineTrianglesBuffer2);
-            gl .enable (gl .RASTERIZER_DISCARD);
-            gl .beginTransformFeedback (gl .POINTS);
-            gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2);
-            gl .endTransformFeedback ();
-            gl .disable (gl .RASTERIZER_DISCARD);
-            gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
-
-            // DEBUG
-
-            // const data = new Float32Array (9 * 6 * 2);
-            // gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer2]);
-            // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
-            // console .log (data);
-         }
-
-         // Set viewport.
-
-         gl .viewport (... viewport);
-         gl .scissor (... viewport);
-
-         // Enable render mode nodes.
-
-         for (const node of renderModeNodes)
-            node .enable (gl);
-
-         // Setup shader.
-
-         shaderNode .enable (gl);
-         shaderNode .setUniforms (gl, renderContext, this);
-
-         // Setup vertex attributes.
-
-         if (this .thickLinesVertexArrayObject .enable (shaderNode .getProgram ()))
-         {
-            if (this .hasNormals)
-            {
-               const
-                  stride        = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
-                  tangentOffset = 9 * Float32Array .BYTES_PER_ELEMENT,
-                  normalOffset  = 13 * Float32Array .BYTES_PER_ELEMENT;
-
-               if (this .hasTangents)
-                  shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, stride, tangentOffset);
-
-               shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, stride, normalOffset);
-            }
-
-            const
-               stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
-               coordIndexOffset  = 0,
-               lineStippleOffset = 1 * Uint32Array .BYTES_PER_ELEMENT,
-               fogCoordOffset    = 4 * Float32Array .BYTES_PER_ELEMENT,
-               colorOffset       = 5 * Float32Array .BYTES_PER_ELEMENT,
-               vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
-
-            // for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
-
-            shaderNode .enableCoordIndexAttribute  (gl, this [_lineTrianglesBuffer0], stride, coordIndexOffset);
-            shaderNode .enableLineStippleAttribute (gl, this [_lineTrianglesBuffer0], stride, lineStippleOffset);
-
-            if (this .hasFogCoords)
-               shaderNode .enableFogDepthAttribute (gl, this [_lineTrianglesBuffer0], stride, fogCoordOffset);
-
-            if (this .colorMaterial)
-               shaderNode .enableColorAttribute (gl, this [_lineTrianglesBuffer0], stride, colorOffset);
-
-            shaderNode .enableVertexAttribute (gl, this [_lineTrianglesBuffer0], stride, vertexOffset);
-         }
-
-         gl .frontFace (gl .CCW);
-         gl .enable (gl .CULL_FACE);
-         gl .drawArrays (primitiveMode, 0, this .vertexCount * 3);
-
-         // Disable render mode nodes.
-
-         for (const node of renderModeNodes)
-            node .disable (gl);
-
-         // Reset texture units.
-
-         browser .resetTextureUnits ();
-
-         return true;
-      };
-   })(),
    displayInstanced (gl, renderContext, shapeNode)
    {
-      if (this .displayInstancedThick (gl, renderContext, shapeNode))
-         return;
-
       const
          { viewport, appearanceNode } = renderContext,
          browser         = this .getBrowser (),
          geometryContext = shapeNode .getGeometryContext (),
          shaderNode      = appearanceNode .getShader (geometryContext, renderContext),
          renderModeNodes = appearanceNode .getRenderModes (),
-         primitiveMode   = browser .getPrimitiveMode (gl .LINES);
+         primitiveMode   = browser .getPrimitiveMode (gl .TRIANGLES);
 
       // Set viewport.
 
@@ -59405,7 +59224,19 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
       // Setup shader.
 
       shaderNode .enable (gl);
-      shaderNode .setUniforms (gl, renderContext, this);
+
+      if (shaderNode .x3d_LengthSoFar)
+      {
+         this .updateLengthSoFar (gl, renderContext);
+
+         const textureUnit = this .getBrowser () .popTextureUnit ();
+
+         gl .activeTexture (gl .TEXTURE0 + textureUnit);
+         gl .bindTexture (gl .TEXTURE_2D, this .lengthSoFarTexture);
+         gl .uniform1i (shaderNode .x3d_LengthSoFar, textureUnit);
+      }
+
+      shaderNode .setUniforms (gl, renderContext, geometryContext);
 
       // Setup vertex attributes.
 
@@ -59414,10 +59245,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
       if (instances .vertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
       {
          const { instancesStride, particleOffset, velocityOffset, matrixOffset, normalMatrixOffset, colorOffset } = shapeNode;
-
-         const
-            attribNodes   = this .getAttrib (),
-            attribBuffers = this .getAttribBuffers ();
 
          if (particleOffset !== undefined)
             shaderNode .enableParticleAttribute (gl, instances, instancesStride, particleOffset, 1);
@@ -59430,37 +59257,43 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
          if (normalMatrixOffset !== undefined)
             shaderNode .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 1);
 
-         if (this .coordIndices .length)
-            shaderNode .enableCoordIndexAttribute (gl, this .coordIndexBuffer, 0, 0);
+         // for (let i = 0, length = attribNodes .length; i < length; ++ i)
+         //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
 
-         for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
+         shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .fogDepthBuffer, 0, 0);
+            shaderNode .enableFogDepthAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
 
          if (geometryContext .colorMaterial)
          {
             if (geometryContext === this)
-               shaderNode .enableColorAttribute (gl, this .colorBuffer, 0, 0);
+               shaderNode .enableColorAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
             else
                shaderNode .enableColorAttribute (gl, instances, instancesStride, colorOffset, 1);
          }
 
-         if (this .hasTangents)
-            shaderNode .enableNormalAttribute (gl, this .tangentBuffer, 0, 0);
-
          if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .normalBuffer, 0, 0);
+         {
+            if (this .hasTangents)
+               shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
 
-         shaderNode .enableVertexAttribute (gl, this .vertexBuffer, 0, 0);
+            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+         }
+
+         shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
+
+         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
 
          this .updateInstances = false;
       }
 
-      // Wireframes are always solid so only one drawing call is needed.
-
-      gl .drawArraysInstanced (primitiveMode, 0, this .vertexCount, shapeNode .getNumInstances ());
+      gl .frontFace (gl .CCW);
+      gl .enable (gl .CULL_FACE);
+      gl .drawArraysInstanced (primitiveMode, 0, this .vertexCount * 3, shapeNode .getNumInstances ());
 
       // Disable render mode nodes.
 
@@ -59470,340 +59303,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
       // Reset texture units.
 
       browser .resetTextureUnits ();
-
-      gl .lineWidth (1);
    },
-   displayInstancedThick: (() =>
-   {
-      const
-         matrix                            = new Numbers_Matrix4 (),
-         modelViewProjectionMatrixArray    = new Float32Array (16),
-         invModelViewProjectionMatrixArray = new Float32Array (16);
-
-      return function (gl, renderContext, shapeNode)
-      {
-         const
-            { renderObject, viewport, appearanceNode } = renderContext,
-            linePropertiesNode = appearanceNode .getStyleProperties (1);
-
-         if (!linePropertiesNode)
-            return false;
-
-         // Also important for displayInstanced.
-         if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
-            this .updateLengthSoFar (gl, renderContext);
-
-         if (!linePropertiesNode .getTransformLines ())
-            return false;
-
-         const
-            browser              = this .getBrowser (),
-            geometryContext      = shapeNode .getGeometryContext (),
-            shaderNode           = appearanceNode .getShader (geometryContext, renderContext),
-            renderModeNodes      = appearanceNode .getRenderModes (),
-            projectionMatrix     = renderObject .getProjectionMatrix () .get (),
-            primitiveMode        = browser .getPrimitiveMode (gl .TRIANGLES),
-            transformShaderNode0 = browser .getLineTransformInstancedShader (0);
-
-         modelViewProjectionMatrixArray .set (matrix .assign (renderContext .modelViewMatrix) .multRight (projectionMatrix));
-         invModelViewProjectionMatrixArray .set (matrix .inverse ());
-
-         // Pass 0
-
-         transformShaderNode0 .enable (gl);
-
-         gl .uniform4f (transformShaderNode0 .viewport, ... viewport);
-         gl .uniformMatrix4fv (transformShaderNode0 .modelViewProjectionMatrix,    false, modelViewProjectionMatrixArray);
-         gl .uniformMatrix4fv (transformShaderNode0 .invModelViewProjectionMatrix, false, invModelViewProjectionMatrixArray);
-         gl .uniform1f (transformShaderNode0 .linewidthScaleFactor1_2, linePropertiesNode .getLinewidthScaleFactor () / 2);
-
-         // Setup vertex attributes.
-
-         const instances = shapeNode .getInstances ();
-
-         if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (transformShaderNode0 .getProgram ()))
-         {
-            const { instancesStride, matrixOffset, colorOffset } = shapeNode;
-
-            transformShaderNode0 .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 2);
-
-            const
-               coordIndexStride  = 2 * Uint32Array .BYTES_PER_ELEMENT,
-               coordIndexOffset0 = 0,
-               coordIndexOffset1 = 1 * Uint32Array .BYTES_PER_ELEMENT,
-               lengthSoFarStride = 6 * Float32Array .BYTES_PER_ELEMENT,
-               lengthSoFarOffset = 5 * Float32Array .BYTES_PER_ELEMENT,
-               fogDepthStride    = 2 * Float32Array .BYTES_PER_ELEMENT,
-               fogDepthOffset0   = 0,
-               fogDepthOffset1   = 1 * Float32Array .BYTES_PER_ELEMENT,
-               colorStride       = 8 * Float32Array .BYTES_PER_ELEMENT,
-               colorOffset0      = 0,
-               colorOffset1      = 4 * Float32Array .BYTES_PER_ELEMENT,
-               vertexStride      = 8 * Float32Array .BYTES_PER_ELEMENT,
-               vertexOffset0     = 0,
-               vertexOffset1     = 4 * Float32Array .BYTES_PER_ELEMENT;
-
-            // for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
-
-            if (this .coordIndices .length)
-            {
-               transformShaderNode0 .enableUintAttrib (gl, "x3d_CoordIndex0", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset0);
-               transformShaderNode0 .enableUintAttrib (gl, "x3d_CoordIndex1", this .coordIndexBuffer, 1, coordIndexStride, coordIndexOffset1);
-            }
-
-            transformShaderNode0 .enableFloatAttrib (gl, "x3d_LengthSoFar", this .lineStippleBuffer, 1, lengthSoFarStride, lengthSoFarOffset);
-
-            if (this .hasFogCoords)
-            {
-               transformShaderNode0 .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset0);
-               transformShaderNode0 .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, fogDepthStride, fogDepthOffset1);
-            }
-
-            if (geometryContext .colorMaterial)
-            {
-               if (geometryContext === this)
-               {
-                  transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, colorStride, colorOffset0);
-                  transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, colorStride, colorOffset1);
-               }
-               else
-               {
-                  transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color0", instances, 4, instancesStride, colorOffset, 2);
-                  transformShaderNode0 .enableFloatAttrib (gl, "x3d_Color1", instances, 4, instancesStride, colorOffset, 2);
-               }
-            }
-
-            transformShaderNode0 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, vertexStride, vertexOffset0);
-            transformShaderNode0 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, vertexStride, vertexOffset1);
-         }
-
-         // Create lineTrianglesBuffer0
-
-         const numLines = this .getVertices () .length / 8 * shapeNode .getNumInstances ();
-
-         if (shapeNode [_numLines0] !== numLines)
-         {
-            shapeNode [_numLines0]              = numLines;
-            shapeNode [_lineTrianglesBuffer0] ??= gl .createBuffer ();
-
-            gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer0]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((13 * 6) * numLines), gl .DYNAMIC_DRAW);
-         }
-
-         // Transform lines.
-
-         gl .bindBuffer (gl .ARRAY_BUFFER, null);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
-         gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, shapeNode [_lineTrianglesBuffer0]);
-         gl .enable (gl .RASTERIZER_DISCARD);
-         gl .beginTransformFeedback (gl .POINTS);
-         gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2 * shapeNode .getNumInstances ());
-         gl .endTransformFeedback ();
-         gl .disable (gl .RASTERIZER_DISCARD);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
-
-         // DEBUG
-
-         // const data = new Float32Array (16 * 6 * this .vertexCount / 2);
-         // gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer0]);
-         // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
-         // console .log (data);
-
-         // Pass 1
-
-         const transformShaderNode1 = browser .getLineTransformInstancedShader (1);
-
-         transformShaderNode1 .enable (gl);
-
-         // Setup vertex attributes.
-
-         if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (transformShaderNode1 .getProgram ()))
-         {
-            const { instancesStride, matrixOffset } = shapeNode;
-
-            transformShaderNode1 .enableInstanceMatrixAttribute (gl, instances, instancesStride, matrixOffset, 1);
-         }
-
-         // Create lineTrianglesBuffer1
-
-         if (shapeNode [_numLines1] !== numLines)
-         {
-            shapeNode [_numLines1]              = numLines;
-            shapeNode [_lineTrianglesBuffer1] ??= gl .createBuffer ();
-
-            gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer1]);
-            gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
-         }
-
-         // Transform lines.
-
-         gl .bindBuffer (gl .ARRAY_BUFFER, null);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
-         gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, shapeNode [_lineTrianglesBuffer1]);
-         gl .enable (gl .RASTERIZER_DISCARD);
-         gl .beginTransformFeedback (gl .POINTS);
-         gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount, shapeNode .getNumInstances ());
-         gl .endTransformFeedback ();
-         gl .disable (gl .RASTERIZER_DISCARD);
-         gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
-
-         // DEBUG
-
-         // const data = new Float32Array (16 * 6 * 2);
-         // gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer1]);
-         // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
-         // console .log (data);
-
-         // Pass 2
-
-         if (this .hasNormals)
-         {
-            const transformShaderNode2 = browser .getLineTransformInstancedShader (2);
-
-            transformShaderNode2 .enable (gl);
-
-            // Setup vertex attributes.
-
-            if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (transformShaderNode2 .getProgram ()))
-            {
-               const { instancesStride, normalMatrixOffset } = shapeNode;
-
-               transformShaderNode2 .enableInstanceNormalMatrixAttribute (gl, instances, instancesStride, normalMatrixOffset, 2);
-
-               if (this .hasTangents)
-                  transformShaderNode2 .enableTangentAttribute (gl, this .tangentBuffer, 0, 0);
-
-               if (this .hasTangents)
-               {
-                  const
-                     tangentStride  = 8 * Float32Array .BYTES_PER_ELEMENT,
-                     tangentOffset0 = 0,
-                     tangentOffset1 = 4 * Float32Array .BYTES_PER_ELEMENT;
-
-                  transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, tangentStride, tangentOffset0);
-                  transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, tangentStride, tangentOffset1);
-               }
-
-               const
-                  normalStride  = 6 * Float32Array .BYTES_PER_ELEMENT,
-                  normalOffset0 = 0,
-                  normalOffset1 = 3 * Float32Array .BYTES_PER_ELEMENT;
-
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, normalStride, normalOffset0);
-               transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, normalStride, normalOffset1);
-            }
-
-            // Create lineTrianglesBuffer2
-
-            if (shapeNode [_numLines2] !== numLines)
-            {
-               shapeNode [_numLines2]              = numLines;
-               shapeNode [_lineTrianglesBuffer2] ??= gl .createBuffer ();
-
-               gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer2]);
-               gl .bufferData (gl .ARRAY_BUFFER, new Float32Array ((16 * 6) * numLines), gl .DYNAMIC_DRAW);
-            }
-
-            // Transform lines.
-
-            gl .bindBuffer (gl .ARRAY_BUFFER, null);
-            gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, browser .getLineTransformFeedback ());
-            gl .bindBufferBase (gl .TRANSFORM_FEEDBACK_BUFFER, 0, shapeNode [_lineTrianglesBuffer2]);
-            gl .enable (gl .RASTERIZER_DISCARD);
-            gl .beginTransformFeedback (gl .POINTS);
-            gl .drawArraysInstanced (gl .POINTS, 0, this .vertexCount / 2, 2 * shapeNode .getNumInstances ());
-            gl .endTransformFeedback ();
-            gl .disable (gl .RASTERIZER_DISCARD);
-            gl .bindTransformFeedback (gl .TRANSFORM_FEEDBACK, null);
-
-            // DEBUG
-
-            // const data = new Float32Array (9 * 6 * 2);
-            // gl .bindBuffer (gl .ARRAY_BUFFER, shapeNode [_lineTrianglesBuffer2]);
-            // gl .getBufferSubData (gl .ARRAY_BUFFER, 0, data);
-            // console .log (data);
-         }
-
-         // Set viewport.
-
-         gl .viewport (... viewport);
-         gl .scissor (... viewport);
-
-         // Enable render mode nodes.
-
-         for (const node of renderModeNodes)
-            node .enable (gl);
-
-         // Setup shader.
-
-         shaderNode .enable (gl);
-         shaderNode .setUniforms (gl, renderContext, geometryContext);
-
-         // Setup vertex attributes.
-
-         if (instances .thickLinesVertexArrayObject .update (this .updateInstances) .enable (shaderNode .getProgram ()))
-         {
-            shaderNode .enableInstanceMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer1], 0, 0, 0);
-
-            if (this .hasNormals)
-            {
-               const
-                  stride             = (9 + 4 + 3) * Float32Array .BYTES_PER_ELEMENT,
-                  normalMatrixOffset = 0,
-                  tangentOffset      = 9 * Float32Array .BYTES_PER_ELEMENT,
-                  normalOffset       = 13 * Float32Array .BYTES_PER_ELEMENT;
-
-               if (shapeNode .normalMatrixOffset)
-                  shaderNode .enableInstanceNormalMatrixAttribute (gl, shapeNode [_lineTrianglesBuffer2], stride, normalMatrixOffset, 0);
-
-               if (this .hasTangents)
-                  shaderNode .enableTangentAttribute (gl, shapeNode [_lineTrianglesBuffer2], stride, tangentOffset);
-
-               shaderNode .enableNormalAttribute (gl, shapeNode [_lineTrianglesBuffer2], stride, normalOffset);
-            }
-
-            const
-               stride            = 13 * Float32Array .BYTES_PER_ELEMENT,
-               coordIndexOffset  = 0,
-               lineStippleOffset = 1 * Uint32Array .BYTES_PER_ELEMENT,
-               fogCoordOffset    = 4 * Float32Array .BYTES_PER_ELEMENT,
-               colorOffset       = 5 * Float32Array .BYTES_PER_ELEMENT,
-               vertexOffset      = 9 * Float32Array .BYTES_PER_ELEMENT;
-
-            // for (let i = 0, length = attribNodes .length; i < length; ++ i)
-            //    attribNodes [i] .enable (gl, shaderNode, attribBuffers [i]);
-
-            shaderNode .enableCoordIndexAttribute  (gl, shapeNode [_lineTrianglesBuffer0], stride, coordIndexOffset);
-            shaderNode .enableLineStippleAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, lineStippleOffset);
-
-            if (this .hasFogCoords)
-               shaderNode .enableFogDepthAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, fogCoordOffset);
-
-            if (geometryContext .colorMaterial)
-               shaderNode .enableColorAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, colorOffset);
-
-            shaderNode .enableVertexAttribute (gl, shapeNode [_lineTrianglesBuffer0], stride, vertexOffset);
-
-            this .updateInstances = false;
-         }
-
-         gl .frontFace (gl .CCW);
-         gl .enable (gl .CULL_FACE);
-         gl .drawArrays (primitiveMode, 0, this .vertexCount * 3 * shapeNode .getNumInstances ());
-
-         // Disable render mode nodes.
-
-         for (const node of renderModeNodes)
-            node .disable (gl);
-
-         // Reset texture units.
-
-         browser .resetTextureUnits ();
-
-         return true;
-      };
-   })(),
 });
 
 Object .defineProperties (X3DLineGeometryNode, Core_X3DNode .getStaticProperties ("X3DLineGeometryNode", "Rendering", 1));
@@ -65999,7 +65499,7 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       {
          const appearanceNode = shapeNode .getAppearance ();
 
-         key += appearanceNode .getStyleProperties (geometryType) ? 1 : 0;
+         key += appearanceNode .getStyleProperties (geometryType) ?.getStyleKey ();
          key += ".";
          key += appearanceNode .getTextureBits () .toString (16); // Textures for point and line.
          key += ".";
@@ -66041,7 +65541,12 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
       options .push (`X3D_GEOMETRY_${geometryContext .geometryType}D`);
 
       if (appearanceNode .getStyleProperties (geometryContext .geometryType))
+      {
          options .push ("X3D_STYLE_PROPERTIES");
+
+         if (appearanceNode .getStyleProperties (geometryContext .geometryType) .getStyleKey () > 1)
+            options .push ("X3D_STYLE_PROPERTIES_TEXTURE");
+      }
 
       if (+appearanceNode .getMaterial () .getTextureBits ())
          options .push ("X3D_MATERIAL_TEXTURES");
@@ -66057,6 +65562,10 @@ Object .assign (X3DPointingDeviceSensorContext .prototype,
          vertexShader: "Pointing",
          fragmentShader: "Pointing",
          options,
+         uniforms: [
+            "x3d_Id",
+            "x3d_Pointer",
+         ],
       });
 
       this [_pointingShaders] .set (key, shaderNode);
@@ -67128,7 +66637,7 @@ generateFlatNormals();
 #if defined(X3D_CLIP_PLANES)
 clip();
 #endif
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
+#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES_TEXTURE)
 stipple(gl_FragCoord);
 #endif
 #if defined(X3D_GEOMETRY_0D)&&defined(X3D_STYLE_PROPERTIES)
@@ -67180,16 +66689,22 @@ uniform sampler2D x3d_TexCoordRamp;in vec4 x3d_Particle;vec4 getInstanceTexCoord
 #else
 #define getInstanceTexCoord(texCoord,vertexId)(texCoord)
 #endif
-#if defined(X3D_INSTANCE_NORMAL)
+in mat4 x3d_InstanceMatrix;
+#if defined(X3D_NORMALS)&&defined(X3D_INSTANCE_NORMAL)
+#if defined(X3D_TANGENTS)
+vec3 getInstanceTangent(const in vec3 tangent){return mat3(x3d_InstanceMatrix)*tangent;}
+#endif
 in mat3 x3d_InstanceNormalMatrix;vec3 getInstanceNormal(const in vec3 normal){return x3d_InstanceNormalMatrix*normal;}
 #else
+#define getInstanceTangent(tangent)(tangent)
 #define getInstanceNormal(normal)(normal)
 #endif
-in mat4 x3d_InstanceMatrix;vec4 getInstanceVertex(const in vec4 vertex){return x3d_InstanceMatrix*vertex;}float getInstancePointSize(const in float pointSize){return pointSize*x3d_InstanceMatrix[0].x;}
+vec4 getInstanceVertex(const in vec4 vertex){return x3d_InstanceMatrix*vertex;}float getInstancePointSize(const in float pointSize){return pointSize*x3d_InstanceMatrix[0].x;}
 #else
-#define getInstanceVertex(vertex)(vertex)
-#define getInstanceNormal(normal)(normal)
 #define getInstanceTexCoord(texCoord,vertexId)(texCoord)
+#define getInstanceTangent(tangent)(tangent)
+#define getInstanceNormal(normal)(normal)
+#define getInstanceVertex(vertex)(vertex)
 #define getInstancePointSize(pointSize)(pointSize)
 #endif
 `
@@ -67211,6 +66726,19 @@ struct Line2{vec2 point;vec2 direction;};Line2 line2(const in vec2 point1,const 
 ;
 
 /* harmony default export */ const Line22_glsl = (x_ite_Namespace .add ("Line22.glsl", Line22_glsl_default_));
+;// ./src/assets/shaders/webgl2/common/Lines2.glsl.js
+const Lines2_glsl_default_ = () => /* glsl */ `
+#if defined(X3D_GEOMETRY_1D)
+uniform x3d_LinePropertiesParameters x3d_LineProperties;vec4 getOtherVertex(in vec4 tVertex,const in int coordIndex){getSkinMatrices(coordIndex);tVertex=getTargetVertex(coordIndex,tVertex);tVertex=getSkinVertex(coordIndex,tVertex);tVertex=getInstanceVertex(tVertex);tVertex=x3d_ModelViewMatrix*tVertex;
+#if defined(X3D_XR_SESSION)
+tVertex=x3d_EyeMatrix*tVertex;
+#endif
+tVertex=x3d_ProjectionMatrix*tVertex;return tVertex;}bool clipNearPlane(inout vec4 a,inout vec4 b){float da=a.z+a.w;float db=b.z+b.w;if(da<0.&&db<0.)return false;if(da<0.)a=mix(a,b,da/(da-db));else if(db<0.)b=mix(a,b,da/(da-db));return true;}vec4 getLineVertex(in vec4 tVertex,in vec4 tOtherVertex){if(!clipNearPlane(tVertex,tOtherVertex)){}vec2 lv=tVertex.xy/tVertex.w;vec2 lo=tOtherVertex.xy/tOtherVertex.w;vec2 direction=normalize(lo-lv);vec2 lNormal=vec2(-direction.y,direction.x);float linewidthScaleFactor=x3d_LineProperties.linewidthScaleFactor;tVertex.xy+=lNormal*x3d_NormalSign*linewidthScaleFactor/vec2(x3d_Viewport.zw)*tVertex.w;return tVertex;}
+#endif
+`
+;
+
+/* harmony default export */ const Lines2_glsl = (x_ite_Namespace .add ("Lines2.glsl", Lines2_glsl_default_));
 ;// ./src/assets/shaders/webgl2/common/Logarithmic2.js
 const Logarithmic2_default_ = () => /* glsl */ `
 #if defined(X3D_LOGARITHMIC_DEPTH_BUFFER)
@@ -67377,7 +66905,7 @@ return 1.;
 #if defined(X3D_LIGHTING)
 #include<Lighting>
 #include<Shadow>
-uniform x3d_LightSourceParameters x3d_LightSource[X3D_NUM_LIGHTS];vec3 getMaterialColor(const in vec3 vertex,const in vec3 N,const in vec3 ambientColor,const in vec3 diffuseColor,const in vec3 specularColor,const in float shininess){vec3 V=normalize(-vertex);vec3 finalColor=vec3(0);for(int i=0;i<X3D_NUM_LIGHTS;++i){x3d_LightSourceParameters light=x3d_LightSource[i];vec3 vL=light.location-vertex;float dL=length(light.matrix*vL);if(dL<=light.radius||light.radius<0.){bool di=light.type==x3d_DirectionalLight;bool si=light.type==x3d_SpotLight;vec3 d=light.direction;vec3 c=light.attenuation;vec3 L=di?-d:normalize(vL);vec3 H=normalize(L+V);float lightAngle=max(dot(N,L),0.);vec3 diffuseTerm=diffuseColor*lightAngle;float specularFactor=pow(max(dot(N,H),0.),shininess*128.);vec3 specularTerm=specularColor*specularFactor;float attenuationFactor=di?1.:getAttenuation(c,dL);float spotFactor=si?getSpotFactor(L,d,light.cutOffAngle,light.beamWidth):1.;float attenuationSpotFactor=attenuationFactor*spotFactor;vec3 ambientTerm=light.ambientIntensity*ambientColor;vec3 diffuseSpecularTerm=light.intensity*(diffuseTerm+specularTerm);
+uniform x3d_LightSourceParameters x3d_LightSource[X3D_NUM_LIGHTS];vec3 getMaterialColor(const in vec3 vertex,const in vec3 N,const in vec3 ambientColor,const in vec3 diffuseColor,const in vec3 specularColor,const in float shininess){vec3 V=normalize(-vertex);vec3 finalColor=vec3(0);for(int i=0;i<X3D_NUM_LIGHTS;++i){x3d_LightSourceParameters light=x3d_LightSource[i];vec3 vL=light.location-vertex;float dL=length(light.matrix*vL);if(dL<=light.radius||light.radius<0.){bool di=light.type==x3d_DirectionalLight;bool si=light.type==x3d_SpotLight;vec3 d=light.direction;vec3 c=light.attenuation;vec3 L=di?-d:normalize(vL);vec3 H=normalize(L+V);float lightAngle=max(dot(N,L),0.);vec3 diffuseTerm=diffuseColor*lightAngle;float specularFactor=shininess>0.?pow(max(dot(N,H),0.),shininess*128.):1.;vec3 specularTerm=specularColor*specularFactor;float attenuationFactor=di?1.:getAttenuation(c,dL);float spotFactor=si?getSpotFactor(L,d,light.cutOffAngle,light.beamWidth):1.;float attenuationSpotFactor=attenuationFactor*spotFactor;vec3 ambientTerm=light.ambientIntensity*ambientColor;vec3 diffuseSpecularTerm=light.intensity*(diffuseTerm+specularTerm);
 #if defined(X3D_SHADOWS)
 if(lightAngle>0.)diffuseSpecularTerm=mix(diffuseSpecularTerm,light.shadowColor,getShadowIntensity(i,light));
 #endif
@@ -67447,10 +66975,10 @@ const Morph2_glsl_default_ = () => /* glsl */ `
 uniform float x3d_MorphWeights[X3D_NUM_MORPH_WEIGHTS];uniform sampler2DArray x3d_MorphTargetsTexture;${targets.map(({name,type,fn,components})=>{return `
 #if defined(X3D_MORPH_TARGET_${name})
 ${type}
-getTarget${fn} (in ${type}
-vector){int index=X3D_MORPH_TARGET_${name}_OFFSET+int(x3d_CoordIndex);for(int i=0;i<X3D_NUM_MORPH_WEIGHTS;++i){vec4 displacement=texelFetch(x3d_MorphTargetsTexture,index,i,0);vector.${components} +=x3d_MorphWeights[i]*displacement.${components};}return vector;}
+getTarget${fn} (const in int coordIndex,in ${type}
+vector){int index=X3D_MORPH_TARGET_${name}_OFFSET+coordIndex;for(int i=0;i<X3D_NUM_MORPH_WEIGHTS;++i){vec4 displacement=texelFetch(x3d_MorphTargetsTexture,index,i,0);vector.${components} +=x3d_MorphWeights[i]*displacement.${components};}return vector;}
 #else
-#define getTarget${fn}(vector)(vector)
+#define getTarget${fn}(coordIndex,vector)(vector)
 #endif
 `
 })
@@ -67458,7 +66986,7 @@ vector){int index=X3D_MORPH_TARGET_${name}_OFFSET+int(x3d_CoordIndex);for(int i=
 
 #else
 
-${targets .map (({ fn }) => /* glsl */ `#define getTarget${fn}(vector)(vector)`).join("\n")}
+${targets .map (({ fn }) => /* glsl */ `#define getTarget${fn}(coordIndex,vector)(vector)`).join("\n")}
 #endif
 `
 ;
@@ -67614,9 +67142,9 @@ vec4 shadowCoord=light.shadowMatrix*vec4(vertex,1.);shadowCoord.z-=light.shadowB
 /* harmony default export */ const Shadow2_glsl = (x_ite_Namespace .add ("Shadow2.glsl", Shadow2_glsl_default_));
 ;// ./src/assets/shaders/webgl2/common/Stipple2.glsl.js
 const Stipple2_glsl_default_ = () => /* glsl */ `
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
+#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES_TEXTURE)
 #include<Line2>
-uniform x3d_LinePropertiesParameters x3d_LineProperties;flat in float lengthSoFar;flat in vec2 startPoint;in vec2 midPoint;void stipple(const in vec4 fragCoord){vec2 point=closest_point(line2(startPoint,midPoint),fragCoord.xy);float s=(lengthSoFar+length(point-startPoint))*x3d_LineProperties.lineStippleScale;
+uniform x3d_LinePropertiesParameters x3d_LineProperties;flat in float lengthSoFar;flat in vec2 startPoint;in vec2 midPoint;void stipple(const in vec4 fragCoord){vec2 point=closest_point(line2(startPoint,midPoint),fragCoord.xy);float s=(lengthSoFar+distance(point,startPoint))*x3d_LineProperties.lineStippleScale;
 #if defined(X3D_TEXTURE)||defined(X3D_MATERIAL_TEXTURES)
 #if X3D_NUM_TEXTURE_COORDINATES>0
 texCoord0=vec4(s,0.,0.,1.);
@@ -67625,10 +67153,7 @@ texCoord0=vec4(s,0.,0.,1.);
 texCoord1=vec4(s,0.,0.,1.);
 #endif
 #endif
-#if defined(X3D_STYLE_PROPERTIES_TEXTURE)
-if(x3d_LineProperties.linetype==16)return;int linetype=x3d_LineProperties.linetype;int height=textureSize(x3d_LineProperties.texture,0).y;float t=1.-float(linetype*2+1)/float(height*2);float alpha=texture(x3d_LineProperties.texture,vec2(s,1.-t)).a;if(alpha!=1.)discard;
-#endif
-}
+int linetype=x3d_LineProperties.linetype;if(linetype==16)return;int height=textureSize(x3d_LineProperties.texture,0).y;float t=1.-float(linetype*2+1)/float(height*2);float alpha=texture(x3d_LineProperties.texture,vec2(s,1.-t)).a;if(alpha==0.)discard;}
 #endif
 `
 ;
@@ -67793,16 +67318,17 @@ return finalColor;}`
 /* harmony default export */ const Unlit2_glsl = (x_ite_Namespace .add ("Unlit2.glsl", Unlit2_glsl_default_));
 ;// ./src/assets/shaders/webgl2/common/Utils2.glsl.js
 const Utils2_glsl_default_ = () => /* glsl */ `
-#if defined(X3D_SKINNING)||defined(X3D_INSTANCING)
+#if defined(X3D_SKINNING)||defined(X3D_INSTANCING)||(defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES))
 vec4 texelFetch(const in sampler2D _sampler,const in int index,const in int lod){int x=textureSize(_sampler,lod).x;ivec2 p=ivec2(index % x,index/x);vec4 t=texelFetch(_sampler,p,lod);return t;}
 #endif
 #if defined(X3D_MORPH_TARGETS)
 vec4 texelFetch(const in sampler2DArray _sampler,const in int index,const in int z,const in int lod){int x=textureSize(_sampler,lod).x;ivec3 p=ivec3(index % x,index/x,z);vec4 t=texelFetch(_sampler,p,lod);return t;}
 #endif
 #if!defined(X3D_SKINNING)
-#define getSkinVertex(vertex,normal,tangent)(vertex)
-#define getSkinNormal(normal)(normal)
+void getSkinMatrices(const in int coordIndex){}
 #define getSkinTangent(tangent)(tangent)
+#define getSkinNormal(normal)(normal)
+#define getSkinVertex(coordIndex,vertex)(vertex)
 #endif
 `
 ;
@@ -67817,10 +67343,21 @@ uniform mat4 x3d_ProjectionMatrix;uniform mat4 x3d_ModelViewMatrix;
 uniform mat4 x3d_EyeMatrix;
 #endif
 #if defined(X3D_MORPH_TARGETS)||defined(X3D_SKINNING)
-in uint x3d_CoordIndex;
+in int x3d_CoordIndex;
+#else
+int x3d_CoordIndex=0;
 #endif
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
-in vec3 x3d_LineStipple;
+#if defined(X3D_GEOMETRY_1D)
+uniform ivec4 x3d_Viewport;
+#if defined(X3D_STYLE_PROPERTIES)
+in int x3d_LineID;uniform sampler2D x3d_LengthSoFar;
+#endif
+#if defined(X3D_MORPH_TARGETS)||defined(X3D_SKINNING)
+in int x3d_OtherCoordIndex;
+#else
+int x3d_OtherCoordIndex=0;
+#endif
+in vec4 x3d_OtherVertex;in float x3d_NormalSign;
 #endif
 #if defined(X3D_COLOR_MATERIAL)
 in vec4 x3d_Color;
@@ -67858,7 +67395,7 @@ in vec4 x3d_Tangent;out mat3 TBN;
 vec4 x3d_Tangent;
 #endif
 #endif
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
+#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES_TEXTURE)
 flat out float lengthSoFar;flat out vec2 startPoint;out vec2 midPoint;
 #endif
 out vec3 vertex;
@@ -67870,21 +67407,17 @@ out vec3 localVertex;
 #include<Skin>
 #include<Instancing>
 #include<PointSize>
+#include<Lines>
 #include<Fog>
 #include<Logarithmic>
-void main(){vec4 tVertex=x3d_Vertex;
+void main(){getSkinMatrices(x3d_CoordIndex);
 #if defined(X3D_NORMALS)
-vec3 tNormal=x3d_Normal;vec3 tTangent=x3d_Tangent.xyz;tNormal=getTargetNormal(tNormal);
 #if defined(X3D_TANGENTS)
-tTangent=getTargetTangent(tTangent);
+vec3 tTangent=x3d_Tangent.xyz;tTangent=getTargetTangent(x3d_CoordIndex,tTangent);tTangent=getSkinTangent(tTangent);tTangent=getInstanceTangent(tTangent);
 #endif
-tVertex=getTargetVertex(tVertex);tVertex=getSkinVertex(tVertex,tNormal,tTangent);tVertex=getInstanceVertex(tVertex);tNormal=getSkinNormal(tNormal);tNormal=getInstanceNormal(tNormal);
-#if defined(X3D_TANGENTS)
-tTangent=getSkinTangent(tTangent);tTangent=getInstanceNormal(tTangent);
+vec3 tNormal=x3d_Normal;tNormal=getTargetNormal(x3d_CoordIndex,tNormal);tNormal=getSkinNormal(tNormal);tNormal=getInstanceNormal(tNormal);
 #endif
-#else
-tVertex=getTargetVertex(tVertex);tVertex=getSkinVertex(tVertex,vec3(0),vec3(0));tVertex=getInstanceVertex(tVertex);
-#endif
+vec4 tVertex=x3d_Vertex;tVertex=getTargetVertex(x3d_CoordIndex,tVertex);tVertex=getSkinVertex(x3d_CoordIndex,tVertex);tVertex=getInstanceVertex(tVertex);
 #if defined(X3D_TEXTURE)||defined(X3D_MATERIAL_TEXTURES)
 localVertex=tVertex.xyz;
 #endif
@@ -67898,20 +67431,17 @@ gl_PointSize=pointSize=getInstancePointSize(getPointSize(vertex));
 #else
 gl_PointSize=1.;
 #endif
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
-lengthSoFar=x3d_LineStipple.z;startPoint=x3d_LineStipple.xy;midPoint=x3d_LineStipple.xy;
-#endif
 #if defined(X3D_FOG)&&defined(X3D_FOG_COORDS)
 fog();
 #endif
 #if defined(X3D_COLOR_MATERIAL)
-color=clamp(getTargetColor(x3d_Color),vec4(0),vec4(1));
+color=clamp(getTargetColor(x3d_CoordIndex,x3d_Color),vec4(0),vec4(1));
 #endif
 #if!defined(X3D_GEOMETRY_0D)&&!defined(X3D_GEOMETRY_1D)
 #if defined(X3D_TEXTURE)||defined(X3D_MATERIAL_TEXTURES)
 ${Array .from ({ length: (/* inlined export .maxTexCoords */4) }, (_, i) => /* glsl */ `
 #if X3D_NUM_TEXTURE_COORDINATES > ${i}
-texCoord${i} = getTargetTexCoord${i} (x3d_TexCoord${i});
+texCoord${i} = getTargetTexCoord${i} (x3d_CoordIndex, x3d_TexCoord${i});
 texCoord${i} = getInstanceTexCoord (texCoord${i}, gl_VertexID % 6);
 #endif
 `) .join ("\n")}
@@ -67926,7 +67456,15 @@ localNormal=tNormal;
 vec3 tangent=normalize(mat3(x3d_ModelViewMatrix)*tTangent);vec3 bitangent=normalize(cross(normal,tangent)*x3d_Tangent.w);TBN=mat3(tangent,bitangent,normal);
 #endif
 #endif
-gl_Position=x3d_ProjectionMatrix*tVertex;
+tVertex=x3d_ProjectionMatrix*tVertex;
+#if defined(X3D_GEOMETRY_1D)
+vec4 tOtherVertex=getOtherVertex(x3d_OtherVertex,x3d_OtherCoordIndex);
+#if defined(X3D_STYLE_PROPERTIES_TEXTURE)
+lengthSoFar=texelFetch(x3d_LengthSoFar,x3d_LineID,0).r;startPoint=(tOtherVertex.xy/(2.*tOtherVertex.w)+.5)*vec2(x3d_Viewport.zw);midPoint=startPoint;
+#endif
+tVertex=getLineVertex(tVertex,tOtherVertex);
+#endif
+gl_Position=tVertex;
 #if defined(X3D_LOGARITHMIC_DEPTH_BUFFER)
 logarithmic(gl_Position);
 #endif
@@ -68541,7 +68079,18 @@ x3d_FragData0=vec4(vec3(gl_FragCoord.z),1.);
 const Depth2_vs_default_ = () => /* glsl */ `#version 300 es
 precision highp int;precision highp float;precision highp sampler2D;precision highp sampler3D;precision highp samplerCube;precision highp sampler2DArray;uniform mat4 x3d_ProjectionMatrix;uniform mat4 x3d_ModelViewMatrix;
 #if defined(X3D_MORPH_TARGETS)||defined(X3D_SKINNING)
-in uint x3d_CoordIndex;
+in int x3d_CoordIndex;
+#else
+int x3d_CoordIndex=0;
+#endif
+#if defined(X3D_GEOMETRY_1D)
+uniform ivec4 x3d_Viewport;
+#if defined(X3D_MORPH_TARGETS)||defined(X3D_SKINNING)
+in int x3d_OtherCoordIndex;
+#else
+int x3d_OtherCoordIndex=0;
+#endif
+in vec4 x3d_OtherVertex;in float x3d_NormalSign;
 #endif
 in vec4 x3d_Vertex;
 #if defined(X3D_CLIP_PLANES)
@@ -68558,13 +68107,12 @@ out vec3 normal;
 #include<Skin>
 #include<Instancing>
 #include<PointSize>
-void main(){vec4 tVertex=x3d_Vertex;
+#include<Lines>
+void main(){getSkinMatrices(x3d_CoordIndex);
 #if defined(X3D_NORMALS)
-vec3 tNormal=x3d_Normal;tNormal=getTargetNormal(tNormal);tVertex=getTargetVertex(tVertex);tVertex=getSkinVertex(tVertex,tNormal,vec3(0));tVertex=getInstanceVertex(tVertex);tNormal=getSkinNormal(tNormal);tNormal=getInstanceNormal(tNormal);
-#else
-tVertex=getTargetVertex(tVertex);tVertex=getSkinVertex(tVertex,vec3(0),vec3(0));tVertex=getInstanceVertex(tVertex);
+vec3 tNormal=x3d_Normal;tNormal=getTargetNormal(x3d_CoordIndex,tNormal);tNormal=getSkinNormal(tNormal);tNormal=getInstanceNormal(tNormal);
 #endif
-tVertex=x3d_ModelViewMatrix*tVertex;
+vec4 tVertex=x3d_Vertex;tVertex=getTargetVertex(x3d_CoordIndex,tVertex);tVertex=getSkinVertex(x3d_CoordIndex,tVertex);tVertex=getInstanceVertex(tVertex);tVertex=x3d_ModelViewMatrix*tVertex;
 #if defined(X3D_CLIP_PLANES)
 vertex=tVertex.xyz;
 #endif
@@ -68576,7 +68124,11 @@ gl_PointSize=pointSize=getPointSize(tVertex.xyz);
 #else
 gl_PointSize=1.;
 #endif
-gl_Position=x3d_ProjectionMatrix*tVertex;}`
+tVertex=x3d_ProjectionMatrix*tVertex;
+#if defined(X3D_GEOMETRY_1D)
+vec4 tOtherVertex=getOtherVertex(x3d_OtherVertex,x3d_OtherCoordIndex);tVertex=getLineVertex(tVertex,tOtherVertex);
+#endif
+gl_Position=tVertex;}`
 ;
 
 /* harmony default export */ const Depth2_vs = (x_ite_Namespace .add ("Depth2.vs", Depth2_vs_default_));
@@ -68595,32 +68147,11 @@ precision highp int;precision highp float;void main(){}`
 ;// ./src/assets/shaders/webgl2/LineTransform2.vs.js
 const LineTransform2_vs_default_ = () => /* glsl */ `#version 300 es
 precision highp int;precision highp float;
-#if defined(X3D_PASS_0)
-uniform vec4 viewport;uniform mat4 modelViewProjectionMatrix;uniform mat4 invModelViewProjectionMatrix;uniform float linewidthScaleFactor1_2;
-#if defined(X3D_INSTANCING)
-in mat4 x3d_InstanceMatrix;
-#endif
-in float x3d_LengthSoFar;in uint x3d_CoordIndex0;in float x3d_FogDepth0;in vec4 x3d_Color0;in vec4 x3d_Vertex0;in uint x3d_CoordIndex1;in float x3d_FogDepth1;in vec4 x3d_Color1;in vec4 x3d_Vertex1;flat out uint coordIndex0;out vec3 lineStipple0;out float fogDepth0;out vec4 color0;out vec4 vertex0;flat out uint coordIndex1;out vec3 lineStipple1;out float fogDepth1;out vec4 color1;out vec4 vertex1;flat out uint coordIndex2;out vec3 lineStipple2;out float fogDepth2;out vec4 color2;out vec4 vertex2;vec3 projectPoint(const in vec4 point,const in mat4 modelViewProjectionMatrix,const in vec4 viewport){vec4 vin=modelViewProjectionMatrix*point;vin.xyz=vin.xyz/(2.*vin.w)+.5;return vec3(vin.xy*viewport.zw+viewport.xy,vin.z);}vec4 unProjectPoint(const in vec3 win,const in mat4 invModelViewProjection,const in vec4 viewport){vec4 vin=vec4((win.xy-viewport.xy)/viewport.zw,win.z,1.);vin.xyz=vin.xyz*2.-1.;vin=invModelViewProjection*vin;return vec4(vin.xyz/vin.w,1.);}void main(){vec4 inVertex0=x3d_Vertex0;vec4 inVertex1=x3d_Vertex1;
-#if defined(X3D_INSTANCING)
-inVertex0=x3d_InstanceMatrix*inVertex0;inVertex1=x3d_InstanceMatrix*inVertex1;
-#endif
-vec3 projected0=projectPoint(inVertex0,modelViewProjectionMatrix,viewport);vec3 projected1=projectPoint(inVertex1,modelViewProjectionMatrix,viewport);float neg0=projected0.z>1.?-1.:1.;float neg1=projected1.z>1.?-1.:1.;vec2 direction=normalize(projected1.xy-projected0.xy);vec2 offset=vec2(-direction.y,direction.x)*linewidthScaleFactor1_2;vec3 l0=vec3(projected1.xy,x3d_LengthSoFar);vec3 l1=vec3(projected0.xy,x3d_LengthSoFar);mat4 unProjectMatrix=invModelViewProjectionMatrix;
-#if defined(X3D_INSTANCING)
-unProjectMatrix=inverse(x3d_InstanceMatrix)*unProjectMatrix;
-#endif
-if(gl_InstanceID % 2==0){vec2 pq0=projected0.xy+offset*neg1;vec2 pq1=projected0.xy-offset*neg1;vec2 pq2=projected1.xy-offset*neg1;vec4 p0=unProjectPoint(vec3(pq0.xy,projected0.z),unProjectMatrix,viewport);vec4 p1=unProjectPoint(vec3(pq1.xy,projected0.z),unProjectMatrix,viewport);vec4 p2=unProjectPoint(vec3(pq2.xy,projected1.z),unProjectMatrix,viewport);coordIndex0=x3d_CoordIndex0;lineStipple0=l0;fogDepth0=x3d_FogDepth0;color0=x3d_Color0;vertex0=p0;coordIndex1=x3d_CoordIndex0;lineStipple1=l0;fogDepth1=x3d_FogDepth0;color1=x3d_Color0;vertex1=p1;coordIndex2=x3d_CoordIndex1;lineStipple2=l1;fogDepth2=x3d_FogDepth1;color2=x3d_Color1;vertex2=p2;}else{vec2 pq0=projected0.xy+offset*neg0;vec2 pq2=projected1.xy-offset*neg0;vec2 pq3=projected1.xy+offset*neg0;vec4 p0=unProjectPoint(vec3(pq0.xy,projected0.z),unProjectMatrix,viewport);vec4 p2=unProjectPoint(vec3(pq2.xy,projected1.z),unProjectMatrix,viewport);vec4 p3=unProjectPoint(vec3(pq3.xy,projected1.z),unProjectMatrix,viewport);coordIndex0=x3d_CoordIndex0;lineStipple0=l0;fogDepth0=x3d_FogDepth0;color0=x3d_Color0;vertex0=p0;coordIndex1=x3d_CoordIndex1;lineStipple1=l1;fogDepth1=x3d_FogDepth1;color1=x3d_Color1;vertex1=p2;coordIndex2=x3d_CoordIndex1;lineStipple2=l1;fogDepth2=x3d_FogDepth1;color2=x3d_Color1;vertex2=p3;}}
-#endif
 #if defined(X3D_PASS_1)
-#if defined(X3D_INSTANCING)
-in mat4 x3d_InstanceMatrix;
-#endif
-out mat4 instanceMatrix0;out mat4 instanceMatrix1;out mat4 instanceMatrix2;void main(){instanceMatrix0=x3d_InstanceMatrix;instanceMatrix1=x3d_InstanceMatrix;instanceMatrix2=x3d_InstanceMatrix;}
+in int x3d_CoordIndex0;in float x3d_FogDepth0;in vec4 x3d_Color0;in vec4 x3d_Vertex0;in int x3d_CoordIndex1;in float x3d_FogDepth1;in vec4 x3d_Color1;in vec4 x3d_Vertex1;flat out int lineID0;flat out int coordIndex0;flat out int otherCoordIndex0;out float fogDepth0;out vec4 color0;out vec4 vertex0;out vec4 otherVertex0;out float normalSign0;flat out int lineID1;flat out int coordIndex1;flat out int otherCoordIndex1;out float fogDepth1;out vec4 color1;out vec4 vertex1;out vec4 otherVertex1;out float normalSign1;flat out int lineID2;flat out int coordIndex2;flat out int otherCoordIndex2;out float fogDepth2;out vec4 color2;out vec4 vertex2;out vec4 otherVertex2;out float normalSign2;void main(){lineID0=gl_VertexID;lineID1=gl_VertexID;lineID2=gl_VertexID;if(gl_InstanceID==0){coordIndex0=x3d_CoordIndex0;otherCoordIndex0=x3d_CoordIndex1;fogDepth0=x3d_FogDepth0;color0=x3d_Color0;vertex0=x3d_Vertex0;otherVertex0=x3d_Vertex1;normalSign0=1.;coordIndex1=x3d_CoordIndex1;otherCoordIndex1=x3d_CoordIndex0;fogDepth1=x3d_FogDepth1;color1=x3d_Color1;vertex1=x3d_Vertex1;otherVertex1=x3d_Vertex0;normalSign1=1.;coordIndex2=x3d_CoordIndex1;otherCoordIndex2=x3d_CoordIndex0;fogDepth2=x3d_FogDepth1;color2=x3d_Color1;vertex2=x3d_Vertex1;otherVertex2=x3d_Vertex0;normalSign2=-1.;}else{coordIndex0=x3d_CoordIndex0;otherCoordIndex0=x3d_CoordIndex1;fogDepth0=x3d_FogDepth0;color0=x3d_Color0;vertex0=x3d_Vertex0;otherVertex0=x3d_Vertex1;normalSign0=1.;coordIndex1=x3d_CoordIndex0;otherCoordIndex1=x3d_CoordIndex1;fogDepth1=x3d_FogDepth0;color1=x3d_Color0;vertex1=x3d_Vertex0;otherVertex1=x3d_Vertex1;normalSign1=-1.;coordIndex2=x3d_CoordIndex1;otherCoordIndex2=x3d_CoordIndex0;fogDepth2=x3d_FogDepth1;color2=x3d_Color1;vertex2=x3d_Vertex1;otherVertex2=x3d_Vertex0;normalSign2=1.;}}
 #endif
 #if defined(X3D_PASS_2)
-#if defined(X3D_INSTANCING)
-in mat3 x3d_InstanceNormalMatrix;in vec3 x3d_Normal0;in vec3 x3d_Normal1;in vec4 x3d_Tangent0;in vec4 x3d_Tangent1;
-#endif
-out mat3 instanceNormalMatrix0;out vec4 tangent0;out vec3 normal0;out mat3 instanceNormalMatrix1;out vec4 tangent1;out vec3 normal1;out mat3 instanceNormalMatrix2;out vec4 tangent2;out vec3 normal2;void main(){if(gl_InstanceID % 2==0){instanceNormalMatrix0=x3d_InstanceNormalMatrix;tangent0=x3d_Tangent0;normal0=x3d_Normal0;instanceNormalMatrix1=x3d_InstanceNormalMatrix;tangent1=x3d_Tangent0;normal1=x3d_Normal0;instanceNormalMatrix2=x3d_InstanceNormalMatrix;tangent2=x3d_Tangent1;normal2=x3d_Normal1;}else{instanceNormalMatrix0=x3d_InstanceNormalMatrix;tangent0=x3d_Tangent0;normal0=x3d_Normal0;instanceNormalMatrix1=x3d_InstanceNormalMatrix;tangent1=x3d_Tangent1;normal1=x3d_Normal1;instanceNormalMatrix2=x3d_InstanceNormalMatrix;tangent2=x3d_Tangent1;normal2=x3d_Normal1;}}
+in vec3 x3d_Normal0;in vec3 x3d_Normal1;in vec4 x3d_Tangent0;in vec4 x3d_Tangent1;out vec4 tangent0;out vec3 normal0;out vec4 tangent1;out vec3 normal1;out vec4 tangent2;out vec3 normal2;void main(){if(gl_InstanceID==0){tangent0=x3d_Tangent0;normal0=x3d_Normal0;tangent1=x3d_Tangent0;normal1=x3d_Normal0;tangent2=x3d_Tangent1;normal2=x3d_Normal1;}else{tangent0=x3d_Tangent0;normal0=x3d_Normal0;tangent1=x3d_Tangent1;normal1=x3d_Normal1;tangent2=x3d_Tangent1;normal2=x3d_Normal1;}}
 #endif
 `
 ;
@@ -68660,15 +68191,15 @@ layout(location=0)out vec4 x3d_FragData0;layout(location=1)out vec4 x3d_FragData
 #include<ClipPlanes>
 #include<Point>
 #include<Stipple>
-uniform float x3d_Id;void main(){
+uniform float x3d_Id;uniform ivec2 x3d_Pointer;void main(){
 #if defined(X3D_CLIP_PLANES)
 clip();
 #endif
 #if defined(X3D_GEOMETRY_0D)&&defined(X3D_STYLE_PROPERTIES)
 if(getPointColor(vec4(1),gl_PointCoord).a<.5)discard;texCoord0=vec4(gl_PointCoord.x,1.-gl_PointCoord.y,0.,1.);
 #endif
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
-stipple(gl_FragCoord);
+#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES_TEXTURE)
+stipple(vec4(x3d_Pointer,0.,0.));
 #endif
 x3d_FragData0=vec4(vertex,x3d_Id);x3d_FragData1=vec4(normal,0.);x3d_FragData2=texCoord0;}`
 ;
@@ -68678,7 +68209,9 @@ x3d_FragData0=vec4(vertex,x3d_Id);x3d_FragData1=vec4(normal,0.);x3d_FragData2=te
 const Pointing2_vs_default_ = () => /* glsl */ `#version 300 es
 precision highp int;precision highp float;precision highp sampler2D;precision highp sampler3D;precision highp samplerCube;precision highp sampler2DArray;uniform mat4 x3d_ProjectionMatrix;uniform mat4 x3d_ModelViewMatrix;
 #if defined(X3D_MORPH_TARGETS)||defined(X3D_SKINNING)
-in uint x3d_CoordIndex;
+in int x3d_CoordIndex;
+#else
+int x3d_CoordIndex=0;
 #endif
 in vec4 x3d_Vertex;
 #if defined(X3D_NORMALS)
@@ -68689,8 +68222,17 @@ const vec3 x3d_Normal=vec3(0.,0.,1.);
 #if!defined(X3D_GEOMETRY_0D)&&!defined(X3D_GEOMETRY_1D)
 in vec4 x3d_TexCoord0;
 #endif
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
-in vec3 x3d_LineStipple;
+#if defined(X3D_GEOMETRY_1D)
+uniform ivec4 x3d_Viewport;
+#if defined(X3D_STYLE_PROPERTIES)
+in int x3d_LineID;uniform sampler2D x3d_LengthSoFar;
+#endif
+#if defined(X3D_MORPH_TARGETS)||defined(X3D_SKINNING)
+in int x3d_OtherCoordIndex;
+#else
+int x3d_OtherCoordIndex=0;
+#endif
+in vec4 x3d_OtherVertex;in float x3d_NormalSign;
 #endif
 out vec3 vertex;out vec3 normal;
 #if!defined(X3D_GEOMETRY_0D)&&!defined(X3D_GEOMETRY_1D)
@@ -68704,20 +68246,25 @@ flat out float lengthSoFar;flat out vec2 startPoint;out vec2 midPoint;
 #include<Skin>
 #include<Instancing>
 #include<PointSize>
-void main(){
-#if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
-lengthSoFar=x3d_LineStipple.z;startPoint=x3d_LineStipple.xy;midPoint=x3d_LineStipple.xy;
-#endif
-vec4 tVertex=x3d_Vertex;vec3 tNormal=x3d_Normal;tNormal=getTargetNormal(tNormal);tVertex=getTargetVertex(tVertex);tVertex=getSkinVertex(tVertex,tNormal,vec3(0));tVertex=getInstanceVertex(tVertex);tVertex=x3d_ModelViewMatrix*tVertex;tNormal=getSkinNormal(tNormal);tNormal=getInstanceNormal(tNormal);vertex=tVertex.xyz;normal=tNormal;
+#include<Lines>
+void main(){getSkinMatrices(x3d_CoordIndex);vec4 tVertex=x3d_Vertex;vec3 tNormal=x3d_Normal;tNormal=getTargetNormal(x3d_CoordIndex,tNormal);tNormal=getSkinNormal(tNormal);tNormal=getInstanceNormal(tNormal);tVertex=getTargetVertex(x3d_CoordIndex,tVertex);tVertex=getSkinVertex(x3d_CoordIndex,tVertex);tVertex=getInstanceVertex(tVertex);tVertex=x3d_ModelViewMatrix*tVertex;vertex=tVertex.xyz;normal=tNormal;
 #if defined(X3D_GEOMETRY_0D)&&defined(X3D_STYLE_PROPERTIES)
-gl_PointSize=pointSize=max(getPointSize(vertex),2.);
+gl_PointSize=pointSize=max(getPointSize(tVertex.xyz),2.);
 #else
 gl_PointSize=2.;
 #endif
 #if!defined(X3D_GEOMETRY_0D)&&!defined(X3D_GEOMETRY_1D)
 texCoord0=x3d_TexCoord0;
 #endif
-gl_Position=x3d_ProjectionMatrix*tVertex;}`
+tVertex=x3d_ProjectionMatrix*tVertex;
+#if defined(X3D_GEOMETRY_1D)
+vec4 tOtherVertex=getOtherVertex(x3d_OtherVertex,x3d_OtherCoordIndex);
+#if defined(X3D_STYLE_PROPERTIES)
+lengthSoFar=texelFetch(x3d_LengthSoFar,x3d_LineID,0).r;startPoint=(tOtherVertex.xy/(2.*tOtherVertex.w)+.5)*vec2(x3d_Viewport.zw);midPoint=startPoint;
+#endif
+tVertex=getLineVertex(tVertex,tOtherVertex);
+#endif
+gl_Position=tVertex;}`
 ;
 
 /* harmony default export */ const Pointing2_vs = (x_ite_Namespace .add ("Pointing2.vs", Pointing2_vs_default_));
@@ -68731,6 +68278,7 @@ precision highp int;precision highp float;precision highp sampler2D;precision hi
 /* harmony default export */ const Unlit2_fs = (x_ite_Namespace .add ("Unlit2.fs", Unlit2_fs_default_));
 ;// ./src/x_ite/Browser/Shaders/ShaderRegistry.js
 /* WebGL 2 */
+
 
 
 
@@ -68786,6 +68334,7 @@ const ShaderRegistry = {
          Instancing: Instancing2_glsl,
          Lighting: Lighting2_glsl,
          Line2: Line22_glsl,
+         Lines: Lines2_glsl,
          Logarithmic: Logarithmic2,
          Material: Material2_glsl,
          Morph: Morph2_glsl,
@@ -69006,6 +68555,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       this .x3d_PointPropertiesPointSizeMaxValue    = gl .getUniformLocation (program, "x3d_PointProperties.pointSizeMaxValue");
       this .x3d_PointPropertiesAttenuation          = gl .getUniformLocation (program, "x3d_PointProperties.attenuation");
 
+      this .x3d_LinewidthScaleFactor   = gl .getUniformLocation (program, "x3d_LineProperties.linewidthScaleFactor");
       this .x3d_LinePropertiesLinetype = gl .getUniformLocation (program, "x3d_LineProperties.linetype");
       this .x3d_LineStippleScale       = gl .getUniformLocation (program, "x3d_LineProperties.lineStippleScale");
       this .x3d_LinePropertiesTexture  = gl .getUniformLocation (program, "x3d_LineProperties.texture");
@@ -69081,11 +68631,11 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          "x3d_ViewMatrix",
          "x3d_CameraSpaceMatrix",
          // Common
-         "x3d_Id", // Pointing ID
          "x3d_AlphaCutoff",
          "x3d_Exposure",
          "x3d_LogarithmicFarFactor1_2",
          "x3d_MultiTextureColor",
+         "x3d_LengthSoFar",
          // Morph Targets
          "x3d_MorphWeights",
          "x3d_MorphTargetsTexture",
@@ -69158,7 +68708,6 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       const attributes = [
          "CoordIndex",
-         "LineStipple",
          "FogDepth",
          "Color",
          "Normal",
@@ -69908,7 +69457,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          gl .uniform1i (location, textureUnit);
       }
    },
-   enableUintAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   enableIntAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 
@@ -69917,7 +69466,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribIPointer (location, components, gl .UNSIGNED_INT, stride, offset);
+      gl .vertexAttribIPointer (location, components, gl .INT, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
    enableFloatAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
@@ -69976,15 +69525,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribIPointer (location, 1, gl .UNSIGNED_INT, stride, offset);
-   },
-   enableLineStippleAttribute (gl, buffer, stride, offset)
-   {
-      const location = this .x3d_LineStipple;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset);
+      gl .vertexAttribIPointer (location, 1, gl .INT, stride, offset);
    },
    enableFogDepthAttribute (gl, buffer, stride, offset)
    {
@@ -70742,7 +70283,7 @@ mediump samplerCube sheenTexture;bool sheenTextureLinear;mediump int sheenTextur
 struct x3d_PointPropertiesParameters{mediump float pointSizeScaleFactor;mediump float pointSizeMinValue;mediump float pointSizeMaxValue;mediump vec3 attenuation;};
 #endif
 #if defined(X3D_GEOMETRY_1D)&&defined(X3D_STYLE_PROPERTIES)
-struct x3d_LinePropertiesParameters{mediump int linetype;mediump float lineStippleScale;
+struct x3d_LinePropertiesParameters{mediump float linewidthScaleFactor;mediump int linetype;mediump float lineStippleScale;
 #if defined(X3D_STYLE_PROPERTIES_TEXTURE)
 sampler2D texture;
 #endif
@@ -71455,7 +70996,6 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, Shape_X3DAppearan
    set_contentScale__ ()
    {
       this .set_pointProperties__ ();
-      this .set_applied__ ();
    },
    set_alphaMode__ ()
    {
@@ -71481,29 +71021,8 @@ Object .assign (Object .setPrototypeOf (Appearance .prototype, Shape_X3DAppearan
    },
    set_lineProperties__ ()
    {
-      this .linePropertiesNode ?._applied .removeInterest ("set_applied__", this);
-
-      this .linePropertiesNode = Base_X3DCast (Base_X3DConstants .LineProperties, this ._lineProperties);
-
-      this .linePropertiesNode ?._applied .addInterest ("set_applied__", this);
-
-      this .set_applied__ ();
-   },
-   set_applied__ ()
-   {
-      if (this .linePropertiesNode ?._applied .getValue ())
-      {
-         this .stylePropertiesNode [1] = this .linePropertiesNode;
-      }
-      else
-      {
-         const browser = this .getBrowser ();
-
-         if (browser .getRenderingProperty ("ContentScale") !== 1)
-            this .stylePropertiesNode [1] = browser .getDefaultLineProperties ();
-         else
-            this .stylePropertiesNode [1] = null;
-      }
+      this .stylePropertiesNode [1] = Base_X3DCast (Base_X3DConstants .LineProperties, this ._lineProperties)
+         ?? this .getBrowser () .getDefaultLineProperties ();
    },
    set_fillProperties__ ()
    {
@@ -71886,7 +71405,8 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, Shape_X3DAppe
 
       const browser = this .getBrowser ();
 
-      browser .getRenderingProperties () ._ContentScale .addInterest ("set_linewidthScaleFactor__", this);
+      // Preload texture.
+      browser .getLinetypeTexture ();
 
       this ._applied              .addInterest ("set_applied__",              this);
       this ._linetype             .addInterest ("set_linetype__",             this);
@@ -71895,13 +71415,10 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, Shape_X3DAppe
       this .set_applied__ ();
       this .set_linetype__ ();
       this .set_linewidthScaleFactor__ ();
-
-      // Preload texture.
-      browser .getLinetypeTexture ();
    },
    getStyleKey ()
    {
-      return this .applied ? 2 : 1;
+      return this .applied && this .linetype !== 1 ? 2 : 1;
    },
    getApplied ()
    {
@@ -71910,14 +71427,6 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, Shape_X3DAppe
    getLinetype ()
    {
       return this .linetype;
-   },
-   getLinewidthScaleFactor ()
-   {
-      return this .linewidthScaleFactor;
-   },
-   getTransformLines ()
-   {
-      return this .transformLines;
    },
    set_applied__ ()
    {
@@ -71934,28 +71443,21 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, Shape_X3DAppe
    },
    set_linewidthScaleFactor__ ()
    {
-      const
-         browser               = this .getBrowser (),
-         gl                    = browser .getContext (),
-         contentScale          = browser .getRenderingProperty ("ContentScale"),
-         aliasedLineWidthRange = gl .getParameter (gl .ALIASED_LINE_WIDTH_RANGE);
-
-      this .linewidthScaleFactor = Math .max (1, this ._linewidthScaleFactor .getValue ()) * contentScale;
-      this .transformLines       = this .linewidthScaleFactor > 1 && this .linewidthScaleFactor > aliasedLineWidthRange [1];
+      this .linewidthScaleFactor = Math .abs (this ._linewidthScaleFactor .getValue ());
    },
    setShaderUniforms (gl, shaderObject)
    {
-      const browser = this .getBrowser ();
+      const
+         browser       = this .getBrowser (),
+         contentScale = browser .getRenderingProperty ("ContentScale");
 
       if (this .applied)
       {
-         const lineStippleScale = 1 / (browser .getRenderingProperty ("PixelsPerPoint") * browser .getRenderingProperty ("ContentScale") * 32); // 32px
+         const
+            lineStippleScale = 1 / (browser .getRenderingProperty ("PixelsPerPoint") * contentScale * 32), // 32px
+            textureUnit      = browser .popTextureUnit ();
 
-         const textureUnit = browser .popTextureUnit ();
-
-         if (!this .transformLines)
-            gl .lineWidth (this .linewidthScaleFactor);
-
+         gl .uniform1f (shaderObject .x3d_LinewidthScaleFactor,   this .linewidthScaleFactor * contentScale);
          gl .uniform1i (shaderObject .x3d_LinePropertiesLinetype, this .linetype);
          gl .uniform1f (shaderObject .x3d_LineStippleScale,       lineStippleScale);
 
@@ -71965,11 +71467,7 @@ Object .assign (Object .setPrototypeOf (LineProperties .prototype, Shape_X3DAppe
       }
       else
       {
-         if (!this .transformLines)
-            gl .lineWidth (browser .getRenderingProperty ("ContentScale"));
-
-         gl .uniform1i (shaderObject .x3d_LinePropertiesLinetype, 16);
-         gl .uniform1f (shaderObject .x3d_LineStippleScale,       1);
+         gl .uniform1f (shaderObject .x3d_LinewidthScaleFactor, contentScale);
       }
    },
 });
@@ -72617,21 +72115,20 @@ const UnlitMaterial_default_ = UnlitMaterial;
 
 
 const
-   _linetypeTextures                 = Symbol (),
-   _hatchStyleTextures               = Symbol (),
-   _defaultAppearance                = Symbol (),
-   _defaultPointProperties           = Symbol (),
-   _defaultLineProperties            = Symbol (),
-   _defaultMaterial                  = Symbol (),
-   _lineFillTextureProperties        = Symbol (),
-   _lineTransformShaderNode          = Symbol (),
-   _lineTransformInstancedShaderNode = Symbol (),
-   _lineTransformFeedback            = Symbol ();
+   _linetypeTextures          = Symbol (),
+   _hatchStyleTextures        = Symbol (),
+   _defaultAppearance         = Symbol (),
+   _defaultPointProperties    = Symbol (),
+   _defaultLineProperties     = Symbol (),
+   _defaultMaterial           = Symbol (),
+   _lineFillTextureProperties = Symbol (),
+   _lineTransformShaderNode   = Symbol (),
+   _lineTransformFeedback     = Symbol ();
 
 function X3DShapeContext ()
 {
-   this [_lineTransformInstancedShaderNode] = [ ];
-   this [_hatchStyleTextures]               = [ ];
+   this [_lineTransformShaderNode] = [ ];
+   this [_hatchStyleTextures]      = [ ];
 }
 
 Object .assign (X3DShapeContext .prototype,
@@ -72724,56 +72221,32 @@ Object .assign (X3DShapeContext .prototype,
          return lineFillTextureProperties;
       })();
    },
-   getLineTransformShader ()
+   getLineTransformShader (pass)
    {
-      return this [_lineTransformShaderNode] ??= this .createLineTransformShader (0, false);
+      return this [_lineTransformShaderNode] [pass] ??= this .createLineTransformShader (pass);
    },
-   getLineTransformInstancedShader (pass)
-   {
-      return this [_lineTransformInstancedShaderNode] [pass] ??= this .createLineTransformShader (pass, true);
-   },
-   createLineTransformShader (pass, instanced)
+   createLineTransformShader (pass)
    {
       const options = [`X3D_PASS_${pass}`];
 
-      if (instanced)
-         options .push ("X3D_INSTANCING");
-
-      const uniforms = [
-         [
-            "viewport",
-            "modelViewProjectionMatrix",
-            "invModelViewProjectionMatrix",
-            "linewidthScaleFactor1_2",
-         ],
-         [ ],
-         [ ],
-      ] [pass];
-
       const transformFeedbackVaryings = [
          [
-            "coordIndex0", "lineStipple0", "fogDepth0", "color0", "vertex0",
-            "coordIndex1", "lineStipple1", "fogDepth1", "color1", "vertex1",
-            "coordIndex2", "lineStipple2", "fogDepth2", "color2", "vertex2",
+            "lineID0", "coordIndex0", "otherCoordIndex0", "fogDepth0", "color0", "vertex0", "otherVertex0", "normalSign0",
+            "lineID1", "coordIndex1", "otherCoordIndex1", "fogDepth1", "color1", "vertex1", "otherVertex1", "normalSign1",
+            "lineID2", "coordIndex2", "otherCoordIndex2", "fogDepth2", "color2", "vertex2", "otherVertex2", "normalSign2",
          ],
          [
-            "instanceMatrix0",
-            "instanceMatrix1",
-            "instanceMatrix2",
+            "tangent0", "normal0",
+            "tangent1", "normal1",
+            "tangent2", "normal2",
          ],
-         [
-            "instanceNormalMatrix0", "tangent0", "normal0",
-            "instanceNormalMatrix1", "tangent1", "normal1",
-            "instanceNormalMatrix2", "tangent2", "normal2",
-         ],
-      ] [pass];
+      ] [pass - 1];
 
       return this .createShader ({
-         name: `LineTransform${instanced ? "Instanced" : ""}`,
+         name: "LineTransform",
          vertexShader: "LineTransform",
          fragmentShader: "LineTransform",
          options,
-         uniforms,
          transformFeedbackVaryings,
       });
    },
@@ -88188,9 +87661,7 @@ Object .assign (Object .setPrototypeOf (FillProperties .prototype, Shape_X3DAppe
    },
    set_hatchColor__ ()
    {
-      this .hatchColor [0] = this ._hatchColor [0];
-      this .hatchColor [1] = this ._hatchColor [1];
-      this .hatchColor [2] = this ._hatchColor [2];
+      this .hatchColor .set (this ._hatchColor .getValue ());
    },
    set_hatchStyle__ ()
    {
@@ -92917,8 +92388,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(455);
-/* provided dependency */ var APNG = __webpack_require__(629);
+/* provided dependency */ var SuperGif = __webpack_require__(690);
+/* provided dependency */ var APNG = __webpack_require__(208);
 
 
 
@@ -95570,7 +95041,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(357);
+/* provided dependency */ var libtess_libtess = __webpack_require__(116);
 const libtess_default_ = libtess_libtess;
 ;
 

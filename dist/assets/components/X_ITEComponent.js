@@ -3,13 +3,13 @@ const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
 /******/ 	// The require scope
-/******/ 	const __webpack_require__ = {};
+/******/ 	var __webpack_require__ = {};
 /******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/compat get default export */
 /******/ 	// getDefaultExport function for compatibility with non-harmony modules
 /******/ 	__webpack_require__.n = (module) => {
-/******/ 		const getter = module && module.__esModule ?
+/******/ 		var getter = module && module.__esModule ?
 /******/ 			() => (module['default']) :
 /******/ 			() => (module);
 /******/ 		__webpack_require__.d(getter, { a: getter });
@@ -324,7 +324,7 @@ var external_X_ITE_X3D_GLTFPointerAliases_default = /*#__PURE__*/__webpack_requi
 // Configuration Constants
 var EPSILON = 0.000001;
 var ARRAY_TYPE = typeof Float32Array !== "undefined" ? Float32Array : Array;
-var RANDOM = Math.random;
+var RANDOM = (/* unused pure expression or super */ null && (Math.random));
 var ANGLE_ORDER = "zyx";
 
 /**
@@ -1987,7 +1987,7 @@ function vec4_create() {
  * @returns {vec4} a new 4D vector
  */
 function vec4_clone(a) {
-  var out = new ARRAY_TYPE(4);
+  var out = new vec4_glMatrix.ARRAY_TYPE(4);
   out[0] = a[0];
   out[1] = a[1];
   out[2] = a[2];
@@ -2005,7 +2005,7 @@ function vec4_clone(a) {
  * @returns {vec4} a new 4D vector
  */
 function vec4_fromValues(x, y, z, w) {
-  var out = new ARRAY_TYPE(4);
+  var out = new vec4_glMatrix.ARRAY_TYPE(4);
   out[0] = x;
   out[1] = y;
   out[2] = z;
@@ -3129,7 +3129,7 @@ function quat_str(a) {
  * @returns {quat} a new quaternion
  * @function
  */
-var quat_clone = vec4_clone;
+var quat_clone = (/* unused pure expression or super */ null && (vec4.clone));
 
 /**
  * Creates a new quat initialized with the given values
@@ -3141,7 +3141,7 @@ var quat_clone = vec4_clone;
  * @returns {quat} a new quaternion
  * @function
  */
-var quat_fromValues = vec4_fromValues;
+var quat_fromValues = (/* unused pure expression or super */ null && (vec4.fromValues));
 
 /**
  * Copy the values from one quat to another
@@ -3151,7 +3151,7 @@ var quat_fromValues = vec4_fromValues;
  * @returns {quat} out
  * @function
  */
-var quat_copy = vec4_copy;
+var quat_copy = (/* unused pure expression or super */ null && (vec4.copy));
 
 /**
  * Set the components of a quat to the given values
@@ -3175,7 +3175,7 @@ var quat_set = vec4_set;
  * @returns {quat} out
  * @function
  */
-var quat_add = vec4_add;
+var quat_add = (/* unused pure expression or super */ null && (vec4.add));
 
 /**
  * Alias for {@link quat.multiply}
@@ -3192,7 +3192,7 @@ var quat_mul = quat_multiply;
  * @returns {quat} out
  * @function
  */
-var quat_scale = vec4_scale;
+var quat_scale = (/* unused pure expression or super */ null && (vec4.scale));
 
 /**
  * Calculates the dot product of two quat's
@@ -3202,7 +3202,7 @@ var quat_scale = vec4_scale;
  * @returns {Number} dot product of a and b
  * @function
  */
-var quat_dot = dot;
+var quat_dot = (/* unused pure expression or super */ null && (vec4.dot));
 
 /**
  * Performs a linear interpolation between two quat's
@@ -3214,7 +3214,7 @@ var quat_dot = dot;
  * @returns {quat} out
  * @function
  */
-var quat_lerp = vec4_lerp;
+var quat_lerp = (/* unused pure expression or super */ null && (vec4.lerp));
 
 /**
  * Calculates the length of a quat
@@ -3222,7 +3222,7 @@ var quat_lerp = vec4_lerp;
  * @param {ReadonlyQuat} a vector to calculate length of
  * @returns {Number} length of a
  */
-var quat_length = vec4_length;
+var quat_length = (/* unused pure expression or super */ null && (vec4.length));
 
 /**
  * Alias for {@link quat.length}
@@ -3237,7 +3237,7 @@ var quat_len = (/* unused pure expression or super */ null && (quat_length));
  * @returns {Number} squared length of a
  * @function
  */
-var quat_squaredLength = vec4_squaredLength;
+var quat_squaredLength = (/* unused pure expression or super */ null && (vec4.squaredLength));
 
 /**
  * Alias for {@link quat.squaredLength}
@@ -3262,7 +3262,7 @@ var quat_normalize = vec4_normalize;
  * @param {ReadonlyQuat} b The second quaternion.
  * @returns {Boolean} True if the vectors are equal, false otherwise.
  */
-var quat_exactEquals = vec4_exactEquals;
+var quat_exactEquals = (/* unused pure expression or super */ null && (vec4.exactEquals));
 
 /**
  * Returns whether or not the quaternions point approximately to the same direction.
@@ -17410,7 +17410,7 @@ class DOMEventBus {
   };
 }
 
-class ApplyImpulse extends BehaveEngineNode {
+class ApplyImpulse extends (/* unused pure expression or super */ null && (BehaveEngineNode) || class {}) {
   INPUT_FLOWS = ["in"];
   REQUIRED_VALUES = {
     nodeIndex: {},
@@ -17434,7 +17434,7 @@ class ApplyImpulse extends BehaveEngineNode {
   }
 }
 
-class ApplyPointImpulse extends BehaveEngineNode {
+class ApplyPointImpulse extends (/* unused pure expression or super */ null && (BehaveEngineNode) || class {}) {
   INPUT_FLOWS = ["in"];
   REQUIRED_VALUES = {
     nodeIndex: {},
@@ -17458,7 +17458,7 @@ class ApplyPointImpulse extends BehaveEngineNode {
   }
 }
 
-class RayCast extends BehaveEngineNode {
+class RayCast extends (/* unused pure expression or super */ null && (BehaveEngineNode) || class {}) {
   INPUT_FLOWS = ["in"];
   REQUIRED_VALUES = {
     rayStart: {},
@@ -17527,7 +17527,7 @@ class RayCast extends BehaveEngineNode {
   }
 }
 
-class TriggerEntered extends BehaveEngineNode {
+class TriggerEntered extends (/* unused pure expression or super */ null && (BehaveEngineNode) || class {}) {
   REQUIRED_CONFIGURATIONS = {
     nodeIndex: {
       defaultValue: [-1]
@@ -17580,7 +17580,7 @@ class TriggerEntered extends BehaveEngineNode {
   }
 }
 
-class TriggerExited extends BehaveEngineNode {
+class TriggerExited extends (/* unused pure expression or super */ null && (BehaveEngineNode) || class {}) {
   REQUIRED_CONFIGURATIONS = {
     nodeIndex: {
       defaultValue: [-1]
@@ -17784,7 +17784,7 @@ class ADecorator {
   }
 }
 
-;
+
 //# 
 
 ;// external "__X_ITE_X3D__ .Color3"
