@@ -22,9 +22,9 @@ ${targets .map (({ name, type, fn, components }) =>
    return /* glsl */ `
 #if defined (X3D_MORPH_TARGET_${name})
 ${type}
-getTarget${fn} (const in uint coordIndex, in ${type} vector)
+getTarget${fn} (const in int coordIndex, in ${type} vector)
 {
-   int index = X3D_MORPH_TARGET_${name}_OFFSET + int (coordIndex);
+   int index = X3D_MORPH_TARGET_${name}_OFFSET + coordIndex;
 
    for (int i = 0; i < X3D_NUM_MORPH_WEIGHTS; ++ i)
    {

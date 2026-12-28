@@ -5,7 +5,7 @@ export default () => /* glsl */ `
 uniform x3d_LinePropertiesParameters x3d_LineProperties;
 
 vec4
-getOtherVertex (in vec4 tVertex, const in uint coordIndex)
+getOtherVertex (in vec4 tVertex, const in int coordIndex)
 {
    getSkinMatrices (coordIndex);
 

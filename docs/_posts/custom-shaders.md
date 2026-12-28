@@ -408,12 +408,7 @@ A [ComposedShader](/x_ite/components/shaders/composedshader/) defines a number o
          <td colspan="3"><hr/></td>
       </tr>
       <tr>
-         <td>in uint</td>
-         <td>x3d_CoordIndex</td>
-         <td>coordinate index of the passed vertex, this is either the value provided by the X3DGeometry node or generated</td>
-      </tr>
-      <tr>
-         <td>in uint</td>
+         <td>in int</td>
          <td>x3d_CoordIndex</td>
          <td>coordinate index of the passed vertex, this is either the value provided by the X3DGeometry node or generated</td>
       </tr>

@@ -58,10 +58,10 @@ mat4 skinMatrix = mat4 (0.0);
 #endif
 
 void
-getSkinMatrices (const in uint coordIndex)
+getSkinMatrices (const in int coordIndex)
 {
    #if X3D_NUM_JOINT_SETS > 0
-   int coordIndexJ = int (coordIndex) * (X3D_NUM_JOINT_SETS * 2);
+   int coordIndexJ = coordIndex * (X3D_NUM_JOINT_SETS * 2);
 
    for (int i = 0; i < X3D_NUM_JOINT_SETS; ++ i)
    {
@@ -110,11 +110,11 @@ getSkinNormal (const in vec3 normal)
 #endif
 
 vec4
-getSkinVertex (const in uint coordIndex, in vec4 vertex)
+getSkinVertex (const in int coordIndex, in vec4 vertex)
 {
    #if X3D_NUM_DISPLACEMENTS > 0
    {
-      int coordIndexD = int (coordIndex) * (X3D_NUM_DISPLACEMENTS * 2);
+      int coordIndexD = coordIndex * (X3D_NUM_DISPLACEMENTS * 2);
 
       for (int i = 0; i < X3D_NUM_DISPLACEMENTS; ++ i)
       {

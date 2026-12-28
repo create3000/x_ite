@@ -11,9 +11,9 @@ uniform mat4 x3d_ProjectionMatrix;
 uniform mat4 x3d_ModelViewMatrix;
 
 #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
-   in uint x3d_CoordIndex;
+   in int x3d_CoordIndex;
 #else
-   uint x3d_CoordIndex = 0u;
+   int x3d_CoordIndex = 0;
 #endif
 
 in vec4 x3d_Vertex;
@@ -36,9 +36,9 @@ in vec4 x3d_Vertex;
    #endif
 
    #if defined (X3D_MORPH_TARGETS) || defined (X3D_SKINNING)
-      in uint x3d_OtherCoordIndex;
+      in int x3d_OtherCoordIndex;
    #else
-      uint x3d_OtherCoordIndex = 0u;
+      int x3d_OtherCoordIndex = 0;
    #endif
 
    in vec4  x3d_OtherVertex;

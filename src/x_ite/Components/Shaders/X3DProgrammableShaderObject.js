@@ -1006,7 +1006,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          gl .uniform1i (location, textureUnit);
       }
    },
-   enableUintAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   enableIntAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 
@@ -1015,7 +1015,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribIPointer (location, components, gl .UNSIGNED_INT, stride, offset);
+      gl .vertexAttribIPointer (location, components, gl .INT, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
    enableFloatAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
@@ -1074,7 +1074,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribIPointer (location, 1, gl .UNSIGNED_INT, stride, offset);
+      gl .vertexAttribIPointer (location, 1, gl .INT, stride, offset);
    },
    enableFogDepthAttribute (gl, buffer, stride, offset)
    {
