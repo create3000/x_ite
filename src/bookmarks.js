@@ -67,7 +67,7 @@ Object .assign (Bookmarks .prototype,
 
       this .element .scrollLeft (this .browser .getLocalStorage () ["Bookmarks.scrollLeft"] || 0);
 
-      $(window) .on ("unload", () =>
+      this .element .on ("scroll", () =>
       {
          this .browser .getLocalStorage () ["Bookmarks.scrollLeft"] = this .element .scrollLeft ();
       });
