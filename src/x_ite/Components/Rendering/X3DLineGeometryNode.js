@@ -177,7 +177,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          transformShaderNode2 .enable (gl);
 
          // Setup vertex attributes.
-         
+
          if (this .vertexArrayObject .enable (transformShaderNode2 .getProgram ()))
          {
             if (this .hasTangents)
