@@ -15,9 +15,7 @@ in float x3d_FogDepth1;
 in vec4  x3d_Color1;
 in vec4  x3d_Vertex1;
 
-in float x3d_LengthSoFar;
-
-// Registered in X3DShapeContext, 3 * 18 = 54 floats.
+// Registered in X3DShapeContext, 3 * 17 = 51 floats.
 // Minimum 64 interleaved floats supported.
 flat out int lineID0;
 flat out int coordIndex0;
@@ -27,7 +25,6 @@ out vec4  color0;
 out vec4  vertex0;
 out vec4  otherVertex0;
 out float normalSign0;
-out float lengthSoFar0;
 
 flat out int lineID1;
 flat out int coordIndex1;
@@ -37,7 +34,6 @@ out vec4  color1;
 out vec4  vertex1;
 out vec4  otherVertex1;
 out float normalSign1;
-out float lengthSoFar1;
 
 flat out int lineID2;
 flat out int coordIndex2;
@@ -47,7 +43,6 @@ out vec4  color2;
 out vec4  vertex2;
 out vec4  otherVertex2;
 out float normalSign2;
-out float lengthSoFar2;
 
 void
 main ()
@@ -71,7 +66,6 @@ main ()
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
       normalSign0      = 1.0;
-      lengthSoFar0     = x3d_LengthSoFar;
 
       coordIndex1      = x3d_CoordIndex1;
       otherCoordIndex1 = x3d_CoordIndex0;
@@ -80,7 +74,6 @@ main ()
       vertex1          = x3d_Vertex1;
       otherVertex1     = x3d_Vertex0;
       normalSign1      = 1.0;
-      lengthSoFar1     = x3d_LengthSoFar;
 
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
@@ -89,7 +82,6 @@ main ()
       vertex2          = x3d_Vertex1;
       otherVertex2     = x3d_Vertex0;
       normalSign2      = -1.0;
-      lengthSoFar2     = x3d_LengthSoFar;
    }
    else
    {
@@ -100,7 +92,6 @@ main ()
       vertex0          = x3d_Vertex0;
       otherVertex0     = x3d_Vertex1;
       normalSign0      = 1.0;
-      lengthSoFar0     = x3d_LengthSoFar;
 
       coordIndex1      = x3d_CoordIndex0;
       otherCoordIndex1 = x3d_CoordIndex1;
@@ -109,7 +100,6 @@ main ()
       vertex1          = x3d_Vertex0;
       otherVertex1     = x3d_Vertex1;
       normalSign1      = -1.0;
-      lengthSoFar1     = x3d_LengthSoFar;
 
       coordIndex2      = x3d_CoordIndex1;
       otherCoordIndex2 = x3d_CoordIndex0;
@@ -118,7 +108,6 @@ main ()
       vertex2          = x3d_Vertex1;
       otherVertex2     = x3d_Vertex0;
       normalSign2      = 1.0;
-      lengthSoFar2     = x3d_LengthSoFar;
    }
 }
 #endif

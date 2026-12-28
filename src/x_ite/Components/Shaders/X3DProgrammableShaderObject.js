@@ -185,6 +185,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          "x3d_Exposure",
          "x3d_LogarithmicFarFactor1_2",
          "x3d_MultiTextureColor",
+         "x3d_LengthSoFar",
          // Morph Targets
          "x3d_MorphWeights",
          "x3d_MorphTargetsTexture",
