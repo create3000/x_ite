@@ -341,13 +341,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    {
       const
          { viewport, appearanceNode } = renderContext,
-         browser            = this .getBrowser (),
-         shaderNode         = appearanceNode .getShader (this, renderContext),
-         renderModeNodes    = appearanceNode .getRenderModes (),
-         primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
-         linePropertiesNode = appearanceNode .getStyleProperties (1);
+         browser         = this .getBrowser (),
+         shaderNode      = appearanceNode .getShader (this, renderContext),
+         renderModeNodes = appearanceNode .getRenderModes (),
+         primitiveMode   = browser .getPrimitiveMode (gl .TRIANGLES);
 
-      if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
+      if (shaderNode .x3d_LengthSoFar)
          this .updateLengthSoFar (gl, renderContext);
 
       // Set viewport.
@@ -422,14 +421,13 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
    {
       const
          { viewport, appearanceNode } = renderContext,
-         browser            = this .getBrowser (),
-         geometryContext    = shapeNode .getGeometryContext (),
-         shaderNode         = appearanceNode .getShader (geometryContext, renderContext),
-         renderModeNodes    = appearanceNode .getRenderModes (),
-         primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
-         linePropertiesNode = appearanceNode .getStyleProperties (1);
+         browser         = this .getBrowser (),
+         geometryContext = shapeNode .getGeometryContext (),
+         shaderNode      = appearanceNode .getShader (geometryContext, renderContext),
+         renderModeNodes = appearanceNode .getRenderModes (),
+         primitiveMode   = browser .getPrimitiveMode (gl .TRIANGLES);
 
-      if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
+      if (shaderNode .x3d_LengthSoFar)
          this .updateLengthSoFar (gl, renderContext);
 
       // Set viewport.
