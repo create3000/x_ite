@@ -77,23 +77,22 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       return false;
    },
    generateTexCoords ()
-   {
-      // Line stipple support.
-
-      const
-         numLines = this .getVertices () .length / 8,
-         size     = Math .ceil (Math .sqrt (numLines)) || 1;
-
-      if (this .lengthSoFarArray .length === numLines)
-         return;
-
-      this .lengthSoFarArray = new Float32Array (size * size);
-   },
+   { },
    buildLines ()
    {
       const
          browser = this .getBrowser (),
          gl      = browser .getContext ();
+
+      // Line stipple support.
+
+      const
+         numLines        = this .getVertices () .length / 8,
+         numLengthSoFar2 = Math .ceil (Math .sqrt (numLines)) || 1,
+         numLengthSoFar  = numLengthSoFar2 * numLengthSoFar2;
+
+      if (this .lengthSoFarArray .length !== numLengthSoFar)
+         this .lengthSoFarArray = new Float32Array (numLengthSoFar);
 
       // Pass 1
 
@@ -129,8 +128,6 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
          transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
       }
-
-      const numLines = this .getVertices () .length / 8;
 
       // Create lineTrianglesBuffer1
 
@@ -362,10 +359,10 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
          linePropertiesNode = appearanceNode .getStyleProperties (1);
 
+      this .buildLines ();
+
       if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
          this .updateLengthSoFar (gl, renderContext);
-
-      this .buildLines ();
 
       // Set viewport.
 
@@ -446,10 +443,10 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          primitiveMode      = browser .getPrimitiveMode (gl .TRIANGLES),
          linePropertiesNode = appearanceNode .getStyleProperties (1);
 
+      this .buildLines ();
+
       if (linePropertiesNode .getApplied () && linePropertiesNode .getLinetype () !== 1)
          this .updateLengthSoFar (gl, renderContext);
-
-      this .buildLines ();
 
       // Set viewport.
 
