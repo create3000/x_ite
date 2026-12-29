@@ -1,4 +1,4 @@
-/* X_ITE v16.9.3 */
+/* X_ITE v16.10.0 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -20242,6 +20242,17 @@ Object .assign (Object .setPrototypeOf (InstancedShape .prototype, (external_X_I
 
       this .set_bbox__ ();
       this .set_objects__ ();
+   },
+   set_geometry__ ()
+   {
+      external_X_ITE_X3D_X3DShapeNode_default().prototype .set_geometry__ .call (this);
+
+      this .updateVertexArrays ();
+   },
+   updateVertexArrays ()
+   {
+      this .instances ?.vertexArrayObject           .update ();
+      this .instances ?.thickLinesVertexArrayObject .update ();
    },
    displaySimple (gl, renderContext, shaderNode)
    {

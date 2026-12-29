@@ -1,4 +1,4 @@
-/* X_ITE v16.9.3 */
+/* X_ITE v16.10.0 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -150,6 +150,7 @@ function HAnimJoint (executionContext)
       this .setAllowedTypes ([
          (external_X_ITE_X3D_X3DConstants_default()).HAnimJoint,
          (external_X_ITE_X3D_X3DConstants_default()).HAnimSegment,
+         (external_X_ITE_X3D_X3DConstants_default()).HAnimSite,
          (external_X_ITE_X3D_X3DConstants_default()).Inline,
          (external_X_ITE_X3D_X3DConstants_default()).Shape,
          (external_X_ITE_X3D_X3DConstants_default()).X3DGroupingNode,
@@ -161,7 +162,7 @@ function HAnimJoint (executionContext)
    }
    else
    {
-      this .setAllowedTypes ([(external_X_ITE_X3D_X3DConstants_default()).HAnimSite]);
+      this .setAllowedTypes ([(external_X_ITE_X3D_X3DConstants_default()).HAnimSite, (external_X_ITE_X3D_X3DConstants_default()).HAnimJoint, (external_X_ITE_X3D_X3DConstants_default()).HAnimSegment]);
    }
 
    // Units
@@ -325,15 +326,22 @@ mat3 skinNormalMatrix=mat3(0.);
 #endif
 void getSkinMatrices(const in int coordIndex){
 #if X3D_NUM_JOINT_SETS>0
+skinMatrix=mat4(0.);
+#if defined(X3D_NORMALS)
+skinNormalMatrix=mat3(0.);
+#endif
 int coordIndexJ=coordIndex*(X3D_NUM_JOINT_SETS*2);for(int i=0;i<X3D_NUM_JOINT_SETS;++i){int index=coordIndexJ+i;ivec4 joints=ivec4(texelFetch(x3d_JointsTexture,index,0));vec4 weights=texelFetch(x3d_JointsTexture,index+X3D_NUM_JOINT_SETS,0);for(int i=0;i<4;++i){int joint=joints[i];float weight=weights[i];skinMatrix+=getJointMatrix(joint)*weight;
 #if defined(X3D_NORMALS)
 skinNormalMatrix+=getJointNormalMatrix(joint)*weight;
 #endif
-}}
+}}if(skinMatrix==mat4(0.))skinMatrix=mat4(1.);
+#if defined(X3D_NORMALS)
+if(skinNormalMatrix==mat3(0.))skinNormalMatrix=mat3(1.);
+#endif
 #else
 skinMatrix=mat4(1.);
 #if defined(X3D_NORMALS)
-skinNormalMatrix=mat4(1.);
+skinNormalMatrix=mat3(1.);
 #endif
 #endif
 }

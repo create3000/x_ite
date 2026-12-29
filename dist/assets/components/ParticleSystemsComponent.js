@@ -1,4 +1,4 @@
-/* X_ITE v16.9.3 */
+/* X_ITE v16.10.0 */
 const __X_ITE_X3D__ = window [Symbol .for ("X_ITE.X3D")];
 /******/ (() => { // webpackBootstrap
 /******/ 	"use strict";
@@ -2175,13 +2175,19 @@ Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, (external_X_I
 
       this .updateVertexArrays ();
    },
+   set_geometry__ ()
+   {
+      external_X_ITE_X3D_X3DShapeNode_default().prototype .set_geometry__ .call (this);
+
+      this .updateVertexArrays ();
+   },
    updateVertexArrays ()
    {
-      this .inputParticles  .vertexArrayObject .update ();
-      this .outputParticles .vertexArrayObject .update ();
+      this .inputParticles  ?.vertexArrayObject .update ();
+      this .outputParticles ?.vertexArrayObject .update ();
 
-      this .inputParticles  .thickLinesVertexArrayObject .update ();
-      this .outputParticles .thickLinesVertexArrayObject .update ();
+      this .inputParticles  ?.thickLinesVertexArrayObject .update ();
+      this .outputParticles ?.thickLinesVertexArrayObject .update ();
    },
    createTexture ()
    {
