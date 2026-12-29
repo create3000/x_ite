@@ -24,6 +24,7 @@ function HAnimJoint (executionContext)
       this .setAllowedTypes ([
          X3DConstants .HAnimJoint,
          X3DConstants .HAnimSegment,
+         X3DConstants .HAnimSite,
          X3DConstants .Inline,
          X3DConstants .Shape,
          X3DConstants .X3DGroupingNode,
@@ -35,7 +36,7 @@ function HAnimJoint (executionContext)
    }
    else
    {
-      this .setAllowedTypes ([X3DConstants .HAnimSite]);
+      this .setAllowedTypes ([X3DConstants .HAnimSite, X3DConstants .HAnimJoint, X3DConstants .HAnimSegment]);
    }
 
    // Units
