@@ -458,8 +458,8 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
       for (const attribArray of this .attribArrays)
          attribArray .shrinkToFit ();
 
-      for (const multiTexCoord of this .multiTexCoords)
-         multiTexCoord .shrinkToFit ();
+      for (const texCoordArray of this .multiTexCoords)
+         texCoordArray .shrinkToFit ();
 
       this .coordIndices .shrinkToFit ();
       this .fogDepths    .shrinkToFit ();
@@ -592,7 +592,9 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
 
       // Transfer multiTexCoords.
 
-      for (let i = 0, length = this .multiTexCoords .length; i < length; ++ i)
+      const numMultiTexCoords = this .multiTexCoords .length;
+
+      for (let i = 0; i < numMultiTexCoords; ++ i)
       {
          gl .bindBuffer (gl .ARRAY_BUFFER, this .texCoordBuffers [i]);
          gl .bufferData (gl .ARRAY_BUFFER, this .multiTexCoords [i] .getValue (), gl .DYNAMIC_DRAW);
