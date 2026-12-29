@@ -56,9 +56,9 @@ function X3DGeometryNode (executionContext)
    this .planes                   = Array .from ({ length: 5 }, () => new Plane3 ()); // For LinePickSensor
 }
 
-class GeometryArray
+Object .defineProperty (X3DGeometryNode, "createArray",
 {
-   static create (Type = Float32Array)
+   value (Type = Float32Array)
    {
       switch (Type)
       {
@@ -67,18 +67,6 @@ class GeometryArray
          case Float32Array:
             return new Fields .MFFloat ();
       }
-   }
-}
-
-Object .defineProperty (X3DGeometryNode, "createArray",
-{
-   // Function to select ether Array or MFFloat for color/normal/vertex arrays.
-   // Array version runs faster, see BeyondGermany and TreasureIsland.
-   value (Type)
-   {
-      // return new Fields .MFFloat ();
-
-      return GeometryArray .create (Type);
    },
 });
 
