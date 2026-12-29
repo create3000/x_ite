@@ -8,6 +8,18 @@ tags: [New, Releases]
 
 X_ITE follows the [npm version syntax](https://docs.npmjs.com/about-semantic-versioning). Keep this in mind when choosing a version number.
 
+## X_ITE v16.10 Series
+
+**Leipzig, 29th November 2026:** The 16.10 series of X_ITE improves support for line rendering, particularly for thick lines and lines with varying widths. This update enhances the visual quality of line-based geometries and ensures more consistent rendering across different platforms and devices.
+
+### Notable Changes
+
+- [x] Line geometries can now be used as skin geometry in [HAnimHumanoid](/x_ite/components/hanim/hanimhumanoid/) nodes.
+- [x] Line geometries can now be used with [HAnimDisplacer](/x_ite/components/hanim/hanimdisplacer/) nodes.
+- [x] Line geometries can now be used with [MorphTargets](/x_ite/components/rendering/morphtargets/) nodes.
+- [x] Pointing device sensor nodes now respect line stipple.
+- [x] Fixed display of lines when clipped by front plane.
+
 ## X_ITE v16.9 Series
 
 **Leipzig, 29th November 2026:** The 16.9 series of X_ITE introduces optimized GPU-based processing of glTF morph targets, bringing improved performance and more efficient handling of morph animations.
