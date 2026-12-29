@@ -65,6 +65,11 @@ Object .assign (Object .setPrototypeOf (MorphTargets .prototype, X3DGeometricPro
 
       this .numWeights = numWeights;
 
+      if (numWeights)
+         delete this .setShaderUniforms;
+      else
+         this .setShaderUniforms = Function .prototype;
+
       this ._key = Date .now () / 1000;
    },
    set_targets__ ()
