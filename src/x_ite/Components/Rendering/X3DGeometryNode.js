@@ -60,33 +60,13 @@ class GeometryArray
 {
    static create (Type = Float32Array)
    {
-      let typedArray = new Type ();
-
-      return Object .assign ([ ],
+      switch (Type)
       {
-         assign (value)
-         {
-            const length = value .length;
-
-            this .length = length;
-
-            for (let i = 0; i < length; ++ i)
-               this [i] = value [i];
-         },
-         getValue ()
-         {
-            return typedArray;
-         },
-         shrinkToFit ()
-         {
-            if (this .length === typedArray .length)
-               typedArray .set (this);
-            else
-               typedArray = new Type (this);
-
-            return typedArray;
-         },
-      });
+         case Int32Array:
+            return new Fields .MFInt32 ();
+         case Float32Array:
+            return new Fields .MFFloat ();
+      }
    }
 }
 
@@ -379,7 +359,7 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
          for (let i = 3; i < length; i += 4)
             tangents [i] = -tangents [i]; // Flip w-channel.
 
-         this .tangents .assign (tangents);
+         this .tangents .setValue (tangents);
          this .tangents .shrinkToFit ();
       }
       catch (error)
