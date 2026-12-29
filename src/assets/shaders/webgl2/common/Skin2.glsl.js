@@ -51,10 +51,10 @@ getDisplacementJointMatrix (const in int joint)
 }
 #endif
 
-mat4 skinMatrix = mat4 (0.0);
+mat4 skinMatrix = mat4 (1.0);
 
 #if defined (X3D_NORMALS)
-   mat3 skinNormalMatrix = mat3 (0.0);
+   mat3 skinNormalMatrix = mat3 (1.0);
 #endif
 
 void
@@ -94,12 +94,6 @@ getSkinMatrices (const in int coordIndex)
       #if defined (X3D_NORMALS)
          if (skinNormalMatrix == mat3 (0.0))
             skinNormalMatrix = mat3 (1.0);
-      #endif
-   #else
-      skinMatrix = mat4 (1.0);
-
-      #if defined (X3D_NORMALS)
-         skinNormalMatrix = mat3 (1.0);
       #endif
    #endif
 }
