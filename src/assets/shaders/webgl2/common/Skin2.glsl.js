@@ -119,8 +119,8 @@ getSkinNormal (const in vec3 normal)
    return skinNormalMatrix * normal;
 }
 #else
-#define getSkinTangent(tangent) (tangent)
-#define getSkinNormal(normal) (normal)
+   #define getSkinTangent(tangent) (tangent)
+   #define getSkinNormal(normal) (normal)
 #endif
 
 vec4
