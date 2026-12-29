@@ -27,11 +27,21 @@ function InstancedShape (executionContext)
 
    // Private properties
 
+   const
+      browser = this .getBrowser (),
+      gl      = browser .getContext ();
+
    this .numInstances       = 0;
    this .instancesStride    = Float32Array .BYTES_PER_ELEMENT * (16 + 9); // mat4 + mat3
    this .matrixOffset       = 0;
    this .normalMatrixOffset = Float32Array .BYTES_PER_ELEMENT * 16;
    this .matrices           = [ ];
+
+   this .instances = Object .assign (gl .createBuffer (),
+   {
+      vertexArrayObject: new VertexArray (gl),
+      thickLinesVertexArrayObject: new VertexArray (gl),
+   });
 }
 
 Object .assign (Object .setPrototypeOf (InstancedShape .prototype, X3DShapeNode .prototype),
@@ -39,16 +49,6 @@ Object .assign (Object .setPrototypeOf (InstancedShape .prototype, X3DShapeNode 
    initialize ()
    {
       X3DShapeNode .prototype .initialize .call (this);
-
-      const
-         browser = this .getBrowser (),
-         gl      = browser .getContext ();
-
-      this .instances = Object .assign (gl .createBuffer (),
-      {
-         vertexArrayObject: new VertexArray (gl),
-         thickLinesVertexArrayObject: new VertexArray (gl),
-      });
 
       this ._translations      .addInterest ("set_transform__", this);
       this ._rotations         .addInterest ("set_transform__", this);
@@ -151,6 +151,17 @@ Object .assign (Object .setPrototypeOf (InstancedShape .prototype, X3DShapeNode 
 
       this .set_bbox__ ();
       this .set_objects__ ();
+   },
+   set_geometry__ ()
+   {
+      X3DShapeNode .prototype .set_geometry__ .call (this);
+
+      this .updateVertexArrays ();
+   },
+   updateVertexArrays ()
+   {
+      this .instances .vertexArrayObject           .update ();
+      this .instances .thickLinesVertexArrayObject .update ();
    },
    displaySimple (gl, renderContext, shaderNode)
    {
