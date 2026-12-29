@@ -85,7 +85,7 @@ getSkinMatrices (const in int coordIndex)
       skinMatrix = mat4 (1.0);
 
       #if defined (X3D_NORMALS)
-         skinNormalMatrix = mat4 (1.0);
+         skinNormalMatrix = mat3 (1.0);
       #endif
    #endif
 }
