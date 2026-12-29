@@ -3,7 +3,7 @@ import VertexArray  from "../../Rendering/VertexArray.js";
 import X3DNode      from "../Core/X3DNode.js";
 import X3DConstants from "../../Base/X3DConstants.js";
 import X3DCast      from "../../Base/X3DCast.js";
-import MikkTSpace   from "../../Browser/Rendering/MikkTSpace.js";
+// import MikkTSpace   from "../../Browser/Rendering/MikkTSpace.js";
 import Vector3      from "../../../standard/Math/Numbers/Vector3.js";
 import Matrix4      from "../../../standard/Math/Numbers/Matrix4.js";
 import Box3         from "../../../standard/Math/Geometry/Box3.js";
@@ -314,48 +314,48 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
          return texCoordParams;
       };
    })(),
-   generateTangents ()
-   {
-      try
-      {
-         if (this .geometryType < 2)
-            return;
+   // generateTangents ()
+   // {
+   //    try
+   //    {
+   //       if (this .geometryType < 2)
+   //          return;
 
-         if (!this .vertices .length)
-            return;
+   //       if (!this .vertices .length)
+   //          return;
 
-         if (!MikkTSpace .isInitialized ())
-         {
-            return void (MikkTSpace .initialize () .then (() =>
-            {
-               this .generateTangents ();
-               this .transfer ();
-               this .updateGeometryKey ();
-               this .updateRenderFunctions ();
-               this .getBrowser () .addBrowserEvent ();
-            }));
-         }
+   //       if (!MikkTSpace .isInitialized ())
+   //       {
+   //          return void (MikkTSpace .initialize () .then (() =>
+   //          {
+   //             this .generateTangents ();
+   //             this .transfer ();
+   //             this .updateGeometryKey ();
+   //             this .updateRenderFunctions ();
+   //             this .getBrowser () .addBrowserEvent ();
+   //          }));
+   //       }
 
-         const
-            vertices  = this .vertices .getValue () .filter ((v, i) => i % 4 < 3),
-            normals   = this .normals .getValue (),
-            texCoords = this .multiTexCoords [0] .getValue () .filter ((v, i) => i % 4 < 2),
-            tangents  = MikkTSpace .generateTangents (vertices, normals, texCoords),
-            length    = tangents .length;
+   //       const
+   //          vertices  = this .vertices .getValue () .filter ((v, i) => i % 4 < 3),
+   //          normals   = this .normals .getValue (),
+   //          texCoords = this .multiTexCoords [0] .getValue () .filter ((v, i) => i % 4 < 2),
+   //          tangents  = MikkTSpace .generateTangents (vertices, normals, texCoords),
+   //          length    = tangents .length;
 
-         // Convert coordinate system handedness to respect output format of MikkTSpace.
-         for (let i = 3; i < length; i += 4)
-            tangents [i] = -tangents [i]; // Flip w-channel.
+   //       // Convert coordinate system handedness to respect output format of MikkTSpace.
+   //       for (let i = 3; i < length; i += 4)
+   //          tangents [i] = -tangents [i]; // Flip w-channel.
 
-         this .tangents .setValue (tangents);
-         this .tangents .shrinkToFit ();
-      }
-      catch (error)
-      {
-         if (!error ?.message ?.match (/unreachable/i))
-            console .error (error);
-      }
-   },
+   //       this .tangents .setValue (tangents);
+   //       this .tangents .shrinkToFit ();
+   //    }
+   //    catch (error)
+   //    {
+   //       if (!error ?.message ?.match (/unreachable/i))
+   //          console .error (error);
+   //    }
+   // },
    refineNormals (normalIndex, normals, creaseAngle)
    {
       if (creaseAngle <= 0)
@@ -445,8 +445,8 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
 
       // Generate tangents if needed.
 
-      if (!this .tangents .length)
-         this .generateTangents ();
+      // if (!this .tangents .length)
+      //    this .generateTangents ();
 
       // Transfer arrays and update.
 
