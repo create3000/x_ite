@@ -65,9 +65,7 @@ function ParticleSystem (executionContext)
 
    // Private properties
 
-   const
-      browser = this .getBrowser (),
-      gl      = browser .getContext ();
+   const browser = this .getBrowser ();
 
    this .maxParticles             = 0;
    this .numParticles             = 0;
@@ -93,20 +91,6 @@ function ParticleSystem (executionContext)
    this .matrixOffset             = this .particleOffsets [3];
    this .texCoordOffset           = 0;
    this .instancesStride          = this .particlesStride;
-
-   // Create particles stuff.
-
-   this .inputParticles = Object .assign (gl .createBuffer (),
-   {
-      vertexArrayObject: new VertexArray (gl),
-      thickLinesVertexArrayObject: new VertexArray (gl),
-   });
-
-   this .outputParticles = Object .assign (gl .createBuffer (),
-   {
-      vertexArrayObject: new VertexArray (gl),
-      thickLinesVertexArrayObject: new VertexArray (gl),
-   });
 }
 
 Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, X3DShapeNode .prototype),
@@ -115,7 +99,9 @@ Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, X3DShapeNode 
    {
       X3DShapeNode .prototype .initialize .call (this);
 
-      const browser = this .getBrowser ();
+      const
+         browser = this .getBrowser (),
+         gl      = browser .getContext ();
 
       // Connect fields.
 
@@ -140,6 +126,20 @@ Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, X3DShapeNode 
       this ._scaleKey          .addInterest ("set_scale__",             this);
       this ._scale             .addInterest ("set_scaleRamp__",         this);
       this ._geometry          .addInterest ("updateVertexArrays",      this);
+
+      // Create particles stuff.
+
+      this .inputParticles = Object .assign (gl .createBuffer (),
+      {
+         vertexArrayObject: new VertexArray (gl),
+         thickLinesVertexArrayObject: new VertexArray (gl),
+      });
+
+      this .outputParticles = Object .assign (gl .createBuffer (),
+      {
+         vertexArrayObject: new VertexArray (gl),
+         thickLinesVertexArrayObject: new VertexArray (gl),
+      });
 
       // Create textures for forces, colors, texCoords, scales.
 
@@ -687,11 +687,11 @@ Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, X3DShapeNode 
    },
    updateVertexArrays ()
    {
-      this .inputParticles  .vertexArrayObject .update ();
-      this .outputParticles .vertexArrayObject .update ();
+      this .inputParticles  ?.vertexArrayObject .update ();
+      this .outputParticles ?.vertexArrayObject .update ();
 
-      this .inputParticles  .thickLinesVertexArrayObject .update ();
-      this .outputParticles .thickLinesVertexArrayObject .update ();
+      this .inputParticles  ?.thickLinesVertexArrayObject .update ();
+      this .outputParticles ?.thickLinesVertexArrayObject .update ();
    },
    createTexture ()
    {
