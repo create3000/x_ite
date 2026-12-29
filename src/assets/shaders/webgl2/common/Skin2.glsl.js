@@ -61,6 +61,12 @@ void
 getSkinMatrices (const in int coordIndex)
 {
    #if X3D_NUM_JOINT_SETS > 0
+      skinMatrix = mat4 (0.0);
+
+      #if defined (X3D_NORMALS)
+         skinNormalMatrix = mat3 (0.0);
+      #endif
+
       int coordIndexJ = coordIndex * (X3D_NUM_JOINT_SETS * 2);
 
       for (int i = 0; i < X3D_NUM_JOINT_SETS; ++ i)
