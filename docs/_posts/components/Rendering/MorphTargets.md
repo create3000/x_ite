@@ -1,5 +1,5 @@
 ---
-title: MorphTarget
+title: MorphTargets
 date: 2026-11-26
 nav: components-Rendering
 categories: [components, Rendering]
