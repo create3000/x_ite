@@ -186,6 +186,8 @@ Object .assign (Object .setPrototypeOf (X3DShapeNode .prototype, X3DChildNode .p
       {
          this .geometryNode ._transparent  .addInterest ("set_transparent__", this);
          this .geometryNode ._bbox_changed .addInterest ("set_bbox__",        this);
+
+         this .geometryNode .updateVertexArrays ();
       }
 
       this .set_bbox__ ();
