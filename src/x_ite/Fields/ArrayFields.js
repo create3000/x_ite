@@ -19,7 +19,7 @@ import Rotation4           from "../../standard/Math/Numbers/Rotation4.js";
 import Vector4             from "../../standard/Math/Numbers/Vector4.js";
 
 const
-   { SFBool, SFDouble, SFFloat, SFInt32, SFString, SFTime } = SFScalar,
+   { SFBool, SFDouble, SFFloat, SFInt32, SFString, SFTime, SFHalf } = SFScalar,
    { SFMatrix3d, SFMatrix3f } = SFMatrix3,
    { SFMatrix4d, SFMatrix4f } = SFMatrix4,
    { SFVec2d, SFVec2f }       = SFVec2,
@@ -421,7 +421,7 @@ const ArrayFields =
    MFVec4f:      TypedArrayTemplate ("MFVec4f",      SFVec4f,      SFVec4f,      Float32Array, 4,  Vector4 .W_AXIS),
 
    // Internal Use
-   MFHalf:       TypedArrayTemplate ("MFHalf",       SFFloat,      Value,        Float16Array, 1),
+   MFHalf:       TypedArrayTemplate ("MFHalf",       SFHalf,       Value,        Float16Array, 1),
 };
 
 export default ArrayFields;

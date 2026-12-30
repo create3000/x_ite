@@ -197,6 +197,7 @@ const SFScalar = {
    SFInt32:  SFInt32Template  ("SFInt32"),
    SFString: SFStringTemplate ("SFString"),
    SFTime:   SFNumberTemplate ("SFTime",   true, -1),
+   SFHalf:   SFNumberTemplate ("SFHalf",   false, 0),
 };
 
 export default SFScalar;
