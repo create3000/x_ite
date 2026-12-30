@@ -1031,7 +1031,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .vertexAttribPointer (location, components, gl .HALF_FLOAT, false, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
-   enableFloatAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   enableFloat32Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 

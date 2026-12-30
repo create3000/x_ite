@@ -64,7 +64,7 @@ Object .assign (Object .setPrototypeOf (FloatVertexAttribute .prototype, X3DVert
    },
    enable (gl, shaderNode, buffer)
    {
-      shaderNode .enableFloatAttrib (gl, this ._name .getValue (), buffer, this .numComponents, 0, 0);
+      shaderNode .enableFloat32Attrib (gl, this ._name .getValue (), buffer, this .numComponents, 0, 0);
    },
 });
 

@@ -1023,13 +1023,13 @@ Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, X3DShapeNode 
                shaderNode .enableInstanceMatrixAttribute   (gl, outputParticles, particlesStride, this .matrixOffset,   1);
 
                if (this .geometryContext .colorMaterial)
-                  shaderNode .enableFloatAttrib (gl, "x3d_Color", outputParticles, 4, particlesStride, this .colorOffset, 1);
+                  shaderNode .enableFloat32Attrib (gl, "x3d_Color", outputParticles, 4, particlesStride, this .colorOffset, 1);
 
                if (this .texCoordCount)
-                  shaderNode .enableFloatAttrib (gl, "x3d_TexCoord0", this .geometryBuffer, 4, 0, this .texCoordOffset);
+                  shaderNode .enableFloat32Attrib (gl, "x3d_TexCoord0", this .geometryBuffer, 4, 0, this .texCoordOffset);
 
                if (this .hasNormals)
-                  shaderNode .enableFloatAttrib (gl, "x3d_Normal", this .geometryBuffer, 3, 0, this .normalOffset, this .maxParticles);
+                  shaderNode .enableFloat32Attrib (gl, "x3d_Normal", this .geometryBuffer, 3, 0, this .normalOffset, this .maxParticles);
 
                shaderNode .enableVertexAttribute (gl, this .geometryBuffer, 0, this .verticesOffset);
             }
