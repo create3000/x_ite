@@ -1019,6 +1019,18 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .vertexAttribIPointer (location, components, gl .INT, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
+   enableFloat16Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   {
+      const location = gl .getAttribLocation (this .getProgram (), name);
+
+      if (location === -1)
+         return;
+
+      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
+      gl .enableVertexAttribArray (location);
+      gl .vertexAttribPointer (location, components, gl .HALF_FLOAT, false, stride, offset);
+      gl .vertexAttribDivisor (location, divisor);
+   },
    enableFloatAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
@@ -1083,7 +1095,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 1, gl .FLOAT, false, stride, offset);
+      gl .vertexAttribPointer (location, 1, gl .HALF_FLOAT, false, stride, offset);
    },
    enableColorAttribute (gl, buffer, stride, offset, divisor = 0)
    {
@@ -1091,7 +1103,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
+      gl .vertexAttribPointer (location, 4, gl .HALF_FLOAT, false, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
    enableTexCoordAttribute (gl, buffers, stride, offset, divisor = 0)
@@ -1100,7 +1112,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       {
          gl .bindBuffer (gl .ARRAY_BUFFER, buffers [i]);
          gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
+         gl .vertexAttribPointer (location, 4, gl .HALF_FLOAT, false, stride, offset);
          gl .vertexAttribDivisor (location, divisor);
       }
    },
@@ -1110,7 +1122,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset);
+      gl .vertexAttribPointer (location, 3, gl .HALF_FLOAT, false, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
    enableTangentAttribute (gl, buffer, stride, offset, divisor = 0)
@@ -1119,7 +1131,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
+      gl .vertexAttribPointer (location, 4, gl .HALF_FLOAT, false, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
    enableVertexAttribute (gl, buffer, stride, offset)

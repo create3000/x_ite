@@ -10,22 +10,22 @@ const
    PASS1_COORD_INDEX_2_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
    PASS1_COORD_INDEX_STRIDE   = 2 * Uint32Array .BYTES_PER_ELEMENT,
    PASS1_FOG_DEPTH_1_OFFSET   = 0,
-   PASS1_FOG_DEPTH_2_OFFSET   = 1 * Float32Array .BYTES_PER_ELEMENT,
-   PASS1_FOG_DEPTH_STRIDE     = 2 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_2_OFFSET   = 1 * Float16Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_STRIDE     = 2 * Float16Array .BYTES_PER_ELEMENT,
    PASS1_COLOR_1_OFFSET       = 0,
-   PASS1_COLOR_2_OFFSET       = 4 * Float32Array .BYTES_PER_ELEMENT,
-   PASS1_COLOR_STRIDE         = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_2_OFFSET       = 4 * Float16Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_STRIDE         = 8 * Float16Array .BYTES_PER_ELEMENT,
    PASS1_VERTEX_1_OFFSET      = 0,
    PASS1_VERTEX_2_OFFSET      = 4 * Float32Array .BYTES_PER_ELEMENT,
    PASS1_VERTEX_STRIDE        = 8 * Float32Array .BYTES_PER_ELEMENT;
 
 const
    PASS2_TANGENT_1_OFFSET = 0,
-   PASS2_TANGENT_2_OFFSET = 4 * Float32Array .BYTES_PER_ELEMENT,
-   PASS2_TANGENT_STRIDE   = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_TANGENT_2_OFFSET = 4 * Float16Array .BYTES_PER_ELEMENT,
+   PASS2_TANGENT_STRIDE   = 8 * Float16Array .BYTES_PER_ELEMENT,
    PASS2_NORMAL_1_OFFSET  = 0,
-   PASS2_NORMAL_2_OFFSET  = 3 * Float32Array .BYTES_PER_ELEMENT,
-   PASS2_NORMAL_STRIDE    = 6 * Float32Array .BYTES_PER_ELEMENT;
+   PASS2_NORMAL_2_OFFSET  = 3 * Float16Array .BYTES_PER_ELEMENT,
+   PASS2_NORMAL_STRIDE    = 6 * Float16Array .BYTES_PER_ELEMENT;
 
 const
    PASS1_NUM_FLOATS = 17,
@@ -123,14 +123,14 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          if (this .hasFogCoords)
          {
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_2_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_2_OFFSET);
          }
 
          if (this .colorMaterial)
          {
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
          }
 
          transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
@@ -182,12 +182,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
       {
          if (this .hasTangents)
          {
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
+            transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
+            transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
          }
 
-         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
-         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
+         transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
+         transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
       }
 
       // Create lineTrianglesBuffer3
@@ -278,7 +278,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloatAttrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
@@ -323,7 +323,7 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloatAttrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
@@ -383,17 +383,17 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
+            shaderNode .enableFloatAttrib (gl, "x3d_FogDepth", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
 
          if (this .colorMaterial)
-            shaderNode .enableColorAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
+            shaderNode .enableFloatAttrib (gl, "x3d_Color", this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
 
          if (this .hasNormals)
          {
             if (this .hasTangents)
-               shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
+               shaderNode .enableFloatAttrib (gl, "x3d_Tangent", this .lineTrianglesBuffer2, 4, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
 
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloatAttrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
          }
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
@@ -479,22 +479,22 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
+            shaderNode .enableFloatAttrib (gl, "x3d_FogDepth", this .lineTrianglesBuffer1, PASS1_COLOR_1_OFFSET, PASS1_COLOR_1_OFFSET, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
 
          if (geometryContext .colorMaterial)
          {
             if (geometryContext === this)
-               shaderNode .enableColorAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
+               shaderNode .enableFloatAttrib (gl, "x3d_Color", this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
             else
-               shaderNode .enableColorAttribute (gl, instances, instancesStride, colorOffset, 1);
+               shaderNode .enableFloatAttrib (gl, "x3d_Color", instances, 4, instancesStride, colorOffset, 1);
          }
 
          if (this .hasNormals)
          {
             if (this .hasTangents)
-               shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
+               shaderNode .enableFloatAttrib (gl, "x3d_Tangent", this .lineTrianglesBuffer2, 4, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
 
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloatAttrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
          }
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);

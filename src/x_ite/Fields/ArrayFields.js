@@ -419,6 +419,9 @@ const ArrayFields =
    MFVec3f:      TypedArrayTemplate ("MFVec3f",      SFVec3f,      SFVec3f,      Float32Array, 3),
    MFVec4d:      TypedArrayTemplate ("MFVec4d",      SFVec4d,      SFVec4d,      Float64Array, 4,  Vector4 .W_AXIS),
    MFVec4f:      TypedArrayTemplate ("MFVec4f",      SFVec4f,      SFVec4f,      Float32Array, 4,  Vector4 .W_AXIS),
+
+   // Internal Use
+   MFFloat16:    TypedArrayTemplate ("MFFloat16",    SFFloat,      Value,        Float16Array, 1),
 };
 
 export default ArrayFields;

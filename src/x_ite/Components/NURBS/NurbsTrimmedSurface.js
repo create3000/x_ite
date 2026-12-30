@@ -264,10 +264,10 @@ Object .assign (Object .setPrototypeOf (NurbsTrimmedSurface .prototype, X3DNurbs
          }
 
          for (let tc = 0; tc < numTexCoordChannels; ++ tc)
-            multiTexCoordArray [tc] .assign (trimmedMultiTexCoords [tc]);
+            multiTexCoordArray [tc] .setValue (trimmedMultiTexCoords [tc]);
 
-         normalArray .assign (trimmedNormals);
-         vertexArray .assign (trimmedVertices);
+         normalArray .setValue (trimmedNormals);
+         vertexArray .setValue (trimmedVertices);
 
          // console .timeEnd (this .getTypeName ());
       };

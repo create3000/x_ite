@@ -285,7 +285,7 @@ Object .assign (Object .setPrototypeOf (X3DBackgroundNode .prototype, X3DBindabl
       // Transfer colors.
 
       gl .bindBuffer (gl .ARRAY_BUFFER, this .colorBuffer);
-      gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (this .colors), gl .DYNAMIC_DRAW);
+      gl .bufferData (gl .ARRAY_BUFFER, new Float16Array (this .colors), gl .DYNAMIC_DRAW);
 
       // Transfer sphere.
 
@@ -296,7 +296,7 @@ Object .assign (Object .setPrototypeOf (X3DBackgroundNode .prototype, X3DBindabl
    },
    transferRectangle: (() =>
    {
-      const texCoords = new Float32Array ([
+      const texCoords = new Float16Array ([
          1, 1, 0, 1,
          0, 1, 0, 1,
          0, 0, 0, 1,

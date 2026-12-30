@@ -10,9 +10,9 @@ function Disk2DOptions (executionContext)
 
    this .addChildObjects (X3DConstants .inputOutput, "dimension", new Fields .SFInt32 (40));
 
-   this .diskTexCoords = X3DGeometryNode .createArray ();
-   this .diskNormals   = X3DGeometryNode .createArray ();
-   this .diskVertices  = X3DGeometryNode .createArray ();
+   this .diskTexCoords = X3DGeometryNode .createArray (Float16Array);
+   this .diskNormals   = X3DGeometryNode .createArray (Float16Array);
+   this .diskVertices  = X3DGeometryNode .createArray (Float32Array);
 }
 
 Object .assign (Object .setPrototypeOf (Disk2DOptions .prototype, X3DBaseNode .prototype),

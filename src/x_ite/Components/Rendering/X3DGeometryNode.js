@@ -43,12 +43,12 @@ function X3DGeometryNode (executionContext)
    this .textureCoordinateMapping = new Map ();
    this .multiTexCoords           = [ ];
    this .coordIndices             = X3DGeometryNode .createArray (Int32Array);
-   this .texCoords                = X3DGeometryNode .createArray ();
-   this .fogDepths                = X3DGeometryNode .createArray ();
-   this .colors                   = X3DGeometryNode .createArray ();
-   this .tangents                 = X3DGeometryNode .createArray ();
-   this .normals                  = X3DGeometryNode .createArray ();
-   this .vertices                 = X3DGeometryNode .createArray ();
+   this .texCoords                = X3DGeometryNode .createArray (Float16Array);
+   this .fogDepths                = X3DGeometryNode .createArray (Float16Array);
+   this .colors                   = X3DGeometryNode .createArray (Float16Array);
+   this .tangents                 = X3DGeometryNode .createArray (Float16Array);
+   this .normals                  = X3DGeometryNode .createArray (Float16Array);
+   this .vertices                 = X3DGeometryNode .createArray (Float32Array);
    this .hasFogCoords             = false;
    this .hasNormals               = false;
    this .geometryKey              = "";
@@ -58,12 +58,14 @@ function X3DGeometryNode (executionContext)
 
 Object .defineProperty (X3DGeometryNode, "createArray",
 {
-   value (Type = Float32Array)
+   value (Type)
    {
       switch (Type)
       {
          case Int32Array:
             return new Fields .MFInt32 ();
+         case Float16Array:
+            return new Fields .MFFloat16 ();
          case Float32Array:
             return new Fields .MFFloat ();
       }
@@ -471,7 +473,7 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
          const length = this .attribNodes .length;
 
          for (let a = attribArrays .length; a < length; ++ a)
-            attribArrays [a] = X3DGeometryNode .createArray ();
+            attribArrays [a] = X3DGeometryNode .createArray (Float32Array);
 
          attribArrays .length = length;
       }
