@@ -16,7 +16,7 @@ function ScreenLine (browser, fromWidth, toWidth, tipStart)
    this .colorBuffer       = gl .createBuffer ();
    this .vertexBuffer      = gl .createBuffer ();
    this .vertexArrayObject = new VertexArray (gl);
-   this .colorArray        = new Float32Array ([
+   this .colorArray        = new Float16Array ([
       0, 0, 0, 1,  0, 0, 0, 1,  0, 0, 0, 1,  0, 0, 0, 1,  0, 0, 0, 0,  0, 0, 0, 0, // black
       1, 1, 1, 1,  1, 1, 1, 1,  1, 1, 1, 1,  1, 1, 1, 1,  1, 1, 1, 0,  1, 1, 1, 0, // white
    ]);
