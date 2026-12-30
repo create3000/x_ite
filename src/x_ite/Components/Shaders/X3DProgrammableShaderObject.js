@@ -257,49 +257,36 @@ Object .assign (X3DProgrammableShaderObject .prototype,
        */
 
       const attributes = [
-         "CoordIndex",
-         "FogDepth",
-         "Color",
-         "Normal",
-         "Tangent",
-         "Vertex",
-         "Particle",
-         "ParticleVelocity",
-         "ParticleMatrix",
-         "ParticleNormalMatrix",
-         "InstanceMatrix",
-         "InstanceNormalMatrix",
+         "x3d_CoordIndex",
+         "x3d_FogDepth",
+         "x3d_Color",
+         "x3d_Normal",
+         "x3d_Tangent",
+         "x3d_Vertex",
+         "x3d_Particle",
+         "x3d_ParticleVelocity",
+         "x3d_InstanceMatrix",
+         "x3d_InstanceNormalMatrix",
       ];
 
       const attributeMappings = {
-         "InstanceMatrix": ["ParticleMatrix"],
-         "InstanceNormalMatrix": ["ParticleNormalMatrix"],
+         "x3d_InstanceMatrix": ["x3d_ParticleMatrix"],
+         "x3d_InstanceNormalMatrix": ["x3d_ParticleNormalMatrix"],
       };
 
       for (const name of attributes)
       {
-         let attribute = gl .getAttribLocation (program, `x3d_${name}`);
+         let attribute = gl .getAttribLocation (program, name);
 
          for (const alias of attributeMappings [name] ?? [ ])
          {
-            if (attribute === -1)
-               attribute = gl .getAttribLocation (program, `x3d_${alias}`);
-            else
+            if (attribute !== -1)
                break;
+
+            attribute = gl .getAttribLocation (program, alias);
          }
 
-         this [`x3d_${name}`] = attribute;
-
-         if (attribute < 0)
-         {
-            this [`enable${name}Attribute`]                       = Function .prototype;
-            this [`${$.toLowerCaseFirst (name)}AttributeDivisor`] = Function .prototype;
-         }
-         else
-         {
-            delete this [`enable${name}Attribute`];
-            delete this [`${$.toLowerCaseFirst (name)}AttributeDivisor`];
-         }
+         this [name] = attribute;
       }
 
       for (const name of this .attributeNames)
@@ -1009,6 +996,9 @@ Object .assign (X3DProgrammableShaderObject .prototype,
    },
    enableAttribI (gl, buffer, location, type, components, stride, offset, divisor = 0)
    {
+      if (location === -1)
+         return;
+
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
       gl .vertexAttribIPointer (location, components, type, stride, offset);
@@ -1016,6 +1006,9 @@ Object .assign (X3DProgrammableShaderObject .prototype,
    },
    enableAttrib (gl, buffer, location, type, components, stride, offset, divisor = 0)
    {
+      if (location === -1)
+         return;
+
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
       gl .vertexAttribPointer (location, components, type, false, stride, offset);
@@ -1023,6 +1016,9 @@ Object .assign (X3DProgrammableShaderObject .prototype,
    },
    enableMatrixAttrib (gl, buffer, location0, order, stride, offset, divisor = 0)
    {
+      if (location0 === -1)
+         return;
+
       const
          BYTES_PER_ELEMENT = Float32Array .BYTES_PER_ELEMENT,
          size              = order * order;
@@ -1044,17 +1040,11 @@ Object .assign (X3DProgrammableShaderObject .prototype,
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location === -1)
-         return;
-
       this .enableAttribI (gl, buffer, location, gl .INT, components, stride, offset, divisor);
    },
    enableFloat16Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
-
-      if (location === -1)
-         return;
 
       this .enableAttrib (gl, buffer, location, gl .HALF_FLOAT, components, stride, offset, divisor);
    },
@@ -1062,26 +1052,17 @@ Object .assign (X3DProgrammableShaderObject .prototype,
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location === -1)
-         return;
-
       this .enableAttrib (gl, buffer, location, gl .FLOAT, components, stride, offset, divisor);
    },
    enableMatrix3Attrib (gl, name, buffer, stride, offset, divisor)
    {
       const location0 = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location0 === -1)
-         return;
-
       this .enableMatrixAttrib (gl, buffer, location0, 3, stride, offset, divisor);
    },
    enableMatrix4Attrib (gl, name, buffer, stride, offset, divisor)
    {
       const location0 = gl .getAttribLocation (this .getProgram (), name);
-
-      if (location0 === -1)
-         return;
 
       this .enableMatrixAttrib (gl, buffer, location0, 4, stride, offset, divisor);
    },
