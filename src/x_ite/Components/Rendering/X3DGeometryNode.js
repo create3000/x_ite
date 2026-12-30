@@ -65,7 +65,7 @@ Object .defineProperty (X3DGeometryNode, "createArray",
          case Int32Array:
             return new Fields .MFInt32 ();
          case Float16Array:
-            return new Fields .MFFloat16 ();
+            return new Fields .MFHalf ();
          case Float32Array:
             return new Fields .MFFloat ();
       }

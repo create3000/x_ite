@@ -421,7 +421,7 @@ const ArrayFields =
    MFVec4f:      TypedArrayTemplate ("MFVec4f",      SFVec4f,      SFVec4f,      Float32Array, 4,  Vector4 .W_AXIS),
 
    // Internal Use
-   MFFloat16:    TypedArrayTemplate ("MFFloat16",    SFFloat,      Value,        Float16Array, 1),
+   MFHalf:       TypedArrayTemplate ("MFHalf",       SFFloat,      Value,        Float16Array, 1),
 };
 
 export default ArrayFields;

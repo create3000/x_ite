@@ -1019,7 +1019,7 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .vertexAttribIPointer (location, components, gl .INT, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
    },
-   enableFloat16Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   enableFloatAttrib (gl, name, buffer, type, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 
@@ -1028,58 +1028,47 @@ Object .assign (X3DProgrammableShaderObject .prototype,
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, components, gl .HALF_FLOAT, false, stride, offset);
+      gl .vertexAttribPointer (location, components, type, false, stride, offset);
       gl .vertexAttribDivisor (location, divisor);
+   },
+   enableFloat16Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   {
+      this .enableFloatAttrib (gl, name, buffer, gl .HALF_FLOAT, components, stride, offset, divisor);
    },
    enableFloat32Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
-      const location = gl .getAttribLocation (this .getProgram (), name);
+      this .enableFloatAttrib (gl, name, buffer, gl .FLOAT, components, stride, offset, divisor);
+   },
+   enableMatrixAttrib (gl, name, buffer, order, stride, offset)
+   {
+      const location0 = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location === -1)
+      if (location0 === -1)
          return;
 
+      const
+         BYTES_PER_ELEMENT = Float32Array .BYTES_PER_ELEMENT,
+         size              = order * order;
+
+      stride ||= size * BYTES_PER_ELEMENT;
+
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, components, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+
+      for (let i = 0; i < order; ++ i)
+      {
+         const location = location0 + i;
+
+         gl .enableVertexAttribArray (location);
+         gl .vertexAttribPointer (location, order, gl .FLOAT, false, stride, offset + order * BYTES_PER_ELEMENT * i);
+      }
    },
    enableMatrix3Attrib (gl, name, buffer, stride, offset)
    {
-      const location0 = gl .getAttribLocation (this .getProgram (), name);
-
-      if (location0 === -1)
-         return;
-
-      stride ||= 36;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-
-      for (let i = 0; i < 3; ++ i)
-      {
-         const location = location0 + i;
-
-         gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset + 12 * i);
-      }
+      this .enableMatrixAttrib (gl, name, buffer, 3, stride, offset);
    },
    enableMatrix4Attrib (gl, name, buffer, stride, offset)
    {
-      const location0 = gl .getAttribLocation (this .getProgram (), name);
-
-      if (location0 === -1)
-         return;
-
-      stride ||= 64;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-
-      for (let i = 0; i < 4; ++ i)
-      {
-         const location = location0 + i;
-
-         gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset + 16 * i);
-      }
+      this .enableMatrixAttrib (gl, name, buffer, 4, stride, offset);
    },
    enableCoordIndexAttribute (gl, buffer, stride, offset)
    {
@@ -1097,42 +1086,38 @@ Object .assign (X3DProgrammableShaderObject .prototype,
       gl .enableVertexAttribArray (location);
       gl .vertexAttribPointer (location, 1, gl .HALF_FLOAT, false, stride, offset);
    },
-   enableColorAttribute (gl, buffer, stride, offset, divisor = 0)
+   enableColorAttribute (gl, buffer, stride, offset)
    {
       const location = this .x3d_Color;
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
       gl .vertexAttribPointer (location, 4, gl .HALF_FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
    },
-   enableTexCoordAttribute (gl, buffers, stride, offset, divisor = 0)
+   enableTexCoordAttribute (gl, buffers, stride, offset)
    {
       for (const [i, location] of this .x3d_TexCoord)
       {
          gl .bindBuffer (gl .ARRAY_BUFFER, buffers [i]);
          gl .enableVertexAttribArray (location);
          gl .vertexAttribPointer (location, 4, gl .HALF_FLOAT, false, stride, offset);
-         gl .vertexAttribDivisor (location, divisor);
       }
    },
-   enableNormalAttribute (gl, buffer, stride, offset, divisor = 0)
+   enableNormalAttribute (gl, buffer, stride, offset)
    {
       const location = this .x3d_Normal;
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
       gl .vertexAttribPointer (location, 3, gl .HALF_FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
    },
-   enableTangentAttribute (gl, buffer, stride, offset, divisor = 0)
+   enableTangentAttribute (gl, buffer, stride, offset)
    {
       const location = this .x3d_Tangent;
 
       gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
       gl .enableVertexAttribArray (location);
       gl .vertexAttribPointer (location, 4, gl .HALF_FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
    },
    enableVertexAttribute (gl, buffer, stride, offset)
    {
