@@ -398,8 +398,8 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
-         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
-         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloat32Attrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
          shaderNode .enableFloat32Attrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
       }
@@ -499,8 +499,8 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, X3DGeome
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
-         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
-         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
          shaderNode .enableFloat32Attrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
          shaderNode .enableFloat32Attrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
 
