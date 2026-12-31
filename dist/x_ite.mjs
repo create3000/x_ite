@@ -1,7 +1,7 @@
 /* X_ITE v16.10.0 */
 var __webpack_modules__ = ({
 
-/***/ 664
+/***/ 582
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1006,7 +1006,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 858
+/***/ 335
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2002,7 +2002,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 162
+/***/ 816
 (module) {
 
 /**
@@ -31244,7 +31244,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(162);
+/* provided dependency */ var libtess = __webpack_require__(816);
 
 
 const Triangle3 =
@@ -35230,7 +35230,6 @@ function X3DGeometryNode (executionContext)
    this .bbox                     = Geometry_Box3 .fromExtents (this .min, this .max);
    this .solid                    = true;
    this .geometryType             = 3;
-   this .colorMaterial            = false;
    this .attribNodes              = [ ];
    this .attribArrays             = [ ];
    this .textureCoordinateMapping = new Map ();
@@ -35242,8 +35241,6 @@ function X3DGeometryNode (executionContext)
    this .tangents                 = X3DGeometryNode .createArray (Float16Array);
    this .normals                  = X3DGeometryNode .createArray (Float16Array);
    this .vertices                 = X3DGeometryNode .createArray (Float32Array);
-   this .hasFogCoords             = false;
-   this .hasNormals               = false;
    this .geometryKey              = "";
    this .vertexCount              = 0;
    this .planes                   = Array .from ({ length: 5 }, () => new Geometry_Plane3 ()); // For LinePickSensor
@@ -35762,6 +35759,11 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
          gl .bindBuffer (gl .ARRAY_BUFFER, this .texCoordBuffers [i]);
          gl .bufferData (gl .ARRAY_BUFFER, this .multiTexCoords [i] .getValue (), gl .DYNAMIC_DRAW);
       }
+
+      this .numMultiTexCoords = numMultiTexCoords;
+
+      if (this .numMultiTexCoords !== numMultiTexCoords)
+         this .updateVertexArrays ();
 
       // Transfer tangents.
 
@@ -48383,7 +48385,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(162);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(816);
 
 
 
@@ -51831,7 +51833,7 @@ class FileLoader
 
          // Handle well known foreign content depending on extension or if path looks like directory.
 
-         if (!/^(data|blob):/ .test (this .resolvedURL .protocol) && /\.(?:html|htm|xhtml)$|\/[^/.]*$/ .test (this .resolvedURL .href))
+         if (!/^(data|blob):$/ .test (this .resolvedURL .protocol) && /\.(?:html|htm|xhtml)$|\/[^/.]*$/ .test (this .resolvedURL .href))
             return this .foreign (this .resolvedURL .href, this .target);
       }
 
@@ -66771,10 +66773,12 @@ tbn[2]=normalize(normal);
 #else
 tbn[2]=normalize(cross(dFdx(vertex),dFdy(vertex)));
 #endif
-getDerivativeTangentFrame(tbn[2],dPdu,dPdv,tbn[0],tbn[1]);
+#if defined(X3D_PHYSICAL_MATERIAL)
+vec3 t;vec3 b;getDerivativeTangentFrame(tbn[2],dPdu,dPdv,t,b);tbn[0]=t;tbn[1]=b;
+#endif
 #endif
 #if defined(X3D_GEOMETRY_2D)||defined(X3D_GEOMETRY_3D)
-if(gl_FrontFacing==false)tbn*=-1.;
+if(frontFacing==false)tbn=-tbn;
 #endif
 return tbn;}NormalInfo getNormalInfo(const in float normalScale){
 #if defined(X3D_NORMAL_TEXTURE)
@@ -92072,8 +92076,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(664);
-/* provided dependency */ var APNG = __webpack_require__(858);
+/* provided dependency */ var SuperGif = __webpack_require__(582);
+/* provided dependency */ var APNG = __webpack_require__(335);
 
 
 
@@ -94725,7 +94729,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(162);
+/* provided dependency */ var libtess_libtess = __webpack_require__(816);
 const libtess_default_ = libtess_libtess;
 ;
 
