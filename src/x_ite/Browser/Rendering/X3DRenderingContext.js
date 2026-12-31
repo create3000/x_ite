@@ -284,6 +284,7 @@ Object .assign (X3DRenderingContext .prototype,
          vertexShader: "Depth",
          fragmentShader: "Depth",
          options,
+         uniforms: ["x3d_Id"],
       });
 
       this [_depthShaders] .set (key, shaderNode);
