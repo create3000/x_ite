@@ -37,7 +37,6 @@ function X3DGeometryNode (executionContext)
    this .bbox                     = Box3 .fromExtents (this .min, this .max);
    this .solid                    = true;
    this .geometryType             = 3;
-   this .colorMaterial            = false;
    this .attribNodes              = [ ];
    this .attribArrays             = [ ];
    this .textureCoordinateMapping = new Map ();
@@ -49,8 +48,6 @@ function X3DGeometryNode (executionContext)
    this .tangents                 = X3DGeometryNode .createArray (Float16Array);
    this .normals                  = X3DGeometryNode .createArray (Float16Array);
    this .vertices                 = X3DGeometryNode .createArray (Float32Array);
-   this .hasFogCoords             = false;
-   this .hasNormals               = false;
    this .geometryKey              = "";
    this .vertexCount              = 0;
    this .planes                   = Array .from ({ length: 5 }, () => new Plane3 ()); // For LinePickSensor
@@ -569,6 +566,11 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, X3DNode .pro
          gl .bindBuffer (gl .ARRAY_BUFFER, this .texCoordBuffers [i]);
          gl .bufferData (gl .ARRAY_BUFFER, this .multiTexCoords [i] .getValue (), gl .DYNAMIC_DRAW);
       }
+
+      this .numMultiTexCoords = numMultiTexCoords;
+
+      if (this .numMultiTexCoords !== numMultiTexCoords)
+         this .updateVertexArrays ();
 
       // Transfer tangents.
 
