@@ -216,9 +216,9 @@ function Disk2DOptions (executionContext)
 
    this .addChildObjects ((external_X_ITE_X3D_X3DConstants_default()).inputOutput, "dimension", new (external_X_ITE_X3D_Fields_default()).SFInt32 (40));
 
-   this .diskTexCoords = external_X_ITE_X3D_X3DGeometryNode_default().createArray ();
-   this .diskNormals   = external_X_ITE_X3D_X3DGeometryNode_default().createArray ();
-   this .diskVertices  = external_X_ITE_X3D_X3DGeometryNode_default().createArray ();
+   this .diskTexCoords = external_X_ITE_X3D_X3DGeometryNode_default().createArray (Float16Array);
+   this .diskNormals   = external_X_ITE_X3D_X3DGeometryNode_default().createArray (Float16Array);
+   this .diskVertices  = external_X_ITE_X3D_X3DGeometryNode_default().createArray (Float32Array);
 }
 
 Object .assign (Object .setPrototypeOf (Disk2DOptions .prototype, (external_X_ITE_X3D_X3DBaseNode_default()).prototype),

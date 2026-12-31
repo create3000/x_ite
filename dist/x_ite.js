@@ -12,7 +12,7 @@
 return /******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 970
+/***/ 776
 (module, exports) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*
@@ -1017,7 +1017,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 800
+/***/ 842
 (module) {
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -2013,7 +2013,7 @@ return /******/ (function(modules) { // webpackBootstrap
 
 /***/ },
 
-/***/ 732
+/***/ 898
 (module) {
 
 /**
@@ -8039,9 +8039,6 @@ const Features =
          { }
       };
    }
-
-   if (typeof Float16Array === "undefined")
-      window .Float16Array = Uint16Array;
 })();
 
 (() =>
@@ -9929,6 +9926,7 @@ const SFScalar = {
    SFInt32:  SFInt32Template  ("SFInt32"),
    SFString: SFStringTemplate ("SFString"),
    SFTime:   SFNumberTemplate ("SFTime",   true, -1),
+   SFHalf:   SFNumberTemplate ("SFHalf",   false, 0),
 };
 
 const SFScalar_default_ = SFScalar;
@@ -17412,7 +17410,7 @@ const X3DTypedArrayField_default_ = X3DTypedArrayField;
 
 
 const
-   { SFBool, SFDouble, SFFloat, SFInt32, SFString, SFTime } = Fields_SFScalar,
+   { SFBool, SFDouble, SFFloat, SFInt32, SFString, SFTime, SFHalf } = Fields_SFScalar,
    { SFMatrix3d, SFMatrix3f: ArrayFields_SFMatrix3f } = Fields_SFMatrix3,
    { SFMatrix4d, SFMatrix4f } = Fields_SFMatrix4,
    { SFVec2d, SFVec2f }       = Fields_SFVec2,
@@ -17812,6 +17810,9 @@ const ArrayFields =
    MFVec3f:      TypedArrayTemplate ("MFVec3f",      ArrayFields_SFVec3f,      ArrayFields_SFVec3f,      Float32Array, 3),
    MFVec4d:      TypedArrayTemplate ("MFVec4d",      SFVec4d,      SFVec4d,      Float64Array, 4,  Numbers_Vector4 .W_AXIS),
    MFVec4f:      TypedArrayTemplate ("MFVec4f",      SFVec4f,      SFVec4f,      Float32Array, 4,  Numbers_Vector4 .W_AXIS),
+
+   // Internal Use
+   MFHalf:       TypedArrayTemplate ("MFHalf",       SFHalf,       Value,        Float16Array, 1),
 };
 
 const ArrayFields_default_ = ArrayFields;
@@ -31260,7 +31261,7 @@ const Plane3_default_ = Plane3;
 
 /* harmony default export */ const Geometry_Plane3 = (x_ite_Namespace .add ("Plane3", Plane3_default_));
 ;// ./src/standard/Math/Geometry/Triangle3.js
-/* provided dependency */ var libtess = __webpack_require__(732);
+/* provided dependency */ var libtess = __webpack_require__(898);
 
 
 const Triangle3 =
@@ -35206,219 +35207,13 @@ const VertexArray_default_ = VertexArray;
 ;
 
 /* harmony default export */ const Rendering_VertexArray = (x_ite_Namespace .add ("VertexArray", VertexArray_default_));
-;// ./src/x_ite/Browser/Rendering/MikkTSpace.js
-
-
-// See: https://github.com/donmccurdy/mikktspace-wasm
-
-const MikkTSpace_default_ = new class MikkTSpace
-{
-   #promise;
-
-   async initialize ()
-   {
-      return this .#promise = this .#promise ?? new Promise (async resolve =>
-      {
-         const imports =
-         {
-            wbg:
-            {
-               __wbindgen_string_new: (arg0, arg1) =>
-               {
-                  const ret = this .#getStringFromWasm0 (arg0, arg1);
-
-                  return this .#addHeapObject (ret);
-               },
-               __wbindgen_rethrow: (arg0) =>
-               {
-                  throw this .#takeObject (arg0);
-               },
-            },
-         };
-
-         const input = await fetch (Networking_URLs .getLibraryURL ("mikktspace_bg.wasm"));
-
-         const { instance } = await this .#load (input, imports);
-
-         this .#wasm = instance .exports;
-
-         resolve ();
-      });
-   }
-
-   isInitialized ()
-   {
-      return !! this .#wasm;
-   }
-
-   async #load (response, imports)
-   {
-      if (typeof WebAssembly .instantiateStreaming === "function")
-      {
-         try
-         {
-            return await WebAssembly .instantiateStreaming (response, imports);
-         }
-         catch (error)
-         {
-            if (response .headers .get ("Content-Type") !== "application/wasm")
-            {
-               // console .warn ("`WebAssembly.instantiateStreaming` failed because your server does not serve wasm with `application/wasm` MIME type. Falling back to `WebAssembly.instantiate` which is slower. Original error:\n", error);
-            }
-            else
-            {
-               throw error;
-            }
-         }
-      }
-
-      const bytes = await response .arrayBuffer ();
-
-      return await WebAssembly .instantiate (bytes, imports);
-   }
-
-   /**
-   * Generates vertex tangents for the given position/normal/texcoord attributes.
-   * @param {Float32Array} position vec3
-   * @param {Float32Array} normal vec3
-   * @param {Float32Array} texcoord vec2
-   * @returns {Float32Array} vec4
-   */
-   generateTangents (position, normal, texcoord)
-   {
-      try
-      {
-         const
-            retptr = this .#wasm .__wbindgen_add_to_stack_pointer (-16),
-            ptr0   = this .#passArrayF32ToWasm0 (position, this .#wasm .__wbindgen_malloc),
-            len0   = this .#WASM_VECTOR_LEN,
-            ptr1   = this .#passArrayF32ToWasm0 (normal, this .#wasm .__wbindgen_malloc),
-            len1   = this .#WASM_VECTOR_LEN,
-            ptr2   = this .#passArrayF32ToWasm0 (texcoord, this .#wasm .__wbindgen_malloc),
-            len2   = this .#WASM_VECTOR_LEN;
-
-         this .#wasm .generateTangents (retptr, ptr0, len0, ptr1, len1, ptr2, len2);
-
-         const
-            r0 = this .#getInt32Memory0 () [retptr / 4 + 0],
-            r1 = this .#getInt32Memory0 () [retptr / 4 + 1],
-            v3 = this .#getArrayF32FromWasm0 (r0, r1) .slice ();
-
-         this .#wasm .__wbindgen_free (r0, r1 * 4);
-
-         return v3;
-      }
-      finally
-      {
-         this .#wasm .__wbindgen_add_to_stack_pointer (16);
-      }
-   }
-
-   #wasm;
-   #textDecoder = new TextDecoder ("utf-8", { ignoreBOM: true, fatal: true });
-   #uint8Memory0;
-
-   #getUint8Memory0 ()
-   {
-      if (this .#uint8Memory0 ?.buffer !== this .#wasm .memory .buffer)
-         this .#uint8Memory0 = new Uint8Array (this .#wasm .memory .buffer);
-
-      return this .#uint8Memory0;
-   }
-
-   #getStringFromWasm0 (ptr, len)
-   {
-      return this .#textDecoder .decode (this .#getUint8Memory0 () .subarray (ptr, ptr + len));
-   }
-
-   #heap = Array .from ({ length: 32 }) .concat ([undefined, null, true, false]);
-   #heap_next = this .#heap .length;
-
-   #addHeapObject (obj)
-   {
-      if (this .#heap_next === this .#heap .length)
-         this .#heap .push (this .#heap .length + 1);
-
-      const i = this .#heap_next;
-
-      this .#heap_next = this .#heap [i];
-      this .#heap [i]  = obj;
-
-      return i;
-   }
-
-   #getObject (i)
-   {
-      return this .#heap [i];
-   }
-
-   #dropObject (i)
-   {
-      if (i < 36)
-         return;
-
-      this .#heap [i] = this .#heap_next;
-
-      this .#heap_next = i;
-   }
-
-   #takeObject (i)
-   {
-      const ret = this .#getObject (i);
-
-      this .#dropObject (i);
-
-      return ret;
-   }
-
-   #float32Memory0;
-
-   #getFloat32Memory0 ()
-   {
-      if (this .#float32Memory0 ?.buffer !== this .#wasm .memory .buffer)
-         this .#float32Memory0 = new Float32Array (this .#wasm .memory .buffer);
-
-      return this .#float32Memory0;
-   }
-
-   #WASM_VECTOR_LEN = 0;
-
-   #passArrayF32ToWasm0 (arg, malloc)
-   {
-      const ptr = malloc (arg .length * 4);
-
-      this .#getFloat32Memory0 () .set (arg, ptr / 4);
-
-      this .#WASM_VECTOR_LEN = arg .length;
-
-      return ptr;
-   }
-
-   #int32Memory0;
-
-   #getInt32Memory0 ()
-   {
-      if (this .#int32Memory0 ?.buffer !== this .#wasm .memory .buffer)
-         this .#int32Memory0 = new Int32Array (this .#wasm .memory .buffer);
-
-      return this .#int32Memory0;
-   }
-
-   #getArrayF32FromWasm0 (ptr, len)
-   {
-      return this .#getFloat32Memory0 () .subarray (ptr / 4, ptr / 4 + len);
-   }
-};
-;
-
-/* harmony default export */ const MikkTSpace = (x_ite_Namespace .add ("MikkTSpace", MikkTSpace_default_));
 ;// ./src/x_ite/Components/Rendering/X3DGeometryNode.js
 
 
 
 
 
-
+// import MikkTSpace   from "../../Browser/Rendering/MikkTSpace.js";
 
 
 
@@ -35458,12 +35253,12 @@ function X3DGeometryNode (executionContext)
    this .textureCoordinateMapping = new Map ();
    this .multiTexCoords           = [ ];
    this .coordIndices             = X3DGeometryNode .createArray (Int32Array);
-   this .texCoords                = X3DGeometryNode .createArray ();
-   this .fogDepths                = X3DGeometryNode .createArray ();
-   this .colors                   = X3DGeometryNode .createArray ();
-   this .tangents                 = X3DGeometryNode .createArray ();
-   this .normals                  = X3DGeometryNode .createArray ();
-   this .vertices                 = X3DGeometryNode .createArray ();
+   this .texCoords                = X3DGeometryNode .createArray (Float16Array);
+   this .fogDepths                = X3DGeometryNode .createArray (Float16Array);
+   this .colors                   = X3DGeometryNode .createArray (Float16Array);
+   this .tangents                 = X3DGeometryNode .createArray (Float16Array);
+   this .normals                  = X3DGeometryNode .createArray (Float16Array);
+   this .vertices                 = X3DGeometryNode .createArray (Float32Array);
    this .hasFogCoords             = false;
    this .hasNormals               = false;
    this .geometryKey              = "";
@@ -35471,49 +35266,19 @@ function X3DGeometryNode (executionContext)
    this .planes                   = Array .from ({ length: 5 }, () => new Geometry_Plane3 ()); // For LinePickSensor
 }
 
-class GeometryArray
-{
-   static create (Type = Float32Array)
-   {
-      let typedArray = new Type ();
-
-      return Object .assign ([ ],
-      {
-         assign (value)
-         {
-            const length = value .length;
-
-            this .length = length;
-
-            for (let i = 0; i < length; ++ i)
-               this [i] = value [i];
-         },
-         getValue ()
-         {
-            return typedArray;
-         },
-         shrinkToFit ()
-         {
-            if (this .length === typedArray .length)
-               typedArray .set (this);
-            else
-               typedArray = new Type (this);
-
-            return typedArray;
-         },
-      });
-   }
-}
-
 Object .defineProperty (X3DGeometryNode, "createArray",
 {
-   // Function to select ether Array or MFFloat for color/normal/vertex arrays.
-   // Array version runs faster, see BeyondGermany and TreasureIsland.
    value (Type)
    {
-      // return new Fields .MFFloat ();
-
-      return GeometryArray .create (Type);
+      switch (Type)
+      {
+         case Int32Array:
+            return new x_ite_Fields .MFInt32 ();
+         case Float16Array:
+            return new x_ite_Fields .MFHalf ();
+         case Float32Array:
+            return new x_ite_Fields .MFFloat ();
+      }
    },
 });
 
@@ -35761,48 +35526,48 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
          return texCoordParams;
       };
    })(),
-   generateTangents ()
-   {
-      try
-      {
-         if (this .geometryType < 2)
-            return;
+   // generateTangents ()
+   // {
+   //    try
+   //    {
+   //       if (this .geometryType < 2)
+   //          return;
 
-         if (!this .vertices .length)
-            return;
+   //       if (!this .vertices .length)
+   //          return;
 
-         if (!MikkTSpace .isInitialized ())
-         {
-            return void (MikkTSpace .initialize () .then (() =>
-            {
-               this .generateTangents ();
-               this .transfer ();
-               this .updateGeometryKey ();
-               this .updateRenderFunctions ();
-               this .getBrowser () .addBrowserEvent ();
-            }));
-         }
+   //       if (!MikkTSpace .isInitialized ())
+   //       {
+   //          return void (MikkTSpace .initialize () .then (() =>
+   //          {
+   //             this .generateTangents ();
+   //             this .transfer ();
+   //             this .updateGeometryKey ();
+   //             this .updateRenderFunctions ();
+   //             this .getBrowser () .addBrowserEvent ();
+   //          }));
+   //       }
 
-         const
-            vertices  = this .vertices .getValue () .filter ((v, i) => i % 4 < 3),
-            normals   = this .normals .getValue (),
-            texCoords = this .multiTexCoords [0] .getValue () .filter ((v, i) => i % 4 < 2),
-            tangents  = MikkTSpace .generateTangents (vertices, normals, texCoords),
-            length    = tangents .length;
+   //       const
+   //          vertices  = this .vertices .getValue () .filter ((v, i) => i % 4 < 3),
+   //          normals   = this .normals .getValue (),
+   //          texCoords = this .multiTexCoords [0] .getValue () .filter ((v, i) => i % 4 < 2),
+   //          tangents  = MikkTSpace .generateTangents (vertices, normals, texCoords),
+   //          length    = tangents .length;
 
-         // Convert coordinate system handedness to respect output format of MikkTSpace.
-         for (let i = 3; i < length; i += 4)
-            tangents [i] = -tangents [i]; // Flip w-channel.
+   //       // Convert coordinate system handedness to respect output format of MikkTSpace.
+   //       for (let i = 3; i < length; i += 4)
+   //          tangents [i] = -tangents [i]; // Flip w-channel.
 
-         this .tangents .assign (tangents);
-         this .tangents .shrinkToFit ();
-      }
-      catch (error)
-      {
-         if (!error ?.message ?.match (/unreachable/i))
-            console .error (error);
-      }
-   },
+   //       this .tangents .setValue (tangents);
+   //       this .tangents .shrinkToFit ();
+   //    }
+   //    catch (error)
+   //    {
+   //       if (!error ?.message ?.match (/unreachable/i))
+   //          console .error (error);
+   //    }
+   // },
    refineNormals (normalIndex, normals, creaseAngle)
    {
       if (creaseAngle <= 0)
@@ -35873,8 +35638,8 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
       for (const attribArray of this .attribArrays)
          attribArray .shrinkToFit ();
 
-      for (const multiTexCoord of this .multiTexCoords)
-         multiTexCoord .shrinkToFit ();
+      for (const texCoordArray of this .multiTexCoords)
+         texCoordArray .shrinkToFit ();
 
       this .coordIndices .shrinkToFit ();
       this .fogDepths    .shrinkToFit ();
@@ -35892,8 +35657,8 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
 
       // Generate tangents if needed.
 
-      if (!this .tangents .length)
-         this .generateTangents ();
+      // if (!this .tangents .length)
+      //    this .generateTangents ();
 
       // Transfer arrays and update.
 
@@ -35918,7 +35683,7 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
          const length = this .attribNodes .length;
 
          for (let a = attribArrays .length; a < length; ++ a)
-            attribArrays [a] = X3DGeometryNode .createArray ();
+            attribArrays [a] = X3DGeometryNode .createArray (Float32Array);
 
          attribArrays .length = length;
       }
@@ -36007,7 +35772,9 @@ Object .assign (Object .setPrototypeOf (X3DGeometryNode .prototype, Core_X3DNode
 
       // Transfer multiTexCoords.
 
-      for (let i = 0, length = this .multiTexCoords .length; i < length; ++ i)
+      const numMultiTexCoords = this .multiTexCoords .length;
+
+      for (let i = 0; i < numMultiTexCoords; ++ i)
       {
          gl .bindBuffer (gl .ARRAY_BUFFER, this .texCoordBuffers [i]);
          gl .bufferData (gl .ARRAY_BUFFER, this .multiTexCoords [i] .getValue (), gl .DYNAMIC_DRAW);
@@ -37118,7 +36885,7 @@ Object .assign (Object .setPrototypeOf (X3DBackgroundNode .prototype, Core_X3DBi
       // Transfer colors.
 
       gl .bindBuffer (gl .ARRAY_BUFFER, this .colorBuffer);
-      gl .bufferData (gl .ARRAY_BUFFER, new Float32Array (this .colors), gl .DYNAMIC_DRAW);
+      gl .bufferData (gl .ARRAY_BUFFER, new Float16Array (this .colors), gl .DYNAMIC_DRAW);
 
       // Transfer sphere.
 
@@ -37129,7 +36896,7 @@ Object .assign (Object .setPrototypeOf (X3DBackgroundNode .prototype, Core_X3DBi
    },
    transferRectangle: (() =>
    {
-      const texCoords = new Float32Array ([
+      const texCoords = new Float16Array ([
          1, 1, 0, 1,
          0, 1, 0, 1,
          0, 0, 0, 1,
@@ -48633,7 +48400,7 @@ const Bezier_default_ = Bezier;
 
 /* harmony default export */ const Algorithms_Bezier = (x_ite_Namespace .add ("Bezier", Bezier_default_));
 ;// ./src/x_ite/Parser/SVGParser.js
-/* provided dependency */ var SVGParser_libtess = __webpack_require__(732);
+/* provided dependency */ var SVGParser_libtess = __webpack_require__(898);
 
 
 
@@ -57195,7 +56962,7 @@ Object .assign (Object .setPrototypeOf (X3DSingleTextureCoordinateNode .prototyp
    init (multiArray)
    {
       // Must use new array, because there can be cloned texture coordinate nodes.
-      multiArray .push (Rendering_X3DGeometryNode .createArray ());
+      multiArray .push (Rendering_X3DGeometryNode .createArray (Float16Array));
    },
    addPoint (index, multiArray)
    {
@@ -58794,22 +58561,22 @@ const
    PASS1_COORD_INDEX_2_OFFSET = 1 * Uint32Array .BYTES_PER_ELEMENT,
    PASS1_COORD_INDEX_STRIDE   = 2 * Uint32Array .BYTES_PER_ELEMENT,
    PASS1_FOG_DEPTH_1_OFFSET   = 0,
-   PASS1_FOG_DEPTH_2_OFFSET   = 1 * Float32Array .BYTES_PER_ELEMENT,
-   PASS1_FOG_DEPTH_STRIDE     = 2 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_2_OFFSET   = 1 * Float16Array .BYTES_PER_ELEMENT,
+   PASS1_FOG_DEPTH_STRIDE     = 2 * Float16Array .BYTES_PER_ELEMENT,
    PASS1_COLOR_1_OFFSET       = 0,
-   PASS1_COLOR_2_OFFSET       = 4 * Float32Array .BYTES_PER_ELEMENT,
-   PASS1_COLOR_STRIDE         = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_2_OFFSET       = 4 * Float16Array .BYTES_PER_ELEMENT,
+   PASS1_COLOR_STRIDE         = 8 * Float16Array .BYTES_PER_ELEMENT,
    PASS1_VERTEX_1_OFFSET      = 0,
    PASS1_VERTEX_2_OFFSET      = 4 * Float32Array .BYTES_PER_ELEMENT,
    PASS1_VERTEX_STRIDE        = 8 * Float32Array .BYTES_PER_ELEMENT;
 
 const
    PASS2_TANGENT_1_OFFSET = 0,
-   PASS2_TANGENT_2_OFFSET = 4 * Float32Array .BYTES_PER_ELEMENT,
-   PASS2_TANGENT_STRIDE   = 8 * Float32Array .BYTES_PER_ELEMENT,
+   PASS2_TANGENT_2_OFFSET = 4 * Float16Array .BYTES_PER_ELEMENT,
+   PASS2_TANGENT_STRIDE   = 8 * Float16Array .BYTES_PER_ELEMENT,
    PASS2_NORMAL_1_OFFSET  = 0,
-   PASS2_NORMAL_2_OFFSET  = 3 * Float32Array .BYTES_PER_ELEMENT,
-   PASS2_NORMAL_STRIDE    = 6 * Float32Array .BYTES_PER_ELEMENT;
+   PASS2_NORMAL_2_OFFSET  = 3 * Float16Array .BYTES_PER_ELEMENT,
+   PASS2_NORMAL_STRIDE    = 6 * Float16Array .BYTES_PER_ELEMENT;
 
 const
    PASS1_NUM_FLOATS = 17,
@@ -58907,18 +58674,18 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
 
          if (this .hasFogCoords)
          {
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_2_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_FogDepth0", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_1_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_FogDepth1", this .fogDepthBuffer, 1, PASS1_FOG_DEPTH_STRIDE, PASS1_FOG_DEPTH_2_OFFSET);
          }
 
          if (this .colorMaterial)
          {
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
-            transformShaderNode1 .enableFloatAttrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_Color0", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_1_OFFSET);
+            transformShaderNode1 .enableFloat16Attrib (gl, "x3d_Color1", this .colorBuffer, 4, PASS1_COLOR_STRIDE, PASS1_COLOR_2_OFFSET);
          }
 
-         transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
-         transformShaderNode1 .enableFloatAttrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
+         transformShaderNode1 .enableFloat32Attrib (gl, "x3d_Vertex0", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_1_OFFSET);
+         transformShaderNode1 .enableFloat32Attrib (gl, "x3d_Vertex1", this .vertexBuffer, 4, PASS1_VERTEX_STRIDE, PASS1_VERTEX_2_OFFSET);
       }
 
       // Create lineTrianglesBuffer1
@@ -58966,12 +58733,12 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
       {
          if (this .hasTangents)
          {
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
-            transformShaderNode2 .enableFloatAttrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
+            transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Tangent0", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_1_OFFSET);
+            transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Tangent1", this .tangentBuffer, 4, PASS2_TANGENT_STRIDE, PASS2_TANGENT_2_OFFSET);
          }
 
-         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
-         transformShaderNode2 .enableFloatAttrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
+         transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Normal0", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_1_OFFSET);
+         transformShaderNode2 .enableFloat16Attrib (gl, "x3d_Normal1", this .normalBuffer, 3, PASS2_NORMAL_STRIDE, PASS2_NORMAL_2_OFFSET);
       }
 
       // Create lineTrianglesBuffer3
@@ -59062,14 +58829,14 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloat32Attrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
          shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
          shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
       }
 
       gl .drawArrays (gl .TRIANGLES, 0, this .vertexCount * 3);
@@ -59107,14 +58874,14 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasNormals)
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloat32Attrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
          shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
          shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
 
          this .updateInstances = false;
       }
@@ -59167,25 +58934,25 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
+            shaderNode .enableFloat32Attrib (gl, "x3d_FogDepth", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
 
          if (this .colorMaterial)
-            shaderNode .enableColorAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
+            shaderNode .enableFloat32Attrib (gl, "x3d_Color", this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
 
          if (this .hasNormals)
          {
             if (this .hasTangents)
-               shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
+               shaderNode .enableFloat32Attrib (gl, "x3d_Tangent", this .lineTrianglesBuffer2, 4, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
 
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloat32Attrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
          }
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
-         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
-         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
       }
 
       gl .frontFace (gl .CCW);
@@ -59263,30 +59030,30 @@ Object .assign (Object .setPrototypeOf (X3DLineGeometryNode .prototype, Renderin
          shaderNode .enableCoordIndexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_1_OFFSET);
 
          if (this .hasFogCoords)
-            shaderNode .enableFogDepthAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
+            shaderNode .enableFloat32Attrib (gl, "x3d_FogDepth", this .lineTrianglesBuffer1, PASS1_COLOR_1_OFFSET, PASS1_COLOR_1_OFFSET, DISPLAY_STRIDE, DISPLAY_FOG_COORD_OFFSET);
 
          if (geometryContext .colorMaterial)
          {
             if (geometryContext === this)
-               shaderNode .enableColorAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
+               shaderNode .enableFloat32Attrib (gl, "x3d_Color", this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_COLOR_OFFSET);
             else
-               shaderNode .enableColorAttribute (gl, instances, instancesStride, colorOffset, 1);
+               shaderNode .enableFloat32Attrib (gl, "x3d_Color", instances, 4, instancesStride, colorOffset, 1);
          }
 
          if (this .hasNormals)
          {
             if (this .hasTangents)
-               shaderNode .enableTangentAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
+               shaderNode .enableFloat32Attrib (gl, "x3d_Tangent", this .lineTrianglesBuffer2, 4, DISPLAY_NORMAL_STRIDE, DISPLAY_TANGENT_OFFSET);
 
-            shaderNode .enableNormalAttribute (gl, this .lineTrianglesBuffer2, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
+            shaderNode .enableFloat32Attrib (gl, "x3d_Normal", this .lineTrianglesBuffer2, 3, DISPLAY_NORMAL_STRIDE, DISPLAY_NORMAL_OFFSET);
          }
 
          shaderNode .enableVertexAttribute (gl, this .lineTrianglesBuffer1, DISPLAY_STRIDE, DISPLAY_VERTEX_OFFSET);
 
-         shaderNode .enableIntAttrib   (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
-         shaderNode .enableIntAttrib   (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
-         shaderNode .enableFloatAttrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_LineID",          this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_LINE_ID_OFFSET);
+         shaderNode .enableIntAttrib     (gl, "x3d_OtherCoordIndex", this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_COORD_INDEX_2_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_OtherVertex",     this .lineTrianglesBuffer1, 4, DISPLAY_STRIDE, DISPLAY_OTHER_VERTEX_OFFSET);
+         shaderNode .enableFloat32Attrib (gl, "x3d_NormalSign",      this .lineTrianglesBuffer1, 1, DISPLAY_STRIDE, DISPLAY_SIGN_OFFSET);
 
          this .updateInstances = false;
       }
@@ -61895,7 +61662,7 @@ function ScreenLine (browser, fromWidth, toWidth, tipStart)
    this .colorBuffer       = gl .createBuffer ();
    this .vertexBuffer      = gl .createBuffer ();
    this .vertexArrayObject = new Rendering_VertexArray (gl);
-   this .colorArray        = new Float32Array ([
+   this .colorArray        = new Float16Array ([
       0, 0, 0, 1,  0, 0, 0, 1,  0, 0, 0, 1,  0, 0, 0, 1,  0, 0, 0, 0,  0, 0, 0, 0, // black
       1, 1, 1, 1,  1, 1, 1, 1,  1, 1, 1, 1,  1, 1, 1, 1,  1, 1, 1, 0,  1, 1, 1, 0, // white
    ]);
@@ -66286,6 +66053,7 @@ Object .assign (X3DRenderingContext .prototype,
          vertexShader: "Depth",
          fragmentShader: "Depth",
          options,
+         uniforms: ["x3d_Id"],
       });
 
       this [_depthShaders] .set (key, shaderNode);
@@ -68455,7 +68223,6 @@ const X3DShaderNode_default_ = X3DShaderNode;
 
 
 
-
 const X3DProgrammableShaderObject_uniformLocation = Symbol .for ("X_ITE.X3DField.uniformLocation");
 
 function X3DProgrammableShaderObject (/* executionContext */)
@@ -68707,49 +68474,36 @@ Object .assign (X3DProgrammableShaderObject .prototype,
        */
 
       const attributes = [
-         "CoordIndex",
-         "FogDepth",
-         "Color",
-         "Normal",
-         "Tangent",
-         "Vertex",
-         "Particle",
-         "ParticleVelocity",
-         "ParticleMatrix",
-         "ParticleNormalMatrix",
-         "InstanceMatrix",
-         "InstanceNormalMatrix",
+         "x3d_CoordIndex",
+         "x3d_FogDepth",
+         "x3d_Color",
+         "x3d_Normal",
+         "x3d_Tangent",
+         "x3d_Vertex",
+         "x3d_Particle",
+         "x3d_ParticleVelocity",
+         "x3d_InstanceMatrix",
+         "x3d_InstanceNormalMatrix",
       ];
 
       const attributeMappings = {
-         "InstanceMatrix": ["ParticleMatrix"],
-         "InstanceNormalMatrix": ["ParticleNormalMatrix"],
+         "x3d_InstanceMatrix": ["x3d_ParticleMatrix"],
+         "x3d_InstanceNormalMatrix": ["x3d_ParticleNormalMatrix"],
       };
 
       for (const name of attributes)
       {
-         let attribute = gl .getAttribLocation (program, `x3d_${name}`);
+         let attribute = gl .getAttribLocation (program, name);
 
          for (const alias of attributeMappings [name] ?? [ ])
          {
-            if (attribute === -1)
-               attribute = gl .getAttribLocation (program, `x3d_${alias}`);
-            else
+            if (attribute !== -1)
                break;
+
+            attribute = gl .getAttribLocation (program, alias);
          }
 
-         this [`x3d_${name}`] = attribute;
-
-         if (attribute < 0)
-         {
-            this [`enable${name}Attribute`]                       = Function .prototype;
-            this [`${helper.toLowerCaseFirst (name)}AttributeDivisor`] = Function .prototype;
-         }
-         else
-         {
-            delete this [`enable${name}Attribute`];
-            delete this [`${helper.toLowerCaseFirst (name)}AttributeDivisor`];
-         }
+         this [name] = attribute;
       }
 
       for (const name of this .attributeNames)
@@ -69457,180 +69211,122 @@ Object .assign (X3DProgrammableShaderObject .prototype,
          gl .uniform1i (location, textureUnit);
       }
    },
+   enableAttribI (gl, buffer, location, type, components, stride, offset, divisor = 0)
+   {
+      if (location === -1)
+         return;
+
+      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
+      gl .enableVertexAttribArray (location);
+      gl .vertexAttribIPointer (location, components, type, stride, offset);
+      gl .vertexAttribDivisor (location, divisor);
+   },
+   enableAttrib (gl, buffer, location, type, components, stride, offset, divisor = 0)
+   {
+      if (location === -1)
+         return;
+
+      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
+      gl .enableVertexAttribArray (location);
+      gl .vertexAttribPointer (location, components, type, false, stride, offset);
+      gl .vertexAttribDivisor (location, divisor);
+   },
+   enableMatrixAttrib (gl, buffer, location0, order, stride, offset, divisor = 0)
+   {
+      if (location0 === -1)
+         return;
+
+      const
+         BYTES_PER_ELEMENT = Float32Array .BYTES_PER_ELEMENT,
+         size              = order * order;
+
+      stride ||= size * BYTES_PER_ELEMENT;
+
+      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
+
+      for (let i = 0; i < order; ++ i)
+      {
+         const location = location0 + i;
+
+         gl .enableVertexAttribArray (location);
+         gl .vertexAttribPointer (location, order, gl .FLOAT, false, stride, offset + order * BYTES_PER_ELEMENT * i);
+         gl .vertexAttribDivisor (location, divisor);
+      }
+   },
    enableIntAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location === -1)
-         return;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribIPointer (location, components, gl .INT, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+      this .enableAttribI (gl, buffer, location, gl .INT, components, stride, offset, divisor);
    },
-   enableFloatAttrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   enableFloat16Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
    {
       const location = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location === -1)
-         return;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, components, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+      this .enableAttrib (gl, buffer, location, gl .HALF_FLOAT, components, stride, offset, divisor);
    },
-   enableMatrix3Attrib (gl, name, buffer, stride, offset)
+   enableFloat32Attrib (gl, name, buffer, components, stride, offset, divisor = 0)
+   {
+      const location = gl .getAttribLocation (this .getProgram (), name);
+
+      this .enableAttrib (gl, buffer, location, gl .FLOAT, components, stride, offset, divisor);
+   },
+   enableMatrix3Attrib (gl, name, buffer, stride, offset, divisor)
    {
       const location0 = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location0 === -1)
-         return;
-
-      stride ||= 36;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-
-      for (let i = 0; i < 3; ++ i)
-      {
-         const location = location0 + i;
-
-         gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset + 12 * i);
-      }
+      this .enableMatrixAttrib (gl, buffer, location0, 3, stride, offset, divisor);
    },
-   enableMatrix4Attrib (gl, name, buffer, stride, offset)
+   enableMatrix4Attrib (gl, name, buffer, stride, offset, divisor)
    {
       const location0 = gl .getAttribLocation (this .getProgram (), name);
 
-      if (location0 === -1)
-         return;
-
-      stride ||= 64;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-
-      for (let i = 0; i < 4; ++ i)
-      {
-         const location = location0 + i;
-
-         gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset + 16 * i);
-      }
+      this .enableMatrixAttrib (gl, buffer, location0, 4, stride, offset, divisor);
    },
-   enableCoordIndexAttribute (gl, buffer, stride, offset)
+   enableCoordIndexAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_CoordIndex;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribIPointer (location, 1, gl .INT, stride, offset);
+      this .enableAttribI (gl, buffer, this .x3d_CoordIndex, gl .INT, 1, stride, offset, divisor);
    },
-   enableFogDepthAttribute (gl, buffer, stride, offset)
+   enableFogDepthAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_FogDepth;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 1, gl .FLOAT, false, stride, offset);
+      this .enableAttrib (gl, buffer, this .x3d_FogDepth, gl .HALF_FLOAT, 1, stride, offset, divisor);
    },
-   enableColorAttribute (gl, buffer, stride, offset, divisor = 0)
+   enableColorAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_Color;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+      this .enableAttrib (gl, buffer, this .x3d_Color, gl .HALF_FLOAT, 4, stride, offset, divisor);
    },
-   enableTexCoordAttribute (gl, buffers, stride, offset, divisor = 0)
+   enableTexCoordAttribute (gl, buffers, stride, offset, divisor)
    {
       for (const [i, location] of this .x3d_TexCoord)
-      {
-         gl .bindBuffer (gl .ARRAY_BUFFER, buffers [i]);
-         gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
-         gl .vertexAttribDivisor (location, divisor);
-      }
+         this .enableAttrib (gl, buffers [i], location, gl .HALF_FLOAT, 4, stride, offset, divisor);
    },
-   enableNormalAttribute (gl, buffer, stride, offset, divisor = 0)
+   enableNormalAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_Normal;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+      this .enableAttrib (gl, buffer, this .x3d_Normal, gl .HALF_FLOAT, 3, stride, offset, divisor);
    },
-   enableTangentAttribute (gl, buffer, stride, offset, divisor = 0)
+   enableTangentAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_Tangent;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+      this .enableAttrib (gl, buffer, this .x3d_Tangent, gl .HALF_FLOAT, 4, stride, offset, divisor);
    },
-   enableVertexAttribute (gl, buffer, stride, offset)
+   enableVertexAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_Vertex;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
+      this .enableAttrib (gl, buffer, this .x3d_Vertex, gl .FLOAT, 4, stride, offset, divisor);
    },
    enableParticleAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_Particle;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+      this .enableAttrib (gl, buffer, this .x3d_Particle, gl .FLOAT, 4, stride, offset, divisor);
    },
    enableParticleVelocityAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location = this .x3d_ParticleVelocity;
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-      gl .enableVertexAttribArray (location);
-      gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset);
-      gl .vertexAttribDivisor (location, divisor);
+      this .enableAttrib (gl, buffer, this .x3d_ParticleVelocity, gl .FLOAT, 3, stride, offset, divisor);
    },
    enableInstanceMatrixAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location0 = this .x3d_InstanceMatrix;
-
-      stride ||= 64; // 4 Bytes * 16
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-
-      for (let i = 0; i < 4; ++ i)
-      {
-         const location = location0 + i;
-
-         gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 4, gl .FLOAT, false, stride, offset + 16 * i);
-         gl .vertexAttribDivisor (location, divisor);
-      }
+      this .enableMatrixAttrib (gl, buffer, this .x3d_InstanceMatrix, 4, stride, offset, divisor);
    },
    enableInstanceNormalMatrixAttribute (gl, buffer, stride, offset, divisor)
    {
-      const location0 = this .x3d_InstanceNormalMatrix;
-
-      stride ||= 36; // 4 Bytes * 9
-
-      gl .bindBuffer (gl .ARRAY_BUFFER, buffer);
-
-      for (let i = 0; i < 3; ++ i)
-      {
-         const location = location0 + i;
-
-         gl .enableVertexAttribArray (location);
-         gl .vertexAttribPointer (location, 3, gl .FLOAT, false, stride, offset + 12 * i);
-         gl .vertexAttribDivisor (location, divisor);
-      }
+      this .enableMatrixAttrib (gl, buffer, this .x3d_InstanceNormalMatrix, 3, stride, offset, divisor);
    },
    // getProgramInfo ()
    // {
@@ -86632,6 +86328,11 @@ Object .assign (Object .setPrototypeOf (MorphTargets .prototype, Rendering_X3DGe
 
       this .numWeights = numWeights;
 
+      if (numWeights)
+         delete this .setShaderUniforms;
+      else
+         this .setShaderUniforms = Function .prototype;
+
       this ._key = Date .now () / 1000;
    },
    set_targets__ ()
@@ -87163,7 +86864,7 @@ Object .assign (Object .setPrototypeOf (FloatVertexAttribute .prototype, Shaders
    },
    enable (gl, shaderNode, buffer)
    {
-      shaderNode .enableFloatAttrib (gl, this ._name .getValue (), buffer, this .numComponents, 0, 0);
+      shaderNode .enableFloat32Attrib (gl, this ._name .getValue (), buffer, this .numComponents, 0, 0);
    },
 });
 
@@ -92388,8 +92089,8 @@ const PNGMedia_default_ = PNGMedia;
 
 /* harmony default export */ const Texturing_PNGMedia = (x_ite_Namespace .add ("PNGMedia", PNGMedia_default_));
 ;// ./src/x_ite/Components/Texturing/MovieTexture.js
-/* provided dependency */ var SuperGif = __webpack_require__(970);
-/* provided dependency */ var APNG = __webpack_require__(800);
+/* provided dependency */ var SuperGif = __webpack_require__(776);
+/* provided dependency */ var APNG = __webpack_require__(842);
 
 
 
@@ -95041,7 +94742,7 @@ const QuickSort_default_ = QuickSort;
 
 /* harmony default export */ const Algorithms_QuickSort = (x_ite_Namespace .add ("QuickSort", QuickSort_default_));
 ;// ./src/lib/libtess.js
-/* provided dependency */ var libtess_libtess = __webpack_require__(732);
+/* provided dependency */ var libtess_libtess = __webpack_require__(898);
 const libtess_default_ = libtess_libtess;
 ;
 

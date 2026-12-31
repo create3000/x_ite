@@ -320,9 +320,9 @@ mat3 getJointNormalMatrix(const in int joint){vec4 a=texelFetch(x3d_JointMatrice
 #if X3D_NUM_DISPLACEMENTS>0
 mat3 getDisplacementJointMatrix(const in int joint){vec4 a=texelFetch(x3d_JointMatricesTexture,joint*8,0);vec4 b=texelFetch(x3d_JointMatricesTexture,joint*8+1,0);vec4 c=texelFetch(x3d_JointMatricesTexture,joint*8+2,0);return mat3(a.xyz,b.xyz,c.xyz);}
 #endif
-mat4 skinMatrix=mat4(0.);
+mat4 skinMatrix=mat4(1.);
 #if defined(X3D_NORMALS)
-mat3 skinNormalMatrix=mat3(0.);
+mat3 skinNormalMatrix=mat3(1.);
 #endif
 void getSkinMatrices(const in int coordIndex){
 #if X3D_NUM_JOINT_SETS>0
@@ -337,11 +337,6 @@ skinNormalMatrix+=getJointNormalMatrix(joint)*weight;
 }}if(skinMatrix==mat4(0.))skinMatrix=mat4(1.);
 #if defined(X3D_NORMALS)
 if(skinNormalMatrix==mat3(0.))skinNormalMatrix=mat3(1.);
-#endif
-#else
-skinMatrix=mat4(1.);
-#if defined(X3D_NORMALS)
-skinNormalMatrix=mat3(1.);
 #endif
 #endif
 }

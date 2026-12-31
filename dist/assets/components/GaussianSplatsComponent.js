@@ -530,7 +530,7 @@ Object .assign (Object .setPrototypeOf (GaussianSplatsShape .prototype, (externa
          gl .texImage2D (gl .TEXTURE_2D, 0, gl .RGBA16F, textureWidth, textureWidth, 0, gl .RGBA, gl .FLOAT, orientations);
 
          gl .bindTexture (gl .TEXTURE_2D, this .scalesTexture);
-         gl .texImage2D (gl .TEXTURE_2D, 0, gl .RGB32F, textureWidth, textureWidth, 0, gl .RGB, gl .FLOAT, scales);
+         gl .texImage2D (gl .TEXTURE_2D, 0, gl .RGB16F, textureWidth, textureWidth, 0, gl .RGB, gl .FLOAT, scales);
 
          gl .bindTexture (gl .TEXTURE_2D, this .opacitiesTexture);
          gl .texImage2D (gl .TEXTURE_2D, 0, gl .R16F, textureWidth, textureWidth, 0, gl .RED, gl .FLOAT, opacities);

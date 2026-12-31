@@ -1646,8 +1646,7 @@ Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, (external_X_I
 
       // Create GL stuff.
 
-      this .geometryBuffer  = this .createBuffer ();
-      this .texCoordBuffers = new Array (browser .getMaxTexCoords ()) .fill (this .geometryBuffer);
+      this .geometryBuffer = this .createBuffer ();
 
       // Create geometry for LINE geometryType.
 
@@ -2520,13 +2519,13 @@ Object .assign (Object .setPrototypeOf (ParticleSystem .prototype, (external_X_I
                shaderNode .enableInstanceMatrixAttribute   (gl, outputParticles, particlesStride, this .matrixOffset,   1);
 
                if (this .geometryContext .colorMaterial)
-                  shaderNode .enableColorAttribute (gl, outputParticles, particlesStride, this .colorOffset, 1);
+                  shaderNode .enableFloat32Attrib (gl, "x3d_Color", outputParticles, 4, particlesStride, this .colorOffset, 1);
 
                if (this .texCoordCount)
-                  shaderNode .enableTexCoordAttribute (gl, this .texCoordBuffers, 0, this .texCoordOffset);
+                  shaderNode .enableFloat32Attrib (gl, "x3d_TexCoord0", this .geometryBuffer, 4, 0, this .texCoordOffset);
 
                if (this .hasNormals)
-                  shaderNode .enableNormalAttribute (gl, this .geometryBuffer, 0, this .normalOffset, this .maxParticles);
+                  shaderNode .enableFloat32Attrib (gl, "x3d_Normal", this .geometryBuffer, 3, 0, this .normalOffset, this .maxParticles);
 
                shaderNode .enableVertexAttribute (gl, this .geometryBuffer, 0, this .verticesOffset);
             }
