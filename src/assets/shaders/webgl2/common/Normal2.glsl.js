@@ -137,7 +137,14 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
          tbn [2] = normalize (cross (dFdx (vertex), dFdy (vertex)));
       #endif
 
-      getDerivativeTangentFrame (tbn [2], dPdu, dPdv, tbn [0], tbn [1]);
+      // PySide6 has an Angle bug and we must specify vec3 output parameter:
+      vec3 t;
+      vec3 b;
+
+      getDerivativeTangentFrame (tbn [2], dPdu, dPdv, t, b);
+
+      tbn [0] = t;
+      tbn [1] = b;
    #endif
 
    #if defined (X3D_GEOMETRY_2D) || defined (X3D_GEOMETRY_3D)
