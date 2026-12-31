@@ -19,6 +19,7 @@ X_ITE follows the [npm version syntax](https://docs.npmjs.com/about-semantic-ver
 - [x] Line geometries can now be used with [MorphTargets](/x_ite/components/rendering/morphtargets/) nodes.
 - [x] Pointing device sensor nodes now respect line stipple.
 - [x] Fixed display of lines when clipped by front plane.
+- [x] Dramatically reduced memory usage for all geometries.
 
 ## X_ITE v16.9 Series
 
