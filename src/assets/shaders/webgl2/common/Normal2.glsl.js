@@ -137,20 +137,22 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
          tbn [2] = normalize (cross (dFdx (vertex), dFdy (vertex)));
       #endif
 
-      // PySide6 has an Angle bug and we must specify vec3 output parameter:
-      vec3 t;
-      vec3 b;
+      #if defined (X3D_PHYSICAL_MATERIAL)
+         // PySide6 has an Angle bug and we must specify vec3 output parameter:
+         vec3 t;
+         vec3 b;
 
-      getDerivativeTangentFrame (tbn [2], dPdu, dPdv, t, b);
+         getDerivativeTangentFrame (tbn [2], dPdu, dPdv, t, b);
 
-      tbn [0] = t;
-      tbn [1] = b;
+         tbn [0] = t;
+         tbn [1] = b;
+      #endif
    #endif
 
    #if defined (X3D_GEOMETRY_2D) || defined (X3D_GEOMETRY_3D)
    // For a back-facing surface, the tangential basis vectors are negated.
-   if (gl_FrontFacing == false)
-      tbn *= -1.0;
+   if (frontFacing == false)
+      tbn = -tbn;
    #endif
 
    return tbn;
