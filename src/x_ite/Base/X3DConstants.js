@@ -107,6 +107,9 @@ Object .entries ({
    "MFVec4d",
    "MFVec4f",
 
+   "SFHalf",
+   "MFHalf",
+
    // Abstract and concrete nodes and nodes types are added later.
 ]
 .forEach (name => X3DConstants .addConstant (name));
