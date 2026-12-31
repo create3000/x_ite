@@ -126,10 +126,6 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
       if ((dot (cross (TBN [2], TBN [0]), TBN [1]) < 0.0) != isMirrored)
          tbn [1] = -tbn [1];
    #else
-      vec3 dPdu, dPdv;
-
-      getUVDirections (uv, dPdu, dPdv);
-
       // Normals are either present as vertex attributes or approximated.
       #if defined (X3D_NORMALS)
          tbn [2] = normalize (normal);
@@ -138,6 +134,10 @@ getTangentFrame (const in vec2 uv, const in vec2 tangentUV, const in bool uvDiff
       #endif
 
       #if defined (X3D_PHYSICAL_MATERIAL)
+         vec3 dPdu, dPdv;
+
+         getUVDirections (uv, dPdu, dPdv);
+
          // PySide6 has an Angle bug and we must specify vec3 output parameter:
          vec3 t;
          vec3 b;
